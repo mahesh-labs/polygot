@@ -4,7 +4,9 @@
  * across Japanese, Spanish, Malayalam, Tamil, Hindi, Arabic, and any community language.
  */
 
-import { buildAccurateStrokeGuides } from './strokeGuides.js';
+import { buildAccurateStrokeGuides, preloadStrokeGuides, getLoadedStrokeCount } from './strokeGuides.js';
+
+export { preloadStrokeGuides };
 
 function computeFittedFont(ctx, text, maxWidth, maxHeight) {
   let size = Math.round(maxHeight * 0.64);
@@ -27,6 +29,7 @@ export function mountDrawBoard(container, {
   rtl = false,
   guideMode = 'arrows',
   strokeGuides = null,
+  customStrokes = null,
   strokes = [],
   onStrokesChange
 }) {
@@ -47,9 +50,17 @@ export function mountDrawBoard(container, {
   let activeStroke = null;
   let overlayResult = false;
   const inkWidth = ruled ? 7 : 13;
-  const computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
+  let computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
     ? strokeGuides
-    : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl);
+    : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes);
+
+  // If stroke JSON packs are still finishing initial load, refresh guides cleanly once ready
+  if (!strokeGuides && !customStrokes && getLoadedStrokeCount() === 0) {
+    preloadStrokeGuides().then(() => {
+      computedGuides = buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes);
+      redraw();
+    });
+  }
 
   function isLightTheme() {
     return document.body.classList.contains('theme-light');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v56';
+const CACHE_NAME = 'polygot-v57';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,13 @@ const ASSETS = [
   './courses/registry.json',
   './courses/schema.json',
   './courses/matrix/syllabus.json',
+  './courses/strokes/tamil.json',
+  './courses/strokes/malayalam.json',
+  './courses/strokes/hindi.json',
+  './courses/strokes/kannada_telugu.json',
+  './courses/strokes/arabic.json',
+  './courses/strokes/alpha_ko_ru_latin.json',
+  './courses/strokes/cjk.json',
   // AUTO-GENERATED MATRIX LANGS START
   './courses/langs/en.json',
   './courses/langs/ml.json',

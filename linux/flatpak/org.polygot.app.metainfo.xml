@@ -22,6 +22,11 @@
   </developer>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.2.1-beta" date="2026-12-01">
+      <description>
+        <p>Complete verified stroke-order database across all 13 languages (775 base glyphs across Tamil, Malayalam, Hindi, Kannada, Telugu, Arabic, Japanese, Chinese, Korean, Russian, and Latin + automatic Abugida, Hangul, and digraph composition); Interactive Custom Character Stroke Designer in Web Course Studio (freehand drawing, click waypoints, stroke reordering/reversing, live animation, and JSON export); Flashcard Pronounce button moved inside both card faces without flipping; persistent Android Google Sign-In with silent background token refresh; and Settings accordion scroll anchoring so active sections stay in focus.</p>
+      </description>
+    </release>
     <release version="0.2.0-beta" date="2026-12-01">
       <description>
         <p>Complete Rich Yellow &amp; Gold visual redesign across Dark and Light themes with refreshed app icons; 4-step progressive guided character writing (1. Arrows, 2. Guide, 3. Repeat, 4. Blank — freely clickable and infinitely repeatable) with accurate stroke path scoring; Pick Words to Complete Sentence exercises across all 156 courses; standalone Web Course Studio with 7 mix-and-match activity types, custom repeat counts, and custom lesson rewards/badges; native Android &amp; Web/Desktop notifications (daily study reminders, streak saver, flashcards due, and background update alerts); natural flashcard swipe direction; and improved Google Drive sync with automatic OpenLingo backup migration.</p>

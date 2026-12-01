@@ -1,7 +1,7 @@
 import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } from './src/srs.js';
 import { generateLessonExercises, normalizeAnswer } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
-import { mountDrawBoard } from './src/drawboard.js';
+import { mountDrawBoard, preloadStrokeGuides } from './src/drawboard.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
 import {
@@ -4533,6 +4533,7 @@ function attachEvents(course) {
           ruled: isWordMode,
           rtl: course.targetLang?.dir === 'rtl',
           guideMode: ds.guideMode,
+          customStrokes: ch.strokes || course?.characterStrokes?.[ch.glyph] || null,
           strokes: ds.strokes,
           onStrokesChange: (updated) => {
             ds.strokes = updated;
@@ -4961,6 +4962,7 @@ function attachEvents(course) {
         ruled: ex.ruled,
         rtl: course.targetLang?.dir === 'rtl',
         guideMode: wGuide,
+        customStrokes: ex.strokes || course?.characterStrokes?.[ex.glyph] || null,
         strokes: session.lessonDrawStrokes || [],
         onStrokesChange: (updated) => {
           session.lessonDrawStrokes = updated;
@@ -6191,6 +6193,7 @@ async function loadCourseManifest(manifestUrl) {
 
 async function init() {
   setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
+  preloadStrokeGuides().catch(() => {});
   loadLocalState();
 
   // Keep Android users logged in seamlessly: refresh short-lived OAuth tokens silently on resume
