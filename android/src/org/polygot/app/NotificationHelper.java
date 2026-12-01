@@ -127,7 +127,7 @@ public final class NotificationHelper {
             ed.putInt("streak", Math.max(0, o.optInt("streak", 0)));
             ed.putString("lastActiveDay", o.optString("lastActiveDay", ""));
             ed.putInt("dueCardsCount", Math.max(0, o.optInt("dueCardsCount", 0)));
-            ed.putString("appVersion", o.optString("appVersion", "0.1.1-beta"));
+            ed.putString("appVersion", o.optString("appVersion", "0.2.0-beta"));
             ed.putString("githubRepo", o.optString("githubRepo", "mahesh-labs/polygot"));
             ed.apply();
             rescheduleAll(ctx);

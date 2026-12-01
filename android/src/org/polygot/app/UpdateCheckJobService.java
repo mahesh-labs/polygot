@@ -25,7 +25,7 @@ public class UpdateCheckJobService extends JobService {
             public void run() {
                 try {
                     String repo = p.getString("githubRepo", "mahesh-labs/polygot");
-                    String currentVersion = p.getString("appVersion", "0.1.1-beta");
+                    String currentVersion = p.getString("appVersion", "0.2.0-beta");
                     String lastNotified = p.getString("lastNotifiedVersion", "");
 
                     URL url = new URL("https://api.github.com/repos/" + repo + "/releases/latest");

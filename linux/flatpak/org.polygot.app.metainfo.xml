@@ -22,6 +22,11 @@
   </developer>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.2.0-beta" date="2026-12-01">
+      <description>
+        <p>Complete Rich Yellow &amp; Gold visual redesign across Dark and Light themes with refreshed app icons; 4-step progressive guided character writing (1. Arrows, 2. Guide, 3. Repeat, 4. Blank — freely clickable and infinitely repeatable) with accurate stroke path scoring; Pick Words to Complete Sentence exercises across all 156 courses; standalone Web Course Studio with 7 mix-and-match activity types, custom repeat counts, and custom lesson rewards/badges; native Android &amp; Web/Desktop notifications (daily study reminders, streak saver, flashcards due, and background update alerts); natural flashcard swipe direction; and improved Google Drive sync with automatic OpenLingo backup migration.</p>
+      </description>
+    </release>
     <release version="0.1.1-beta" date="2026-11-28">
       <description>
         <p>Auto-live GitHub course catalog with offline Cache API persistence (new languages and community courses appear automatically without updating the app), swipeable left/right 3D flashcards with true Prev/Next navigation and decluttered card faces, Path screen cleanup defaulting to All Levels with Rate &amp; Share moved to Settings, tabbed Profile redesign, and collapsible accordion Settings with Account &amp; Logout anchored at the bottom.</p>
