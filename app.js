@@ -23,6 +23,8 @@ import {
 import { normalizeRegistryEntries, fetchGitHubCatalog, fetchCourseFromGitHub } from './src/catalog.js';
 import {
   getGoogleSession,
+  getRememberedGoogleUser,
+  isGoogleSessionExpired,
   signInWithGoogle,
   signOutGoogle,
   backupToGoogleDrive,
@@ -439,9 +441,10 @@ function getAvailableMatrixTargets(sourceCode, excludeEnrolled = false) {
 }
 
 function getUnitSolidColor(unitColor) {
-  // Keep Rich Purple as primary brand accent instead of legacy green course defaults
-  if (!unitColor || unitColor.toLowerCase() === '#10b981' || unitColor.toLowerCase() === '#059669') {
-    return '#7c3aed';
+  // Keep Rich Yellow as primary brand accent instead of legacy green/purple defaults
+  const c = (unitColor || '').toLowerCase();
+  if (!c || c === '#10b981' || c === '#059669' || c === '#7c3aed' || c === '#6d28d9') {
+    return '#eab308';
   }
   return unitColor;
 }
@@ -1377,7 +1380,12 @@ function autoBackupToGoogleDrive(immediate = false) {
         if (mobSyncEl) mobSyncEl.innerHTML = `${uiIcon('cloud', 14)} Last synced: ${escapeHtml(formatLastSynced(false))}`;
       })
       .catch(() => {
-        // Silent background fallback if temporarily offline; local progress is safe
+        if (isGoogleSessionExpired()) {
+          const syncEl = document.getElementById('sync-status-label');
+          if (syncEl) syncEl.innerHTML = `${uiIcon('cloud', 14)} Sync paused · Reconnect Google`;
+          const mobSyncEl = document.getElementById('mobile-sync-strip');
+          if (mobSyncEl) mobSyncEl.innerHTML = `${uiIcon('cloud', 14)} Google session expired · Tap to reconnect`;
+        }
       });
   };
   if (immediate) run();
@@ -1389,8 +1397,12 @@ async function syncFromCloudBeforeUi() {
   state.syncingCloud = true;
   render();
   try {
-    const { text, modifiedTime } = await restoreFromGoogleDrive();
+    const { text, modifiedTime, fromLegacyFile } = await restoreFromGoogleDrive();
     restoreBackupPayload(text, 'Google Drive', modifiedTime);
+    if (fromLegacyFile) {
+      // Seamlessly migrate legacy openlingo-backup.json -> polygot-backup.json
+      autoBackupToGoogleDrive(true);
+    }
   } catch {
     // No remote backup yet or offline — continue smoothly with local data
   } finally {
@@ -1416,8 +1428,11 @@ async function handleGoogleSignInAndSync() {
     state.syncingCloud = true;
     render();
     try {
-      const { text, modifiedTime } = await restoreFromGoogleDrive();
+      const { text, modifiedTime, fromLegacyFile } = await restoreFromGoogleDrive();
       restoreBackupPayload(text, 'Google Drive', modifiedTime);
+      if (fromLegacyFile) {
+        autoBackupToGoogleDrive(true);
+      }
     } catch {
       if (state.progress.xp > 0 || Object.keys(state.progress.completedLessons || {}).length > 0) {
         const res = await backupToGoogleDrive(buildBackupPayload()).catch(() => null);
@@ -2495,8 +2510,8 @@ function renderFlashcardsView(course) {
 
     <div class="flashcard-deck-wrap">
       <div class="flashcard-swipe-wrap" id="flashcard-swipe-wrap">
-        <div class="flashcard-swipe-badge right" id="swipe-badge-right">Next →</div>
-        <div class="flashcard-swipe-badge left" id="swipe-badge-left">← Prev</div>
+        <div class="flashcard-swipe-badge right" id="swipe-badge-right">← Prev</div>
+        <div class="flashcard-swipe-badge left" id="swipe-badge-left">Next →</div>
 
         <div class="flashcard-stage">
           <div class="flashcard-3d ${flipped ? 'is-flipped' : ''}" id="flashcard-box" role="button" tabindex="0" aria-label="Flip flashcard">
@@ -2533,8 +2548,8 @@ function renderFlashcardsView(course) {
         <button type="button" class="swipe-act-btn right" id="flashcard-swipe-right-btn">Next ${uiIcon('arrowRight', 16)}</button>
       </div>
       <div class="flashcard-swipe-hint-row">
-        <span>← Swipe left for previous</span>
-        <span>Swipe right for next →</span>
+        <span>← Swipe left for next</span>
+        <span>Swipe right for previous →</span>
       </div>
     </div>
   `;
@@ -3010,13 +3025,20 @@ function renderSettingsView(course) {
     `;
   };
 
+  const studioUrl =
+    window.location.protocol === 'http:' || window.location.protocol === 'https:'
+      ? `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}studio.html`
+      : `${APP_CONFIG.publicWebUrl}studio.html`;
+  const rememberedUser = getRememberedGoogleUser();
+  const sessionExpired = isGoogleSessionExpired();
+
   return `
     ${renderHudBar(course)}
     <div class="header-bar">
       <div>
         <h1 class="page-title">Settings</h1>
       </div>
-      <span class="pill accent">v${escapeHtml(APP_CONFIG.appVersion)} · ${escapeHtml(platformLabel)}</span>
+      <span class="pill accent">${escapeHtml(platformLabel)}</span>
     </div>
 
     ${state.backupMessage ? `<div class="grammar-box">${escapeHtml(state.backupMessage)}</div>` : ''}
@@ -3129,15 +3151,15 @@ function renderSettingsView(course) {
       ${accordion(
         'studio',
         'wrench',
-        'Course Studio &amp; Contributors',
-        'Build custom courses or publish community courses on GitHub',
+        'Create &amp; Submit a Course',
+        'Design custom courses in our standalone Web Course Studio',
         `
           <div style="padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div style="font-size:13px;color:var(--text-muted);max-width:460px;">
-              Create custom language courses locally, sync community repositories, or export JSON for Pull Requests.
+              Build new language courses in the dedicated <strong>Polygot Web Course Studio</strong> and submit them for review. Once verified and approved, your course goes live automatically in every user's app!
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" id="open-course-studio-btn" data-nav="studio">${uiIcon('wrench', 15)} Open Course Studio ${uiIcon('arrowRight', 14)}</button>
+              <button type="button" class="btn btn-primary btn-sm" id="open-course-studio-btn" data-open-external="${escapeHtml(studioUrl)}">${uiIcon('wrench', 15)} Open Web Course Studio ↗</button>
               <a class="btn btn-sm" href="https://github.com/${escapeHtml(state.syncSettings.githubRepo)}/blob/${escapeHtml(state.syncSettings.githubBranch)}/CONTRIBUTING_COURSES.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('book', 14)} Guide ↗</a>
             </div>
           </div>
@@ -3148,7 +3170,7 @@ function renderSettingsView(course) {
         'data',
         'save',
         'Backup, Restore &amp; App Updates',
-        state.updateInfo?.hasUpdate ? `Update v${escapeHtml(state.updateInfo.latestVersion)} available!` : `${completedLessonsCount} lessons · ${srsCount} cards · v${escapeHtml(APP_CONFIG.appVersion)}`,
+        state.updateInfo?.hasUpdate ? `Update v${escapeHtml(state.updateInfo.latestVersion)} available!` : `${completedLessonsCount} lessons · ${srsCount} flashcards`,
         `
           <div class="settings-list" style="margin-bottom:14px;">
             <div class="settings-row" id="settings-updates-section">
@@ -3216,13 +3238,13 @@ function renderSettingsView(course) {
         'about',
         'info',
         'Support &amp; About Polygot',
-        `Free &amp; open-source · v${escapeHtml(APP_CONFIG.appVersion)} · ${escapeHtml(platformLabel)}`,
+        'Open-source links, sponsor &amp; privacy policy',
         `
           <div style="padding-top:10px;display:grid;gap:12px;">
             <div style="display:flex;align-items:center;gap:12px;">
               <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:42px;height:42px;border-radius:50%;display:block;" />
               <div>
-                <div style="font-weight:800;font-family:var(--font-display);font-size:15px;">Polygot v${escapeHtml(APP_CONFIG.appVersion)}</div>
+                <div style="font-weight:800;font-family:var(--font-display);font-size:15px;">Polygot · v${escapeHtml(APP_CONFIG.appVersion)}</div>
                 <div style="font-size:12px;color:var(--text-muted);">100% free, zero ads, offline-first language learning.</div>
               </div>
             </div>
@@ -3249,7 +3271,13 @@ function renderSettingsView(course) {
           <div style="min-width:0;">
             <div style="font-weight:700;font-size:16px;font-family:var(--font-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(getDisplayName())}</div>
             <div style="font-size:13px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-              ${googleSession ? escapeHtml(googleSession.user?.email || 'Signed in with Google') : 'Local Guest Mode · Not signed in'}
+              ${
+                googleSession
+                  ? escapeHtml(googleSession.user?.email || 'Signed in with Google')
+                  : sessionExpired
+                    ? `${escapeHtml(rememberedUser?.email || 'Google account')} · Session expired (tap Reconnect)`
+                    : 'Local Guest Mode · Not signed in'
+              }
             </div>
             <div style="font-size:12px;color:var(--accent-text);margin-top:2px;display:inline-flex;align-items:center;gap:5px;">
               ${uiIcon('cloud', 13)} Last synced: ${escapeHtml(formatLastSynced(false))}
@@ -3260,7 +3288,10 @@ function renderSettingsView(course) {
           ${
             googleSession
               ? `<button class="btn btn-danger btn-sm" id="google-signout-btn">${uiIcon('logout', 15)} Log Out</button>`
-              : `<button class="btn btn-primary btn-sm" id="google-signin-btn" ${state.googleBusy ? 'disabled' : ''}>${uiIcon('shield', 15)} ${state.googleBusy ? 'Signing in...' : 'Sign in with Google'}</button>`
+              : `
+                <button class="btn btn-primary btn-sm" id="google-signin-btn" ${state.googleBusy ? 'disabled' : ''}>${uiIcon('shield', 15)} ${state.googleBusy ? 'Signing in...' : sessionExpired ? 'Reconnect Google' : 'Sign in with Google'}</button>
+                ${sessionExpired ? `<button class="btn btn-danger btn-sm" id="google-signout-btn">${uiIcon('logout', 15)} Log Out</button>` : ''}
+              `
           }
         </div>
       </div>
@@ -4340,21 +4371,21 @@ function attachEvents(course) {
       flashcardBox.classList.toggle('is-flipped', state.flashcardSession.flipped);
     };
 
+    // Natural carousel direction: Swipe LEFT -> Next card, Swipe RIGHT -> Previous card
     const triggerSwipe = (dir) => {
       if (swipingOut) return;
-      if (dir === 'left' && state.flashcardSession.index <= 0) {
-        // Already on first card — gently bounce back
+      if (dir === 'right' && state.flashcardSession.index <= 0) {
         swipeWrap.style.transform = '';
-        if (badgeLeft) badgeLeft.style.opacity = '0';
+        if (badgeRight) badgeRight.style.opacity = '0';
         return;
       }
       swipingOut = true;
       swipeWrap.classList.remove('is-dragging');
-      if (badgeRight) badgeRight.style.opacity = dir === 'right' ? '1' : '0';
       if (badgeLeft) badgeLeft.style.opacity = dir === 'left' ? '1' : '0';
-      swipeWrap.classList.add(dir === 'right' ? 'swipe-out-right' : 'swipe-out-left');
+      if (badgeRight) badgeRight.style.opacity = dir === 'right' ? '1' : '0';
+      swipeWrap.classList.add(dir === 'left' ? 'swipe-out-left' : 'swipe-out-right');
       setTimeout(() => {
-        if (dir === 'right') goNextFlashcard();
+        if (dir === 'left') goNextFlashcard();
         else goPrevFlashcard();
       }, 200);
     };
@@ -4365,7 +4396,7 @@ function attachEvents(course) {
     let deltaX = 0;
     let tracking = false;
     let moved = false;
-    let activePointerId = null;
+    let usedTouch = false;
 
     const resetTransform = () => {
       swipeWrap.style.transform = '';
@@ -4373,7 +4404,7 @@ function attachEvents(course) {
       if (badgeLeft) badgeLeft.style.opacity = '0';
     };
 
-    const onStart = (clientX, clientY, pointerId) => {
+    const onStart = (clientX, clientY) => {
       if (swipingOut) return;
       startX = clientX;
       startY = clientY;
@@ -4381,11 +4412,10 @@ function attachEvents(course) {
       deltaX = 0;
       tracking = true;
       moved = false;
-      activePointerId = pointerId;
       swipeWrap.classList.add('is-dragging');
     };
 
-    const onMove = (clientX, clientY) => {
+    const onMove = (clientX, clientY, e) => {
       if (!tracking || swipingOut) return;
       const dx = clientX - startX;
       const dy = clientY - startY;
@@ -4393,20 +4423,21 @@ function attachEvents(course) {
         moved = true;
       }
       if (Math.abs(dx) > 6) {
-        // Add rubber-band resistance if trying to swipe left on the first card
+        if (e && e.cancelable) e.preventDefault();
+        // Swipe right = Prev (rubber-band resistance on card 1); Swipe left = Next
         const canGoPrev = state.flashcardSession.index > 0;
-        const effectiveDx = dx < 0 && !canGoPrev ? dx * 0.25 : dx;
+        const effectiveDx = dx > 0 && !canGoPrev ? dx * 0.25 : dx;
         deltaX = effectiveDx;
         const rot = Math.max(-14, Math.min(14, effectiveDx * 0.05));
         swipeWrap.style.transform = `translate3d(${effectiveDx}px, ${Math.min(14, Math.abs(effectiveDx) * 0.04)}px, 0) rotate(${rot}deg)`;
-        const ratio = Math.min(1, Math.abs(effectiveDx) / 70);
-        if (badgeRight) {
-          badgeRight.style.opacity = effectiveDx > 14 ? String(ratio) : '0';
-          badgeRight.style.transform = `scale(${0.92 + ratio * 0.1})`;
-        }
+        const ratio = Math.min(1, Math.abs(effectiveDx) / 64);
         if (badgeLeft) {
-          badgeLeft.style.opacity = effectiveDx < -14 && canGoPrev ? String(ratio) : '0';
+          badgeLeft.style.opacity = effectiveDx < -14 ? String(ratio) : '0';
           badgeLeft.style.transform = `scale(${0.92 + ratio * 0.1})`;
+        }
+        if (badgeRight) {
+          badgeRight.style.opacity = effectiveDx > 14 && canGoPrev ? String(ratio) : '0';
+          badgeRight.style.transform = `scale(${0.92 + ratio * 0.1})`;
         }
       }
     };
@@ -4414,16 +4445,15 @@ function attachEvents(course) {
     const onEnd = (wasCancel = false) => {
       if (!tracking) return;
       tracking = false;
-      activePointerId = null;
       swipeWrap.classList.remove('is-dragging');
       const elapsed = Math.max(1, Date.now() - startTime);
-      const isQuickFlick = elapsed < 240 && Math.abs(deltaX) > 28;
-      if (!wasCancel && (deltaX > 54 || (isQuickFlick && deltaX > 0))) {
-        triggerSwipe('right');
+      const isQuickFlick = elapsed < 260 && Math.abs(deltaX) > 26;
+      if (!wasCancel && (deltaX < -48 || (isQuickFlick && deltaX < 0))) {
+        triggerSwipe('left'); // Swipe left = Next card
         return;
       }
-      if (!wasCancel && (deltaX < -54 || (isQuickFlick && deltaX < 0)) && state.flashcardSession.index > 0) {
-        triggerSwipe('left');
+      if (!wasCancel && (deltaX > 48 || (isQuickFlick && deltaX > 0)) && state.flashcardSession.index > 0) {
+        triggerSwipe('right'); // Swipe right = Previous card
         return;
       }
       resetTransform();
@@ -4432,42 +4462,62 @@ function attachEvents(course) {
       }
     };
 
-    swipeWrap.addEventListener('pointerdown', (e) => {
-      if (e.button && e.button !== 0) return;
-      if (e.target.closest('button')) return;
-      onStart(e.clientX, e.clientY, e.pointerId);
-      try {
-        swipeWrap.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture errors
-      }
-    });
-    swipeWrap.addEventListener('pointermove', (e) => {
-      if (activePointerId !== null && e.pointerId !== activePointerId) return;
-      onMove(e.clientX, e.clientY);
-    });
-    swipeWrap.addEventListener('pointerup', (e) => {
-      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    // Dedicated Touch Events (100% reliable on Android WebView & mobile browsers)
+    swipeWrap.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target.closest('button')) return;
+        usedTouch = true;
+        onStart(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: true }
+    );
+    swipeWrap.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!tracking || !e.touches || e.touches.length !== 1) return;
+        onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      },
+      { passive: false }
+    );
+    swipeWrap.addEventListener('touchend', () => onEnd(false));
+    swipeWrap.addEventListener('touchcancel', () => onEnd(true));
+
+    // Dedicated Mouse Events for desktop/laptop trackpad dragging
+    const onMouseMove = (e) => onMove(e.clientX, e.clientY, e);
+    const onMouseUp = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
       onEnd(false);
+    };
+    swipeWrap.addEventListener('mousedown', (e) => {
+      if (usedTouch) {
+        usedTouch = false;
+        return;
+      }
+      if (e.button !== 0 || e.target.closest('button')) return;
+      onStart(e.clientX, e.clientY);
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
     });
-    swipeWrap.addEventListener('pointercancel', () => onEnd(true));
 
     const flipBtn = document.getElementById('flashcard-flip-btn');
-    const leftBtn = document.getElementById('flashcard-swipe-left-btn');
-    const rightBtn = document.getElementById('flashcard-swipe-right-btn');
+    const prevBtn = document.getElementById('flashcard-swipe-left-btn');
+    const nextBtn = document.getElementById('flashcard-swipe-right-btn');
     if (flipBtn) flipBtn.addEventListener('click', toggleCardFlip);
-    if (leftBtn) leftBtn.addEventListener('click', () => triggerSwipe('left'));
-    if (rightBtn) rightBtn.addEventListener('click', () => triggerSwipe('right'));
+    if (prevBtn) prevBtn.addEventListener('click', () => triggerSwipe('right'));
+    if (nextBtn) nextBtn.addEventListener('click', () => triggerSwipe('left'));
 
     window.__polygotCardKeyHandler = (e) => {
       if (state.view !== 'flashcards' || state.showAddCourseModal || state.courseInfoModalId) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        triggerSwipe('right');
+        triggerSwipe('left');
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        triggerSwipe('left');
+        triggerSwipe('right');
       } else if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         toggleCardFlip();
@@ -5438,9 +5488,8 @@ function render() {
   else if (state.view === 'guidebook') mainContent = renderGuidebookView(course);
   else if (state.view === 'lesson') mainContent = renderLessonView(course);
   else if (state.view === 'flashcards') mainContent = renderFlashcardsView(course);
-  else if (state.view === 'studio') mainContent = renderStudioView(course);
   else if (state.view === 'profile') mainContent = renderProfileView(course);
-  else if (state.view === 'settings' || state.view === 'backup') mainContent = renderSettingsView(course);
+  else if (state.view === 'settings' || state.view === 'backup' || state.view === 'studio') mainContent = renderSettingsView(course);
 
   document.getElementById('app').innerHTML = `
     ${renderSidebar(course)}

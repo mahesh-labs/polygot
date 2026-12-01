@@ -60,7 +60,7 @@ jobs:
                       "title": f"✨ {title}",
                       "url": url,
                       "description": body,
-                      "color": 0x7C3AED,
+                      "color": 0xEAB308,
                       "thumbnail": {
                           "url": "https://mahesh-labs.github.io/polygot/assets/icons/polygot-256.png"
                       },

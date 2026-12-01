@@ -7,20 +7,28 @@
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email profile';
 const BACKUP_FILENAME = 'polygot-backup.json';
+const LEGACY_BACKUP_FILENAME = 'openlingo-backup.json';
 const SESSION_STORAGE_KEY = 'polygot_google_session_v1';
+const LEGACY_SESSION_STORAGE_KEY = 'openlingo_google_session_v1';
 
 let gisLoadPromise = null;
 let accessToken = null;
 let tokenExpiresAt = 0;
 let userProfile = null;
+let backupInFlight = null;
 
 function restorePersistedSession() {
   try {
-    const raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
+    let raw = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
+    if (!raw) {
+      raw = JSON.parse(localStorage.getItem(LEGACY_SESSION_STORAGE_KEY) || 'null');
+    }
+    if (raw && raw.userProfile) {
+      userProfile = raw.userProfile;
+    }
     if (raw && raw.accessToken && raw.tokenExpiresAt && Date.now() < raw.tokenExpiresAt) {
       accessToken = raw.accessToken;
       tokenExpiresAt = raw.tokenExpiresAt;
-      userProfile = raw.userProfile || null;
     }
   } catch {
     // Ignore storage errors
@@ -29,7 +37,7 @@ function restorePersistedSession() {
 
 function persistSession() {
   try {
-    if (accessToken && tokenExpiresAt > Date.now()) {
+    if (accessToken || userProfile) {
       localStorage.setItem(
         SESSION_STORAGE_KEY,
         JSON.stringify({ accessToken, tokenExpiresAt, userProfile })
@@ -37,6 +45,7 @@ function persistSession() {
     } else {
       localStorage.removeItem(SESSION_STORAGE_KEY);
     }
+    localStorage.removeItem(LEGACY_SESSION_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -68,6 +77,20 @@ export function getGoogleSession() {
     return null;
   }
   return { accessToken, user: userProfile };
+}
+
+export function getRememberedGoogleUser() {
+  return userProfile || null;
+}
+
+export function isGoogleSessionExpired() {
+  return Boolean(userProfile && (!accessToken || Date.now() >= tokenExpiresAt));
+}
+
+function invalidateExpiredToken() {
+  accessToken = null;
+  tokenExpiresAt = 0;
+  persistSession();
 }
 
 async function detectDesktopBridge() {
@@ -205,22 +228,33 @@ export function signOutGoogle() {
   persistSession();
 }
 
-async function findExistingBackupFile(token) {
-  const q = encodeURIComponent(`name='${BACKUP_FILENAME}' and trashed=false`);
-  const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)`;
+async function findExistingBackupFile(token, { includeLegacy = false } = {}) {
+  const queryStr = includeLegacy
+    ? `(name='${BACKUP_FILENAME}' or name='${LEGACY_BACKUP_FILENAME}') and trashed=false`
+    : `name='${BACKUP_FILENAME}' and trashed=false`;
+  const q = encodeURIComponent(queryStr);
+  const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` }
   });
+  if (res.status === 401) {
+    invalidateExpiredToken();
+    throw new Error('Google session expired. Tap "Reconnect Google" in Settings to resume Drive sync.');
+  }
   if (!res.ok) throw new Error(`Google Drive list failed (HTTP ${res.status}). Ensure Google Drive API is enabled.`);
   const data = await res.json();
-  return data.files?.[0] || null;
+  const files = Array.isArray(data.files) ? data.files : [];
+  // Prefer the newest polygot-backup.json; fall back to legacy openlingo-backup.json if restoring
+  const primary = files.find((f) => f.name === BACKUP_FILENAME);
+  if (primary) return primary;
+  return includeLegacy ? files[0] || null : null;
 }
 
-export async function backupToGoogleDrive(backupPayload) {
+async function performBackupToGoogleDrive(backupPayload) {
   const session = getGoogleSession();
-  if (!session) throw new Error('Please sign in with Google first.');
+  if (!session) throw new Error('Google session expired or signed out. Tap Sign in with Google to sync.');
 
-  const existing = await findExistingBackupFile(session.accessToken);
+  const existing = await findExistingBackupFile(session.accessToken, { includeLegacy: false });
   const jsonBody = JSON.stringify(backupPayload, null, 2);
 
   if (existing) {
@@ -233,6 +267,10 @@ export async function backupToGoogleDrive(backupPayload) {
       },
       body: jsonBody
     });
+    if (res.status === 401) {
+      invalidateExpiredToken();
+      throw new Error('Google session expired. Please reconnect Google Drive in Settings.');
+    }
     if (!res.ok) throw new Error(`Google Drive update failed (HTTP ${res.status}).`);
     return { updated: true, fileId: existing.id, savedAt: new Date().toISOString() };
   }
@@ -260,16 +298,32 @@ export async function backupToGoogleDrive(backupPayload) {
     },
     body: multipartBody
   });
+  if (createRes.status === 401) {
+    invalidateExpiredToken();
+    throw new Error('Google session expired. Please reconnect Google Drive in Settings.');
+  }
   if (!createRes.ok) throw new Error(`Google Drive upload failed (HTTP ${createRes.status}).`);
   const created = await createRes.json();
   return { updated: false, fileId: created.id, savedAt: new Date().toISOString() };
 }
 
+export async function backupToGoogleDrive(backupPayload) {
+  // Serialize overlapping auto-backups so we never race and create duplicate files in appDataFolder
+  const run = async () => performBackupToGoogleDrive(backupPayload);
+  const next = backupInFlight ? backupInFlight.catch(() => null).then(run) : run();
+  backupInFlight = next;
+  try {
+    return await next;
+  } finally {
+    if (backupInFlight === next) backupInFlight = null;
+  }
+}
+
 export async function restoreFromGoogleDrive() {
   const session = getGoogleSession();
-  if (!session) throw new Error('Please sign in with Google first.');
+  if (!session) throw new Error('Google session expired or signed out. Tap Sign in with Google first.');
 
-  const existing = await findExistingBackupFile(session.accessToken);
+  const existing = await findExistingBackupFile(session.accessToken, { includeLegacy: true });
   if (!existing) {
     throw new Error('No Polygot backup found in your Google Drive yet. Save a backup first!');
   }
@@ -278,7 +332,15 @@ export async function restoreFromGoogleDrive() {
   const res = await fetch(downloadUrl, {
     headers: { Authorization: `Bearer ${session.accessToken}` }
   });
+  if (res.status === 401) {
+    invalidateExpiredToken();
+    throw new Error('Google session expired. Please reconnect Google Drive in Settings.');
+  }
   if (!res.ok) throw new Error(`Google Drive download failed (HTTP ${res.status}).`);
   const text = await res.text();
-  return { text, modifiedTime: existing.modifiedTime };
+  return {
+    text,
+    modifiedTime: existing.modifiedTime,
+    fromLegacyFile: existing.name === LEGACY_BACKUP_FILENAME
+  };
 }

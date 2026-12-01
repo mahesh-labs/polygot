@@ -237,7 +237,7 @@ export async function buildMatrixCourse(sourceCode, targetCode) {
       tier: localizedTier,
       title: `${levelTag} — ${localizedTier}`,
       description: tier.description,
-      color: '#7c3aed',
+      color: '#eab308',
       units: tier.units.map((unit) => {
         const locUnit = srcI18n?.units?.[unit.id];
         const unitTitle = locUnit?.title || unit.title;
@@ -251,7 +251,7 @@ export async function buildMatrixCourse(sourceCode, targetCode) {
           title: unitTitle,
           subtitle: unitSubtitle,
           cefrLevel: levelTag,
-          color: '#7c3aed',
+          color: '#eab308',
           lessons: unit.lessons.map((lesson) => ({
             id: lesson.id,
             title: srcI18n?.lessons?.[lesson.id] || lesson.title,

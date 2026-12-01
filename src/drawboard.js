@@ -90,9 +90,9 @@ export function mountDrawBoard(container, {
       ctx.restore();
     }
 
-    // 3. User ink strokes
+    // 3. User ink strokes (Rich Yellow ink contrasting cleanly against the soft emerald overlay)
     ctx.save();
-    ctx.strokeStyle = isLightTheme() ? '#059669' : '#34d399';
+    ctx.strokeStyle = isLightTheme() ? '#ca8a04' : '#f5b800';
     ctx.lineWidth = inkWidth;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -211,6 +211,7 @@ export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, 
     return c;
   }
 
+  // 1. Render crisp target glyph core + tight corridor + medium corridor (no huge 44px blob!)
   const targetCoreCanvas = makeCanvas();
   const tc = targetCoreCanvas.getContext('2d');
   const fittedFont = computeFittedFont(tc, glyph, evalW, evalH);
@@ -221,19 +222,26 @@ export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, 
   tc.fillText(glyph, evalW / 2, evalH / 2 + 2);
   const targetCore = tc.getImageData(0, 0, evalW, evalH).data;
 
-  const targetHaloCanvas = makeCanvas();
-  const th = targetHaloCanvas.getContext('2d');
-  th.fillStyle = '#000';
-  th.strokeStyle = '#000';
-  th.lineJoin = 'round';
-  th.lineWidth = isWordMode ? 16 : 22;
-  th.font = fittedFont;
-  th.textAlign = 'center';
-  th.textBaseline = 'middle';
-  th.strokeText(glyph, evalW / 2, evalH / 2 + 2);
-  th.fillText(glyph, evalW / 2, evalH / 2 + 2);
-  const targetHalo = th.getImageData(0, 0, evalW, evalH).data;
+  function makeTargetCorridor(lineWidth) {
+    const c = makeCanvas();
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#000';
+    ctx.strokeStyle = '#000';
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = lineWidth;
+    ctx.font = fittedFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeText(glyph, evalW / 2, evalH / 2 + 2);
+    ctx.fillText(glyph, evalW / 2, evalH / 2 + 2);
+    return ctx.getImageData(0, 0, evalW, evalH).data;
+  }
 
+  const targetTight = makeTargetCorridor(isWordMode ? 7 : 10);
+  const targetMedium = makeTargetCorridor(isWordMode ? 12 : 16);
+
+  // 2. Render user strokes at realistic pen thickness (core + tight coverage band)
   function drawUser(lineWidth) {
     const uc = makeCanvas();
     const uctx = uc.getContext('2d');
@@ -259,67 +267,168 @@ export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, 
     return uctx.getImageData(0, 0, evalW, evalH).data;
   }
 
-  const userCore = drawUser(isWordMode ? 5 : 7);
-  const userHalo = drawUser(isWordMode ? 14 : 19);
+  const userCore = drawUser(isWordMode ? 4 : 6);
+  const userTight = drawUser(isWordMode ? 8 : 11);
 
   let targetTotal = 0;
   let targetCovered = 0;
   let userTotal = 0;
-  let userInsideHalo = 0;
+  let userInsideTight = 0;
+  let userInsideMedium = 0;
 
-  for (let i = 3; i < targetCore.length; i += 4) {
-    const isTarget = targetCore[i] > 40;
-    const isHalo = targetHalo[i] > 20;
-    const isUser = userCore[i] > 40;
-    const isUserWide = userHalo[i] > 40;
+  let txMin = evalW, txMax = 0, tyMin = evalH, tyMax = 0;
+  let uxMin = evalW, uxMax = 0, uyMin = evalH, uyMax = 0;
 
-    if (isTarget) {
-      targetTotal += 1;
-      if (isUserWide) targetCovered += 1;
-    }
-    if (isUser) {
-      userTotal += 1;
-      if (isHalo) userInsideHalo += 1;
+  for (let y = 0; y < evalH; y++) {
+    for (let x = 0; x < evalW; x++) {
+      const idx = (y * evalW + x) * 4 + 3;
+      const isTarget = targetCore[idx] > 45;
+      const isTight = targetTight[idx] > 30;
+      const isMed = targetMedium[idx] > 25;
+      const isUser = userCore[idx] > 45;
+      const isUserTight = userTight[idx] > 40;
+
+      if (isTarget) {
+        targetTotal += 1;
+        if (x < txMin) txMin = x;
+        if (x > txMax) txMax = x;
+        if (y < tyMin) tyMin = y;
+        if (y > tyMax) tyMax = y;
+        if (isUserTight) targetCovered += 1;
+      }
+      if (isUser) {
+        userTotal += 1;
+        if (x < uxMin) uxMin = x;
+        if (x > uxMax) uxMax = x;
+        if (y < uyMin) uyMin = y;
+        if (y > uyMax) uyMax = y;
+        if (isTight) userInsideTight += 1;
+        if (isMed) userInsideMedium += 1;
+      }
     }
   }
 
-  const minInk = isWordMode ? 50 : 35;
+  const minInk = isWordMode ? 45 : 30;
   if (userTotal < minInk) {
     return { passed: false, score: 0, feedback: 'Draw full strokes across the guide before checking.' };
   }
 
+  // 3. Stroke-by-stroke path accuracy (sample every user stroke evenly along its trajectory)
+  let strokeSamplesTotal = 0;
+  let strokeSamplesTight = 0;
+  let strokeSamplesOff = 0;
+  let strayStrokeCount = 0;
+
+  for (const pts of strokes) {
+    if (!pts || !pts.length) continue;
+    let sTotal = 0;
+    let sOn = 0;
+    const samplePt = (px, py) => {
+      const sx = Math.max(0, Math.min(evalW - 1, Math.round(px * scale)));
+      const sy = Math.max(0, Math.min(evalH - 1, Math.round(py * scale)));
+      const aTight = targetTight[(sy * evalW + sx) * 4 + 3];
+      const aMed = targetMedium[(sy * evalW + sx) * 4 + 3];
+      sTotal += 1;
+      strokeSamplesTotal += 1;
+      if (aTight > 30) {
+        sOn += 1;
+        strokeSamplesTight += 1;
+      } else if (aMed > 25) {
+        sOn += 0.55;
+        strokeSamplesTight += 0.55;
+      } else {
+        strokeSamplesOff += 1;
+      }
+    };
+
+    if (pts.length === 1) {
+      samplePt(pts[0].x, pts[0].y);
+    } else {
+      for (let i = 1; i < pts.length; i++) {
+        const p0 = pts[i - 1];
+        const p1 = pts[i];
+        const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const steps = Math.max(1, Math.ceil(dist / 4));
+        for (let k = 0; k <= steps; k++) {
+          const t = k / steps;
+          samplePt(p0.x + (p1.x - p0.x) * t, p0.y + (p1.y - p0.y) * t);
+        }
+      }
+    }
+    if (sTotal >= 4 && sOn / sTotal < 0.42) {
+      strayStrokeCount += 1;
+    }
+  }
+
   const coverage = targetTotal > 0 ? targetCovered / targetTotal : 0;
-  const precision = userTotal > 0 ? userInsideHalo / userTotal : 0;
-  const score = Math.min(100, Math.round((0.55 * coverage + 0.45 * precision) * 100));
+  const precision = userTotal > 0 ? (0.72 * userInsideTight + 0.28 * userInsideMedium) / userTotal : 0;
+  const strokePathAccuracy = strokeSamplesTotal > 0 ? strokeSamplesTight / strokeSamplesTotal : 0;
 
-  const minCov = isWordMode ? 0.42 : 0.48;
-  const minPrec = isWordMode ? 0.50 : 0.55;
-  const passScore = isWordMode ? 58 : 62;
+  // 4. Subtract external pixels drawn outside the glyph corridor (prevents scribbling/over-filling!)
+  const outsidePixels = Math.max(0, userTotal - userInsideTight);
+  const outsideRatio = targetTotal > 0 ? outsidePixels / targetTotal : 1;
+  const offPathRatio = strokeSamplesTotal > 0 ? strokeSamplesOff / strokeSamplesTotal : 1;
 
+  // 5. Bounding-box alignment & proportion score
+  const tW = Math.max(1, txMax - txMin);
+  const tH = Math.max(1, tyMax - tyMin);
+  const uW = Math.max(1, uxMax - uxMin);
+  const uH = Math.max(1, uyMax - uyMin);
+  const wRatio = Math.min(uW / tW, tW / uW);
+  const hRatio = Math.min(uH / tH, tH / uH);
+  const centerShift = Math.hypot(
+    ((uxMin + uxMax) / 2 - (txMin + txMax) / 2) / evalW,
+    ((uyMin + uyMax) / 2 - (tyMin + tyMax) / 2) / evalH
+  );
+  const bboxScore = Math.max(0, Math.min(1, (0.45 * wRatio + 0.45 * hRatio + 0.1 * Math.max(0, 1 - centerShift * 3))));
+
+  // Final stroke-accurate score with explicit external-pixel subtraction & stray-stroke penalty
+  const rawScore =
+    0.36 * coverage +
+    0.32 * strokePathAccuracy +
+    0.20 * precision +
+    0.12 * bboxScore -
+    0.42 * outsideRatio -
+    0.08 * strayStrokeCount;
+
+  const score = Math.max(0, Math.min(100, Math.round(rawScore * 100)));
+
+  const minCov = isWordMode ? 0.50 : 0.56;
+  const minStrokeAcc = isWordMode ? 0.58 : 0.64;
+  const maxOutside = isWordMode ? 0.62 : 0.50;
+  const passScore = isWordMode ? 62 : 68;
+
+  if (outsideRatio > maxOutside || offPathRatio > 0.42 || strayStrokeCount >= 2) {
+    return {
+      passed: false,
+      score,
+      feedback: `Too many strokes outside "${glyph}" (${score}% stroke accuracy) — trace closely along the outline.`
+    };
+  }
   if (coverage < minCov) {
     return {
       passed: false,
       score,
-      feedback: `Finish writing all strokes of "${glyph}" (${score}% match).`
+      feedback: `Finish tracing all strokes of "${glyph}" (${score}% stroke accuracy).`
     };
   }
-  if (precision < minPrec) {
+  if (strokePathAccuracy < minStrokeAcc) {
     return {
       passed: false,
       score,
-      feedback: `Too much ink outside the guide (${score}% match) — trace closer to the outline.`
+      feedback: `Keep your stroke paths aligned with "${glyph}" (${score}% stroke accuracy).`
     };
   }
   if (score >= passScore) {
     return {
       passed: true,
       score,
-      feedback: `Great handwriting! ${score}% stroke match!`
+      feedback: `Great stroke accuracy! ${score}% match!`
     };
   }
   return {
     passed: false,
     score,
-    feedback: `Almost there (${score}% match) — compare with the green overlay and try again!`
+    feedback: `Almost there (${score}% stroke accuracy) — compare with the overlay and try again!`
   };
 }

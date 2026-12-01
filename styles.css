@@ -1,37 +1,38 @@
 /* ==========================================================================
-   Polygot — Rich Purple Tactile 3D Puzzle Skin (Flat Solid Colors · Zero Gradients)
+   Polygot — Rich Yellow Tactile 3D Puzzle Skin (Flat Solid Colors · Zero Gradients)
    ========================================================================== */
 
 :root {
   color-scheme: dark;
-  --bg: #121024;
-  --surface: #1b1736;
-  --surface-elevated: #25204a;
-  --border: #3d3573;
-  --card-lip: #0a0817;
-  --btn-lip: #14102c;
-  --scroll-track: #121024;
-  --scroll-thumb: #3d3573;
-  --scroll-thumb-hover: #7c3aed;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23c4b5fd' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  --text: #ffffff;
-  --text-muted: #b8b2dc;
-  --accent: #7c3aed;
-  --accent-strong: #6d28d9;
-  --accent-lip: #4c1d95;
-  --accent-border: #9f67ff;
-  --accent-text: #c4b5fd;
-  --accent-soft: rgba(124, 58, 237, 0.22);
-  --gold: #eab308;
+  --bg: #12100b;
+  --surface: #1c1810;
+  --surface-elevated: #272115;
+  --border: #443922;
+  --card-lip: #0a0805;
+  --btn-lip: #120e07;
+  --scroll-track: #12100b;
+  --scroll-thumb: #4a3d22;
+  --scroll-thumb-hover: #f5b800;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23fde047' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  --text: #fffdf5;
+  --text-muted: #c9be9e;
+  --accent: #f5b800;
+  --accent-strong: #d99b00;
+  --accent-lip: #9a6500;
+  --accent-border: #fde047;
+  --accent-text: #fde047;
+  --accent-soft: rgba(245, 184, 0, 0.2);
+  --on-accent: #1a1204;
+  --gold: #facc15;
   --gold-lip: #a16207;
   --blue: #38bdf8;
   --blue-lip: #0369a1;
   --danger: #fb7185;
   --danger-solid: #e11d48;
   --danger-lip: #9f1239;
-  --grammar-bg: #231d47;
-  --grammar-border: #7c3aed;
-  --grammar-text: #ede9fe;
+  --grammar-bg: #241d10;
+  --grammar-border: #f5b800;
+  --grammar-text: #fef3c7;
   --radius: 22px;
   --nav-width: 274px;
   --font-display: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", "Noto Sans JP", "Noto Sans Malayalam", sans-serif;
@@ -41,29 +42,30 @@
 :root.theme-light,
 body.theme-light {
   color-scheme: light;
-  --bg: #f5f3ff;
+  --bg: #fffdf2;
   --surface: #ffffff;
-  --surface-elevated: #f3effe;
-  --border: #d5ccf2;
-  --card-lip: #c4b5fd;
-  --btn-lip: #bfb0f5;
-  --scroll-track: #f5f3ff;
-  --scroll-thumb: #c4b5fd;
-  --scroll-thumb-hover: #7c3aed;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236d28d9' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  --text: #1a1433;
-  --text-muted: #5b5280;
-  --accent: #7c3aed;
-  --accent-strong: #6d28d9;
-  --accent-lip: #4c1d95;
-  --accent-border: #8b5cf6;
-  --accent-text: #6d28d9;
-  --accent-soft: #ede9fe;
+  --surface-elevated: #fef8dc;
+  --border: #ead584;
+  --card-lip: #dfc256;
+  --btn-lip: #d4b445;
+  --scroll-track: #fffdf2;
+  --scroll-thumb: #dfc256;
+  --scroll-thumb-hover: #eab308;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239a6100' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  --text: #1c1607;
+  --text-muted: #6b5c34;
+  --accent: #eab308;
+  --accent-strong: #ca8a04;
+  --accent-lip: #925c04;
+  --accent-border: #facc15;
+  --accent-text: #9a6100;
+  --accent-soft: #fef3c7;
+  --on-accent: #1a1204;
   --blue: #0284c7;
   --danger: #e11d48;
-  --grammar-bg: #ede9fe;
-  --grammar-border: #7c3aed;
-  --grammar-text: #3b0764;
+  --grammar-bg: #fef9c3;
+  --grammar-border: #eab308;
+  --grammar-text: #451a03;
 }
 
 * {
@@ -99,7 +101,7 @@ body.theme-light {
 
 ::selection {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 ::placeholder {
@@ -185,7 +187,7 @@ h1, h2, h3, .brand-name, .page-title, .unit-banner-title, .prompt-main, .stat-ca
   height: 46px;
   border-radius: 14px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   display: grid;
   place-items: center;
   font-family: var(--font-display);
@@ -286,7 +288,7 @@ select optgroup {
 
 select option:checked {
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 @supports (appearance: base-select) {
@@ -325,11 +327,11 @@ select option:checked {
 
   select option:checked {
     background-color: var(--accent);
-    color: #ffffff;
+    color: var(--on-accent);
   }
 
   select option::checkmark {
-    color: #ffffff;
+    color: var(--on-accent);
   }
 }
 
@@ -530,7 +532,7 @@ select option:checked {
 .unit-banner {
   border-radius: 22px;
   padding: 18px 22px;
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--accent);
   display: flex;
   justify-content: space-between;
@@ -583,9 +585,9 @@ select option:checked {
   gap: 8px;
   padding: 10px 16px;
   border-radius: 14px;
-  border: 2.5px solid rgba(255, 255, 255, 0.4);
-  background: rgba(0, 0, 0, 0.22);
-  color: #ffffff;
+  border: 2.5px solid rgba(26, 18, 4, 0.28);
+  background: rgba(26, 18, 4, 0.86);
+  color: #fef08a;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
@@ -686,7 +688,7 @@ select option:checked {
 
 .lesson-node.status-current {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   box-shadow:
     0 10px 0 var(--accent-lip),
     0 0 0 9px var(--accent-soft);
@@ -715,7 +717,7 @@ select option:checked {
 
 .lesson-node.status-unlocked {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   box-shadow: 0 10px 0 var(--accent-lip);
 }
 
@@ -1064,7 +1066,7 @@ select option:checked {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent-border);
-  color: #ffffff;
+  color: var(--on-accent);
   box-shadow: 0 6px 0 var(--accent-lip);
 }
 
@@ -1309,7 +1311,7 @@ select option:checked {
 
 .filter-chip.active {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: var(--accent-border);
   box-shadow: 0 3px 0 var(--accent-lip);
 }
@@ -1381,7 +1383,7 @@ select.input {
   height: 78px;
   border-radius: 22px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 38px;
   font-weight: 800;
   display: grid;
@@ -1527,7 +1529,7 @@ select.input {
   place-items: center;
   overflow: hidden;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-weight: 700;
   border: 3px solid var(--accent-border);
@@ -1587,7 +1589,7 @@ select.input {
   border-radius: 50%;
   border: 3px solid var(--surface);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1882,7 +1884,7 @@ select.input {
 
 .seg-btn.active {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   box-shadow: 0 3px 0 var(--accent-lip);
 }
 
@@ -2401,7 +2403,7 @@ select.input {
   border-radius: 999px;
   border: 2.5px solid var(--accent-border);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 700;
@@ -2429,9 +2431,9 @@ select.input {
 }
 
 @keyframes lessonNodePulse {
-  0% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 rgba(124, 58, 237, 0.75); }
-  50% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 18px rgba(124, 58, 237, 0); }
-  100% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 rgba(124, 58, 237, 0); }
+  0% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 rgba(245, 184, 0, 0.72); }
+  50% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 18px rgba(245, 184, 0, 0); }
+  100% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 rgba(245, 184, 0, 0); }
 }
 
 /* ==========================================================================
@@ -3108,7 +3110,7 @@ select.input {
 
 .flashcard-swipe-badge.right {
   left: 18px;
-  background: rgba(124, 58, 237, 0.22);
+  background: rgba(245, 184, 0, 0.2);
   border: 2.5px solid var(--accent-border);
   color: var(--accent-text);
 }
@@ -3224,7 +3226,7 @@ select.input {
   background: var(--accent);
   border-color: var(--accent-border);
   box-shadow: 0 3px 0 var(--accent-lip);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 /* Settings Accordions */

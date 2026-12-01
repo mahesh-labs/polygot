@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eab308" />
+  <title>Polygot Course Studio — Design &amp; Submit Language Courses</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/polygot-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/polygot-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .studio-shell { max-width: 1080px; margin: 0 auto; padding: 24px 18px 80px; }
+    .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .studio-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+    .studio-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+    .studio-sidebar { position: sticky; top: 18px; display: grid; gap: 12px; }
+    .studio-item-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); }
+    .studio-unit-btn { width: 100%; text-align: left; padding: 11px 13px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface-elevated); color: var(--text); cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .studio-unit-btn.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-text); }
+    .studio-json-box { width: 100%; min-height: 260px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45; }
+    .studio-badge-ok { color: #34d399; font-weight: 800; font-size: 13px; }
+    .studio-badge-err { color: var(--danger); font-weight: 800; font-size: 13px; }
+    @media (max-width: 860px) {
+      .studio-layout { grid-template-columns: 1fr; }
+      .studio-sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-topbar">
+      <a class="studio-brand" href="./index.html">
+        <img src="./assets/icons/polygot-icon.svg" alt="Polygot" width="44" height="44" style="border-radius:50%;display:block;" />
+        <div>
+          <div style="font-family:var(--font-display);font-size:21px;font-weight:700;line-height:1.1;">Polygot Course Studio</div>
+          <div style="font-size:12px;color:var(--text-muted);">Web-Only Course Designer · Verified submissions go live automatically</div>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn btn-sm" id="studio-theme-btn">Toggle Theme</button>
+        <button type="button" class="btn btn-sm" id="studio-import-btn">Import JSON</button>
+        <input type="file" id="studio-import-file" accept=".json,application/json" style="display:none;" />
+        <button type="button" class="btn btn-sm" id="studio-download-btn">Download JSON</button>
+        <button type="button" class="btn btn-primary btn-sm" id="studio-submit-btn">Submit for Verification ↗</button>
+        <a class="btn btn-sm" href="./index.html" style="text-decoration:none;">← Back to App</a>
+      </div>
+    </header>
+
+    <div id="studio-status" class="grammar-box" style="display:none;margin-bottom:14px;"></div>
+
+    <div class="section-tabs" role="tablist">
+      <button type="button" class="section-tab-btn active" data-tab="meta">1. Course Info</button>
+      <button type="button" class="section-tab-btn" data-tab="builder">2. Units, Lessons &amp; Items</button>
+      <button type="button" class="section-tab-btn" data-tab="json">3. Validate &amp; Submit</button>
+    </div>
+
+    <div id="studio-root"></div>
+  </div>
+
+  <script type="module">
+    import { APP_CONFIG } from './src/config.js';
+
+    const DRAFT_KEY = 'polygot_studio_draft_v1';
+    let activeTab = 'meta';
+    let selectedUnitIdx = 0;
+    let selectedLessonIdx = 0;
+
+    function createDefaultDraft() {
+      return {
+        id: 'en-de-starter',
+        version: '1.0.0',
+        title: 'German for English Speakers',
+        subtitle: 'Community Starter Course · CEFR A1',
+        author: '',
+        standardName: 'CEFR',
+        sourceLang: { code: 'en', name: 'English', dir: 'ltr' },
+        targetLang: { code: 'de', name: 'German', nativeName: 'Deutsch', dir: 'ltr', usesTransliteration: false },
+        sections: [
+          {
+            id: 'sec-a1',
+            jlptLevel: 'A1',
+            tier: 'Beginner',
+            color: '#eab308',
+            units: [
+              {
+                id: 'unit-greetings',
+                title: 'Greetings & Basics',
+                subtitle: 'Say hello, thank you, and introduce yourself',
+                color: '#eab308',
+                grammarNotes: 'German nouns are always capitalized. Use "Hallo" with friends and "Guten Tag" in polite settings.',
+                lessons: [
+                  {
+                    id: 'l-greet-1',
+                    title: 'Hello & Goodbye',
+                    items: [
+                      {
+                        id: 'de-hallo',
+                        term: 'Hallo',
+                        reading: '',
+                        transliteration: '',
+                        translation: 'Hello',
+                        example: { term: 'Hallo, wie geht es dir?', translation: 'Hello, how are you?' }
+                      },
+                      {
+                        id: 'de-danke',
+                        term: 'Danke',
+                        reading: '',
+                        transliteration: '',
+                        translation: 'Thank you',
+                        example: { term: 'Danke schön!', translation: 'Thank you very much!' }
+                      },
+                      {
+                        id: 'de-tschuess',
+                        term: 'Tschüss',
+                        reading: '',
+                        transliteration: '',
+                        translation: 'Bye',
+                        example: { term: 'Tschüss, bis morgen!', translation: 'Bye, see you tomorrow!' }
+                      },
+                      {
+                        id: 'de-bitte',
+                        term: 'Bitte',
+                        reading: '',
+                        transliteration: '',
+                        translation: 'Please / You are welcome',
+                        example: { term: 'Ein Wasser, bitte.', translation: 'One water, please.' }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    let draft = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+        if (saved && saved.id && Array.isArray(saved.sections) && saved.sections.length) return saved;
+      } catch {}
+      return createDefaultDraft();
+    })();
+
+    function saveDraft() {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {}
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showStatus(msg) {
+      const box = document.getElementById('studio-status');
+      box.textContent = msg;
+      box.style.display = msg ? 'block' : 'none';
+    }
+
+    function getUnits() {
+      if (!draft.sections?.length) draft.sections = [{ id: 'sec-1', jlptLevel: 'A1', tier: 'Beginner', color: '#eab308', units: [] }];
+      return draft.sections[0].units;
+    }
+
+    function validateDraft() {
+      const errors = [];
+      if (!/^[a-z0-9-]+$/.test(draft.id || '')) errors.push('Course ID must use lowercase letters, numbers, and hyphens (e.g. en-de-starter).');
+      if (!String(draft.title || '').trim()) errors.push('Course Title is required.');
+      if (!String(draft.author || '').trim()) errors.push('Author Name is required so learners know who built the course.');
+      const units = getUnits();
+      if (!units.length) errors.push('Add at least 1 unit.');
+      const seenItemIds = new Set();
+      let totalItems = 0;
+      units.forEach((u, ui) => {
+        if (!u.title?.trim()) errors.push(`Unit ${ui + 1} needs a title.`);
+        if (!u.lessons?.length) errors.push(`Unit "${u.title || ui + 1}" needs at least 1 lesson.`);
+        (u.lessons || []).forEach((l, li) => {
+          if (!l.items?.length || l.items.length < 2) errors.push(`Lesson "${l.title || li + 1}" needs at least 2 items.`);
+          (l.items || []).forEach((it) => {
+            totalItems += 1;
+            if (!it.id || seenItemIds.has(it.id)) errors.push(`Duplicate or empty item ID: "${it.id || '(empty)'}"`);
+            seenItemIds.add(it.id);
+            if (!it.term?.trim() || !it.translation?.trim()) errors.push(`Item "${it.id}" needs both a term and translation.`);
+          });
+        });
+      });
+      return { valid: errors.length === 0, errors, totalItems, unitCount: units.length };
+    }
+
+    function render() {
+      saveDraft();
+      document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+      const root = document.getElementById('studio-root');
+      const units = getUnits();
+      if (selectedUnitIdx >= units.length) selectedUnitIdx = Math.max(0, units.length - 1);
+      const unit = units[selectedUnitIdx];
+      if (unit && selectedLessonIdx >= unit.lessons.length) selectedLessonIdx = Math.max(0, unit.lessons.length - 1);
+      const lesson = unit?.lessons?.[selectedLessonIdx];
+
+      if (activeTab === 'meta') {
+        root.innerHTML = `
+          <section class="card">
+            <h2 style="margin-top:0;">Course Details</h2>
+            <p class="page-sub" style="margin-bottom:16px;">Configure your course identity, languages, and author credit.</p>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Course ID (lowercase slug)</label>
+                <input class="input" data-meta="id" value="${esc(draft.id)}" placeholder="en-de-starter" />
+              </div>
+              <div>
+                <label class="field-label">Author / Creator Name</label>
+                <input class="input" data-meta="author" value="${esc(draft.author)}" placeholder="Your name or GitHub @handle" />
+              </div>
+              <div>
+                <label class="field-label">Course Title</label>
+                <input class="input" data-meta="title" value="${esc(draft.title)}" placeholder="German for English Speakers" />
+              </div>
+              <div>
+                <label class="field-label">Subtitle / Description</label>
+                <input class="input" data-meta="subtitle" value="${esc(draft.subtitle)}" placeholder="Beginner to Conversational" />
+              </div>
+              <div>
+                <label class="field-label">Source Language Name &amp; Code</label>
+                <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
+                  <input class="input" data-meta="sourceLang.name" value="${esc(draft.sourceLang.name)}" placeholder="English" />
+                  <input class="input" data-meta="sourceLang.code" value="${esc(draft.sourceLang.code)}" placeholder="en" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Target Language Name, Native &amp; Code</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;">
+                  <input class="input" data-meta="targetLang.name" value="${esc(draft.targetLang.name)}" placeholder="German" />
+                  <input class="input" data-meta="targetLang.nativeName" value="${esc(draft.targetLang.nativeName)}" placeholder="Deutsch" />
+                  <input class="input" data-meta="targetLang.code" value="${esc(draft.targetLang.code)}" placeholder="de" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Proficiency Standard</label>
+                <input class="input" data-meta="standardName" value="${esc(draft.standardName || 'CEFR')}" placeholder="CEFR / JLPT / Stage" />
+              </div>
+              <div>
+                <label class="field-label">Level Tag &amp; Tier</label>
+                <div style="display:grid;grid-template-columns:100px 1fr;gap:8px;">
+                  <input class="input" data-sec="jlptLevel" value="${esc(draft.sections[0].jlptLevel)}" placeholder="A1" />
+                  <input class="input" data-sec="tier" value="${esc(draft.sections[0].tier)}" placeholder="Beginner" />
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="btn btn-sm" id="studio-reset-btn">Reset to Starter Template</button>
+              <button type="button" class="btn btn-primary btn-sm" id="studio-goto-builder">Next: Edit Units &amp; Lessons →</button>
+            </div>
+          </section>
+        `;
+      } else if (activeTab === 'builder') {
+        root.innerHTML = `
+          <div class="studio-layout">
+            <aside class="studio-sidebar">
+              <section class="card" style="padding:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <strong>Units (${units.length})</strong>
+                  <button type="button" class="btn btn-primary btn-sm" id="add-unit-btn">+ Unit</button>
+                </div>
+                <div style="display:grid;gap:8px;">
+                  ${units
+                    .map(
+                      (u, idx) => `
+                        <button type="button" class="studio-unit-btn ${idx === selectedUnitIdx ? 'active' : ''}" data-select-unit="${idx}">
+                          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${esc(u.title || 'Untitled Unit')}</span>
+                          <span style="font-size:11px;opacity:0.8;">${(u.lessons || []).length}L</span>
+                        </button>
+                      `
+                    )
+                    .join('')}
+                </div>
+              </section>
+            </aside>
+
+            <div style="display:grid;gap:16px;">
+              ${
+                unit
+                  ? `
+                    <section class="card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                        <h3 style="margin:0;">Unit ${selectedUnitIdx + 1} Settings</h3>
+                        ${units.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" id="delete-unit-btn">Delete Unit</button>` : ''}
+                      </div>
+                      <div class="form-grid">
+                        <div>
+                          <label class="field-label">Unit Title</label>
+                          <input class="input" data-unit-field="title" value="${esc(unit.title)}" />
+                        </div>
+                        <div>
+                          <label class="field-label">Unit Subtitle</label>
+                          <input class="input" data-unit-field="subtitle" value="${esc(unit.subtitle || '')}" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="field-label">Grammar Guidebook Notes</label>
+                        <textarea class="input" rows="2" data-unit-field="grammarNotes" placeholder="Explain key grammar tips for this unit...">${esc(unit.grammarNotes || '')}</textarea>
+                      </div>
+                    </section>
+
+                    <section class="card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                          ${(unit.lessons || [])
+                            .map(
+                              (l, li) => `<button type="button" class="section-tab-btn ${li === selectedLessonIdx ? 'active' : ''}" data-select-lesson="${li}">Lesson ${li + 1}: ${esc(l.title || 'Untitled')}</button>`
+                            )
+                            .join('')}
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="add-lesson-btn">+ Lesson</button>
+                      </div>
+
+                      ${
+                        lesson
+                          ? `
+                            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
+                              <div style="flex:1;min-width:200px;">
+                                <label class="field-label">Lesson Title</label>
+                                <input class="input" data-lesson-field="title" value="${esc(lesson.title || '')}" />
+                              </div>
+                              ${unit.lessons.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" id="delete-lesson-btn">Delete Lesson</button>` : ''}
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                              <strong>Vocabulary / Phrase Items (${(lesson.items || []).length})</strong>
+                              <button type="button" class="btn btn-primary btn-sm" id="add-item-btn">+ Add Item</button>
+                            </div>
+
+                            <div style="display:grid;gap:10px;">
+                              ${(lesson.items || [])
+                                .map(
+                                  (it, ii) => `
+                                    <div class="studio-item-row">
+                                      <div class="form-grid" style="margin:0;">
+                                        <div>
+                                          <label class="field-label">Term (${esc(draft.targetLang.name)})</label>
+                                          <input class="input" data-item-idx="${ii}" data-item-field="term" value="${esc(it.term)}" placeholder="Hallo" />
+                                        </div>
+                                        <div>
+                                          <label class="field-label">Translation (${esc(draft.sourceLang.name)})</label>
+                                          <input class="input" data-item-idx="${ii}" data-item-field="translation" value="${esc(it.translation)}" placeholder="Hello" />
+                                        </div>
+                                        <div>
+                                          <label class="field-label">Transliteration / Reading (optional)</label>
+                                          <input class="input" data-item-idx="${ii}" data-item-field="transliteration" value="${esc(it.transliteration || '')}" placeholder="Phonetics" />
+                                        </div>
+                                        <div>
+                                          <label class="field-label">Example Sentence (optional)</label>
+                                          <input class="input" data-item-idx="${ii}" data-item-field="example.term" value="${esc(it.example?.term || '')}" placeholder="Example in target language" />
+                                        </div>
+                                      </div>
+                                      <button type="button" class="btn btn-danger btn-sm" data-delete-item="${ii}" title="Delete item">✕</button>
+                                    </div>
+                                  `
+                                )
+                                .join('')}
+                            </div>
+                          `
+                          : ''
+                      }
+                    </section>
+                  `
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+      } else {
+        const check = validateDraft();
+        const prettyJson = JSON.stringify(draft, null, 2);
+        root.innerHTML = `
+          <section class="card">
+            <h2 style="margin-top:0;">Validate &amp; Submit Course for Verification</h2>
+            <p class="page-sub" style="margin-bottom:12px;">
+              Every community course is reviewed by the Polygot team before being added to <code>courses/registry.json</code>. Once approved, it automatically appears in every learner's <strong>Add Course</strong> list without an app update!
+            </p>
+            ${
+              check.valid
+                ? `<div class="studio-badge-ok" style="margin-bottom:14px;">✓ Course schema valid! (${check.unitCount} unit(s), ${check.totalItems} items) — Ready to submit.</div>`
+                : `<div class="studio-badge-err" style="margin-bottom:14px;">Please fix before submitting:<ul style="margin:6px 0 0 18px;">${check.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`
+            }
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <button type="button" class="btn btn-primary btn-sm" id="copy-json-btn">Copy Course JSON</button>
+              <button type="button" class="btn btn-sm" id="download-json-btn2">Download ${esc(draft.id || 'course')}.json</button>
+              <button type="button" class="btn btn-primary btn-sm" id="submit-verify-btn2" ${check.valid ? '' : 'disabled'}>Submit to GitHub for Verification ↗</button>
+            </div>
+            <label class="field-label">Generated Course JSON</label>
+            <textarea class="input studio-json-box" readonly>${esc(prettyJson)}</textarea>
+          </section>
+        `;
+      }
+
+      bindDynamicEvents();
+    }
+
+    function downloadCurrentJson() {
+      const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${draft.id || 'polygot-course'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus(`Downloaded ${draft.id || 'polygot-course'}.json!`);
+    }
+
+    async function submitForVerification() {
+      const check = validateDraft();
+      if (!check.valid) {
+        activeTab = 'json';
+        render();
+        showStatus('Please fill in all required fields before submitting for verification.');
+        return;
+      }
+      const jsonText = JSON.stringify(draft, null, 2);
+      try { await navigator.clipboard.writeText(jsonText); } catch {}
+      downloadCurrentJson();
+      const title = encodeURIComponent(`[Course Submission] ${draft.title} (${draft.id})`);
+      const snippet = jsonText.length < 3200 ? `\n\n\`\`\`json\n${jsonText}\n\`\`\`` : '\n\n*(Please attach the downloaded `.json` file or paste the copied JSON here.)*';
+      const body = encodeURIComponent(
+        `### New Polygot Course Submission\n- **Course ID:** \`${draft.id}\`\n- **Title:** ${draft.title}\n- **Author:** ${draft.author}\n- **Pair:** ${draft.sourceLang.name} → ${draft.targetLang.name}\n- **Units / Items:** ${check.unitCount} unit(s), ${check.totalItems} items${snippet}`
+      );
+      const url = `https://github.com/${APP_CONFIG.githubRepo}/issues/new?labels=course-submission&title=${title}&body=${body}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showStatus('Course JSON copied & downloaded! Complete the pre-filled GitHub submission window so it can be verified and published.');
+    }
+
+    function bindDynamicEvents() {
+      document.querySelectorAll('[data-meta]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const path = inp.dataset.meta.split('.');
+          if (path.length === 1) draft[path[0]] = inp.value;
+          else draft[path[0]][path[1]] = inp.value;
+          saveDraft();
+        });
+      });
+      document.querySelectorAll('[data-sec]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          draft.sections[0][inp.dataset.sec] = inp.value;
+          saveDraft();
+        });
+      });
+      document.getElementById('studio-reset-btn')?.addEventListener('click', () => {
+        if (!confirm('Reset the studio draft to the starter template?')) return;
+        draft = createDefaultDraft();
+        selectedUnitIdx = 0;
+        selectedLessonIdx = 0;
+        render();
+      });
+      document.getElementById('studio-goto-builder')?.addEventListener('click', () => {
+        activeTab = 'builder';
+        render();
+      });
+
+      document.querySelectorAll('[data-select-unit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedUnitIdx = Number(btn.dataset.selectUnit);
+          selectedLessonIdx = 0;
+          render();
+        });
+      });
+      document.getElementById('add-unit-btn')?.addEventListener('click', () => {
+        const units = getUnits();
+        const idx = units.length + 1;
+        units.push({
+          id: `unit-${idx}`,
+          title: `Unit ${idx}`,
+          subtitle: '',
+          color: '#eab308',
+          grammarNotes: '',
+          lessons: [{ id: `l-${idx}-1`, title: 'Lesson 1', items: [{ id: `${draft.targetLang.code}-item-${Date.now()}`, term: '', translation: '' }] }]
+        });
+        selectedUnitIdx = units.length - 1;
+        selectedLessonIdx = 0;
+        render();
+      });
+      document.getElementById('delete-unit-btn')?.addEventListener('click', () => {
+        const units = getUnits();
+        if (units.length <= 1) return;
+        units.splice(selectedUnitIdx, 1);
+        selectedUnitIdx = Math.max(0, selectedUnitIdx - 1);
+        selectedLessonIdx = 0;
+        render();
+      });
+
+      const unit = getUnits()[selectedUnitIdx];
+      const lesson = unit?.lessons?.[selectedLessonIdx];
+      document.querySelectorAll('[data-unit-field]').forEach((el) => {
+        el.addEventListener('input', () => {
+          if (unit) {
+            unit[el.dataset.unitField] = el.value;
+            saveDraft();
+          }
+        });
+      });
+      document.querySelectorAll('[data-select-lesson]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedLessonIdx = Number(btn.dataset.selectLesson);
+          render();
+        });
+      });
+      document.getElementById('add-lesson-btn')?.addEventListener('click', () => {
+        if (!unit) return;
+        const n = unit.lessons.length + 1;
+        unit.lessons.push({ id: `l-${selectedUnitIdx + 1}-${n}-${Date.now().toString(36)}`, title: `Lesson ${n}`, items: [] });
+        selectedLessonIdx = unit.lessons.length - 1;
+        render();
+      });
+      document.getElementById('delete-lesson-btn')?.addEventListener('click', () => {
+        if (!unit || unit.lessons.length <= 1) return;
+        unit.lessons.splice(selectedLessonIdx, 1);
+        selectedLessonIdx = Math.max(0, selectedLessonIdx - 1);
+        render();
+      });
+      document.querySelectorAll('[data-lesson-field]').forEach((el) => {
+        el.addEventListener('input', () => {
+          if (lesson) {
+            lesson[el.dataset.lessonField] = el.value;
+            saveDraft();
+          }
+        });
+      });
+      document.getElementById('add-item-btn')?.addEventListener('click', () => {
+        if (!lesson) return;
+        lesson.items.push({
+          id: `${draft.targetLang.code || 'item'}-${Date.now().toString(36)}`,
+          term: '',
+          reading: '',
+          transliteration: '',
+          translation: '',
+          example: { term: '', translation: '' }
+        });
+        render();
+      });
+      document.querySelectorAll('[data-item-idx]').forEach((el) => {
+        el.addEventListener('input', () => {
+          const item = lesson?.items?.[Number(el.dataset.itemIdx)];
+          if (!item) return;
+          const field = el.dataset.itemField;
+          if (field === 'example.term') {
+            item.example = item.example || {};
+            item.example.term = el.value;
+          } else {
+            item[field] = el.value;
+          }
+          saveDraft();
+        });
+      });
+      document.querySelectorAll('[data-delete-item]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!lesson) return;
+          lesson.items.splice(Number(btn.dataset.deleteItem), 1);
+          render();
+        });
+      });
+
+      document.getElementById('copy-json-btn')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(draft, null, 2));
+          showStatus('Copied Course JSON to clipboard!');
+        } catch {
+          showStatus('Select and copy the JSON text below.');
+        }
+      });
+      document.getElementById('download-json-btn2')?.addEventListener('click', downloadCurrentJson);
+      document.getElementById('submit-verify-btn2')?.addEventListener('click', submitForVerification);
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
+    document.getElementById('studio-submit-btn').addEventListener('click', submitForVerification);
+    document.getElementById('studio-theme-btn').addEventListener('click', () => {
+      document.body.classList.toggle('theme-light');
+    });
+    const impBtn = document.getElementById('studio-import-btn');
+    const impFile = document.getElementById('studio-import-file');
+    impBtn.addEventListener('click', () => impFile.click());
+    impFile.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (!parsed.id || !Array.isArray(parsed.sections)) throw new Error('Missing id or sections array.');
+        draft = parsed;
+        selectedUnitIdx = 0;
+        selectedLessonIdx = 0;
+        showStatus(`Imported "${parsed.title || parsed.id}" cleanly!`);
+        render();
+      } catch (err) {
+        showStatus(`Import failed: ${err.message}`);
+      }
+      impFile.value = '';
+    });
+
+    render();
+  </script>
+</body>
+</html>
