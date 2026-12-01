@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Polygot monochrome folded-P / speech-bubble status bar icon -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2C6.48,2 2,6.03 2,11c0,2.78 1.38,5.26 3.56,6.92L4.2,22l4.48,-1.56C9.73,20.8 10.84,21 12,21c5.52,0 10,-4.03 10,-9S17.52,2 12,2zM10.4,15.2H8.1V7.4h4.1c2.1,0 3.5,1.15 3.5,2.95 0,1.82 -1.4,2.98 -3.5,2.98h-1.8v1.87zM10.4,11.45h1.62c0.88,0 1.43,-0.42 1.43,-1.1 0,-0.67 -0.55,-1.08 -1.43,-1.08H10.4v2.18z" />
+</vector>

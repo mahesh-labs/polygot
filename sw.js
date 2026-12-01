@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v53';
+const CACHE_NAME = 'polygot-v54';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './src/icons.js',
   './src/appIcons.js',
   './src/updater.js',
+  './src/notifications.js',
   './src/courseMatrix.js',
   './src/srs.js',
   './src/exercises.js',
@@ -90,5 +91,24 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetView = event.notification?.data?.targetView || 'syllabus';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({ type: 'OPEN_VIEW', targetView });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow('./');
+      }
+    })
   );
 });

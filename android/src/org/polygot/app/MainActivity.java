@@ -1,5 +1,6 @@
 package org.polygot.app;
 
+import android.Manifest;
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.app.Activity;
@@ -66,6 +67,7 @@ public class MainActivity extends Activity {
     private static final int REQ_PICK_GOOGLE_ACCOUNT = 4104;
     private static final int REQ_GMS_AUTHORIZE = 4105;
     private static final int REQ_UNKNOWN_SOURCES = 4106;
+    private static final int REQ_POST_NOTIFICATIONS = 4107;
     private static final String ACTION_INSTALL_STATUS = "org.polygot.app.ACTION_INSTALL_STATUS";
 
     private WebView webView;
@@ -85,15 +87,21 @@ public class MainActivity extends Activity {
     private String pendingInstallApkUrl = null;
     private volatile boolean isInstallingUpdate = false;
 
+    // Pending notification deep-link view ("syllabus" | "flashcards" | "settings_updates" | "add_course")
+    private String pendingNotificationView = null;
+    private volatile boolean pageLoaded = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        NotificationHelper.ensureChannels(this);
+
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#121024"));
+        root.setBackgroundColor(Color.parseColor("#12100b"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#121024"));
+        webView.setBackgroundColor(Color.parseColor("#12100b"));
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
@@ -119,6 +127,7 @@ public class MainActivity extends Activity {
 
         initTts();
         configureWebView();
+        handleNotificationIntent(getIntent());
         webView.loadUrl(START_URL);
         handleOAuthIntent(getIntent());
     }
@@ -130,7 +139,36 @@ public class MainActivity extends Activity {
         if (handlePackageInstallStatus(intent)) {
             return;
         }
+        handleNotificationIntent(intent);
         handleOAuthIntent(intent);
+    }
+
+    private void handleNotificationIntent(Intent intent) {
+        if (intent == null) return;
+        String targetView = intent.getStringExtra(NotificationHelper.EXTRA_OPEN_VIEW);
+        if (targetView == null || targetView.isEmpty()) return;
+        intent.removeExtra(NotificationHelper.EXTRA_OPEN_VIEW);
+        pendingNotificationView = targetView;
+        if (pageLoaded) {
+            deliverPendingNotificationView();
+        }
+    }
+
+    private void deliverPendingNotificationView() {
+        final String target = pendingNotificationView;
+        if (target == null || target.isEmpty() || webView == null) return;
+        pendingNotificationView = null;
+        final String jsTarget = escapeJs(target);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "window.onPolygotNotificationOpen && window.onPolygotNotificationOpen('" + jsTarget + "')",
+                            null);
+                }
+            }
+        });
     }
 
     @SuppressWarnings("deprecation")
@@ -291,6 +329,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
         webView.addJavascriptInterface(new GoogleAuthBridge(), "AndroidGoogleAuth");
         webView.addJavascriptInterface(new UpdaterBridge(), "AndroidUpdater");
+        webView.addJavascriptInterface(new NotificationBridge(), "AndroidNotifications");
         appIconBridge = new AppIconBridge();
         webView.addJavascriptInterface(appIconBridge, "AndroidAppIcon");
         appIconBridge.reconcileAliases();
@@ -321,6 +360,13 @@ public class MainActivity extends Activity {
                     return serveAsset(uri.getPath());
                 }
                 return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                pageLoaded = true;
+                deliverPendingNotificationView();
             }
         });
     }
@@ -1011,6 +1057,116 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_POST_NOTIFICATIONS) {
+            final boolean granted = grantResults != null
+                    && grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                NotificationHelper.rescheduleAll(this);
+            }
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "window.onAndroidNotificationPermission && window.onAndroidNotificationPermission(" + granted + ")",
+                                null);
+                    }
+                }
+            });
+        }
+    }
+
+    private final class NotificationBridge {
+        @JavascriptInterface
+        public boolean isSupported() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public String getPermissionStatus() {
+            return NotificationHelper.getPermissionStatus(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void requestPermission() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (NotificationHelper.hasPermission(MainActivity.this)) {
+                        if (webView != null) {
+                            webView.evaluateJavascript(
+                                    "window.onAndroidNotificationPermission && window.onAndroidNotificationPermission(true)",
+                                    null);
+                        }
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        NotificationHelper.prefs(MainActivity.this).edit().putBoolean("permission_asked", true).apply();
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_POST_NOTIFICATIONS);
+                    } else {
+                        openSystemSettings();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openSystemSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent intent;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        } else {
+                            intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + getPackageName()));
+                        }
+                        startActivity(intent);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void syncConfig(final String jsonStr) {
+            NotificationHelper.saveConfigFromJson(MainActivity.this, jsonStr);
+        }
+
+        @JavascriptInterface
+        public boolean sendTestNotification(final String title, final String body) {
+            return NotificationHelper.showNotification(
+                    MainActivity.this,
+                    NotificationHelper.CHANNEL_REMINDERS,
+                    NotificationHelper.NOTIF_TEST,
+                    title,
+                    body,
+                    "syllabus"
+            );
+        }
+
+        @JavascriptInterface
+        public boolean notifyNow(final String channelKind, final String title, final String body, final String targetView) {
+            String channel = NotificationHelper.CHANNEL_REMINDERS;
+            int id = NotificationHelper.NOTIF_DAILY;
+            if ("updates".equals(channelKind)) {
+                channel = NotificationHelper.CHANNEL_UPDATES;
+                id = NotificationHelper.NOTIF_UPDATES;
+            } else if ("streak".equals(channelKind)) {
+                channel = NotificationHelper.CHANNEL_STREAK;
+                id = NotificationHelper.NOTIF_STREAK;
+            }
+            return NotificationHelper.showNotification(MainActivity.this, channel, id, title, body, targetView);
         }
     }
 }

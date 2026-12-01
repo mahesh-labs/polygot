@@ -49,6 +49,20 @@ import {
   getLocalCourseReviews,
   mergeReviewsFromCloud
 } from './src/courseSocial.js';
+import {
+  DEFAULT_NOTIFICATION_PREFS,
+  loadNotificationPrefs,
+  saveNotificationPrefs,
+  isNotificationsSupported,
+  isNativeAndroidNotifications,
+  getNotificationPermissionStatus,
+  requestNotificationPermission,
+  openNotificationSystemSettings,
+  syncNotificationsSchedule,
+  notifyAppUpdateAvailable,
+  notifyNewCoursesAvailable,
+  sendTestNotification
+} from './src/notifications.js';
 
 const STORAGE_KEYS = {
   COURSES: 'polygot_custom_courses_v2',
@@ -142,7 +156,9 @@ const state = {
   updateChecking: false,
   updateError: '',
   updateBannerDismissed: false,
-  updateInstall: null
+  updateInstall: null,
+  notifications: loadNotificationPrefs(),
+  notificationNotice: ''
 };
 
 function tCourse(course, key, vars = {}) {
@@ -405,7 +421,10 @@ async function autoRefreshLiveCatalog({ force = false, silent = true } = {}) {
     }
 
     state.liveCatalogLastSyncedAt = Date.now();
-    if (foundNew > 0) state.liveCatalogNewCount = foundNew;
+    if (foundNew > 0) {
+      state.liveCatalogNewCount = foundNew;
+      notifyNewCoursesAvailable(foundNew).catch(() => {});
+    }
     if (!silent) {
       const langCount = getMatrixLanguages().length;
       const standaloneCount = (state.catalogEntries || []).length;
@@ -773,6 +792,29 @@ function saveLocalState() {
   const ghSynced = state.courses.filter((c) => c._source === 'github');
   localStorage.setItem(STORAGE_KEYS.GITHUB_COURSES, JSON.stringify(ghSynced));
   localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.syncSettings));
+  syncDeviceNotifications();
+}
+
+function getTotalDueFlashcardsCount() {
+  const srs = state.srs || {};
+  let count = 0;
+  for (const key of Object.keys(srs)) {
+    if (isDue(srs[key])) count += 1;
+  }
+  return count;
+}
+
+function syncDeviceNotifications() {
+  const course = getActiveCourse();
+  const activeCourseName = course?.targetLang?.name || course?.title || 'your language course';
+  state.notifications = syncNotificationsSchedule(state.notifications, {
+    activeCourseName,
+    streak: state.progress?.streak || 0,
+    lastActiveDay: state.progress?.lastActiveDay || '',
+    dueCardsCount: getTotalDueFlashcardsCount(),
+    appVersion: APP_CONFIG.appVersion,
+    githubRepo: state.syncSettings?.githubRepo || APP_CONFIG.githubRepo
+  });
 }
 
 function recordStudyActivity() {
@@ -1169,6 +1211,7 @@ function buildBackupPayload() {
     showRomaji: state.showRomaji,
     audioRate: state.audioRate,
     autoSync: state.autoSync,
+    notifications: state.notifications,
     profile: state.profile,
     progress: state.progress,
     srs: state.srs,
@@ -1207,6 +1250,9 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
 
   if (data.courseReviews && typeof data.courseReviews === 'object') {
     mergeReviewsFromCloud(data.courseReviews);
+  }
+  if (data.notifications && typeof data.notifications === 'object') {
+    state.notifications = saveNotificationPrefs({ ...DEFAULT_NOTIFICATION_PREFS, ...data.notifications });
   }
 
   state.progress = {
@@ -3200,6 +3246,19 @@ function renderSettingsView(course) {
       : `${APP_CONFIG.publicWebUrl}studio.html`;
   const rememberedUser = getRememberedGoogleUser();
   const sessionExpired = isGoogleSessionExpired();
+  const notif = state.notifications || DEFAULT_NOTIFICATION_PREFS;
+  const notifSupported = isNotificationsSupported();
+  const notifPerm = getNotificationPermissionStatus();
+  const notifNative = isNativeAndroidNotifications();
+  const notifStatusText = !notifSupported
+    ? 'Unsupported on this browser'
+    : !notif.enabled
+      ? 'Off'
+      : notifPerm === 'granted'
+        ? `Active · Daily ${notif.dailyTime}`
+        : notifPerm === 'denied'
+          ? 'Permission blocked in device settings'
+          : 'Tap Enable to allow notifications';
 
   return `
     ${renderHudBar(course)}
@@ -3214,6 +3273,7 @@ function renderSettingsView(course) {
 
     <div class="section-tabs" role="tablist" aria-label="Settings categories">
       <button type="button" class="section-tab-btn ${openSec === 'preferences' ? 'active' : ''}" data-settings-tab="preferences">${uiIcon('sliders', 15)} Learning</button>
+      <button type="button" class="section-tab-btn ${openSec === 'notifications' ? 'active' : ''}" data-settings-tab="notifications">${uiIcon('bell', 15)} Reminders</button>
       <button type="button" class="section-tab-btn ${openSec === 'course' ? 'active' : ''}" data-settings-tab="course">${uiIcon('star', 15)} Course &amp; Share</button>
       <button type="button" class="section-tab-btn ${openSec === 'studio' ? 'active' : ''}" data-settings-tab="studio">${uiIcon('wrench', 15)} Studio</button>
       <button type="button" class="section-tab-btn ${openSec === 'data' ? 'active' : ''}" data-settings-tab="data">${uiIcon('save', 15)} Backup &amp; Updates</button>
@@ -3273,6 +3333,115 @@ function renderSettingsView(course) {
                 <button type="button" class="seg-btn ${state.audioRate === 1.1 ? 'active' : ''}" data-set-audio-rate="1.1">1.1×</button>
               </div>
             </div>
+          </div>
+        `
+      )}
+
+      ${accordion(
+        'notifications',
+        'bell',
+        'Reminders &amp; Notifications',
+        escapeHtml(notifStatusText),
+        `
+          <div class="settings-list">
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Enable Notifications</div>
+                <div class="settings-row-desc">
+                  ${
+                    notifNative
+                      ? 'Native Android background reminders — works offline and survives device restarts.'
+                      : 'Receive study reminders, streak alerts &amp; update notifications in your browser/app.'
+                  }
+                </div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notif-toggle-master" ${notif.enabled ? 'checked' : ''} ${!notifSupported ? 'disabled' : ''} />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            ${
+              notifPerm === 'denied'
+                ? `
+                  <div class="notif-alert-row">
+                    <span>Notifications are currently blocked by your ${notifNative ? 'Android system' : 'browser'} settings.</span>
+                    ${
+                      notifNative
+                        ? `<button type="button" class="btn btn-primary btn-sm" id="notif-open-os-btn">Open Android Settings</button>`
+                        : ''
+                    }
+                  </div>
+                `
+                : notif.enabled && notifPerm === 'prompt'
+                  ? `
+                    <div class="notif-alert-row">
+                      <span>Permission is needed so Polygot can send reminders.</span>
+                      <button type="button" class="btn btn-primary btn-sm" id="notif-allow-btn">Allow Notifications</button>
+                    </div>
+                  `
+                  : ''
+            }
+
+            <div class="settings-row ${!notif.enabled ? 'is-dimmed' : ''}">
+              <div>
+                <div class="settings-row-title">Daily Study Reminder</div>
+                <div class="settings-row-desc">Gentle daily nudge if you haven't practiced yet today.</div>
+              </div>
+              <div class="notif-control-pair">
+                <input type="time" class="time-input" id="notif-daily-time" value="${escapeHtml(notif.dailyTime)}" aria-label="Daily reminder time" ${!notif.enabled || !notif.dailyReminder ? 'disabled' : ''} />
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notif-toggle-daily" ${notif.dailyReminder ? 'checked' : ''} ${!notif.enabled ? 'disabled' : ''} />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-row ${!notif.enabled ? 'is-dimmed' : ''}">
+              <div>
+                <div class="settings-row-title">Streak Saver Alert</div>
+                <div class="settings-row-desc">Evening warning only when your active streak is at risk before midnight.</div>
+              </div>
+              <div class="notif-control-pair">
+                <input type="time" class="time-input" id="notif-streak-time" value="${escapeHtml(notif.streakTime)}" aria-label="Streak saver time" ${!notif.enabled || !notif.streakSaver ? 'disabled' : ''} />
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notif-toggle-streak" ${notif.streakSaver ? 'checked' : ''} ${!notif.enabled ? 'disabled' : ''} />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-row ${!notif.enabled ? 'is-dimmed' : ''}">
+              <div>
+                <div class="settings-row-title">Flashcards Due Reminder</div>
+                <div class="settings-row-desc">Mid-day nudge when spaced-repetition flashcards are ready for review.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notif-toggle-flashcards" ${notif.flashcardsDue ? 'checked' : ''} ${!notif.enabled ? 'disabled' : ''} />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-row ${!notif.enabled ? 'is-dimmed' : ''}">
+              <div>
+                <div class="settings-row-title">App Updates &amp; New Courses</div>
+                <div class="settings-row-desc">Alert when a new Polygot release or new live language course drops.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notif-toggle-updates" ${notif.appUpdates ? 'checked' : ''} ${!notif.enabled ? 'disabled' : ''} />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-row" style="border-bottom:none;padding-bottom:2px;">
+              <div>
+                <div class="settings-row-title">Test Notification</div>
+                <div class="settings-row-desc">Verify sound, badge &amp; delivery right now on this device.</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="notif-test-btn" ${!notifSupported ? 'disabled' : ''}>${uiIcon('bell', 14)} Send Test</button>
+            </div>
+
+            ${state.notificationNotice ? `<div class="grammar-box" style="margin:6px 0 0;">${escapeHtml(state.notificationNotice)}</div>` : ''}
           </div>
         `
       )}
@@ -3870,6 +4039,107 @@ function attachEvents(course) {
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   });
+
+  // Notifications & Reminders controls (Phase C)
+  const notifMaster = document.getElementById('notif-toggle-master');
+  if (notifMaster) {
+    notifMaster.addEventListener('change', async () => {
+      const wantOn = notifMaster.checked;
+      state.notificationNotice = '';
+      if (wantOn) {
+        const status = getNotificationPermissionStatus();
+        if (status !== 'granted') {
+          const req = await requestNotificationPermission();
+          if (req !== 'granted') {
+            state.notifications = { ...state.notifications, enabled: false };
+            state.notificationNotice =
+              req === 'denied'
+                ? 'Permission blocked. Allow notifications for Polygot in your device/browser settings.'
+                : 'Allow notification permission when prompted to turn on reminders.';
+            syncDeviceNotifications();
+            render();
+            return;
+          }
+        }
+        state.notifications = { ...state.notifications, enabled: true };
+        state.notificationNotice = `Reminders scheduled! Daily nudge at ${state.notifications.dailyTime}, streak saver at ${state.notifications.streakTime}.`;
+      } else {
+        state.notifications = { ...state.notifications, enabled: false };
+        state.notificationNotice = 'All reminders paused.';
+      }
+      syncDeviceNotifications();
+      autoBackupToGoogleDrive(false);
+      render();
+    });
+  }
+
+  const notifAllowBtn = document.getElementById('notif-allow-btn');
+  if (notifAllowBtn) {
+    notifAllowBtn.addEventListener('click', async () => {
+      const req = await requestNotificationPermission();
+      state.notificationNotice =
+        req === 'granted'
+          ? 'Notifications allowed! Your reminders are now active.'
+          : 'Notifications are still blocked. Check browser or Android notification settings.';
+      syncDeviceNotifications();
+      render();
+    });
+  }
+
+  const notifOpenOsBtn = document.getElementById('notif-open-os-btn');
+  if (notifOpenOsBtn) {
+    notifOpenOsBtn.addEventListener('click', () => {
+      openNotificationSystemSettings();
+    });
+  }
+
+  const bindNotifToggle = (id, key, extraKey = null) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', () => {
+      const next = { ...state.notifications, [key]: el.checked };
+      if (extraKey) next[extraKey] = el.checked;
+      state.notifications = next;
+      state.notificationNotice = '';
+      syncDeviceNotifications();
+      autoBackupToGoogleDrive(false);
+      render();
+    });
+  };
+  bindNotifToggle('notif-toggle-daily', 'dailyReminder');
+  bindNotifToggle('notif-toggle-streak', 'streakSaver');
+  bindNotifToggle('notif-toggle-flashcards', 'flashcardsDue');
+  bindNotifToggle('notif-toggle-updates', 'appUpdates', 'newCourses');
+
+  const bindNotifTime = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', () => {
+      if (!/^\d{2}:\d{2}$/.test(el.value || '')) return;
+      state.notifications = { ...state.notifications, [key]: el.value };
+      state.notificationNotice = `Schedule updated to ${el.value}.`;
+      syncDeviceNotifications();
+      autoBackupToGoogleDrive(false);
+      render();
+    });
+  };
+  bindNotifTime('notif-daily-time', 'dailyTime');
+  bindNotifTime('notif-streak-time', 'streakTime');
+
+  const notifTestBtn = document.getElementById('notif-test-btn');
+  if (notifTestBtn) {
+    notifTestBtn.addEventListener('click', async () => {
+      const activeCourse = getActiveCourse();
+      const courseName = activeCourse?.targetLang?.name || 'your language course';
+      const res = await sendTestNotification(courseName);
+      if (res.ok && !state.notifications.enabled) {
+        state.notifications = { ...state.notifications, enabled: true };
+        syncDeviceNotifications();
+      }
+      state.notificationNotice = res.message;
+      render();
+    });
+  }
 
   const settingsRefreshCatalogBtn = document.getElementById('settings-refresh-catalog-btn');
   if (settingsRefreshCatalogBtn) {
@@ -5311,6 +5581,7 @@ async function runUpdateCheck(manual = false) {
     if (info.hasUpdate) {
       const dismissed = getDismissedUpdateVersion();
       state.updateBannerDismissed = !manual && dismissed === info.latestVersion;
+      notifyAppUpdateAvailable(info.latestVersion, info.name || '').catch(() => {});
     }
   } catch (err) {
     if (manual) state.updateError = err.message || 'Could not check for updates.';
@@ -5947,13 +6218,43 @@ async function init() {
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'OPEN_VIEW' && typeof window.onPolygotNotificationOpen === 'function') {
+        window.onPolygotNotificationOpen(event.data.targetView);
+      }
+    });
   }
+
+  window.onPolygotNotificationOpen = (targetView) => {
+    if (!targetView) return;
+    state.lessonSession = null;
+    state.drawSession = null;
+    state.drawController = null;
+    state.guestMode = true;
+    if (targetView === 'flashcards') {
+      state.view = 'flashcards';
+      startFlashcardSession(getActiveCourse());
+    } else if (targetView === 'settings_updates') {
+      state.view = 'settings';
+      state.settingsOpenSection = 'data';
+    } else if (targetView === 'add_course') {
+      state.view = 'syllabus';
+      state.showAddCourseModal = true;
+      state.addCourseSearch = '';
+    } else {
+      state.view = 'syllabus';
+    }
+    render();
+  };
 
   if (getGoogleSession()) {
     await syncFromCloudBeforeUi();
   } else {
     render();
   }
+
+  // Sync device notification schedules (Android AlarmManager/JobScheduler or Web reminder loop)
+  syncDeviceNotifications();
 
   // Immediately check GitHub Releases for a newer version, auto-sync live course catalog, & prefetch public course ratings
   runUpdateCheck(false);

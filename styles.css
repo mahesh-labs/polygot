@@ -3522,3 +3522,54 @@ select.input {
   place-items: center;
   cursor: pointer;
 }
+
+/* ---------- Phase C: Notifications & Reminders Controls ---------- */
+.notif-control-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.time-input {
+  background: var(--surface-elevated);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 96px;
+  transition: border-color 0.15s ease;
+}
+
+.time-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.time-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-row.is-dimmed {
+  opacity: 0.58;
+}
+
+.notif-alert-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 6px 0;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}

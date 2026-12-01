@@ -76,7 +76,7 @@ done
 # 4. Compile Java sources (app + generated R.java files, release mode, bytecode v11 for d8)
 JAVA_SRCS=()
 while IFS= read -r -d '' f; do JAVA_SRCS+=("$f"); done < <(find "$BUILD_DIR/gen" -name "R.java" -print0)
-JAVA_SRCS+=("$ANDROID_DIR/src/org/polygot/app/MainActivity.java")
+while IFS= read -r -d '' f; do JAVA_SRCS+=("$f"); done < <(find "$ANDROID_DIR/src" -name "*.java" -print0)
 
 "$JAVA_HOME/bin/javac" \
   --release 11 \
