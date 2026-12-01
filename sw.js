@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v55';
+const CACHE_NAME = 'polygot-v56';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   './src/srs.js',
   './src/exercises.js',
   './src/scripts.js',
+  './src/strokeGuides.js',
   './src/drawboard.js',
   './src/config.js',
   './src/catalog.js',

@@ -16,6 +16,23 @@ let accessToken = null;
 let tokenExpiresAt = 0;
 let userProfile = null;
 let backupInFlight = null;
+let refreshInFlight = null;
+let configuredAndroidClientId = '';
+let sessionNeedsReauth = false;
+
+export function setGoogleAuthConfig({ androidClientId = '' } = {}) {
+  if (androidClientId) {
+    configuredAndroidClientId = String(androidClientId).trim();
+  }
+}
+
+function hasAndroidSilentRefresh() {
+  return Boolean(
+    typeof window !== 'undefined' &&
+    window.AndroidGoogleAuth &&
+    typeof window.AndroidGoogleAuth.refreshTokenSilent === 'function'
+  );
+}
 
 function restorePersistedSession() {
   try {
@@ -73,10 +90,22 @@ function loadGisScript() {
 }
 
 export function getGoogleSession() {
-  if (!accessToken || Date.now() >= tokenExpiresAt) {
+  // Keep signed-in users logged in persistently across restarts & token expiries!
+  // Short-lived OAuth access tokens are refreshed silently on demand (Android GMS / refresh_token).
+  if (!userProfile && (!accessToken || Date.now() >= tokenExpiresAt)) {
     return null;
   }
-  return { accessToken, user: userProfile };
+  if (!userProfile && accessToken && Date.now() < tokenExpiresAt) {
+    return { accessToken, user: { name: 'Google User', email: '' }, isTokenFresh: true };
+  }
+  if (userProfile) {
+    const isFresh = Boolean(accessToken && Date.now() < tokenExpiresAt);
+    // On Android we can silently refresh indefinitely; on Web PWA keep user signed in locally unless explicitly signed out
+    if (isFresh || hasAndroidSilentRefresh() || !sessionNeedsReauth) {
+      return { accessToken: isFresh ? accessToken : null, user: userProfile, isTokenFresh: isFresh };
+    }
+  }
+  return null;
 }
 
 export function getRememberedGoogleUser() {
@@ -84,13 +113,88 @@ export function getRememberedGoogleUser() {
 }
 
 export function isGoogleSessionExpired() {
-  return Boolean(userProfile && (!accessToken || Date.now() >= tokenExpiresAt));
+  if (!userProfile) return false;
+  const isFresh = Boolean(accessToken && Date.now() < tokenExpiresAt);
+  if (isFresh) return false;
+  if (hasAndroidSilentRefresh()) return sessionNeedsReauth;
+  return true;
 }
 
 function invalidateExpiredToken() {
   accessToken = null;
   tokenExpiresAt = 0;
   persistSession();
+}
+
+export async function refreshGoogleTokenSilent(androidClientId = '') {
+  if (!userProfile) return null;
+  if (accessToken && Date.now() < tokenExpiresAt - 60000) {
+    sessionNeedsReauth = false;
+    return accessToken;
+  }
+  if (!hasAndroidSilentRefresh()) {
+    return null;
+  }
+  if (refreshInFlight) return refreshInFlight;
+
+  const clientId = String(androidClientId || configuredAndroidClientId || '').trim();
+  const email = String(userProfile?.email || '').trim();
+
+  refreshInFlight = new Promise((resolve) => {
+    let settled = false;
+    const finish = (tok, err) => {
+      if (settled) return;
+      settled = true;
+      delete window.onAndroidGoogleRefresh;
+      if (tok) {
+        sessionNeedsReauth = false;
+        resolve(tok);
+      } else {
+        if (err && err !== 'network_error') {
+          sessionNeedsReauth = true;
+        }
+        resolve(null);
+      }
+    };
+    const timer = setTimeout(() => finish(null, 'network_error'), 15000);
+    window.onAndroidGoogleRefresh = (token, expiresIn, errMsg) => {
+      clearTimeout(timer);
+      if (token) {
+        accessToken = token;
+        tokenExpiresAt = Date.now() + Number(expiresIn || 3500) * 1000 - 30000;
+        persistSession();
+        finish(accessToken, null);
+      } else {
+        finish(null, errMsg || 'needs_reauth');
+      }
+    };
+    try {
+      window.AndroidGoogleAuth.refreshTokenSilent(clientId, email);
+    } catch {
+      clearTimeout(timer);
+      finish(null, 'needs_reauth');
+    }
+  }).finally(() => {
+    refreshInFlight = null;
+  });
+
+  return refreshInFlight;
+}
+
+async function ensureFreshAccessToken(forceRefresh = false) {
+  if (!forceRefresh && accessToken && Date.now() < tokenExpiresAt - 60000) {
+    return accessToken;
+  }
+  if (forceRefresh) {
+    invalidateExpiredToken();
+  }
+  const refreshed = await refreshGoogleTokenSilent();
+  if (refreshed) return refreshed;
+  if (!forceRefresh && accessToken && Date.now() < tokenExpiresAt) {
+    return accessToken;
+  }
+  sessionNeedsReauth = true;
+  return null;
 }
 
 async function detectDesktopBridge() {
@@ -153,6 +257,8 @@ export async function signInWithGoogle(webClientId, androidClientId = '') {
 
     accessToken = tokenResp.access_token;
     tokenExpiresAt = Date.now() + (tokenResp.expires_in * 1000) - 30000;
+    sessionNeedsReauth = false;
+    configuredAndroidClientId = aId;
     try {
       const profRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${accessToken}` }
@@ -160,6 +266,11 @@ export async function signInWithGoogle(webClientId, androidClientId = '') {
       if (profRes.ok) userProfile = await profRes.json();
     } catch {
       userProfile = { name: 'Google User', email: '' };
+    }
+    if (userProfile?.email && typeof window.AndroidGoogleAuth.saveAccountEmail === 'function') {
+      try {
+        window.AndroidGoogleAuth.saveAccountEmail(userProfile.email);
+      } catch {}
     }
     persistSession();
     return getGoogleSession();
@@ -197,6 +308,7 @@ export async function signInWithGoogle(webClientId, androidClientId = '') {
 
   accessToken = tokenResp.access_token;
   tokenExpiresAt = Date.now() + (Number(tokenResp.expires_in || 3500) * 1000) - 30000;
+  sessionNeedsReauth = false;
 
   // Fetch basic user profile (name, email, picture)
   try {
@@ -225,6 +337,12 @@ export function signOutGoogle() {
   accessToken = null;
   tokenExpiresAt = 0;
   userProfile = null;
+  sessionNeedsReauth = false;
+  if (typeof window !== 'undefined' && window.AndroidGoogleAuth && typeof window.AndroidGoogleAuth.signOut === 'function') {
+    try {
+      window.AndroidGoogleAuth.signOut();
+    } catch {}
+  }
   persistSession();
 }
 
@@ -250,11 +368,20 @@ async function findExistingBackupFile(token, { includeLegacy = false } = {}) {
   return includeLegacy ? files[0] || null : null;
 }
 
-async function performBackupToGoogleDrive(backupPayload) {
-  const session = getGoogleSession();
-  if (!session) throw new Error('Google session expired or signed out. Tap Sign in with Google to sync.');
+async function performBackupToGoogleDrive(backupPayload, allowRetry = true) {
+  const token = await ensureFreshAccessToken(false);
+  if (!token) throw new Error('Google session expired or signed out. Tap Reconnect Google in Settings to sync.');
 
-  const existing = await findExistingBackupFile(session.accessToken, { includeLegacy: false });
+  let existing;
+  try {
+    existing = await findExistingBackupFile(token, { includeLegacy: false });
+  } catch (err) {
+    if (allowRetry && /expired/i.test(err.message || '') && hasAndroidSilentRefresh()) {
+      const fresh = await ensureFreshAccessToken(true);
+      if (fresh) return performBackupToGoogleDrive(backupPayload, false);
+    }
+    throw err;
+  }
   const jsonBody = JSON.stringify(backupPayload, null, 2);
 
   if (existing) {
@@ -262,12 +389,16 @@ async function performBackupToGoogleDrive(backupPayload) {
     const res = await fetch(updateUrl, {
       method: 'PATCH',
       headers: {
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json'
       },
       body: jsonBody
     });
     if (res.status === 401) {
+      if (allowRetry && hasAndroidSilentRefresh()) {
+        const fresh = await ensureFreshAccessToken(true);
+        if (fresh) return performBackupToGoogleDrive(backupPayload, false);
+      }
       invalidateExpiredToken();
       throw new Error('Google session expired. Please reconnect Google Drive in Settings.');
     }
@@ -293,12 +424,16 @@ async function performBackupToGoogleDrive(backupPayload) {
   const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${session.accessToken}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': `multipart/related; boundary=${boundary}`
     },
     body: multipartBody
   });
   if (createRes.status === 401) {
+    if (allowRetry && hasAndroidSilentRefresh()) {
+      const fresh = await ensureFreshAccessToken(true);
+      if (fresh) return performBackupToGoogleDrive(backupPayload, false);
+    }
     invalidateExpiredToken();
     throw new Error('Google session expired. Please reconnect Google Drive in Settings.');
   }
@@ -309,7 +444,7 @@ async function performBackupToGoogleDrive(backupPayload) {
 
 export async function backupToGoogleDrive(backupPayload) {
   // Serialize overlapping auto-backups so we never race and create duplicate files in appDataFolder
-  const run = async () => performBackupToGoogleDrive(backupPayload);
+  const run = async () => performBackupToGoogleDrive(backupPayload, true);
   const next = backupInFlight ? backupInFlight.catch(() => null).then(run) : run();
   backupInFlight = next;
   try {
@@ -319,20 +454,33 @@ export async function backupToGoogleDrive(backupPayload) {
   }
 }
 
-export async function restoreFromGoogleDrive() {
-  const session = getGoogleSession();
-  if (!session) throw new Error('Google session expired or signed out. Tap Sign in with Google first.');
+export async function restoreFromGoogleDrive(allowRetry = true) {
+  const token = await ensureFreshAccessToken(false);
+  if (!token) throw new Error('Google session expired or signed out. Tap Sign in with Google first.');
 
-  const existing = await findExistingBackupFile(session.accessToken, { includeLegacy: true });
+  let existing;
+  try {
+    existing = await findExistingBackupFile(token, { includeLegacy: true });
+  } catch (err) {
+    if (allowRetry && /expired/i.test(err.message || '') && hasAndroidSilentRefresh()) {
+      const fresh = await ensureFreshAccessToken(true);
+      if (fresh) return restoreFromGoogleDrive(false);
+    }
+    throw err;
+  }
   if (!existing) {
     throw new Error('No Polygot backup found in your Google Drive yet. Save a backup first!');
   }
 
   const downloadUrl = `https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`;
   const res = await fetch(downloadUrl, {
-    headers: { Authorization: `Bearer ${session.accessToken}` }
+    headers: { Authorization: `Bearer ${token}` }
   });
   if (res.status === 401) {
+    if (allowRetry && hasAndroidSilentRefresh()) {
+      const fresh = await ensureFreshAccessToken(true);
+      if (fresh) return restoreFromGoogleDrive(false);
+    }
     invalidateExpiredToken();
     throw new Error('Google session expired. Please reconnect Google Drive in Settings.');
   }

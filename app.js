@@ -22,9 +22,11 @@ import {
 } from './src/courseMatrix.js';
 import { normalizeRegistryEntries, fetchGitHubCatalog, fetchCourseFromGitHub } from './src/catalog.js';
 import {
+  setGoogleAuthConfig,
   getGoogleSession,
   getRememberedGoogleUser,
   isGoogleSessionExpired,
+  refreshGoogleTokenSilent,
   signInWithGoogle,
   signOutGoogle,
   backupToGoogleDrive,
@@ -2097,7 +2099,8 @@ function renderCharactersView(course) {
                         <span class="mastery-dot ${completedSteps >= 3 || mastery >= 3 ? 'filled' : ''}"></span>
                         <span class="mastery-dot ${completedSteps >= 4 || mastery >= 4 ? 'filled' : ''}"></span>
                       </div>
-                      <span style="font-size:12px;color:var(--text-muted);">${completedSteps >= 4 || mastery >= 4 ? 'Mastered!' : `${Math.max(completedSteps, Math.min(3, mastery))}/4 steps`}</span>
+                      <span style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${completedSteps >= 4 || mastery >= 4 ? 'Mastered!' : `${Math.max(completedSteps, Math.min(3, mastery))}/4 steps`}</span>
+                      <span class="pill" id="draw-stroke-count-pill" style="font-size:11px;padding:2px 8px;display:none;white-space:nowrap;"></span>
                     </div>`
                   : ''
               }
@@ -2720,7 +2723,6 @@ function renderFlashcardsView(course) {
         <h1 class="page-title">${escapeHtml(tCourse(course, 'reviewFlashcards'))}</h1>
         <p class="page-sub">${index + 1} / ${queue.length} · Tap card to flip · Swipe left or right</p>
       </div>
-      <button class="btn btn-sm" data-speak="${escapeHtml(item.term)}">${uiIcon('volume', 16)} ${escapeHtml(tCourse(course, 'pronounce'))}</button>
     </div>
 
     <div class="flashcard-deck-wrap">
@@ -2731,6 +2733,9 @@ function renderFlashcardsView(course) {
         <div class="flashcard-stage">
           <div class="flashcard-3d ${flipped ? 'is-flipped' : ''}" id="flashcard-box" role="button" tabindex="0" aria-label="Flip flashcard">
             <div class="flashcard-face flashcard-front">
+              <button type="button" class="flashcard-audio-btn" data-speak="${escapeHtml(item.term)}" aria-label="${escapeHtml(tCourse(course, 'pronounce'))}">
+                ${uiIcon('volume', 16)} <span>${escapeHtml(tCourse(course, 'pronounce'))}</span>
+              </button>
               <div class="prompt-main" dir="${tDir}">${escapeHtml(item.term)}</div>
               ${item.reading && item.reading !== item.term ? `<div class="prompt-sub" dir="${tDir}">${escapeHtml(item.reading)}</div>` : ''}
               ${state.showRomaji && item.transliteration ? `<div class="prompt-hint">${escapeHtml(item.transliteration)}</div>` : ''}
@@ -2738,6 +2743,9 @@ function renderFlashcardsView(course) {
             </div>
 
             <div class="flashcard-face flashcard-back">
+              <button type="button" class="flashcard-audio-btn" data-speak="${escapeHtml(item.term)}" aria-label="${escapeHtml(tCourse(course, 'pronounce'))}">
+                ${uiIcon('volume', 16)} <span>${escapeHtml(tCourse(course, 'pronounce'))}</span>
+              </button>
               <div class="flashcard-answer" dir="${sDir}">${escapeHtml(item.translation)}</div>
               <div class="flashcard-term-recap" dir="${tDir}">
                 ${escapeHtml(item.term)}${state.showRomaji && item.transliteration ? ` · <span>${escapeHtml(item.transliteration)}</span>` : ''}
@@ -4022,11 +4030,39 @@ function attachEvents(course) {
     });
   });
 
+  const focusSettingsSection = (id, isOpening, prevRectTop = null) => {
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`settings-acc-${id}`);
+      const tabBtn = document.querySelector(`[data-settings-tab="${id}"]`);
+      if (tabBtn && isOpening) {
+        tabBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      if (!target) return;
+      const topPadding = window.innerWidth <= 760 ? 78 : 24;
+      if (isOpening) {
+        const rect = target.getBoundingClientRect();
+        const desiredY = Math.max(0, window.scrollY + rect.top - topPadding);
+        window.scrollTo({ top: desiredY, behavior: 'smooth' });
+      } else if (typeof prevRectTop === 'number') {
+        // Keep the collapsed header right under the user's finger instead of jumping
+        const rect = target.getBoundingClientRect();
+        const delta = rect.top - prevRectTop;
+        if (Math.abs(delta) > 2) {
+          window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: 'auto' });
+        }
+      }
+    });
+  };
+
   document.querySelectorAll('[data-settings-accordion]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.settingsAccordion;
-      state.settingsOpenSection = state.settingsOpenSection === id ? '' : id;
+      const card = document.getElementById(`settings-acc-${id}`);
+      const prevTop = card ? card.getBoundingClientRect().top : null;
+      const isOpening = state.settingsOpenSection !== id;
+      state.settingsOpenSection = isOpening ? id : '';
       render();
+      focusSettingsSection(id, isOpening, prevTop);
     });
   });
 
@@ -4035,8 +4071,7 @@ function attachEvents(course) {
       const id = btn.dataset.settingsTab;
       state.settingsOpenSection = id;
       render();
-      const target = document.getElementById(`settings-acc-${id}`);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      focusSettingsSection(id, true, null);
     });
   });
 
@@ -4505,6 +4540,14 @@ function attachEvents(course) {
         });
         if (ds.result && state.drawController) {
           state.drawController.showOverlay();
+        }
+        const strokePill = document.getElementById('draw-stroke-count-pill');
+        if (strokePill && state.drawController && typeof state.drawController.getStrokeCount === 'function') {
+          const sc = state.drawController.getStrokeCount();
+          if (sc > 0) {
+            strokePill.textContent = sc === 1 ? '1 stroke' : `${sc} strokes`;
+            strokePill.style.display = 'inline-flex';
+          }
         }
       }
 
@@ -5989,8 +6032,12 @@ function renderUpdateBanner() {
   return '';
 }
 
+let lastRenderedView = '';
+
 function render() {
   if (!getMatrixLanguages().length && !state.courses.length) return;
+  const preserveScrollY = lastRenderedView === state.view ? window.scrollY : null;
+  lastRenderedView = state.view;
   customSelectRegistry.clear();
   closeCustomSelectOverlay();
 
@@ -6125,6 +6172,9 @@ function render() {
     </div>
   `;
   attachEvents(course);
+  if (preserveScrollY !== null && (state.view === 'settings' || state.view === 'profile')) {
+    window.scrollTo(0, preserveScrollY);
+  }
 }
 
 async function loadCourseManifest(manifestUrl) {
@@ -6140,7 +6190,15 @@ async function loadCourseManifest(manifestUrl) {
 }
 
 async function init() {
+  setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
   loadLocalState();
+
+  // Keep Android users logged in seamlessly: refresh short-lived OAuth tokens silently on resume
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && getGoogleSession()) {
+      refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId).catch(() => {});
+    }
+  });
 
   try {
     await loadMatrixSyllabus();

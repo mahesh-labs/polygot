@@ -2649,7 +2649,7 @@ select.input {
   background: var(--surface);
   border: 3px solid var(--border);
   border-radius: 26px;
-  padding: 28px 24px;
+  padding: 52px 24px 28px;
   box-shadow: 0 10px 0 var(--card-lip);
   display: flex;
   flex-direction: column;
@@ -2657,6 +2657,35 @@ select.input {
   align-items: center;
   text-align: center;
   overflow-y: auto;
+}
+
+.flashcard-audio-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.flashcard-audio-btn:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.flashcard-audio-btn:active {
+  transform: scale(0.95);
 }
 
 .flashcard-back {
@@ -3242,6 +3271,7 @@ select.input {
   border-radius: 20px;
   box-shadow: 0 5px 0 var(--card-lip);
   overflow: hidden;
+  scroll-margin-top: 84px;
   transition: border-color 0.15s ease;
 }
 

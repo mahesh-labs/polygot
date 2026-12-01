@@ -265,6 +265,13 @@ public class MainActivity extends Activity {
                     JSONObject json = new JSONObject(body);
 
                     if (status >= 200 && status < 300 && json.has("access_token")) {
+                        String rt = json.optString("refresh_token", "");
+                        if (rt != null && !rt.isEmpty()) {
+                            getAuthPrefs().edit()
+                                    .putString("refresh_token", rt)
+                                    .putString("android_client_id", clientId)
+                                    .apply();
+                        }
                         deliverOAuthResult(json.getString("access_token"), json.optInt("expires_in", 3500), null);
                     } else {
                         String desc = json.optString("error_description", json.optString("error", "Token exchange failed"));
@@ -642,8 +649,79 @@ public class MainActivity extends Activity {
         }
     }
 
+    private SharedPreferences getAuthPrefs() {
+        return getSharedPreferences("polygot_google_auth", Context.MODE_PRIVATE);
+    }
+
+    private void deliverSilentRefreshResult(final String token, final int expiresIn, final String errorMsg) {
+        final String jsToken = token == null ? "null" : "'" + escapeJs(token) + "'";
+        final String jsErr = errorMsg == null ? "null" : "'" + escapeJs(errorMsg) + "'";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "window.onAndroidGoogleRefresh && window.onAndroidGoogleRefresh(" + jsToken + ", " + expiresIn + ", " + jsErr + ")",
+                            null);
+                }
+            }
+        });
+    }
+
+    private void exchangeRefreshTokenSilent(final String androidClientId) {
+        final SharedPreferences ap = getAuthPrefs();
+        final String refreshToken = ap.getString("refresh_token", "");
+        final String clientId = (androidClientId != null && !androidClientId.isEmpty())
+                ? androidClientId
+                : ap.getString("android_client_id", "");
+        if (refreshToken == null || refreshToken.isEmpty() || clientId == null || clientId.isEmpty()) {
+            deliverSilentRefreshResult(null, 0, "needs_reauth");
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String form = "client_id=" + URLEncoder.encode(clientId, "UTF-8")
+                            + "&refresh_token=" + URLEncoder.encode(refreshToken, "UTF-8")
+                            + "&grant_type=refresh_token";
+                    HttpURLConnection conn = (HttpURLConnection) new URL("https://oauth2.googleapis.com/token").openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setDoOutput(true);
+                    conn.setConnectTimeout(10000);
+                    conn.setReadTimeout(10000);
+                    conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+                    try (OutputStream out = conn.getOutputStream()) {
+                        out.write(form.getBytes(StandardCharsets.UTF_8));
+                    }
+                    int status = conn.getResponseCode();
+                    InputStream stream = (status >= 200 && status < 300) ? conn.getInputStream() : conn.getErrorStream();
+                    String body = readStreamUtf8(stream);
+                    JSONObject json = new JSONObject(body);
+                    if (status >= 200 && status < 300 && json.has("access_token")) {
+                        deliverSilentRefreshResult(json.getString("access_token"), json.optInt("expires_in", 3500), null);
+                    } else {
+                        String err = json.optString("error", "refresh_failed");
+                        if ("invalid_grant".equals(err)) {
+                            ap.edit().remove("refresh_token").apply();
+                        }
+                        deliverSilentRefreshResult(null, 0, err);
+                    }
+                } catch (Exception e) {
+                    deliverSilentRefreshResult(null, 0, "network_error");
+                }
+            }
+        }).start();
+    }
+
     @SuppressWarnings("deprecation")
     private void authorizePickedGoogleAccount(final String androidClientId, final Account chosenAccount) {
+        if (chosenAccount != null && chosenAccount.name != null && !chosenAccount.name.isEmpty()) {
+            getAuthPrefs().edit()
+                    .putString("account_email", chosenAccount.name)
+                    .putString("android_client_id", androidClientId != null ? androidClientId : "")
+                    .apply();
+        }
         try {
             int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(MainActivity.this);
             if (gmsStatus != ConnectionResult.SUCCESS) {
@@ -711,6 +789,7 @@ public class MainActivity extends Activity {
                     .appendQueryParameter("client_id", androidClientId)
                     .appendQueryParameter("redirect_uri", redirectUri)
                     .appendQueryParameter("response_type", "code")
+                    .appendQueryParameter("access_type", "offline")
                     .appendQueryParameter("scope", "https://www.googleapis.com/auth/drive.appdata openid email profile")
                     .appendQueryParameter("code_challenge", challenge)
                     .appendQueryParameter("code_challenge_method", "S256");
@@ -749,6 +828,65 @@ public class MainActivity extends Activity {
                     } catch (Exception e) {
                         launchBrowserOAuth(androidClientId, null);
                     }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void saveAccountEmail(final String email) {
+            if (email != null && !email.trim().isEmpty()) {
+                getAuthPrefs().edit().putString("account_email", email.trim()).apply();
+            }
+        }
+
+        @JavascriptInterface
+        public void signOut() {
+            getAuthPrefs().edit().clear().apply();
+        }
+
+        @JavascriptInterface
+        public void refreshTokenSilent(final String androidClientId, final String accountEmail) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    String email = (accountEmail != null && !accountEmail.trim().isEmpty())
+                            ? accountEmail.trim()
+                            : getAuthPrefs().getString("account_email", "");
+                    if (email != null && !email.isEmpty()) {
+                        try {
+                            int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(MainActivity.this);
+                            if (gmsStatus == ConnectionResult.SUCCESS) {
+                                List<Scope> requestedScopes = Arrays.asList(
+                                        new Scope("https://www.googleapis.com/auth/drive.appdata"),
+                                        new Scope("openid"),
+                                        new Scope("email"),
+                                        new Scope("profile")
+                                );
+                                AuthorizationRequest authRequest = AuthorizationRequest.builder()
+                                        .setRequestedScopes(requestedScopes)
+                                        .setAccount(new Account(email, "com.google"))
+                                        .build();
+
+                                Identity.getAuthorizationClient(MainActivity.this)
+                                        .authorize(authRequest)
+                                        .addOnSuccessListener(MainActivity.this, result -> {
+                                            if (result != null && !result.hasResolution()
+                                                    && result.getAccessToken() != null
+                                                    && !result.getAccessToken().isEmpty()) {
+                                                deliverSilentRefreshResult(result.getAccessToken(), 3500, null);
+                                            } else {
+                                                exchangeRefreshTokenSilent(androidClientId);
+                                            }
+                                        })
+                                        .addOnFailureListener(MainActivity.this, e -> {
+                                            exchangeRefreshTokenSilent(androidClientId);
+                                        });
+                                return;
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    exchangeRefreshTokenSilent(androidClientId);
                 }
             });
         }

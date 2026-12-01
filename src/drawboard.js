@@ -1,8 +1,10 @@
 /**
  * Interactive Character, Word & Sentence Handwriting Canvas (Duolingo-style).
  * Supports single-glyph square tracing (280x280) and wide word/sentence writing (520x170)
- * across Japanese, Spanish, Malayalam, and any community language.
+ * across Japanese, Spanish, Malayalam, Tamil, Hindi, Arabic, and any community language.
  */
+
+import { buildAccurateStrokeGuides } from './strokeGuides.js';
 
 function computeFittedFont(ctx, text, maxWidth, maxHeight) {
   let size = Math.round(maxHeight * 0.64);
@@ -15,122 +17,6 @@ function computeFittedFont(ctx, text, maxWidth, maxHeight) {
     size -= 4;
   }
   return `700 ${size}px ${family}`;
-}
-
-function extractGlyphStrokeGuides(glyph, width, height, rtl = false) {
-  const sampleW = 120;
-  const sampleH = Math.max(60, Math.round((height / width) * sampleW));
-  const c = document.createElement('canvas');
-  c.width = sampleW;
-  c.height = sampleH;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#000';
-  ctx.font = computeFittedFont(ctx, glyph, sampleW, sampleH);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(glyph, sampleW / 2, sampleH / 2 + 1);
-  const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
-
-  const labels = new Int32Array(sampleW * sampleH);
-  const comps = [];
-  let nextLabel = 1;
-  const stack = [];
-
-  for (let y = 0; y < sampleH; y++) {
-    for (let x = 0; x < sampleW; x++) {
-      const p = y * sampleW + x;
-      if (labels[p] !== 0 || data[p * 4 + 3] <= 50) continue;
-      const lid = nextLabel++;
-      const pts = [];
-      stack.length = 0;
-      stack.push(p);
-      labels[p] = lid;
-      let minX = x, maxX = x, minY = y, maxY = y;
-      while (stack.length) {
-        const cur = stack.pop();
-        const cx = cur % sampleW;
-        const cy = (cur - cx) / sampleW;
-        pts.push([cx, cy]);
-        if (cx < minX) minX = cx;
-        if (cx > maxX) maxX = cx;
-        if (cy < minY) minY = cy;
-        if (cy > maxY) maxY = cy;
-        for (let dy = -1; dy <= 1; dy++) {
-          const ny = cy + dy;
-          if (ny < 0 || ny >= sampleH) continue;
-          for (let dx = -1; dx <= 1; dx++) {
-            const nx = cx + dx;
-            if (nx < 0 || nx >= sampleW) continue;
-            const np = ny * sampleW + nx;
-            if (labels[np] === 0 && data[np * 4 + 3] > 50) {
-              labels[np] = lid;
-              stack.push(np);
-            }
-          }
-        }
-      }
-      if (pts.length >= 10) {
-        comps.push({ pts, minX, maxX, minY, maxY });
-      }
-    }
-  }
-
-  comps.sort((a, b) => {
-    const rowA = Math.floor(a.minY / 18);
-    const rowB = Math.floor(b.minY / 18);
-    if (rowA !== rowB) return rowA - rowB;
-    return rtl ? b.maxX - a.maxX : a.minX - b.minX;
-  });
-
-  const sx = width / sampleW;
-  const sy = height / sampleH;
-  const guides = [];
-
-  comps.slice(0, 6).forEach((comp) => {
-    const spanX = comp.maxX - comp.minX;
-    const spanY = comp.maxY - comp.minY;
-    const horizontal = spanX >= spanY * 1.05;
-    const slices = 5;
-    const path = [];
-
-    if (horizontal) {
-      for (let i = 0; i < slices; i++) {
-        const t0 = i / slices;
-        const t1 = (i + 1) / slices;
-        const x0 = comp.minX + spanX * (rtl ? 1 - t1 : t0);
-        const x1 = comp.minX + spanX * (rtl ? 1 - t0 : t1);
-        let sumX = 0, sumY = 0, cnt = 0;
-        for (const [px, py] of comp.pts) {
-          if (px >= x0 && px <= x1) {
-            sumX += px;
-            sumY += py;
-            cnt += 1;
-          }
-        }
-        if (cnt > 0) path.push({ x: (sumX / cnt) * sx, y: (sumY / cnt) * sy });
-      }
-    } else {
-      for (let i = 0; i < slices; i++) {
-        const y0 = comp.minY + (spanY * i) / slices;
-        const y1 = comp.minY + (spanY * (i + 1)) / slices;
-        let sumX = 0, sumY = 0, cnt = 0;
-        for (const [px, py] of comp.pts) {
-          if (py >= y0 && py <= y1) {
-            sumX += px;
-            sumY += py;
-            cnt += 1;
-          }
-        }
-        if (cnt > 0) path.push({ x: (sumX / cnt) * sx, y: (sumY / cnt) * sy });
-      }
-    }
-
-    if (path.length >= 2) {
-      guides.push(path);
-    }
-  });
-
-  return guides;
 }
 
 export function mountDrawBoard(container, {
@@ -163,60 +49,124 @@ export function mountDrawBoard(container, {
   const inkWidth = ruled ? 7 : 13;
   const computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
     ? strokeGuides
-    : extractGlyphStrokeGuides(glyph, width, height, rtl);
+    : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl);
 
   function isLightTheme() {
     return document.body.classList.contains('theme-light');
   }
 
+  function drawArrowHead(x, y, ang, size, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - size * Math.cos(ang - 0.52), y - size * Math.sin(ang - 0.52));
+    ctx.lineTo(x - size * Math.cos(ang + 0.52), y - size * Math.sin(ang + 0.52));
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function drawStrokeGuideArrows() {
     if (!computedGuides.length) return;
     const light = isLightTheme();
-    const arrowColor = light ? 'rgba(180, 83, 9, 0.8)' : 'rgba(253, 224, 71, 0.88)';
-    const dotBg = light ? '#eab308' : '#f5b800';
-    const dotText = '#1a1204';
+    const strokePalette = light
+      ? ['#b45309', '#0369a1', '#047857', '#be123c', '#7c2d12', '#4338ca']
+      : ['#facc15', '#38bdf8', '#34d399', '#fb7185', '#fb923c', '#a78bfa'];
+    const badgeBgPalette = light
+      ? ['#eab308', '#0284c7', '#059669', '#e11d48', '#ea580c', '#4f46e5']
+      : ['#f5b800', '#38bdf8', '#34d399', '#fb7185', '#fb923c', '#a78bfa'];
 
     ctx.save();
+    const placedBadges = [];
+
     computedGuides.forEach((pts, idx) => {
       if (pts.length < 2) return;
+      const color = strokePalette[idx % strokePalette.length];
+      const badgeBg = badgeBgPalette[idx % badgeBgPalette.length];
+
+      // 1. Smooth dashed curve through stroke guide points
       ctx.beginPath();
-      ctx.strokeStyle = arrowColor;
-      ctx.lineWidth = ruled ? 2 : 2.6;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = light ? 0.84 : 0.9;
+      ctx.lineWidth = ruled ? 2.1 : 2.8;
       ctx.setLineDash([5, 4]);
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i].x, pts[i].y);
+      if (pts.length === 2) {
+        ctx.lineTo(pts[1].x, pts[1].y);
+      } else {
+        for (let i = 1; i < pts.length - 1; i++) {
+          const midX = (pts[i].x + pts[i + 1].x) / 2;
+          const midY = (pts[i].y + pts[i + 1].y) / 2;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
       }
       ctx.stroke();
       ctx.setLineDash([]);
 
+      // 2. Mid-stroke directional chevron(s) on longer curved strokes so loop direction is crystal clear
+      let totalLen = 0;
+      const segLens = [];
+      for (let i = 1; i < pts.length; i++) {
+        const sl = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        segLens.push(sl);
+        totalLen += sl;
+      }
+      if (totalLen > 90 && pts.length >= 4) {
+        const fractions = totalLen > 220 ? [0.36, 0.68] : [0.52];
+        fractions.forEach((frac) => {
+          const targetD = totalLen * frac;
+          let acc = 0;
+          for (let i = 0; i < segLens.length; i++) {
+            if (acc + segLens[i] >= targetD && segLens[i] > 1) {
+              const t = (targetD - acc) / segLens[i];
+              const p0 = pts[i];
+              const p1 = pts[i + 1];
+              const mx = p0.x + (p1.x - p0.x) * t;
+              const my = p0.y + (p1.y - p0.y) * t;
+              const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+              drawArrowHead(mx, my, ang, ruled ? 6 : 7.5, color);
+              break;
+            }
+            acc += segLens[i];
+          }
+        });
+      }
+
+      // 3. End arrowhead
       const pEnd = pts[pts.length - 1];
       const pPrev = pts[pts.length - 2];
-      const ang = Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x);
-      const headLen = ruled ? 7 : 9;
-      ctx.fillStyle = arrowColor;
-      ctx.beginPath();
-      ctx.moveTo(pEnd.x, pEnd.y);
-      ctx.lineTo(pEnd.x - headLen * Math.cos(ang - 0.5), pEnd.y - headLen * Math.sin(ang - 0.5));
-      ctx.lineTo(pEnd.x - headLen * Math.cos(ang + 0.5), pEnd.y - headLen * Math.sin(ang + 0.5));
-      ctx.closePath();
-      ctx.fill();
+      const endAng = Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x);
+      drawArrowHead(pEnd.x, pEnd.y, endAng, ruled ? 7.5 : 9.5, color);
 
+      // 4. Numbered start badge (nudge slightly if colliding with an earlier stroke badge)
       const r = ruled ? 8 : 10;
+      let bx = pts[0].x;
+      let by = pts[0].y;
+      for (const prev of placedBadges) {
+        if (Math.hypot(bx - prev.x, by - prev.y) < r * 2.1) {
+          bx = Math.min(width - r - 2, bx + r * 1.6);
+          by = Math.max(r + 2, by - r * 1.1);
+        }
+      }
+      placedBadges.push({ x: bx, y: by });
+
+      ctx.globalAlpha = 1;
       ctx.beginPath();
-      ctx.arc(pts[0].x, pts[0].y, r, 0, Math.PI * 2);
-      ctx.fillStyle = dotBg;
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.fillStyle = badgeBg;
       ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = light ? '#ffffff' : '#1c1810';
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = light ? '#ffffff' : '#18140d';
       ctx.stroke();
 
-      ctx.fillStyle = dotText;
+      ctx.fillStyle = idx === 0 || !light ? '#141006' : '#ffffff';
       ctx.font = `800 ${ruled ? 9 : 11}px "Nunito", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(idx + 1), pts[0].x, pts[0].y + 0.5);
+      ctx.fillText(String(idx + 1), bx, by + 0.5);
     });
     ctx.restore();
   }
@@ -358,6 +308,9 @@ export function mountDrawBoard(container, {
     showOverlay() {
       overlayResult = true;
       redraw();
+    },
+    getStrokeCount() {
+      return computedGuides.length;
     },
     evaluate() {
       const res = evaluateDrawing(glyph, currentStrokes, width, height, ruled);
