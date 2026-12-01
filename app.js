@@ -95,6 +95,7 @@ const state = {
     completedLessons: {},
     unlockedUnits: {},
     charMastery: {},
+    earnedBadges: [],
     xp: 0,
     streak: 1,
     lastActiveDay: null,
@@ -687,7 +688,8 @@ function loadLocalState() {
       state.progress = {
         ...state.progress,
         ...savedProgress,
-        charMastery: savedProgress.charMastery || {}
+        charMastery: savedProgress.charMastery || {},
+        earnedBadges: Array.isArray(savedProgress.earnedBadges) ? savedProgress.earnedBadges : []
       };
     }
     const savedSrs = JSON.parse(localStorage.getItem(STORAGE_KEYS.SRS) || 'null');
@@ -1074,6 +1076,11 @@ function startLesson(unitId, lessonId) {
     wasCorrect: false,
     selectedId: null,
     typedValue: '',
+    wordBankSelected: [],
+    lessonDrawStrokes: [],
+    lessonDrawResult: null,
+    lessonDrawGuideMode: null,
+    lessonDrawController: null,
     showIntro: true
   };
   if (state.progress.hearts <= 0) state.progress.hearts = 5;
@@ -1206,12 +1213,14 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     completedLessons: {},
     unlockedUnits: {},
     charMastery: {},
+    earnedBadges: [],
     xp: 0,
     streak: 1,
     lastActiveDay: null,
     hearts: 5,
     chillMode: false,
-    ...(data.progress || {})
+    ...(data.progress || {}),
+    earnedBadges: Array.isArray(data.progress?.earnedBadges) ? data.progress.earnedBadges : []
   };
   state.srs = data.srs && typeof data.srs === 'object' ? data.srs : {};
 
@@ -1836,13 +1845,18 @@ function renderSyllabusView(course) {
   `;
 }
 
+const WRITE_STEPS = [
+  { id: 'arrows', label: '1. Arrows', mode: 'arrows', desc: 'Follow the numbered arrows & outline' },
+  { id: 'guide', label: '2. Guide', mode: 'full', desc: 'Trace the outline without arrows' },
+  { id: 'repeat', label: '3. Repeat', mode: 'faint', desc: 'Repeat with faint trace for muscle memory' },
+  { id: 'blank', label: '4. Blank', mode: 'off', desc: 'Write freely on the blank canvas from memory' }
+];
+
 function openDrawSession(scriptSet, tabId, startGlyph = null) {
   const tab = resolveScriptTab(scriptSet, tabId);
   const chars = getUniqueTabChars(tab);
   const idx = startGlyph ? Math.max(0, chars.findIndex((c) => c.glyph === startGlyph)) : 0;
   const target = chars[idx];
-  const mastery = state.progress.charMastery[target.glyph] || 0;
-  const guideMode = mastery >= 2 ? 'off' : mastery === 1 ? 'faint' : 'full';
 
   state.scriptDrill = null;
   state.drawSession = {
@@ -1852,7 +1866,9 @@ function openDrawSession(scriptSet, tabId, startGlyph = null) {
     speechLocale: scriptSet.speechLocale,
     items: chars.map((c) => ({ glyph: c.glyph, romaji: c.romaji, translation: '' })),
     index: idx,
-    guideMode,
+    stepIndex: 0,
+    stepCounts: [0, 0, 0, 0],
+    guideMode: WRITE_STEPS[0].mode,
     strokes: [],
     result: null,
     passedCount: 0,
@@ -1958,8 +1974,17 @@ function renderCharactersView(course) {
     }
 
     const ch = ds.items[ds.index];
-    const mastery = Math.min(3, state.progress.charMastery[ch.glyph] || 0);
-    const guideLabels = { full: 'Guide: Trace', faint: 'Guide: Faint', off: 'Guide: Memory' };
+    const mastery = Math.min(4, state.progress.charMastery[ch.glyph] || 0);
+    const guideLabels = {
+      arrows: 'Arrows',
+      full: 'Guide',
+      faint: 'Faint',
+      off: 'Blank'
+    };
+    const activeStepIdx = Number(ds.stepIndex) || 0;
+    const activeStep = WRITE_STEPS[activeStepIdx] || WRITE_STEPS[0];
+    const stepCounts = Array.isArray(ds.stepCounts) ? ds.stepCounts : [0, 0, 0, 0];
+    const completedSteps = stepCounts.filter((n) => n > 0).length;
 
     return `
       ${renderHudBar(course)}
@@ -1972,7 +1997,7 @@ function renderCharactersView(course) {
                 ? `Write the character for "${escapeHtml(ch.romaji)}"`
                 : isWordMode
                   ? `Write this ${escapeHtml(ch.kind || 'Word')}`
-                  : `Draw "${escapeHtml(ch.glyph)}" (${escapeHtml(ch.romaji)})`
+                  : `Write "${escapeHtml(ch.glyph)}" (${escapeHtml(ch.romaji)})`
             }
           </h1>
           <p class="page-sub">
@@ -1981,7 +2006,7 @@ function renderCharactersView(course) {
                 ? 'Memory test — listen and draw from memory (tap Guide to peek if stuck).'
                 : isWordMode
                   ? `${escapeHtml(ch.translation)}${ch.romaji ? ` · ${escapeHtml(ch.romaji)}` : ''}`
-                  : 'Complete 3 accurate passes (Trace → Faint → Memory) to master this character.'
+                  : `${escapeHtml(activeStep.desc)} · Tap any step or repeat as many times as you like.`
             }
           </p>
         </div>
@@ -1989,24 +2014,44 @@ function renderCharactersView(course) {
       </div>
 
       <section class="card draw-studio">
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:${isWordMode ? '540px' : '360px'};gap:10px;">
+        ${
+          !isTestMode && !isWordMode
+            ? `
+              <div class="write-step-bar" role="tablist" aria-label="4-step writing progression">
+                ${WRITE_STEPS.map((st, sIdx) => {
+                  const cnt = stepCounts[sIdx] || 0;
+                  const isActive = sIdx === activeStepIdx;
+                  return `
+                    <button type="button" class="write-step-pill ${isActive ? 'active' : ''} ${cnt > 0 ? 'done' : ''}" data-write-step="${sIdx}">
+                      <span>${escapeHtml(st.label)}</span>
+                      <span class="write-step-count">${cnt > 0 ? `✓ ×${cnt}` : (isActive ? 'Active' : 'Tap')}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `
+            : ''
+        }
+
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:${isWordMode ? '540px' : '420px'};gap:10px;">
           <div style="display:flex;align-items:center;gap:12px;">
             ${
-              isTestMode && !(ds.result && ds.result.passed) && ds.guideMode === 'off'
-                ? `<div style="font-size:28px;font-weight:800;color:var(--accent);">"${escapeHtml(ch.romaji)}"</div>`
+              (isTestMode || (!isWordMode && activeStepIdx === 3)) && !(ds.result && ds.result.passed) && ds.guideMode === 'off'
+                ? `<div style="font-size:24px;font-weight:800;color:var(--accent-text);">"${escapeHtml(ch.romaji)}"</div>`
                 : `<div style="font-size:${isWordMode ? '22px' : '38px'};font-weight:800;line-height:1.15;">${escapeHtml(ch.glyph)}</div>`
             }
             <div>
-              ${!isTestMode ? `<div style="font-size:14px;font-weight:800;color:var(--accent);">${escapeHtml(isWordMode ? ch.translation : ch.romaji)}</div>` : ''}
+              ${!isTestMode ? `<div style="font-size:14px;font-weight:800;color:var(--accent-text);">${escapeHtml(isWordMode ? ch.translation : ch.romaji)}</div>` : ''}
               ${
                 !isWordMode && !isTestMode
                   ? `<div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
                       <div class="mastery-dots">
-                        <span class="mastery-dot ${mastery >= 1 ? 'filled' : ''}"></span>
-                        <span class="mastery-dot ${mastery >= 2 ? 'filled' : ''}"></span>
-                        <span class="mastery-dot ${mastery >= 3 ? 'filled' : ''}"></span>
+                        <span class="mastery-dot ${completedSteps >= 1 || mastery >= 1 ? 'filled' : ''}"></span>
+                        <span class="mastery-dot ${completedSteps >= 2 || mastery >= 2 ? 'filled' : ''}"></span>
+                        <span class="mastery-dot ${completedSteps >= 3 || mastery >= 3 ? 'filled' : ''}"></span>
+                        <span class="mastery-dot ${completedSteps >= 4 || mastery >= 4 ? 'filled' : ''}"></span>
                       </div>
-                      <span style="font-size:12px;color:var(--text-muted);">${mastery >= 3 ? 'Mastered!' : `${mastery}/3 passes`}</span>
+                      <span style="font-size:12px;color:var(--text-muted);">${completedSteps >= 4 || mastery >= 4 ? 'Mastered!' : `${Math.max(completedSteps, Math.min(3, mastery))}/4 steps`}</span>
                     </div>`
                   : ''
               }
@@ -2022,25 +2067,32 @@ function renderCharactersView(course) {
         ${
           ds.result
             ? `<div class="draw-feedback ${ds.result.passed ? 'pass' : (ds.result.score >= 45 ? 'warn' : 'retry')}">${escapeHtml(ds.result.feedback)}</div>`
-            : `<div style="font-size:12px;color:var(--text-muted);">${isWordMode ? 'Write across the ruled lines with your finger or mouse' : 'Draw inside the square with your finger or mouse'}</div>`
+            : `<div style="font-size:12px;color:var(--text-muted);">${isWordMode ? 'Write across the ruled lines with your finger or mouse' : escapeHtml(activeStep.desc)}</div>`
         }
 
         <div class="draw-toolbar">
           <button class="btn btn-sm" id="draw-undo-btn">↩ Undo</button>
           <button class="btn btn-sm" id="draw-clear-btn">🧹 Clear</button>
-          <button class="btn btn-sm" id="draw-guide-btn">👁 ${escapeHtml(guideLabels[ds.guideMode])}</button>
+          <button class="btn btn-sm" id="draw-guide-btn">👁 ${escapeHtml(guideLabels[ds.guideMode] || 'Guide')}</button>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;width:100%;max-width:${isWordMode ? '540px' : '360px'};">
+        <div style="display:flex;gap:8px;width:100%;max-width:${isWordMode ? '540px' : '420px'};flex-wrap:wrap;justify-content:center;">
           <button class="btn btn-sm" id="draw-prev-btn" ${ds.index <= 0 ? 'disabled' : ''}>← Prev</button>
           ${
-            ds.result && ds.result.passed && !isTestMode && !isWordMode && mastery < 3
-              ? `<button class="btn btn-primary" id="draw-repeat-btn">✍️ Repeat (Pass ${mastery + 1}/3)</button>`
+            ds.result && ds.result.passed && !isTestMode && !isWordMode
+              ? `
+                <button class="btn btn-sm" id="draw-repeat-btn">↻ Repeat Step</button>
+                ${
+                  activeStepIdx < 3
+                    ? `<button class="btn btn-primary" id="draw-next-step-btn" style="flex:1;min-width:140px;">Next: ${escapeHtml(WRITE_STEPS[activeStepIdx + 1].label)} →</button>`
+                    : `<button class="btn btn-primary" id="draw-next-btn" style="flex:1;min-width:140px;">${ds.index >= ds.items.length - 1 ? 'Finish ✓' : 'Next Letter →'}</button>`
+                }
+              `
               : ds.result && ds.result.passed
-                ? `<button class="btn btn-primary" id="draw-next-btn">${ds.index >= ds.items.length - 1 ? 'Finish ✓' : 'Next →'}</button>`
-                : `<button class="btn btn-primary" id="draw-check-btn">✓ Check Writing</button>`
+                ? `<button class="btn btn-primary" id="draw-next-btn" style="flex:1;min-width:140px;">${ds.index >= ds.items.length - 1 ? 'Finish ✓' : 'Next →'}</button>`
+                : `<button class="btn btn-primary" id="draw-check-btn" style="flex:1;min-width:150px;">✓ Check Writing</button>`
           }
-          <button class="btn btn-sm" id="draw-next-btn-side" ${!isTestMode && !isWordMode && ds.index >= ds.items.length - 1 ? 'disabled' : ''}>${ds.index >= ds.items.length - 1 ? 'Done' : 'Next →'}</button>
+          <button class="btn btn-sm" id="draw-next-btn-side" ${!isTestMode && !isWordMode && ds.index >= ds.items.length - 1 ? 'disabled' : ''}>${ds.index >= ds.items.length - 1 ? 'Done' : 'Skip →'}</button>
         </div>
       </section>
     `;
@@ -2380,13 +2432,26 @@ function renderLessonView(course) {
   }
 
   if (session.index >= session.exercises.length) {
-    const accuracy = Math.round((session.correctCount / session.exercises.length) * 100);
+    const accuracy = Math.round((session.correctCount / Math.max(1, session.exercises.length)) * 100);
+    const rewards = session.lesson.rewards || {};
+    const xpEarned = Number(rewards.xpBonus) > 0 ? Number(rewards.xpBonus) : 25;
     return `
       ${renderHudBar(course)}
       <section class="card" style="text-align:center;padding:40px 24px;" dir="${sDir}">
         <div style="color:var(--gold);margin-bottom:10px;">${uiIcon('trophy', 56)}</div>
         <h1 class="page-title">${escapeHtml(tCourse(course, 'lessonComplete'))}</h1>
-        <p class="page-sub">${escapeHtml(session.lesson.title)} · ${escapeHtml(tCourse(course, 'accuracyXp', { acc: accuracy }))}</p>
+        <p class="page-sub">${escapeHtml(session.lesson.title)} · ${accuracy}% accuracy · +${xpEarned} XP</p>
+        ${
+          rewards.badgeTitle || rewards.completionMessage
+            ? `
+              <div class="reward-badge-card">
+                ${rewards.badgeTitle ? `<div style="font-family:var(--font-display);font-size:17px;font-weight:800;color:var(--accent-text);">${escapeHtml(rewards.badgeIcon || '🏅')} ${escapeHtml(rewards.badgeTitle)}</div>` : ''}
+                ${rewards.completionMessage ? `<div style="font-size:13px;color:var(--text);">${escapeHtml(rewards.completionMessage)}</div>` : ''}
+                ${rewards.bonusHearts ? `<div style="font-size:12px;color:#34d399;font-weight:800;">♥ Hearts Refilled!</div>` : ''}
+              </div>
+            `
+            : ''
+        }
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px;">
           <button class="btn btn-primary" data-nav="syllabus">${escapeHtml(tCourse(course, 'continuePath'))} ${uiIcon('arrowRight', 18)}</button>
           <button class="btn" data-nav="flashcards">${escapeHtml(tCourse(course, 'reviewFlashcards'))}</button>
@@ -2397,8 +2462,117 @@ function renderLessonView(course) {
 
   const ex = session.exercises[session.index];
   const pct = Math.round((session.index / session.exercises.length) * 100);
-  const promptDir = ex.type === 'mc-to-source' ? tDir : sDir;
-  const optionDir = ex.type === 'mc-to-source' ? sDir : tDir;
+  const promptDir = ex.type === 'mc-to-source' || (ex.type === 'word-bank' && ex.direction === 'to-source') || ex.type === 'writing' ? tDir : sDir;
+  const optionDir = ex.type === 'mc-to-source' || ex.type === 'audio-pick' || (ex.type === 'word-bank' && ex.direction === 'to-source') ? sDir : tDir;
+
+  let bodyHtml = '';
+  if (ex.type === 'tip') {
+    bodyHtml = `
+      <div class="grammar-box" style="margin-top:16px;text-align:left;" dir="${sDir}">
+        <div style="font-size:15px;line-height:1.55;">${escapeHtml(ex.tipBody || '')}</div>
+        ${ex.tipExample ? `<div style="margin-top:10px;padding-top:10px;border-top:2px solid var(--border);font-weight:800;color:var(--accent-text);">${escapeHtml(ex.tipExample)}</div>` : ''}
+      </div>
+      <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="tip-continue-btn">Got it, Continue ${uiIcon('arrowRight', 16)}</button>
+      </div>
+    `;
+  } else if (ex.type === 'word-bank') {
+    const selectedUids = session.wordBankSelected || [];
+    const selectedSet = new Set(selectedUids);
+    const tileByUid = new Map((ex.bankTiles || []).map((t) => [t.uid, t]));
+    bodyHtml = `
+      <div class="word-bank-tray ${selectedUids.length ? 'has-words' : ''}" dir="${optionDir}">
+        ${
+          selectedUids.length
+            ? selectedUids
+                .map((uid) => {
+                  const tile = tileByUid.get(uid);
+                  if (!tile) return '';
+                  return `<button type="button" class="word-chip placed" data-wb-remove="${escapeHtml(uid)}" ${session.answered ? 'disabled' : ''}>${escapeHtml(tile.text)}</button>`;
+                })
+                .join('')
+            : `<span class="word-bank-placeholder">Tap words below to build the sentence...</span>`
+        }
+      </div>
+
+      <div class="word-bank-pool" dir="${optionDir}">
+        ${(ex.bankTiles || [])
+          .map(
+            (tile) => `
+              <button type="button" class="word-chip ${selectedSet.has(tile.uid) ? 'used' : ''}" data-wb-pick="${escapeHtml(tile.uid)}" ${session.answered || selectedSet.has(tile.uid) ? 'disabled' : ''}>
+                ${escapeHtml(tile.text)}
+              </button>
+            `
+          )
+          .join('')}
+      </div>
+
+      ${
+        !session.answered
+          ? `
+            <div class="word-bank-actions">
+              <button type="button" class="btn btn-sm" id="wb-clear-btn" ${selectedUids.length ? '' : 'disabled'}>Clear</button>
+              <button type="button" class="btn btn-primary" id="wb-check-btn" ${selectedUids.length ? '' : 'disabled'}>${escapeHtml(tCourse(course, 'checkAnswer'))}</button>
+            </div>
+          `
+          : ''
+      }
+    `;
+  } else if (ex.type === 'writing') {
+    const wGuide = session.lessonDrawGuideMode || ex.guideMode || 'arrows';
+    const wGuideLabels = { arrows: 'Arrows', full: 'Guide', faint: 'Faint', off: 'Blank' };
+    bodyHtml = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px;">
+        <div class="draw-canvas-wrap ${ex.ruled ? 'wide' : ''}" id="lesson-draw-wrap">
+          <canvas id="lesson-draw-canvas"></canvas>
+        </div>
+        ${
+          session.lessonDrawResult && !session.answered
+            ? `<div class="draw-feedback ${session.lessonDrawResult.passed ? 'pass' : 'retry'}">${escapeHtml(session.lessonDrawResult.feedback)}</div>`
+            : ''
+        }
+        ${
+          !session.answered
+            ? `
+              <div class="draw-toolbar">
+                <button type="button" class="btn btn-sm" id="lesson-draw-undo">↩ Undo</button>
+                <button type="button" class="btn btn-sm" id="lesson-draw-clear">🧹 Clear</button>
+                <button type="button" class="btn btn-sm" id="lesson-draw-guide">👁 ${escapeHtml(wGuideLabels[wGuide] || 'Guide')}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="lesson-draw-check">✓ Check Writing</button>
+              </div>
+            `
+            : ''
+        }
+      </div>
+    `;
+  } else if (ex.type === 'type-recall') {
+    bodyHtml = `
+      <form id="type-answer-form" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <input class="input" id="type-answer-input" dir="${tDir}" placeholder="${escapeHtml(tCourse(course, 'typePlaceholder', { lang: course.targetLang.localizedName || course.targetLang.name }))}" value="${escapeHtml(session.typedValue)}" ${session.answered ? 'disabled' : ''} autocomplete="off" />
+        ${!session.answered ? `<button class="btn btn-primary" type="submit">${escapeHtml(tCourse(course, 'checkAnswer'))}</button>` : ''}
+      </form>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="options-grid">
+        ${ex.options
+          .map((opt) => {
+            let cls = 'option-btn';
+            if (session.answered) {
+              if (opt.id === ex.correctId) cls += ' correct';
+              else if (opt.id === session.selectedId) cls += ' wrong';
+            }
+            return `
+            <button class="${cls}" dir="${optionDir}" data-option-id="${escapeHtml(opt.id)}" ${session.answered ? 'disabled' : ''}>
+              <span>${escapeHtml(opt.label)}</span>
+              ${state.showRomaji && opt.sub ? `<span class="option-sub">${escapeHtml(opt.sub)}</span>` : ''}
+            </button>
+          `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
 
   return `
     <div class="drill-topbar">
@@ -2413,42 +2587,33 @@ function renderLessonView(course) {
 
     <section class="card drill-card">
       <div class="drill-prompt-head">
-        <span class="pill" dir="${sDir}">${escapeHtml(ex.promptLabel)}</span>
-        ${ex.type === 'mc-to-source' ? `<button class="btn btn-sm" data-speak="${escapeHtml(ex.item.term)}">${uiIcon('volume', 16)} ${escapeHtml(tCourse(course, 'audio'))}</button>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="pill" dir="${sDir}">${escapeHtml(ex.promptLabel)}</span>
+          ${ex.repTotal > 1 ? `<span class="pill accent">Rep ${ex.repIndex}/${ex.repTotal}</span>` : ''}
+        </div>
+        ${
+          ex.type === 'mc-to-source' || ex.type === 'word-bank' || ex.type === 'writing'
+            ? `<button class="btn btn-sm" data-speak="${escapeHtml(ex.speakValue || ex.item.term)}">${uiIcon('volume', 16)} ${escapeHtml(tCourse(course, 'audio'))}</button>`
+            : ''
+        }
       </div>
 
-      <div class="prompt-main" dir="${promptDir}">${escapeHtml(ex.promptMain)}</div>
-      ${ex.promptSub ? `<div class="prompt-sub" dir="${promptDir}">${escapeHtml(ex.promptSub)}</div>` : ''}
-      ${state.showRomaji && ex.type === 'mc-to-source' && ex.promptHint ? `<div class="prompt-hint">${escapeHtml(ex.promptHint)}</div>` : ''}
-
       ${
-        ex.type === 'type-recall'
+        ex.type === 'audio-pick'
           ? `
-        <form id="type-answer-form" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-          <input class="input" id="type-answer-input" dir="${tDir}" placeholder="${escapeHtml(tCourse(course, 'typePlaceholder', { lang: course.targetLang.localizedName || course.targetLang.name }))}" value="${escapeHtml(session.typedValue)}" ${session.answered ? 'disabled' : ''} autocomplete="off" />
-          ${!session.answered ? `<button class="btn btn-primary" type="submit">${escapeHtml(tCourse(course, 'checkAnswer'))}</button>` : ''}
-        </form>
-      `
+            <div class="lesson-audio-hero">
+              <button type="button" class="lesson-audio-hero-btn" data-speak="${escapeHtml(ex.promptMain)}" aria-label="Play audio">${uiIcon('volume', 30)}</button>
+              <span style="font-size:12px;color:var(--text-muted);">Tap to listen carefully</span>
+            </div>
+          `
           : `
-        <div class="options-grid">
-          ${ex.options
-            .map((opt) => {
-              let cls = 'option-btn';
-              if (session.answered) {
-                if (opt.id === ex.correctId) cls += ' correct';
-                else if (opt.id === session.selectedId) cls += ' wrong';
-              }
-              return `
-              <button class="${cls}" dir="${optionDir}" data-option-id="${escapeHtml(opt.id)}" ${session.answered ? 'disabled' : ''}>
-                <span>${escapeHtml(opt.label)}</span>
-                ${state.showRomaji && opt.sub ? `<span class="option-sub">${escapeHtml(opt.sub)}</span>` : ''}
-              </button>
-            `;
-            })
-            .join('')}
-        </div>
-      `
+            <div class="prompt-main" dir="${promptDir}">${escapeHtml(ex.promptMain)}</div>
+            ${ex.promptSub ? `<div class="prompt-sub" dir="${promptDir}">${escapeHtml(ex.promptSub)}</div>` : ''}
+            ${state.showRomaji && (ex.type === 'mc-to-source' || ex.type === 'word-bank' || ex.type === 'writing') && ex.promptHint ? `<div class="prompt-hint">${escapeHtml(ex.promptHint)}</div>` : ''}
+          `
       }
+
+      ${bodyHtml}
 
       ${
         session.answered
@@ -2458,7 +2623,11 @@ function renderLessonView(course) {
             <span class="drill-feedback-badge" aria-hidden="true">${uiIcon(session.wasCorrect ? 'check' : 'x', 16)}</span>
             <div class="drill-feedback-text">
               <div class="drill-feedback-main">
-                <span dir="${tDir}">${escapeHtml(ex.item.term)}</span> ${ex.item.transliteration ? `<span style="opacity:0.8;">(${escapeHtml(ex.item.transliteration)})</span>` : ''} — <span dir="${sDir}">${escapeHtml(ex.item.translation)}</span>
+                ${
+                  ex.type === 'word-bank'
+                    ? `<span dir="${optionDir}">${escapeHtml(ex.expectedDisplay)}</span>`
+                    : `<span dir="${tDir}">${escapeHtml(ex.item.term)}</span> ${ex.item.transliteration ? `<span style="opacity:0.8;">(${escapeHtml(ex.item.transliteration)})</span>` : ''} — <span dir="${sDir}">${escapeHtml(ex.item.translation)}</span>`
+                }
               </div>
             </div>
           </div>
@@ -4057,6 +4226,7 @@ function attachEvents(course) {
           width: isWordMode ? 520 : 280,
           height: isWordMode ? 170 : 280,
           ruled: isWordMode,
+          rtl: course.targetLang?.dir === 'rtl',
           guideMode: ds.guideMode,
           strokes: ds.strokes,
           onStrokesChange: (updated) => {
@@ -4067,6 +4237,17 @@ function attachEvents(course) {
           state.drawController.showOverlay();
         }
       }
+
+      document.querySelectorAll('[data-write-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sIdx = Math.max(0, Math.min(WRITE_STEPS.length - 1, Number(btn.dataset.writeStep) || 0));
+          ds.stepIndex = sIdx;
+          ds.guideMode = WRITE_STEPS[sIdx].mode;
+          ds.strokes = [];
+          ds.result = null;
+          render();
+        });
+      });
 
       const undoBtn = document.getElementById('draw-undo-btn');
       if (undoBtn) {
@@ -4090,8 +4271,11 @@ function attachEvents(course) {
       const guideBtn = document.getElementById('draw-guide-btn');
       if (guideBtn) {
         guideBtn.addEventListener('click', () => {
-          const order = ['full', 'faint', 'off'];
-          ds.guideMode = order[(order.indexOf(ds.guideMode) + 1) % order.length];
+          const order = ['arrows', 'full', 'faint', 'off'];
+          const nextMode = order[(order.indexOf(ds.guideMode) + 1) % order.length];
+          ds.guideMode = nextMode;
+          const matchIdx = WRITE_STEPS.findIndex((s) => s.mode === nextMode);
+          if (matchIdx >= 0 && !isTestMode && !isWordMode) ds.stepIndex = matchIdx;
           state.drawController?.setGuide(ds.guideMode);
           render();
         });
@@ -4105,8 +4289,14 @@ function attachEvents(course) {
           ds.result = res;
           if (res.passed) {
             ds.passedCount += 1;
-            if (!isWordMode) {
-              state.progress.charMastery[ch.glyph] = Math.min(3, (state.progress.charMastery[ch.glyph] || 0) + 1);
+            if (!isWordMode && !isTestMode) {
+              if (!Array.isArray(ds.stepCounts)) ds.stepCounts = [0, 0, 0, 0];
+              const sIdx = Math.max(0, Math.min(3, Number(ds.stepIndex) || 0));
+              ds.stepCounts[sIdx] = (ds.stepCounts[sIdx] || 0) + 1;
+              const doneSteps = ds.stepCounts.filter((n) => n > 0).length;
+              state.progress.charMastery[ch.glyph] = Math.max(state.progress.charMastery[ch.glyph] || 0, doneSteps);
+            } else if (!isWordMode) {
+              state.progress.charMastery[ch.glyph] = Math.min(4, (state.progress.charMastery[ch.glyph] || 0) + 1);
             }
             state.progress.xp += isWordMode ? 10 : 5;
             recordStudyActivity();
@@ -4121,8 +4311,20 @@ function attachEvents(course) {
       const repeatBtn = document.getElementById('draw-repeat-btn');
       if (repeatBtn) {
         repeatBtn.addEventListener('click', () => {
-          const nextMastery = state.progress.charMastery[ch.glyph] || 0;
-          ds.guideMode = nextMastery >= 2 ? 'off' : nextMastery === 1 ? 'faint' : 'full';
+          // Repeat the exact current step as many times as the user wants
+          ds.strokes = [];
+          ds.result = null;
+          speakText(ch.glyph, ds.speechLocale);
+          render();
+        });
+      }
+
+      const nextStepBtn = document.getElementById('draw-next-step-btn');
+      if (nextStepBtn) {
+        nextStepBtn.addEventListener('click', () => {
+          const nextIdx = Math.min(WRITE_STEPS.length - 1, (Number(ds.stepIndex) || 0) + 1);
+          ds.stepIndex = nextIdx;
+          ds.guideMode = WRITE_STEPS[nextIdx].mode;
           ds.strokes = [];
           ds.result = null;
           speakText(ch.glyph, ds.speechLocale);
@@ -4150,8 +4352,9 @@ function attachEvents(course) {
         } else if (isWordMode) {
           ds.guideMode = 'full';
         } else {
-          const nextMastery = state.progress.charMastery[nextCh.glyph] || 0;
-          ds.guideMode = nextMastery >= 2 ? 'off' : nextMastery === 1 ? 'faint' : 'full';
+          ds.stepIndex = 0;
+          ds.stepCounts = [0, 0, 0, 0];
+          ds.guideMode = WRITE_STEPS[0].mode;
         }
         ds.strokes = [];
         ds.result = null;
@@ -4323,29 +4526,173 @@ function attachEvents(course) {
     });
   }
 
-  const nextEx = document.getElementById('next-exercise-btn');
-  if (nextEx) {
-    nextEx.addEventListener('click', () => {
-      const session = state.lessonSession;
-      session.index += 1;
-      session.answered = false;
-      session.selectedId = null;
-      session.typedValue = '';
+  const advanceLessonExercise = () => {
+    const session = state.lessonSession;
+    if (!session) return;
+    session.index += 1;
+    session.answered = false;
+    session.selectedId = null;
+    session.typedValue = '';
+    session.wordBankSelected = [];
+    session.lessonDrawStrokes = [];
+    session.lessonDrawResult = null;
+    session.lessonDrawGuideMode = null;
+    session.lessonDrawController = null;
 
-      if (session.index >= session.exercises.length) {
-        const key = `${course.id}:${session.lesson.id}`;
-        state.progress.completedLessons[key] = true;
-        state.progress.xp += 25;
-        state.progress.hearts = 5;
-        recordStudyActivity();
-        session.lesson.items.forEach((item) => {
-          if (!state.srs[item.id]) state.srs[item.id] = createCardState(item.id);
-        });
-        saveLocalState();
-        autoBackupToGoogleDrive(true);
+    if (session.index >= session.exercises.length) {
+      const key = `${course.id}:${session.lesson.id}`;
+      const rewards = session.lesson.rewards || {};
+      const xpAward = Number(rewards.xpBonus) > 0 ? Number(rewards.xpBonus) : 25;
+      state.progress.completedLessons[key] = true;
+      state.progress.xp += xpAward;
+      state.progress.hearts = 5;
+      if (rewards.badgeTitle) {
+        if (!Array.isArray(state.progress.earnedBadges)) state.progress.earnedBadges = [];
+        const badgeId = `${course.id}:${session.lesson.id}`;
+        if (!state.progress.earnedBadges.some((b) => b.id === badgeId)) {
+          state.progress.earnedBadges.push({
+            id: badgeId,
+            title: rewards.badgeTitle,
+            icon: rewards.badgeIcon || '🏅',
+            courseId: course.id,
+            earnedAt: new Date().toISOString()
+          });
+        }
       }
+      recordStudyActivity();
+      (session.lesson.items || []).forEach((item) => {
+        if (!state.srs[item.id]) state.srs[item.id] = createCardState(item.id);
+      });
+      saveLocalState();
+      autoBackupToGoogleDrive(true);
+    }
+    render();
+  };
+
+  // Word-Bank (Pick Words to Complete Sentence) events
+  document.querySelectorAll('[data-wb-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const session = state.lessonSession;
+      if (!session || session.answered) return;
+      const uid = btn.dataset.wbPick;
+      if (!session.wordBankSelected.includes(uid)) {
+        session.wordBankSelected = [...session.wordBankSelected, uid];
+        render();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-wb-remove]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const session = state.lessonSession;
+      if (!session || session.answered) return;
+      const uid = btn.dataset.wbRemove;
+      session.wordBankSelected = session.wordBankSelected.filter((id) => id !== uid);
       render();
     });
+  });
+
+  const wbClearBtn = document.getElementById('wb-clear-btn');
+  if (wbClearBtn) {
+    wbClearBtn.addEventListener('click', () => {
+      if (!state.lessonSession || state.lessonSession.answered) return;
+      state.lessonSession.wordBankSelected = [];
+      render();
+    });
+  }
+
+  const wbCheckBtn = document.getElementById('wb-check-btn');
+  if (wbCheckBtn) {
+    wbCheckBtn.addEventListener('click', () => {
+      const session = state.lessonSession;
+      if (!session || session.answered) return;
+      const ex = session.exercises[session.index];
+      const tileByUid = new Map((ex.bankTiles || []).map((t) => [t.uid, t.text]));
+      const builtSentence = (session.wordBankSelected || []).map((uid) => tileByUid.get(uid) || '').join(' ');
+      session.answered = true;
+      session.wasCorrect = normalizeAnswer(builtSentence) === ex.expectedNorm;
+      if (session.wasCorrect) {
+        session.correctCount += 1;
+        state.progress.xp += 10;
+      } else if (!state.progress.chillMode) {
+        state.progress.hearts = Math.max(0, state.progress.hearts - 1);
+      }
+      if (ex.speakValue) speakText(ex.speakValue, course.targetLang?.speechLocale);
+      saveLocalState();
+      render();
+    });
+  }
+
+  // Tip activity continue button
+  const tipContinueBtn = document.getElementById('tip-continue-btn');
+  if (tipContinueBtn) {
+    tipContinueBtn.addEventListener('click', () => {
+      if (state.lessonSession) {
+        state.lessonSession.correctCount += 1;
+      }
+      advanceLessonExercise();
+    });
+  }
+
+  // In-lesson Writing activity drawboard
+  const lessonDrawWrap = document.getElementById('lesson-draw-wrap');
+  if (lessonDrawWrap && state.lessonSession && !state.lessonSession.showIntro) {
+    const session = state.lessonSession;
+    const ex = session.exercises[session.index];
+    if (ex && ex.type === 'writing') {
+      const wGuide = session.lessonDrawGuideMode || ex.guideMode || 'arrows';
+      session.lessonDrawController = mountDrawBoard(lessonDrawWrap, {
+        glyph: ex.glyph,
+        width: ex.ruled ? 480 : 260,
+        height: ex.ruled ? 160 : 260,
+        ruled: ex.ruled,
+        rtl: course.targetLang?.dir === 'rtl',
+        guideMode: wGuide,
+        strokes: session.lessonDrawStrokes || [],
+        onStrokesChange: (updated) => {
+          session.lessonDrawStrokes = updated;
+        }
+      });
+      if (session.lessonDrawResult && session.lessonDrawController) {
+        session.lessonDrawController.showOverlay();
+      }
+      document.getElementById('lesson-draw-undo')?.addEventListener('click', () => {
+        session.lessonDrawResult = null;
+        session.lessonDrawController?.undo();
+        render();
+      });
+      document.getElementById('lesson-draw-clear')?.addEventListener('click', () => {
+        session.lessonDrawStrokes = [];
+        session.lessonDrawResult = null;
+        session.lessonDrawController?.clear();
+        render();
+      });
+      document.getElementById('lesson-draw-guide')?.addEventListener('click', () => {
+        const order = ['arrows', 'full', 'faint', 'off'];
+        const cur = session.lessonDrawGuideMode || ex.guideMode || 'arrows';
+        session.lessonDrawGuideMode = order[(order.indexOf(cur) + 1) % order.length];
+        render();
+      });
+      document.getElementById('lesson-draw-check')?.addEventListener('click', () => {
+        if (!session.lessonDrawController) return;
+        const res = session.lessonDrawController.evaluate();
+        session.lessonDrawResult = res;
+        if (res.passed) {
+          session.answered = true;
+          session.wasCorrect = true;
+          session.correctCount += 1;
+          state.progress.xp += 10;
+          speakText(ex.glyph, course.targetLang?.speechLocale);
+          saveLocalState();
+        }
+        render();
+      });
+    }
+  }
+
+  const nextEx = document.getElementById('next-exercise-btn');
+  if (nextEx) {
+    nextEx.addEventListener('click', advanceLessonExercise);
   }
 
   /* Flashcard Events */
@@ -4881,6 +5228,7 @@ function attachEvents(course) {
         completedLessons: {},
         unlockedUnits: {},
         charMastery: {},
+        earnedBadges: [],
         xp: 0,
         streak: 1,
         lastActiveDay: null,

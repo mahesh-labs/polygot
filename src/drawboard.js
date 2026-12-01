@@ -7,7 +7,7 @@
 function computeFittedFont(ctx, text, maxWidth, maxHeight) {
   let size = Math.round(maxHeight * 0.64);
   const minSize = 26;
-  const family = '"Noto Sans JP", "Noto Sans Malayalam", sans-serif';
+  const family = '"Noto Sans JP", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans CJK KR", "Noto Sans Arabic", "Nunito", sans-serif';
   while (size > minSize) {
     ctx.font = `700 ${size}px ${family}`;
     const w = ctx.measureText(text).width;
@@ -17,17 +17,135 @@ function computeFittedFont(ctx, text, maxWidth, maxHeight) {
   return `700 ${size}px ${family}`;
 }
 
+function extractGlyphStrokeGuides(glyph, width, height, rtl = false) {
+  const sampleW = 120;
+  const sampleH = Math.max(60, Math.round((height / width) * sampleW));
+  const c = document.createElement('canvas');
+  c.width = sampleW;
+  c.height = sampleH;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.font = computeFittedFont(ctx, glyph, sampleW, sampleH);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(glyph, sampleW / 2, sampleH / 2 + 1);
+  const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+
+  const labels = new Int32Array(sampleW * sampleH);
+  const comps = [];
+  let nextLabel = 1;
+  const stack = [];
+
+  for (let y = 0; y < sampleH; y++) {
+    for (let x = 0; x < sampleW; x++) {
+      const p = y * sampleW + x;
+      if (labels[p] !== 0 || data[p * 4 + 3] <= 50) continue;
+      const lid = nextLabel++;
+      const pts = [];
+      stack.length = 0;
+      stack.push(p);
+      labels[p] = lid;
+      let minX = x, maxX = x, minY = y, maxY = y;
+      while (stack.length) {
+        const cur = stack.pop();
+        const cx = cur % sampleW;
+        const cy = (cur - cx) / sampleW;
+        pts.push([cx, cy]);
+        if (cx < minX) minX = cx;
+        if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy;
+        if (cy > maxY) maxY = cy;
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = cy + dy;
+          if (ny < 0 || ny >= sampleH) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = cx + dx;
+            if (nx < 0 || nx >= sampleW) continue;
+            const np = ny * sampleW + nx;
+            if (labels[np] === 0 && data[np * 4 + 3] > 50) {
+              labels[np] = lid;
+              stack.push(np);
+            }
+          }
+        }
+      }
+      if (pts.length >= 10) {
+        comps.push({ pts, minX, maxX, minY, maxY });
+      }
+    }
+  }
+
+  comps.sort((a, b) => {
+    const rowA = Math.floor(a.minY / 18);
+    const rowB = Math.floor(b.minY / 18);
+    if (rowA !== rowB) return rowA - rowB;
+    return rtl ? b.maxX - a.maxX : a.minX - b.minX;
+  });
+
+  const sx = width / sampleW;
+  const sy = height / sampleH;
+  const guides = [];
+
+  comps.slice(0, 6).forEach((comp) => {
+    const spanX = comp.maxX - comp.minX;
+    const spanY = comp.maxY - comp.minY;
+    const horizontal = spanX >= spanY * 1.05;
+    const slices = 5;
+    const path = [];
+
+    if (horizontal) {
+      for (let i = 0; i < slices; i++) {
+        const t0 = i / slices;
+        const t1 = (i + 1) / slices;
+        const x0 = comp.minX + spanX * (rtl ? 1 - t1 : t0);
+        const x1 = comp.minX + spanX * (rtl ? 1 - t0 : t1);
+        let sumX = 0, sumY = 0, cnt = 0;
+        for (const [px, py] of comp.pts) {
+          if (px >= x0 && px <= x1) {
+            sumX += px;
+            sumY += py;
+            cnt += 1;
+          }
+        }
+        if (cnt > 0) path.push({ x: (sumX / cnt) * sx, y: (sumY / cnt) * sy });
+      }
+    } else {
+      for (let i = 0; i < slices; i++) {
+        const y0 = comp.minY + (spanY * i) / slices;
+        const y1 = comp.minY + (spanY * (i + 1)) / slices;
+        let sumX = 0, sumY = 0, cnt = 0;
+        for (const [px, py] of comp.pts) {
+          if (py >= y0 && py <= y1) {
+            sumX += px;
+            sumY += py;
+            cnt += 1;
+          }
+        }
+        if (cnt > 0) path.push({ x: (sumX / cnt) * sx, y: (sumY / cnt) * sy });
+      }
+    }
+
+    if (path.length >= 2) {
+      guides.push(path);
+    }
+  });
+
+  return guides;
+}
+
 export function mountDrawBoard(container, {
   glyph,
   width = 280,
   height = 280,
   ruled = false,
-  guideMode = 'full',
+  rtl = false,
+  guideMode = 'arrows',
+  strokeGuides = null,
   strokes = [],
   onStrokesChange
 }) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const canvas = container.querySelector('#char-draw-canvas');
+  const canvas = container.querySelector('#char-draw-canvas') || container.querySelector('canvas');
   if (!canvas) return null;
 
   canvas.width = width * dpr;
@@ -43,9 +161,64 @@ export function mountDrawBoard(container, {
   let activeStroke = null;
   let overlayResult = false;
   const inkWidth = ruled ? 7 : 13;
+  const computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
+    ? strokeGuides
+    : extractGlyphStrokeGuides(glyph, width, height, rtl);
 
   function isLightTheme() {
     return document.body.classList.contains('theme-light');
+  }
+
+  function drawStrokeGuideArrows() {
+    if (!computedGuides.length) return;
+    const light = isLightTheme();
+    const arrowColor = light ? 'rgba(180, 83, 9, 0.8)' : 'rgba(253, 224, 71, 0.88)';
+    const dotBg = light ? '#eab308' : '#f5b800';
+    const dotText = '#1a1204';
+
+    ctx.save();
+    computedGuides.forEach((pts, idx) => {
+      if (pts.length < 2) return;
+      ctx.beginPath();
+      ctx.strokeStyle = arrowColor;
+      ctx.lineWidth = ruled ? 2 : 2.6;
+      ctx.setLineDash([5, 4]);
+      ctx.lineCap = 'round';
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pEnd = pts[pts.length - 1];
+      const pPrev = pts[pts.length - 2];
+      const ang = Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x);
+      const headLen = ruled ? 7 : 9;
+      ctx.fillStyle = arrowColor;
+      ctx.beginPath();
+      ctx.moveTo(pEnd.x, pEnd.y);
+      ctx.lineTo(pEnd.x - headLen * Math.cos(ang - 0.5), pEnd.y - headLen * Math.sin(ang - 0.5));
+      ctx.lineTo(pEnd.x - headLen * Math.cos(ang + 0.5), pEnd.y - headLen * Math.sin(ang + 0.5));
+      ctx.closePath();
+      ctx.fill();
+
+      const r = ruled ? 8 : 10;
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, r, 0, Math.PI * 2);
+      ctx.fillStyle = dotBg;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = light ? '#ffffff' : '#1c1810';
+      ctx.stroke();
+
+      ctx.fillStyle = dotText;
+      ctx.font = `800 ${ruled ? 9 : 11}px "Nunito", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(idx + 1), pts[0].x, pts[0].y + 0.5);
+    });
+    ctx.restore();
   }
 
   function redraw() {
@@ -74,10 +247,10 @@ export function mountDrawBoard(container, {
     ctx.setLineDash([]);
     ctx.restore();
 
-    // 2. Ghost trace guide
+    // 2. Ghost trace guide + optional Step 1 directional stroke arrows
     if (guideMode !== 'off' || overlayResult) {
       ctx.save();
-      const alpha = overlayResult ? 0.34 : guideMode === 'full' ? 0.25 : 0.1;
+      const alpha = overlayResult ? 0.34 : (guideMode === 'full' || guideMode === 'arrows') ? 0.24 : 0.1;
       ctx.fillStyle = overlayResult
         ? `rgba(16, 185, 129, ${alpha})`
         : isLightTheme()
@@ -88,6 +261,9 @@ export function mountDrawBoard(container, {
       ctx.textBaseline = 'middle';
       ctx.fillText(glyph, width / 2, height / 2 + 3);
       ctx.restore();
+      if (guideMode === 'arrows' && !overlayResult) {
+        drawStrokeGuideArrows();
+      }
     }
 
     // 3. User ink strokes (Rich Yellow ink contrasting cleanly against the soft emerald overlay)

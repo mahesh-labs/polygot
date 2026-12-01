@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#eab308" />
-  <title>Polygot Course Studio — Design &amp; Submit Language Courses</title>
+  <title>Polygot Course Studio — Custom Course &amp; Activity Designer</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icons/polygot-icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/polygot-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,17 +12,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    .studio-shell { max-width: 1080px; margin: 0 auto; padding: 24px 18px 80px; }
+    .studio-shell { max-width: 1120px; margin: 0 auto; padding: 24px 18px 80px; }
     .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
     .studio-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
-    .studio-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+    .studio-layout { display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start; }
     .studio-sidebar { position: sticky; top: 18px; display: grid; gap: 12px; }
-    .studio-item-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); }
+    .studio-item-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; padding: 12px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); }
+    .studio-act-card { padding: 14px; border-radius: 16px; background: var(--surface-elevated); border: 2px solid var(--border); display: grid; gap: 10px; }
+    .studio-act-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .studio-unit-btn { width: 100%; text-align: left; padding: 11px 13px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface-elevated); color: var(--text); cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .studio-unit-btn.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-text); }
     .studio-json-box { width: 100%; min-height: 260px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45; }
     .studio-badge-ok { color: #34d399; font-weight: 800; font-size: 13px; }
     .studio-badge-err { color: var(--danger); font-weight: 800; font-size: 13px; }
+    .act-palette { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
     @media (max-width: 860px) {
       .studio-layout { grid-template-columns: 1fr; }
       .studio-sidebar { position: static; }
@@ -36,7 +39,7 @@
         <img src="./assets/icons/polygot-icon.svg" alt="Polygot" width="44" height="44" style="border-radius:50%;display:block;" />
         <div>
           <div style="font-family:var(--font-display);font-size:21px;font-weight:700;line-height:1.1;">Polygot Course Studio</div>
-          <div style="font-size:12px;color:var(--text-muted);">Web-Only Course Designer · Verified submissions go live automatically</div>
+          <div style="font-size:12px;color:var(--text-muted);">Mix &amp; match activities in any order · Custom reps &amp; rewards · Verified submissions go live automatically</div>
         </div>
       </a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -53,8 +56,9 @@
 
     <div class="section-tabs" role="tablist">
       <button type="button" class="section-tab-btn active" data-tab="meta">1. Course Info</button>
-      <button type="button" class="section-tab-btn" data-tab="builder">2. Units, Lessons &amp; Items</button>
-      <button type="button" class="section-tab-btn" data-tab="json">3. Validate &amp; Submit</button>
+      <button type="button" class="section-tab-btn" data-tab="builder">2. Units, Lessons &amp; Vocab</button>
+      <button type="button" class="section-tab-btn" data-tab="activities">3. Custom Activities &amp; Rewards</button>
+      <button type="button" class="section-tab-btn" data-tab="json">4. Validate &amp; Submit</button>
     </div>
 
     <div id="studio-root"></div>
@@ -63,10 +67,20 @@
   <script type="module">
     import { APP_CONFIG } from './src/config.js';
 
-    const DRAFT_KEY = 'polygot_studio_draft_v1';
+    const DRAFT_KEY = 'polygot_studio_draft_v2';
     let activeTab = 'meta';
     let selectedUnitIdx = 0;
     let selectedLessonIdx = 0;
+
+    const ACTIVITY_TYPES = [
+      { type: 'mc-to-source', label: 'Multiple Choice', desc: 'Target → Source' },
+      { type: 'mc-to-target', label: 'Reverse MC', desc: 'Source → Target' },
+      { type: 'word-bank', label: 'Word Pick Sentence', desc: 'Tap words to build sentence' },
+      { type: 'writing', label: 'Guided Writing', desc: 'Drawboard stroke check' },
+      { type: 'type-recall', label: 'Typing Recall', desc: 'Type the translation' },
+      { type: 'audio-pick', label: 'Listening Quiz', desc: 'Hear audio → pick meaning' },
+      { type: 'tip', label: 'Grammar / Tip Card', desc: 'Custom explanation card' }
+    ];
 
     function createDefaultDraft() {
       return {
@@ -88,45 +102,56 @@
               {
                 id: 'unit-greetings',
                 title: 'Greetings & Basics',
-                subtitle: 'Say hello, thank you, and introduce yourself',
+                subtitle: 'Say hello, thank you, and build your first German sentences',
                 color: '#eab308',
                 grammarNotes: 'German nouns are always capitalized. Use "Hallo" with friends and "Guten Tag" in polite settings.',
                 lessons: [
                   {
                     id: 'l-greet-1',
-                    title: 'Hello & Goodbye',
+                    title: 'Hello & First Sentences',
+                    rewards: {
+                      xpBonus: 40,
+                      badgeIcon: '🏅',
+                      badgeTitle: 'First German Greeting',
+                      completionMessage: 'Awesome start! You built your first German greeting sentence.',
+                      bonusHearts: true
+                    },
                     items: [
+                      { id: 'de-hallo', term: 'Hallo', reading: '', transliteration: '', translation: 'Hello', example: { term: 'Hallo wie geht es dir', translation: 'Hello how are you' } },
+                      { id: 'de-danke', term: 'Danke', reading: '', transliteration: '', translation: 'Thank you', example: { term: 'Danke schön', translation: 'Thank you very much' } },
+                      { id: 'de-guten-tag', term: 'Guten Tag', reading: '', transliteration: '', translation: 'Good day', example: { term: 'Guten Tag mein Freund', translation: 'Good day my friend' } },
+                      { id: 'de-bitte', term: 'Bitte', reading: '', transliteration: '', translation: 'Please', example: { term: 'Ein Wasser bitte', translation: 'One water please' } }
+                    ],
+                    activities: [
                       {
-                        id: 'de-hallo',
-                        term: 'Hallo',
-                        reading: '',
-                        transliteration: '',
-                        translation: 'Hello',
-                        example: { term: 'Hallo, wie geht es dir?', translation: 'Hello, how are you?' }
+                        type: 'tip',
+                        title: 'Quick Tip: Polite vs Casual Hello',
+                        body: 'Use "Hallo" anytime with friends, and "Guten Tag" (Good day) in shops or polite conversations.',
+                        example: 'Hallo! · Guten Tag!',
+                        repeatCount: 1
                       },
                       {
-                        id: 'de-danke',
-                        term: 'Danke',
-                        reading: '',
-                        transliteration: '',
-                        translation: 'Thank you',
-                        example: { term: 'Danke schön!', translation: 'Thank you very much!' }
+                        type: 'mc-to-source',
+                        itemId: 'de-hallo',
+                        prompt: 'Hallo',
+                        answer: 'Hello',
+                        options: ['Hello', 'Thank you', 'Please', 'Good day'],
+                        repeatCount: 1
                       },
                       {
-                        id: 'de-tschuess',
-                        term: 'Tschüss',
-                        reading: '',
-                        transliteration: '',
-                        translation: 'Bye',
-                        example: { term: 'Tschüss, bis morgen!', translation: 'Bye, see you tomorrow!' }
+                        type: 'word-bank',
+                        prompt: 'One water, please.',
+                        answer: 'Ein Wasser bitte',
+                        tokens: ['Ein', 'Wasser', 'bitte'],
+                        distractors: ['Hallo', 'Danke'],
+                        repeatCount: 1
                       },
                       {
-                        id: 'de-bitte',
-                        term: 'Bitte',
-                        reading: '',
-                        transliteration: '',
-                        translation: 'Please / You are welcome',
-                        example: { term: 'Ein Wasser, bitte.', translation: 'One water, please.' }
+                        type: 'writing',
+                        glyph: 'Ä',
+                        meaning: 'German umlaut A',
+                        guideMode: 'arrows',
+                        repeatCount: 2
                       }
                     ]
                   }
@@ -165,29 +190,76 @@
       return draft.sections[0].units;
     }
 
+    function newActivityTemplate(type) {
+      if (type === 'tip') return { type, title: 'Grammar Note', body: 'Explain a key rule or cultural tip...', example: '', repeatCount: 1 };
+      if (type === 'word-bank') return { type, prompt: 'Build this sentence...', answer: '', tokens: ['Word1', 'Word2'], distractors: ['Extra1', 'Extra2'], repeatCount: 1 };
+      if (type === 'writing') return { type, glyph: 'A', meaning: 'Letter A', guideMode: 'arrows', repeatCount: 1 };
+      if (type === 'type-recall') return { type, prompt: 'Hello', answer: 'Hallo', acceptedAnswers: ['Hallo'], repeatCount: 1 };
+      if (type === 'audio-pick') return { type, speakValue: 'Hallo', answer: 'Hello', options: ['Hello', 'Bye', 'Thanks', 'Please'], repeatCount: 1 };
+      return { type, prompt: 'Hallo', answer: 'Hello', options: ['Hello', 'Bye', 'Thanks', 'Please'], repeatCount: 1 };
+    }
+
     function validateDraft() {
       const errors = [];
       if (!/^[a-z0-9-]+$/.test(draft.id || '')) errors.push('Course ID must use lowercase letters, numbers, and hyphens (e.g. en-de-starter).');
       if (!String(draft.title || '').trim()) errors.push('Course Title is required.');
-      if (!String(draft.author || '').trim()) errors.push('Author Name is required so learners know who built the course.');
+      if (!String(draft.author || '').trim()) errors.push('Author Name is required.');
       const units = getUnits();
       if (!units.length) errors.push('Add at least 1 unit.');
       const seenItemIds = new Set();
       let totalItems = 0;
+      let totalActivities = 0;
       units.forEach((u, ui) => {
         if (!u.title?.trim()) errors.push(`Unit ${ui + 1} needs a title.`);
         if (!u.lessons?.length) errors.push(`Unit "${u.title || ui + 1}" needs at least 1 lesson.`);
         (u.lessons || []).forEach((l, li) => {
-          if (!l.items?.length || l.items.length < 2) errors.push(`Lesson "${l.title || li + 1}" needs at least 2 items.`);
+          const acts = Array.isArray(l.activities) ? l.activities : [];
+          totalActivities += acts.length;
+          if (!acts.length && (!l.items?.length || l.items.length < 2)) {
+            errors.push(`Lesson "${l.title || li + 1}" needs either custom activities or at least 2 vocab items.`);
+          }
           (l.items || []).forEach((it) => {
             totalItems += 1;
             if (!it.id || seenItemIds.has(it.id)) errors.push(`Duplicate or empty item ID: "${it.id || '(empty)'}"`);
             seenItemIds.add(it.id);
             if (!it.term?.trim() || !it.translation?.trim()) errors.push(`Item "${it.id}" needs both a term and translation.`);
           });
+          acts.forEach((act, ai) => {
+            if (act.type === 'word-bank' && (!Array.isArray(act.tokens) || act.tokens.length < 2)) {
+              errors.push(`Lesson "${l.title}" Activity #${ai + 1} (Word Pick) needs at least 2 sentence words.`);
+            }
+            if (act.type === 'writing' && !String(act.glyph || '').trim()) {
+              errors.push(`Lesson "${l.title}" Activity #${ai + 1} (Writing) needs a character or word to write.`);
+            }
+          });
         });
       });
-      return { valid: errors.length === 0, errors, totalItems, unitCount: units.length };
+      return { valid: errors.length === 0, errors, totalItems, totalActivities, unitCount: units.length };
+    }
+
+    function renderUnitSelectorSidebar(units) {
+      return `
+        <aside class="studio-sidebar">
+          <section class="card" style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong>Units (${units.length})</strong>
+              <button type="button" class="btn btn-primary btn-sm" id="add-unit-btn">+ Unit</button>
+            </div>
+            <div style="display:grid;gap:8px;">
+              ${units
+                .map(
+                  (u, idx) => `
+                    <button type="button" class="studio-unit-btn ${idx === selectedUnitIdx ? 'active' : ''}" data-select-unit="${idx}">
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${esc(u.title || 'Untitled Unit')}</span>
+                      <span style="font-size:11px;opacity:0.8;">${(u.lessons || []).length}L</span>
+                    </button>
+                  `
+                )
+                .join('')}
+            </div>
+          </section>
+        </aside>
+      `;
     }
 
     function render() {
@@ -251,34 +323,14 @@
             </div>
             <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
               <button type="button" class="btn btn-sm" id="studio-reset-btn">Reset to Starter Template</button>
-              <button type="button" class="btn btn-primary btn-sm" id="studio-goto-builder">Next: Edit Units &amp; Lessons →</button>
+              <button type="button" class="btn btn-primary btn-sm" id="studio-goto-builder">Next: Units &amp; Vocab →</button>
             </div>
           </section>
         `;
       } else if (activeTab === 'builder') {
         root.innerHTML = `
           <div class="studio-layout">
-            <aside class="studio-sidebar">
-              <section class="card" style="padding:14px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                  <strong>Units (${units.length})</strong>
-                  <button type="button" class="btn btn-primary btn-sm" id="add-unit-btn">+ Unit</button>
-                </div>
-                <div style="display:grid;gap:8px;">
-                  ${units
-                    .map(
-                      (u, idx) => `
-                        <button type="button" class="studio-unit-btn ${idx === selectedUnitIdx ? 'active' : ''}" data-select-unit="${idx}">
-                          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${esc(u.title || 'Untitled Unit')}</span>
-                          <span style="font-size:11px;opacity:0.8;">${(u.lessons || []).length}L</span>
-                        </button>
-                      `
-                    )
-                    .join('')}
-                </div>
-              </section>
-            </aside>
-
+            ${renderUnitSelectorSidebar(units)}
             <div style="display:grid;gap:16px;">
               ${
                 unit
@@ -300,7 +352,7 @@
                       </div>
                       <div>
                         <label class="field-label">Grammar Guidebook Notes</label>
-                        <textarea class="input" rows="2" data-unit-field="grammarNotes" placeholder="Explain key grammar tips for this unit...">${esc(unit.grammarNotes || '')}</textarea>
+                        <textarea class="input" rows="2" data-unit-field="grammarNotes">${esc(unit.grammarNotes || '')}</textarea>
                       </div>
                     </section>
 
@@ -308,9 +360,7 @@
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
                         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                           ${(unit.lessons || [])
-                            .map(
-                              (l, li) => `<button type="button" class="section-tab-btn ${li === selectedLessonIdx ? 'active' : ''}" data-select-lesson="${li}">Lesson ${li + 1}: ${esc(l.title || 'Untitled')}</button>`
-                            )
+                            .map((l, li) => `<button type="button" class="section-tab-btn ${li === selectedLessonIdx ? 'active' : ''}" data-select-lesson="${li}">Lesson ${li + 1}: ${esc(l.title || 'Untitled')}</button>`)
                             .join('')}
                         </div>
                         <button type="button" class="btn btn-primary btn-sm" id="add-lesson-btn">+ Lesson</button>
@@ -324,11 +374,12 @@
                                 <label class="field-label">Lesson Title</label>
                                 <input class="input" data-lesson-field="title" value="${esc(lesson.title || '')}" />
                               </div>
-                              ${unit.lessons.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" id="delete-lesson-btn">Delete Lesson</button>` : ''}
+                              <button type="button" class="btn btn-primary btn-sm" id="goto-activities-btn">Customize Activities &amp; Rewards →</button>
+                              ${unit.lessons.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" id="delete-lesson-btn">Delete</button>` : ''}
                             </div>
 
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                              <strong>Vocabulary / Phrase Items (${(lesson.items || []).length})</strong>
+                              <strong>Vocabulary &amp; Flashcard Items (${(lesson.items || []).length})</strong>
                               <button type="button" class="btn btn-primary btn-sm" id="add-item-btn">+ Add Item</button>
                             </div>
 
@@ -340,19 +391,19 @@
                                       <div class="form-grid" style="margin:0;">
                                         <div>
                                           <label class="field-label">Term (${esc(draft.targetLang.name)})</label>
-                                          <input class="input" data-item-idx="${ii}" data-item-field="term" value="${esc(it.term)}" placeholder="Hallo" />
+                                          <input class="input" data-item-idx="${ii}" data-item-field="term" value="${esc(it.term)}" />
                                         </div>
                                         <div>
                                           <label class="field-label">Translation (${esc(draft.sourceLang.name)})</label>
-                                          <input class="input" data-item-idx="${ii}" data-item-field="translation" value="${esc(it.translation)}" placeholder="Hello" />
+                                          <input class="input" data-item-idx="${ii}" data-item-field="translation" value="${esc(it.translation)}" />
                                         </div>
                                         <div>
-                                          <label class="field-label">Transliteration / Reading (optional)</label>
-                                          <input class="input" data-item-idx="${ii}" data-item-field="transliteration" value="${esc(it.transliteration || '')}" placeholder="Phonetics" />
+                                          <label class="field-label">Transliteration / Reading</label>
+                                          <input class="input" data-item-idx="${ii}" data-item-field="transliteration" value="${esc(it.transliteration || '')}" />
                                         </div>
                                         <div>
-                                          <label class="field-label">Example Sentence (optional)</label>
-                                          <input class="input" data-item-idx="${ii}" data-item-field="example.term" value="${esc(it.example?.term || '')}" placeholder="Example in target language" />
+                                          <label class="field-label">Example Sentence</label>
+                                          <input class="input" data-item-idx="${ii}" data-item-field="example.term" value="${esc(it.example?.term || '')}" />
                                         </div>
                                       </div>
                                       <button type="button" class="btn btn-danger btn-sm" data-delete-item="${ii}" title="Delete item">✕</button>
@@ -371,6 +422,183 @@
             </div>
           </div>
         `;
+      } else if (activeTab === 'activities') {
+        const acts = Array.isArray(lesson?.activities) ? lesson.activities : [];
+        const rewards = lesson?.rewards || { xpBonus: 25, badgeIcon: '🏅', badgeTitle: '', completionMessage: '', bonusHearts: false };
+        root.innerHTML = `
+          <div class="studio-layout">
+            ${renderUnitSelectorSidebar(units)}
+            <div style="display:grid;gap:16px;">
+              ${
+                lesson
+                  ? `
+                    <section class="card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                        <div>
+                          <h2 style="margin:0;">Custom Lesson Flow — ${esc(lesson.title)}</h2>
+                          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Mix &amp; match activities in any order and set how many times each repeats. Leave empty to auto-generate drills from vocab items.</div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          ${(unit.lessons || []).map((l, li) => `<button type="button" class="btn btn-sm ${li === selectedLessonIdx ? 'btn-primary' : ''}" data-select-lesson="${li}">L${li + 1}</button>`).join('')}
+                        </div>
+                      </div>
+
+                      <div class="field-label" style="margin-bottom:6px;">+ Add Activity to Lesson</div>
+                      <div class="act-palette">
+                        ${ACTIVITY_TYPES.map((t) => `<button type="button" class="btn btn-sm" data-add-activity="${t.type}">+ ${esc(t.label)}</button>`).join('')}
+                      </div>
+
+                      <div style="display:grid;gap:12px;">
+                        ${
+                          acts.length
+                            ? acts
+                                .map((act, ai) => {
+                                  const typeMeta = ACTIVITY_TYPES.find((t) => t.type === act.type) || { label: act.type };
+                                  return `
+                                    <div class="studio-act-card">
+                                      <div class="studio-act-head">
+                                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                          <span class="pill accent">#${ai + 1} · ${esc(typeMeta.label)}</span>
+                                          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);">
+                                            Repeat:
+                                            <input type="number" min="1" max="10" class="input" data-act-idx="${ai}" data-act-field="repeatCount" value="${Number(act.repeatCount) || 1}" style="width:66px;padding:5px 8px;font-size:13px;" />
+                                          </label>
+                                        </div>
+                                        <div style="display:flex;gap:6px;">
+                                          <button type="button" class="btn btn-sm" data-move-act="${ai}|-1" ${ai === 0 ? 'disabled' : ''} title="Move up">↑</button>
+                                          <button type="button" class="btn btn-sm" data-move-act="${ai}|1" ${ai === acts.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+                                          <button type="button" class="btn btn-sm" data-dup-act="${ai}" title="Duplicate">⧉</button>
+                                          <button type="button" class="btn btn-danger btn-sm" data-del-act="${ai}" title="Remove">✕</button>
+                                        </div>
+                                      </div>
+
+                                      ${
+                                        act.type === 'tip'
+                                          ? `
+                                            <div class="form-grid" style="margin:0;">
+                                              <div>
+                                                <label class="field-label">Tip Title</label>
+                                                <input class="input" data-act-idx="${ai}" data-act-field="title" value="${esc(act.title || '')}" />
+                                              </div>
+                                              <div>
+                                                <label class="field-label">Highlight Example (optional)</label>
+                                                <input class="input" data-act-idx="${ai}" data-act-field="example" value="${esc(act.example || '')}" />
+                                              </div>
+                                            </div>
+                                            <div>
+                                              <label class="field-label">Explanation Body</label>
+                                              <textarea class="input" rows="2" data-act-idx="${ai}" data-act-field="body">${esc(act.body || '')}</textarea>
+                                            </div>
+                                          `
+                                          : act.type === 'writing'
+                                            ? `
+                                              <div class="form-grid" style="margin:0;">
+                                                <div>
+                                                  <label class="field-label">Character or Word to Write</label>
+                                                  <input class="input" data-act-idx="${ai}" data-act-field="glyph" value="${esc(act.glyph || '')}" placeholder="あ or Hallo" />
+                                                </div>
+                                                <div>
+                                                  <label class="field-label">Meaning / Prompt</label>
+                                                  <input class="input" data-act-idx="${ai}" data-act-field="meaning" value="${esc(act.meaning || '')}" placeholder="Sound 'a' / Hello" />
+                                                </div>
+                                                <div>
+                                                  <label class="field-label">Starting Guide Mode</label>
+                                                  <select class="input" data-act-idx="${ai}" data-act-field="guideMode">
+                                                    <option value="arrows" ${(act.guideMode || 'arrows') === 'arrows' ? 'selected' : ''}>1. Guided with Arrows</option>
+                                                    <option value="full" ${act.guideMode === 'full' ? 'selected' : ''}>2. Guided without Arrows</option>
+                                                    <option value="faint" ${act.guideMode === 'faint' ? 'selected' : ''}>3. Faint Repeat Trace</option>
+                                                    <option value="off" ${act.guideMode === 'off' ? 'selected' : ''}>4. Blank Canvas</option>
+                                                  </select>
+                                                </div>
+                                              </div>
+                                            `
+                                            : act.type === 'word-bank'
+                                              ? `
+                                                <div class="form-grid" style="margin:0;">
+                                                  <div>
+                                                    <label class="field-label">Prompt Sentence (shown to learner)</label>
+                                                    <input class="input" data-act-idx="${ai}" data-act-field="prompt" value="${esc(act.prompt || '')}" placeholder="One water, please." />
+                                                  </div>
+                                                  <div>
+                                                    <label class="field-label">Correct Words (comma-separated in order)</label>
+                                                    <input class="input" data-act-idx="${ai}" data-act-field="tokens" value="${esc((act.tokens || []).join(', '))}" placeholder="Ein, Wasser, bitte" />
+                                                  </div>
+                                                  <div>
+                                                    <label class="field-label">Distractor Words (comma-separated)</label>
+                                                    <input class="input" data-act-idx="${ai}" data-act-field="distractors" value="${esc((act.distractors || []).join(', '))}" placeholder="Hallo, Danke" />
+                                                  </div>
+                                                </div>
+                                              `
+                                              : act.type === 'type-recall'
+                                                ? `
+                                                  <div class="form-grid" style="margin:0;">
+                                                    <div>
+                                                      <label class="field-label">Prompt</label>
+                                                      <input class="input" data-act-idx="${ai}" data-act-field="prompt" value="${esc(act.prompt || '')}" />
+                                                    </div>
+                                                    <div>
+                                                      <label class="field-label">Accepted Answers (comma-separated)</label>
+                                                      <input class="input" data-act-idx="${ai}" data-act-field="acceptedAnswers" value="${esc((act.acceptedAnswers || [act.answer || '']).join(', '))}" />
+                                                    </div>
+                                                  </div>
+                                                `
+                                                : `
+                                                  <div class="form-grid" style="margin:0;">
+                                                    <div>
+                                                      <label class="field-label">${act.type === 'audio-pick' ? 'Spoken Audio Text (TTS)' : 'Question Prompt'}</label>
+                                                      <input class="input" data-act-idx="${ai}" data-act-field="${act.type === 'audio-pick' ? 'speakValue' : 'prompt'}" value="${esc(act.type === 'audio-pick' ? (act.speakValue || '') : (act.prompt || ''))}" />
+                                                    </div>
+                                                    <div>
+                                                      <label class="field-label">Correct Answer</label>
+                                                      <input class="input" data-act-idx="${ai}" data-act-field="answer" value="${esc(act.answer || '')}" />
+                                                    </div>
+                                                  </div>
+                                                  <div>
+                                                    <label class="field-label">All Choices (comma-separated, include the correct answer)</label>
+                                                    <input class="input" data-act-idx="${ai}" data-act-field="options" value="${esc((act.options || []).join(', '))}" />
+                                                  </div>
+                                                `
+                                      }
+                                    </div>
+                                  `;
+                                })
+                                .join('')
+                            : `<div style="padding:16px;border-radius:14px;background:var(--surface-elevated);border:2px dashed var(--border);font-size:13px;color:var(--text-muted);">No custom activities added yet — Polygot will auto-generate balanced drills (Multiple Choice + Word Pick + Typing) from your vocab items. Click any "+ Activity" button above to build a custom order!</div>`
+                        }
+                      </div>
+                    </section>
+
+                    <section class="card">
+                      <h3 style="margin-top:0;">Custom Lesson Rewards</h3>
+                      <p class="page-sub" style="margin-bottom:12px;">Reward learners with custom XP, milestone badges, heart refills, and custom completion messages when they finish this lesson.</p>
+                      <div class="form-grid">
+                        <div>
+                          <label class="field-label">XP Reward (default: 25)</label>
+                          <input type="number" min="5" max="500" class="input" data-reward-field="xpBonus" value="${Number(rewards.xpBonus) || 25}" />
+                        </div>
+                        <div>
+                          <label class="field-label">Badge Icon &amp; Title</label>
+                          <div style="display:grid;grid-template-columns:72px 1fr;gap:8px;">
+                            <input class="input" data-reward-field="badgeIcon" value="${esc(rewards.badgeIcon || '🏅')}" maxlength="4" />
+                            <input class="input" data-reward-field="badgeTitle" value="${esc(rewards.badgeTitle || '')}" placeholder="e.g. Script Champion" />
+                          </div>
+                        </div>
+                      </div>
+                      <div style="margin-bottom:12px;">
+                        <label class="field-label">Custom Completion Message</label>
+                        <input class="input" data-reward-field="completionMessage" value="${esc(rewards.completionMessage || '')}" placeholder="Great job mastering your first conversation!" />
+                      </div>
+                      <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;">
+                        <input type="checkbox" data-reward-check="bonusHearts" ${rewards.bonusHearts ? 'checked' : ''} />
+                        <span>Refill Learner Hearts on Completion</span>
+                      </label>
+                    </section>
+                  `
+                  : ''
+              }
+            </div>
+          </div>
+        `;
       } else {
         const check = validateDraft();
         const prettyJson = JSON.stringify(draft, null, 2);
@@ -378,11 +606,11 @@
           <section class="card">
             <h2 style="margin-top:0;">Validate &amp; Submit Course for Verification</h2>
             <p class="page-sub" style="margin-bottom:12px;">
-              Every community course is reviewed by the Polygot team before being added to <code>courses/registry.json</code>. Once approved, it automatically appears in every learner's <strong>Add Course</strong> list without an app update!
+              Submitted courses are verified by the Polygot team before being added to <code>courses/registry.json</code>. Once approved, your course appears automatically in every learner's app without requiring an app update!
             </p>
             ${
               check.valid
-                ? `<div class="studio-badge-ok" style="margin-bottom:14px;">✓ Course schema valid! (${check.unitCount} unit(s), ${check.totalItems} items) — Ready to submit.</div>`
+                ? `<div class="studio-badge-ok" style="margin-bottom:14px;">✓ Course schema valid! (${check.unitCount} unit(s), ${check.totalItems} vocab items, ${check.totalActivities} custom activities) — Ready to submit.</div>`
                 : `<div class="studio-badge-err" style="margin-bottom:14px;">Please fix before submitting:<ul style="margin:6px 0 0 18px;">${check.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`
             }
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
@@ -415,7 +643,7 @@
       if (!check.valid) {
         activeTab = 'json';
         render();
-        showStatus('Please fill in all required fields before submitting for verification.');
+        showStatus('Please fix the validation items before submitting.');
         return;
       }
       const jsonText = JSON.stringify(draft, null, 2);
@@ -424,11 +652,11 @@
       const title = encodeURIComponent(`[Course Submission] ${draft.title} (${draft.id})`);
       const snippet = jsonText.length < 3200 ? `\n\n\`\`\`json\n${jsonText}\n\`\`\`` : '\n\n*(Please attach the downloaded `.json` file or paste the copied JSON here.)*';
       const body = encodeURIComponent(
-        `### New Polygot Course Submission\n- **Course ID:** \`${draft.id}\`\n- **Title:** ${draft.title}\n- **Author:** ${draft.author}\n- **Pair:** ${draft.sourceLang.name} → ${draft.targetLang.name}\n- **Units / Items:** ${check.unitCount} unit(s), ${check.totalItems} items${snippet}`
+        `### New Polygot Course Submission\n- **Course ID:** \`${draft.id}\`\n- **Title:** ${draft.title}\n- **Author:** ${draft.author}\n- **Pair:** ${draft.sourceLang.name} → ${draft.targetLang.name}\n- **Stats:** ${check.unitCount} unit(s), ${check.totalItems} vocab items, ${check.totalActivities} custom activities${snippet}`
       );
       const url = `https://github.com/${APP_CONFIG.githubRepo}/issues/new?labels=course-submission&title=${title}&body=${body}`;
       window.open(url, '_blank', 'noopener,noreferrer');
-      showStatus('Course JSON copied & downloaded! Complete the pre-filled GitHub submission window so it can be verified and published.');
+      showStatus('Course JSON copied & downloaded! Complete the pre-filled GitHub submission window for verification.');
     }
 
     function bindDynamicEvents() {
@@ -453,10 +681,8 @@
         selectedLessonIdx = 0;
         render();
       });
-      document.getElementById('studio-goto-builder')?.addEventListener('click', () => {
-        activeTab = 'builder';
-        render();
-      });
+      document.getElementById('studio-goto-builder')?.addEventListener('click', () => { activeTab = 'builder'; render(); });
+      document.getElementById('goto-activities-btn')?.addEventListener('click', () => { activeTab = 'activities'; render(); });
 
       document.querySelectorAll('[data-select-unit]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -474,7 +700,7 @@
           subtitle: '',
           color: '#eab308',
           grammarNotes: '',
-          lessons: [{ id: `l-${idx}-1`, title: 'Lesson 1', items: [{ id: `${draft.targetLang.code}-item-${Date.now()}`, term: '', translation: '' }] }]
+          lessons: [{ id: `l-${idx}-1`, title: 'Lesson 1', items: [], activities: [] }]
         });
         selectedUnitIdx = units.length - 1;
         selectedLessonIdx = 0;
@@ -492,23 +718,15 @@
       const unit = getUnits()[selectedUnitIdx];
       const lesson = unit?.lessons?.[selectedLessonIdx];
       document.querySelectorAll('[data-unit-field]').forEach((el) => {
-        el.addEventListener('input', () => {
-          if (unit) {
-            unit[el.dataset.unitField] = el.value;
-            saveDraft();
-          }
-        });
+        el.addEventListener('input', () => { if (unit) { unit[el.dataset.unitField] = el.value; saveDraft(); } });
       });
       document.querySelectorAll('[data-select-lesson]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedLessonIdx = Number(btn.dataset.selectLesson);
-          render();
-        });
+        btn.addEventListener('click', () => { selectedLessonIdx = Number(btn.dataset.selectLesson); render(); });
       });
       document.getElementById('add-lesson-btn')?.addEventListener('click', () => {
         if (!unit) return;
         const n = unit.lessons.length + 1;
-        unit.lessons.push({ id: `l-${selectedUnitIdx + 1}-${n}-${Date.now().toString(36)}`, title: `Lesson ${n}`, items: [] });
+        unit.lessons.push({ id: `l-${selectedUnitIdx + 1}-${n}-${Date.now().toString(36)}`, title: `Lesson ${n}`, items: [], activities: [] });
         selectedLessonIdx = unit.lessons.length - 1;
         render();
       });
@@ -519,71 +737,112 @@
         render();
       });
       document.querySelectorAll('[data-lesson-field]').forEach((el) => {
-        el.addEventListener('input', () => {
-          if (lesson) {
-            lesson[el.dataset.lessonField] = el.value;
-            saveDraft();
-          }
-        });
+        el.addEventListener('input', () => { if (lesson) { lesson[el.dataset.lessonField] = el.value; saveDraft(); } });
       });
       document.getElementById('add-item-btn')?.addEventListener('click', () => {
         if (!lesson) return;
-        lesson.items.push({
-          id: `${draft.targetLang.code || 'item'}-${Date.now().toString(36)}`,
-          term: '',
-          reading: '',
-          transliteration: '',
-          translation: '',
-          example: { term: '', translation: '' }
-        });
+        lesson.items = lesson.items || [];
+        lesson.items.push({ id: `${draft.targetLang.code || 'item'}-${Date.now().toString(36)}`, term: '', reading: '', transliteration: '', translation: '', example: { term: '', translation: '' } });
         render();
       });
       document.querySelectorAll('[data-item-idx]').forEach((el) => {
         el.addEventListener('input', () => {
           const item = lesson?.items?.[Number(el.dataset.itemIdx)];
           if (!item) return;
-          const field = el.dataset.itemField;
-          if (field === 'example.term') {
-            item.example = item.example || {};
-            item.example.term = el.value;
-          } else {
-            item[field] = el.value;
-          }
+          if (el.dataset.itemField === 'example.term') { item.example = item.example || {}; item.example.term = el.value; }
+          else item[el.dataset.itemField] = el.value;
           saveDraft();
         });
       });
       document.querySelectorAll('[data-delete-item]').forEach((btn) => {
+        btn.addEventListener('click', () => { if (lesson) { lesson.items.splice(Number(btn.dataset.deleteItem), 1); render(); } });
+      });
+
+      // Custom Activities & Rewards bindings
+      document.querySelectorAll('[data-add-activity]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!lesson) return;
-          lesson.items.splice(Number(btn.dataset.deleteItem), 1);
+          if (!Array.isArray(lesson.activities)) lesson.activities = [];
+          lesson.activities.push(newActivityTemplate(btn.dataset.addActivity));
           render();
+        });
+      });
+      document.querySelectorAll('[data-move-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!lesson?.activities) return;
+          const [idxStr, dStr] = btn.dataset.moveAct.split('|');
+          const i = Number(idxStr), j = i + Number(dStr);
+          if (j < 0 || j >= lesson.activities.length) return;
+          [lesson.activities[i], lesson.activities[j]] = [lesson.activities[j], lesson.activities[i]];
+          render();
+        });
+      });
+      document.querySelectorAll('[data-dup-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!lesson?.activities) return;
+          const i = Number(btn.dataset.dupAct);
+          const copy = JSON.parse(JSON.stringify(lesson.activities[i]));
+          lesson.activities.splice(i + 1, 0, copy);
+          render();
+        });
+      });
+      document.querySelectorAll('[data-del-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!lesson?.activities) return;
+          lesson.activities.splice(Number(btn.dataset.delAct), 1);
+          render();
+        });
+      });
+      document.querySelectorAll('[data-act-idx]').forEach((el) => {
+        const handler = () => {
+          const act = lesson?.activities?.[Number(el.dataset.actIdx)];
+          if (!act) return;
+          const f = el.dataset.actField;
+          if (f === 'repeatCount') act.repeatCount = Math.max(1, Math.min(10, Number(el.value) || 1));
+          else if (f === 'tokens' || f === 'distractors' || f === 'options' || f === 'acceptedAnswers') {
+            act[f] = el.value.split(',').map((s) => s.trim()).filter(Boolean);
+            if (f === 'tokens') act.answer = act.tokens.join(' ');
+          } else {
+            act[f] = el.value;
+          }
+          saveDraft();
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+      });
+      document.querySelectorAll('[data-reward-field]').forEach((el) => {
+        el.addEventListener('input', () => {
+          if (!lesson) return;
+          lesson.rewards = lesson.rewards || {};
+          const f = el.dataset.rewardField;
+          lesson.rewards[f] = f === 'xpBonus' ? Math.max(5, Number(el.value) || 25) : el.value;
+          saveDraft();
+        });
+      });
+      document.querySelectorAll('[data-reward-check]').forEach((el) => {
+        el.addEventListener('change', () => {
+          if (!lesson) return;
+          lesson.rewards = lesson.rewards || {};
+          lesson.rewards[el.dataset.rewardCheck] = el.checked;
+          saveDraft();
         });
       });
 
       document.getElementById('copy-json-btn')?.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(JSON.stringify(draft, null, 2));
-          showStatus('Copied Course JSON to clipboard!');
-        } catch {
-          showStatus('Select and copy the JSON text below.');
-        }
+        try { await navigator.clipboard.writeText(JSON.stringify(draft, null, 2)); showStatus('Copied Course JSON to clipboard!'); }
+        catch { showStatus('Select and copy the JSON text below.'); }
       });
       document.getElementById('download-json-btn2')?.addEventListener('click', downloadCurrentJson);
       document.getElementById('submit-verify-btn2')?.addEventListener('click', submitForVerification);
     }
 
     document.querySelectorAll('[data-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        render();
-      });
+      btn.addEventListener('click', () => { activeTab = btn.dataset.tab; render(); });
     });
 
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
     document.getElementById('studio-submit-btn').addEventListener('click', submitForVerification);
-    document.getElementById('studio-theme-btn').addEventListener('click', () => {
-      document.body.classList.toggle('theme-light');
-    });
+    document.getElementById('studio-theme-btn').addEventListener('click', () => document.body.classList.toggle('theme-light'));
     const impBtn = document.getElementById('studio-import-btn');
     const impFile = document.getElementById('studio-import-file');
     impBtn.addEventListener('click', () => impFile.click());

@@ -3363,3 +3363,162 @@ select.input {
     padding: 4px 14px 14px;
   }
 }
+
+/* ---------- Phase B: Word-Pick Sentence Builder, 4-Step Writing & Custom Rewards ---------- */
+.word-bank-tray {
+  min-height: 64px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  border-radius: 18px;
+  border: 2.5px dashed var(--border);
+  background: var(--surface-elevated);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  transition: border-color 0.15s ease;
+}
+
+.word-bank-tray.has-words {
+  border-style: solid;
+  border-color: var(--accent-border);
+}
+
+.word-bank-placeholder {
+  font-size: 13px;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.word-bank-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  justify-content: center;
+}
+
+.word-chip {
+  padding: 9px 15px;
+  border-radius: 14px;
+  border: 2.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--card-lip);
+  transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.word-chip:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+
+.word-chip:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.word-chip.placed {
+  background: var(--accent);
+  border-color: var(--accent-border);
+  box-shadow: 0 4px 0 var(--accent-lip);
+  color: var(--on-accent);
+}
+
+.word-chip.used {
+  opacity: 0.25;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.word-bank-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.write-step-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 12px;
+}
+
+.write-step-pill {
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+.write-step-pill:hover {
+  border-color: var(--accent-border);
+  color: var(--text);
+}
+
+.write-step-pill.active {
+  background: var(--accent);
+  border-color: var(--accent-border);
+  color: var(--on-accent);
+  box-shadow: 0 3px 0 var(--accent-lip);
+}
+
+.write-step-pill.done:not(.active) {
+  border-color: #10b981;
+  color: #34d399;
+}
+
+.write-step-count {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.reward-badge-card {
+  margin: 16px auto 4px;
+  max-width: 380px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  border: 2.5px solid var(--accent-border);
+  display: grid;
+  gap: 4px;
+}
+
+.lesson-audio-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.lesson-audio-hero-btn {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--accent-border);
+  box-shadow: 0 6px 0 var(--accent-lip);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
