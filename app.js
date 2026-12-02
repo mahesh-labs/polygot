@@ -181,7 +181,9 @@ const state = {
   notifications: loadNotificationPrefs(),
   notificationNotice: '',
   showFeedbackModal: false,
-  feedbackDraft: { kind: 'bug', title: '', description: '' },
+  feedbackDraft: { kind: 'bug', title: '', description: '', contact: '' },
+  feedbackBusy: false,
+  feedbackResult: null, // { ok, issueNumber, issueUrl, error, fallbackUrl }
   roleNotice: ''
 };
 
@@ -6167,6 +6169,8 @@ function attachFeedbackModalEvents() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       state.showFeedbackModal = true;
+      state.feedbackBusy = false;
+      state.feedbackResult = null;
       render();
       requestAnimationFrame(() => {
         document.getElementById('feedback-title-input')?.focus();
@@ -6202,6 +6206,8 @@ function attachFeedbackModalEvents() {
     feedbackBackdrop.addEventListener('click', (e) => {
       if (e.target === feedbackBackdrop || e.target.closest('[data-close-feedback]')) {
         state.showFeedbackModal = false;
+        state.feedbackBusy = false;
+        state.feedbackResult = null;
         render();
       }
     });
@@ -6216,38 +6222,129 @@ function attachFeedbackModalEvents() {
   if (fbTitle) fbTitle.addEventListener('input', () => { state.feedbackDraft.title = fbTitle.value; });
   const fbDesc = document.getElementById('feedback-desc-input');
   if (fbDesc) fbDesc.addEventListener('input', () => { state.feedbackDraft.description = fbDesc.value; });
-  const fbForm = document.getElementById('feedback-modal-form');
-  if (fbForm) {
-    fbForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const activeCourse = getActiveCourse();
-      const diagnostics = {
-        AppEdition: APP_CONFIG.appEdition || 'base',
-        AppVersion: `v${APP_CONFIG.appVersion}`,
-        Platform: getPlatformLabel(),
-        Screen: state.view,
-        Course: activeCourse ? `${activeCourse.id} (${activeCourse.title})` : 'none',
-        Theme: state.theme
-      };
-      if (state.drawSession?.items?.[state.drawSession.index]) {
-        diagnostics.ActiveCharacter = state.drawSession.items[state.drawSession.index].glyph;
-      }
-      const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
-        kind: state.feedbackDraft.kind || 'bug',
-        title: state.feedbackDraft.title,
-        description: state.feedbackDraft.description,
-        diagnostics
-      });
-      openExternalLink(url);
+  const fbContact = document.getElementById('feedback-contact-input');
+  if (fbContact) fbContact.addEventListener('input', () => { state.feedbackDraft.contact = fbContact.value; });
+
+  const buildFeedbackPayload = () => {
+    const activeCourse = getActiveCourse();
+    const gUser = getGoogleSession()?.user || getRememberedGoogleUser() || null;
+    const diagnostics = {
+      AppEdition: APP_CONFIG.appEdition || 'base',
+      AppVersion: `v${APP_CONFIG.appVersion}`,
+      Platform: getPlatformLabel(),
+      Screen: state.view,
+      Course: activeCourse ? `${activeCourse.id} (${activeCourse.title})` : 'none',
+      Theme: state.theme
+    };
+    if (state.drawSession?.items?.[state.drawSession.index]) {
+      diagnostics.ActiveCharacter = state.drawSession.items[state.drawSession.index].glyph;
+    }
+    const kind = state.feedbackDraft.kind || 'bug';
+    const title = String(state.feedbackDraft.title || '').trim();
+    const description = String(state.feedbackDraft.description || '').trim();
+    const contact = String(state.feedbackDraft.contact || gUser?.email || '').trim();
+    const fallbackUrl = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
+      kind,
+      title,
+      description,
+      diagnostics
+    });
+    return {
+      kind,
+      title,
+      description,
+      reporterName: getDisplayName(),
+      reporterEmail: contact,
+      website: document.getElementById('feedback-honeypot-input')?.value || '',
+      diagnostics,
+      fallbackUrl
+    };
+  };
+
+  const fbGithubBtn = document.getElementById('feedback-open-github-btn');
+  if (fbGithubBtn) {
+    fbGithubBtn.addEventListener('click', () => {
+      const payload = buildFeedbackPayload();
+      openExternalLink(payload.fallbackUrl);
       if (!state.progress.reportedFeedback) {
         state.progress.reportedFeedback = true;
         saveLocalState();
         autoBackupToGoogleDrive(false);
       }
       state.showFeedbackModal = false;
-      state.feedbackDraft = { kind: 'bug', title: '', description: '' };
-      showAudioToast('Opening GitHub Issue form with diagnostics attached!');
+      state.feedbackDraft = { kind: 'bug', title: '', description: '', contact: '' };
+      state.feedbackResult = null;
+      showAudioToast('Opened pre-filled GitHub Issue form!');
       render();
+    });
+  }
+
+  const fbForm = document.getElementById('feedback-modal-form');
+  if (fbForm) {
+    fbForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (state.feedbackBusy) return;
+      const payload = buildFeedbackPayload();
+      const endpoint = APP_CONFIG.apiBaseUrl ? `${APP_CONFIG.apiBaseUrl.replace(/\/+$/, '')}/api/report` : '';
+      if (!endpoint) {
+        openExternalLink(payload.fallbackUrl);
+        state.showFeedbackModal = false;
+        render();
+        return;
+      }
+
+      state.feedbackBusy = true;
+      state.feedbackResult = null;
+      render();
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            kind: payload.kind,
+            title: payload.title,
+            description: payload.description,
+            reporterName: payload.reporterName,
+            reporterEmail: payload.reporterEmail,
+            website: payload.website,
+            diagnostics: payload.diagnostics
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          if (!state.progress.reportedFeedback) {
+            state.progress.reportedFeedback = true;
+            saveLocalState();
+            autoBackupToGoogleDrive(false);
+          }
+          state.feedbackBusy = false;
+          state.feedbackDraft = { kind: 'bug', title: '', description: '', contact: '' };
+          state.feedbackResult = {
+            ok: true,
+            issueNumber: data.issueNumber || null,
+            issueUrl: data.issueUrl || ''
+          };
+          showAudioToast(data.issueNumber ? `Submitted! GitHub Issue #${data.issueNumber} created.` : 'Report submitted — thank you!');
+          render();
+          return;
+        }
+        state.feedbackBusy = false;
+        state.feedbackResult = {
+          ok: false,
+          error: data.error || 'Auto-submit is temporarily unavailable.',
+          fallbackUrl: payload.fallbackUrl
+        };
+        render();
+      } catch {
+        state.feedbackBusy = false;
+        state.feedbackResult = {
+          ok: false,
+          error: 'Could not reach Polygot API (check your internet connection). You can still submit via GitHub.',
+          fallbackUrl: payload.fallbackUrl
+        };
+        render();
+      }
     });
   }
 }
@@ -6263,9 +6360,12 @@ if (typeof window !== 'undefined') {
 
 function renderFeedbackModal() {
   if (!state.showFeedbackModal) return '';
-  const fd = state.feedbackDraft || { kind: 'bug', title: '', description: '' };
+  const fd = state.feedbackDraft || { kind: 'bug', title: '', description: '', contact: '' };
   const activeCourse = getActiveCourse();
   const isBug = (fd.kind || 'bug') === 'bug';
+  const gUser = getGoogleSession()?.user || getRememberedGoogleUser() || null;
+  const contactVal = fd.contact || gUser?.email || '';
+  const res = state.feedbackResult;
   return `
     <div id="feedback-modal-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Report bug or suggestion">
       <div class="ol-select-modal feedback-modal">
@@ -6274,37 +6374,81 @@ function renderFeedbackModal() {
             <span class="accordion-icon-badge">${uiIcon('bug', 18)}</span>
             <div style="min-width:0;">
               <div class="ol-select-modal-title">Report Bug or Suggestion</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Opens a pre-filled GitHub Issue with app diagnostics attached.</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Submits directly — no GitHub account required.</div>
             </div>
           </div>
           <button type="button" class="ol-select-close" data-close-feedback="true" aria-label="Close">${uiIcon('x', 18)}</button>
         </div>
 
-        <form id="feedback-modal-form" class="feedback-modal-body">
-          <div class="segmented-control" role="group" aria-label="Feedback type" style="width:100%;">
-            <button type="button" class="seg-btn ${isBug ? 'active' : ''}" data-feedback-kind="bug" style="flex:1;">Bug Report</button>
-            <button type="button" class="seg-btn ${!isBug ? 'active' : ''}" data-feedback-kind="suggestion" style="flex:1;">Feature Suggestion</button>
-          </div>
+        ${
+          res && res.ok
+            ? `
+              <div class="feedback-modal-body" style="text-align:center;padding:22px 18px;">
+                <div style="font-size:34px;line-height:1;">✅</div>
+                <div style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-top:4px;">
+                  ${res.issueNumber ? `Submitted as Issue #${res.issueNumber}` : 'Report Submitted!'}
+                </div>
+                <div style="font-size:13px;color:var(--text-muted);">
+                  Thank you for helping improve Polygot! Diagnostics were attached automatically.
+                </div>
+                <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:6px;">
+                  ${
+                    res.issueUrl
+                      ? `<button type="button" class="btn btn-sm" data-open-external="${escapeHtml(res.issueUrl)}">${uiIcon('github', 15)} View Issue ↗</button>`
+                      : ''
+                  }
+                  <button type="button" class="btn btn-primary btn-sm" data-close-feedback="true">Done</button>
+                </div>
+              </div>
+            `
+            : `
+              <form id="feedback-modal-form" class="feedback-modal-body">
+                <div class="segmented-control" role="group" aria-label="Feedback type" style="width:100%;">
+                  <button type="button" class="seg-btn ${isBug ? 'active' : ''}" data-feedback-kind="bug" style="flex:1;">Bug Report</button>
+                  <button type="button" class="seg-btn ${!isBug ? 'active' : ''}" data-feedback-kind="suggestion" style="flex:1;">Feature Suggestion</button>
+                </div>
 
-          <div>
-            <label class="field-label">Short Title</label>
-            <input class="input" id="feedback-title-input" value="${escapeHtml(fd.title || '')}" placeholder="${isBug ? 'e.g. Character stroke misaligned on Tamil அ' : 'e.g. Add Malayalam audio drills'}" required />
-          </div>
+                <div>
+                  <label class="field-label">Short Title</label>
+                  <input class="input" id="feedback-title-input" value="${escapeHtml(fd.title || '')}" placeholder="${isBug ? 'e.g. Character stroke misaligned on Tamil அ' : 'e.g. Add Malayalam audio drills'}" minlength="3" maxlength="140" required />
+                </div>
 
-          <div>
-            <label class="field-label">Details</label>
-            <textarea class="input" id="feedback-desc-input" rows="4" placeholder="${isBug ? 'What happened and what did you expect?' : 'Describe your idea and how it helps learners...'}" required>${escapeHtml(fd.description || '')}</textarea>
-          </div>
+                <div>
+                  <label class="field-label">Details</label>
+                  <textarea class="input" id="feedback-desc-input" rows="4" placeholder="${isBug ? 'What happened and what did you expect?' : 'Describe your idea and how it helps learners...'}" minlength="5" maxlength="4000" required>${escapeHtml(fd.description || '')}</textarea>
+                </div>
 
-          <div style="font-size:11px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
-            Auto-attached: <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · ${escapeHtml(getPlatformLabel())} · Screen: <code>${escapeHtml(state.view)}</code> · Course: <code>${escapeHtml(activeCourse?.id || 'none')}</code>
-          </div>
+                <div>
+                  <label class="field-label">Contact Email (optional)</label>
+                  <input class="input" type="email" id="feedback-contact-input" value="${escapeHtml(contactVal)}" placeholder="Optional — only if you want a reply" maxlength="120" />
+                </div>
 
-          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" data-close-feedback="true">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">${uiIcon('github', 15)} Submit on GitHub ↗</button>
-          </div>
-        </form>
+                <input type="text" id="feedback-honeypot-input" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
+
+                ${
+                  res && !res.ok
+                    ? `
+                      <div class="draw-feedback retry" style="max-width:none;margin:0;font-size:12px;">
+                        ${escapeHtml(res.error || 'Could not auto-submit right now.')}
+                      </div>
+                    `
+                    : ''
+                }
+
+                <div style="font-size:11px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
+                  Auto-attached: <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · ${escapeHtml(getPlatformLabel())} · Screen: <code>${escapeHtml(state.view)}</code> · Course: <code>${escapeHtml(activeCourse?.id || 'none')}</code>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="feedback-open-github-btn" title="Open manually on GitHub">${uiIcon('github', 14)} GitHub ↗</button>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-sm" data-close-feedback="true" ${state.feedbackBusy ? 'disabled' : ''}>Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" ${state.feedbackBusy ? 'disabled' : ''}>${state.feedbackBusy ? 'Submitting...' : 'Submit Report'}</button>
+                  </div>
+                </div>
+              </form>
+            `
+        }
       </div>
     </div>
   `;

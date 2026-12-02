@@ -6,6 +6,7 @@
 
 export const APP_CONFIG = {
   appVersion: '0.2.3-beta',
+  apiBaseUrl: 'https://polygot-api.mahesh-makes-it.workers.dev',
   publicWebUrl: 'https://mahesh-labs.github.io/polygot/',
   githubRepo: 'mahesh-labs/polygot',
   githubBranch: 'main',

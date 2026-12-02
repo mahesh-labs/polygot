@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polygot-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "vars": {
+    "GITHUB_REPO": "mahesh-labs/polygot"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "POLYGOT_RATE_LIMIT",
+      "id": "0bd9e019d6224e489dc5f019a3934fa9"
+    }
+  ]
+}
