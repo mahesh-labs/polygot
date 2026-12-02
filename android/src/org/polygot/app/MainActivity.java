@@ -34,7 +34,9 @@ import android.widget.FrameLayout;
 
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.GetSignInIntentRequest;
 import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.auth.api.identity.SignInCredential;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.android.gms.common.api.Scope;
@@ -68,6 +70,8 @@ public class MainActivity extends Activity {
     private static final int REQ_GMS_AUTHORIZE = 4105;
     private static final int REQ_UNKNOWN_SOURCES = 4106;
     private static final int REQ_POST_NOTIFICATIONS = 4107;
+    private static final int REQ_GMS_SIGN_IN_SHEET = 4108;
+    private static final String DEFAULT_WEB_CLIENT_ID = "864103807022-hujf3ribsg6hact7erk1c3csv8i9u13a.apps.googleusercontent.com";
     private static final String ACTION_INSTALL_STATUS = "org.polygot.app.ACTION_INSTALL_STATUS";
 
     private WebView webView;
@@ -412,6 +416,26 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == REQ_GMS_SIGN_IN_SHEET) {
+            final String clientId = pendingOAuthClientId;
+            if (resultCode != Activity.RESULT_OK || data == null) {
+                deliverOAuthResult(null, 0, "Google Sign-In was cancelled.");
+                return;
+            }
+            try {
+                SignInCredential cred = Identity.getSignInClient(this).getSignInCredentialFromIntent(data);
+                String email = cred != null ? cred.getId() : null;
+                if (email != null && !email.isEmpty()) {
+                    pendingPickedAccountEmail = email;
+                    authorizePickedGoogleAccount(clientId, new Account(email, "com.google"));
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+            launchLegacyAccountPicker(clientId);
+            return;
+        }
 
         if (requestCode == REQ_PICK_GOOGLE_ACCOUNT) {
             final String clientId = pendingOAuthClientId;
@@ -805,31 +829,65 @@ public class MainActivity extends Activity {
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private void launchLegacyAccountPicker(final String androidClientId) {
+        try {
+            Intent pickIntent = AccountManager.newChooseAccountIntent(
+                    null,
+                    null,
+                    new String[]{"com.google"},
+                    null,
+                    null,
+                    null,
+                    null
+            );
+            startActivityForResult(pickIntent, REQ_PICK_GOOGLE_ACCOUNT);
+        } catch (Exception e) {
+            launchBrowserOAuth(androidClientId, null);
+        }
+    }
+
+    private void startModernGoogleSignIn(final String androidClientId, final String webClientId) {
+        pendingOAuthClientId = androidClientId;
+        pendingPickedAccountEmail = null;
+        final String serverClientId = (webClientId != null && !webClientId.trim().isEmpty())
+                ? webClientId.trim()
+                : DEFAULT_WEB_CLIENT_ID;
+        try {
+            int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(MainActivity.this);
+            if (gmsStatus == ConnectionResult.SUCCESS && !serverClientId.isEmpty()) {
+                GetSignInIntentRequest req = GetSignInIntentRequest.builder()
+                        .setServerClientId(serverClientId)
+                        .build();
+                Identity.getSignInClient(MainActivity.this)
+                        .getSignInIntent(req)
+                        .addOnSuccessListener(MainActivity.this, pendingIntent -> {
+                            try {
+                                startIntentSenderForResult(
+                                        pendingIntent.getIntentSender(),
+                                        REQ_GMS_SIGN_IN_SHEET,
+                                        null, 0, 0, 0);
+                            } catch (Exception e) {
+                                launchLegacyAccountPicker(androidClientId);
+                            }
+                        })
+                        .addOnFailureListener(MainActivity.this, e -> launchLegacyAccountPicker(androidClientId));
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        launchLegacyAccountPicker(androidClientId);
+    }
+
     private final class GoogleAuthBridge {
         @JavascriptInterface
-        @SuppressWarnings("deprecation")
         public void signIn(final String androidClientId) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    pendingOAuthClientId = androidClientId;
-                    pendingPickedAccountEmail = null;
-                    try {
-                        Intent pickIntent = AccountManager.newChooseAccountIntent(
-                                null,
-                                null,
-                                new String[]{"com.google"},
-                                null,
-                                null,
-                                null,
-                                null
-                        );
-                        startActivityForResult(pickIntent, REQ_PICK_GOOGLE_ACCOUNT);
-                    } catch (Exception e) {
-                        launchBrowserOAuth(androidClientId, null);
-                    }
-                }
-            });
+            runOnUiThread(() -> startModernGoogleSignIn(androidClientId, DEFAULT_WEB_CLIENT_ID));
+        }
+
+        @JavascriptInterface
+        public void signInWithWebClient(final String androidClientId, final String webClientId) {
+            runOnUiThread(() -> startModernGoogleSignIn(androidClientId, webClientId));
         }
 
         @JavascriptInterface
@@ -842,6 +900,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void signOut() {
             getAuthPrefs().edit().clear().apply();
+            try {
+                Identity.getSignInClient(MainActivity.this).signOut();
+            } catch (Throwable ignored) {
+            }
         }
 
         @JavascriptInterface

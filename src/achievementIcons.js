@@ -291,6 +291,35 @@ function renderCategoryEmblem(category, tier, id, pal) {
         <polygon points="44,35 48.5,41.5 44,48 39.5,41.5" fill="${pal.innerBg}" opacity="0.72"/>
       `;
 
+    case 'discord':
+      // Custom Discord community crest mascot emblem with friendly eyes & headphones halo
+      return `
+        <path d="M56.8 31.6 C54.5 30.5 52.0 29.7 49.4 29.3 C49.1 29.9 48.7 30.7 48.4 31.3 C45.6 30.9 42.4 30.9 39.6 31.3 C39.3 30.7 38.9 29.9 38.6 29.3 C36.0 29.7 33.5 30.5 31.2 31.6 C26.6 38.4 25.3 45.0 26.0 51.5 C29.0 53.7 32.0 55.1 34.9 56.0 C35.6 55.0 36.2 54.0 36.8 52.8 C35.8 52.4 34.8 52.0 33.9 51.4 C34.1 51.2 34.4 51.0 34.6 50.8 C40.2 53.4 47.8 53.4 53.4 50.8 C53.6 51.0 53.9 51.2 54.1 51.4 C53.2 52.0 52.2 52.4 51.2 52.8 C51.8 54.0 52.4 55.0 53.1 56.0 C56.0 55.1 59.0 53.7 62.0 51.5 C62.8 43.9 60.7 37.4 56.8 31.6 Z" fill="${g}"/>
+        <circle cx="38.2" cy="43.8" r="3.1" fill="${pal.innerBg}"/>
+        <circle cx="49.8" cy="43.8" r="3.1" fill="${pal.innerBg}"/>
+      `;
+
+    case 'feedback':
+      // Bug Hunter shield-with-spark emblem
+      return `
+        <ellipse cx="44" cy="44" rx="8.5" ry="10.5" fill="${g}"/>
+        <circle cx="44" cy="31.5" r="4.8" fill="${g}"/>
+        <line x1="44" y1="35" x2="44" y2="54" stroke="${pal.innerBg}" stroke-width="1.8"/>
+        <path d="M35.5 38 L29.5 35 M35 44 L28.5 44 M36 50 L30.5 53 M52.5 38 L58.5 35 M53 44 L59.5 44 M52 50 L57.5 53" stroke="${pal.glyphB}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M40.5 27.5 L38 24 M47.5 27.5 L50 24" stroke="${pal.glyphA}" stroke-width="1.8" stroke-linecap="round"/>
+      `;
+
+    case 'crown':
+      // Imperial Premium Crown + diamond star emblem
+      return `
+        <path d="M26 51 L29 33 L38 41 L44 27 L50 41 L59 33 L62 51 Z" fill="${g}" stroke="${pal.innerBg}" stroke-width="1.2" stroke-linejoin="round"/>
+        <rect x="27" y="52.5" width="34" height="4.5" rx="2.2" fill="${pal.glyphB}"/>
+        <circle cx="29" cy="31.5" r="2.3" fill="${pal.glyphA}"/>
+        <circle cx="44" cy="25.5" r="2.8" fill="${pal.glyphA}"/>
+        <circle cx="59" cy="31.5" r="2.3" fill="${pal.glyphA}"/>
+        <polygon points="44,39 47.2,44 44,49 40.8,44" fill="${pal.innerBg}" opacity="0.68"/>
+      `;
+
     case 'languages':
     default:
       // Meridian globe with orbital ring
@@ -315,15 +344,48 @@ function renderCategoryEmblem(category, tier, id, pal) {
  * @param {boolean} opts.unlocked
  * @param {number} [opts.size=64]
  */
-export function renderAchievementLogo({ id, category, tier = 1, stepTag = '', unlocked = false, size = 64 }) {
+export const SPECIAL_PALETTES = {
+  discord: {
+    name: 'Community',
+    bgTop: '#8fa3ff',
+    bgMid: '#5865f2',
+    bgBot: '#343c9e',
+    rimLight: '#fef08a',
+    rimDark: '#1e2260',
+    innerBg: '#23286b',
+    glyphA: '#ffffff',
+    glyphB: '#c7d2fe',
+    ribbonBg: '#1e2260',
+    ribbonText: '#fef08a',
+    glow: 'rgba(88, 101, 242, 0.55)'
+  },
+  premium: {
+    name: 'Premium',
+    bgTop: '#fff4b8',
+    bgMid: '#f5b800',
+    bgBot: '#7c4a03',
+    rimLight: '#fffbeb',
+    rimDark: '#3b2202',
+    innerBg: '#161108',
+    glyphA: '#fef08a',
+    glyphB: '#f59e0b',
+    ribbonBg: '#1a1204',
+    ribbonText: '#fde047',
+    glow: 'rgba(245, 184, 0, 0.62)'
+  }
+};
+
+export function renderAchievementLogo({ id, category, emblem, tier = 1, stepTag = '', unlocked = false, size = 64, paletteKey = '' }) {
   const safeId = String(id || 'badge').replace(/[^a-zA-Z0-9_-]/g, '');
   const clampedTier = Math.max(1, Math.min(8, Number(tier) || 1));
-  const pal = unlocked ? (TIER_PALETTES[clampedTier] || TIER_PALETTES[1]) : LOCKED_PALETTE;
-  const tagText = String(stepTag || '').slice(0, 6);
-  const fontSize = tagText.length >= 5 ? 9.2 : tagText.length === 4 ? 10.2 : 11.2;
+  const specialPal = paletteKey && SPECIAL_PALETTES[paletteKey] ? SPECIAL_PALETTES[paletteKey] : null;
+  const pal = unlocked ? (specialPal || TIER_PALETTES[clampedTier] || TIER_PALETTES[1]) : LOCKED_PALETTE;
+  const tagText = String(stepTag || '').slice(0, 7);
+  const fontSize = tagText.length >= 6 ? 8.0 : tagText.length === 5 ? 9.0 : tagText.length === 4 ? 10.0 : 11.2;
+  const iconKind = emblem || category;
 
   return `
-    <svg class="ach-logo-svg ${unlocked ? 'is-unlocked' : 'is-locked'} tier-${clampedTier}"
+    <svg class="ach-logo-svg ${unlocked ? 'is-unlocked' : 'is-locked'} tier-${clampedTier} ${paletteKey ? `pal-${paletteKey}` : ''}"
          width="${size}" height="${Math.round(size * 1.09)}" viewBox="0 0 88 96"
          xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"
          style="${unlocked && pal.glow !== 'none' ? `filter: drop-shadow(0 4px 10px ${pal.glow});` : ''}">
@@ -347,9 +409,9 @@ export function renderAchievementLogo({ id, category, tier = 1, stepTag = '', un
       ${renderCrestShape(clampedTier, safeId, pal)}
 
       <!-- Specular top gloss arc -->
-      <path d="M27 25 Q44 17 61 25" fill="none" stroke="#ffffff" stroke-opacity="${unlocked ? '0.32' : '0.10'}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M27 25 Q44 17 61 25" fill="none" stroke="#ffffff" stroke-opacity="${unlocked ? '0.34' : '0.10'}" stroke-width="2" stroke-linecap="round"/>
 
-      ${renderCategoryEmblem(category, clampedTier, safeId, pal)}
+      ${renderCategoryEmblem(iconKind, clampedTier, safeId, pal)}
 
       <!-- Engraved milestone step ribbon -->
       <g>

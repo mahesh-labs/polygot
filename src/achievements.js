@@ -186,17 +186,52 @@ export const ACHIEVEMENT_CATEGORIES = [
       { id: 'lng-5', tier: 5, target: 5, stepTag: '5', title: 'True Polyglot', desc: 'Study 5 language courses' },
       { id: 'lng-10', tier: 8, target: 10, stepTag: '10', title: 'World Citizen', desc: 'Study 10 language courses' }
     ]
+  },
+  {
+    id: 'community',
+    label: 'Community',
+    subtitle: 'Connect with fellow learners and help improve Polygot',
+    steps: [
+      {
+        id: 'comm-discord',
+        tier: 5,
+        target: 1,
+        stepTag: 'DISCORD',
+        emblem: 'discord',
+        paletteKey: 'discord',
+        tierLabel: 'Discord',
+        metricKey: 'joinedDiscord',
+        actionType: 'discord',
+        title: 'Discord Member',
+        desc: 'Join the official Polygot Discord community'
+      },
+      {
+        id: 'comm-feedback',
+        tier: 4,
+        target: 1,
+        stepTag: 'HELPER',
+        emblem: 'feedback',
+        tierLabel: 'Helper',
+        metricKey: 'reportedFeedback',
+        actionType: 'feedback',
+        title: 'Bug Hunter',
+        desc: 'Submit a bug report or feature idea'
+      }
+    ]
   }
 ];
 
-function formatProgressPair(categoryId, cur, target) {
+function formatProgressPair(metricKey, cur, target) {
   const clamped = Math.min(cur, target);
-  if (categoryId === 'days') return `${formatNumber(clamped)} / ${formatNumber(target)} days`;
-  if (categoryId === 'xp') return `${formatNumber(clamped)} / ${formatNumber(target)} XP`;
-  if (categoryId === 'time') return `${formatStudyDuration(clamped * 60)} / ${formatStudyDuration(target * 60)}`;
-  if (categoryId === 'lessons') return `${formatNumber(clamped)} / ${formatNumber(target)} lessons`;
-  if (categoryId === 'chars') return `${formatNumber(clamped)} / ${formatNumber(target)} chars`;
-  if (categoryId === 'cards') return `${formatNumber(clamped)} / ${formatNumber(target)} cards`;
+  if (metricKey === 'days') return `${formatNumber(clamped)} / ${formatNumber(target)} days`;
+  if (metricKey === 'xp') return `${formatNumber(clamped)} / ${formatNumber(target)} XP`;
+  if (metricKey === 'time') return `${formatStudyDuration(clamped * 60)} / ${formatStudyDuration(target * 60)}`;
+  if (metricKey === 'lessons') return `${formatNumber(clamped)} / ${formatNumber(target)} lessons`;
+  if (metricKey === 'chars') return `${formatNumber(clamped)} / ${formatNumber(target)} chars`;
+  if (metricKey === 'cards') return `${formatNumber(clamped)} / ${formatNumber(target)} cards`;
+  if (metricKey === 'joinedDiscord') return clamped >= 1 ? '✓ Joined' : 'Tap to Join';
+  if (metricKey === 'reportedFeedback') return clamped >= 1 ? '✓ Submitted' : '0 / 1 report';
+  if (metricKey === 'isPremium') return clamped >= 1 ? '✓ Active' : 'Premium';
   return `${formatNumber(clamped)} / ${formatNumber(target)} courses`;
 }
 
@@ -209,7 +244,9 @@ export function computeAchievements({
   masteredChars = 0,
   srsCount = 0,
   enrolledCount = 0,
-  activeDays = 0
+  activeDays = 0,
+  joinedDiscord = false,
+  reportedFeedback = false
 }) {
   const peakDays = Math.max(Number(streak) || 0, Number(bestStreak) || 0, Number(activeDays) || 0);
   const studyMinutes = Math.floor(Math.max(0, Number(studySeconds) || 0) / 60);
@@ -221,7 +258,11 @@ export function computeAchievements({
     lessons: Math.max(0, Number(completedLessons) || 0),
     chars: Math.max(0, Number(masteredChars) || 0),
     cards: Math.max(0, Number(srsCount) || 0),
-    languages: Math.max(0, Number(enrolledCount) || 0)
+    languages: Math.max(0, Number(enrolledCount) || 0),
+    joinedDiscord: joinedDiscord ? 1 : 0,
+    reportedFeedback: reportedFeedback ? 1 : 0,
+    community: (joinedDiscord ? 1 : 0) + (reportedFeedback ? 1 : 0),
+    isPremium: 1
   };
 
   const metricSummaryByCat = {
@@ -231,31 +272,43 @@ export function computeAchievements({
     lessons: `Done: ${formatNumber(metricByCat.lessons)}`,
     chars: `Mastered: ${formatNumber(metricByCat.chars)}`,
     cards: `Cards: ${formatNumber(metricByCat.cards)}`,
-    languages: `Courses: ${formatNumber(metricByCat.languages)}`
+    languages: `Courses: ${formatNumber(metricByCat.languages)}`,
+    community: `${metricByCat.community}/2 joined`
   };
 
+  const extraCategories =
+    typeof window !== 'undefined' && typeof window.POLYGOT_PREMIUM_ACHIEVEMENT_PROVIDER === 'function'
+      ? window.POLYGOT_PREMIUM_ACHIEVEMENT_PROVIDER(metricByCat) || []
+      : [];
+
+  const categoryDefs = [...extraCategories, ...ACHIEVEMENT_CATEGORIES];
+
   const allList = [];
-  const categories = ACHIEVEMENT_CATEGORIES.map((cat) => {
-    const curVal = metricByCat[cat.id] || 0;
+  const categories = categoryDefs.map((cat) => {
     let foundNext = false;
     const items = cat.steps.map((step) => {
+      const mKey = step.metricKey || cat.id;
+      const curVal = metricByCat[mKey] || 0;
       const unlocked = curVal >= step.target;
       const pct = Math.min(100, Math.round((Math.min(curVal, step.target) / step.target) * 100));
       const isNext = !unlocked && !foundNext;
       if (isNext) foundNext = true;
+      const resolvedTierLabel = step.tierLabel || getTierName(step.tier);
       const badge = {
         ...step,
         category: cat.id,
         categoryLabel: cat.label,
-        tierName: getTierName(step.tier),
+        tierName: resolvedTierLabel,
         cur: curVal,
         pct,
         unlocked,
         isNext,
-        progressText: unlocked ? `✓ ${getTierName(step.tier)} Unlocked` : formatProgressPair(cat.id, curVal, step.target),
+        progressText: unlocked ? `✓ ${resolvedTierLabel} Unlocked` : formatProgressPair(mKey, curVal, step.target),
         logoSvg: renderAchievementLogo({
           id: step.id,
           category: cat.id,
+          emblem: step.emblem || cat.id,
+          paletteKey: step.paletteKey || cat.paletteKey || '',
           tier: step.tier,
           stepTag: step.stepTag,
           unlocked,
@@ -264,6 +317,8 @@ export function computeAchievements({
         logoSvgSm: renderAchievementLogo({
           id: `${step.id}-sm`,
           category: cat.id,
+          emblem: step.emblem || cat.id,
+          paletteKey: step.paletteKey || cat.paletteKey || '',
           tier: step.tier,
           stepTag: step.stepTag,
           unlocked,
@@ -280,7 +335,8 @@ export function computeAchievements({
       id: cat.id,
       label: cat.label,
       subtitle: cat.subtitle,
-      metricSummary: metricSummaryByCat[cat.id],
+      isPremium: Boolean(cat.isPremium),
+      metricSummary: cat.metricSummary || metricSummaryByCat[cat.id] || `${unlockedItems.length}/${items.length}`,
       unlockedCount: unlockedItems.length,
       totalCount: items.length,
       highestUnlocked: unlockedItems.length ? unlockedItems[unlockedItems.length - 1] : null,

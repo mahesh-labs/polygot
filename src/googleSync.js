@@ -252,7 +252,11 @@ export async function signInWithGoogle(webClientId, androidClientId = '') {
         else if (!token) reject(new Error('Google Sign-In was cancelled.'));
         else resolve({ access_token: token, expires_in: Number(expiresIn || 3500) });
       };
-      window.AndroidGoogleAuth.signIn(aId);
+      if (typeof window.AndroidGoogleAuth.signInWithWebClient === 'function') {
+        window.AndroidGoogleAuth.signInWithWebClient(aId, String(webClientId || '').trim());
+      } else {
+        window.AndroidGoogleAuth.signIn(aId);
+      }
     });
 
     accessToken = tokenResp.access_token;

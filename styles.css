@@ -2974,6 +2974,22 @@ select.input {
   z-index: 125;
 }
 
+#feedback-modal-backdrop {
+  z-index: 160;
+}
+
+.feedback-modal {
+  max-width: 520px;
+}
+
+.feedback-modal-body {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  max-height: 76vh;
+  overflow-y: auto;
+}
+
 .course-social-pill {
   padding: 7px 12px;
   font-size: 13px;
@@ -3848,6 +3864,26 @@ select.input {
 .ach-tier-tag.unlocked.tier-6, .ach-badge-tier.unlocked.tier-6 { background: rgba(168, 85, 247, 0.22); border-color: #a855f7; color: #e9d5ff; }
 .ach-tier-tag.unlocked.tier-7, .ach-badge-tier.unlocked.tier-7 { background: rgba(244, 63, 94, 0.22); border-color: #f43f5e; color: #fda4af; }
 .ach-tier-tag.unlocked.tier-8, .ach-badge-tier.unlocked.tier-8 { background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.28)); border-color: #7dd3fc; color: #fef08a; }
+.ach-tier-tag.unlocked.pal-discord, .ach-badge-tier.unlocked.pal-discord { background: rgba(88, 101, 242, 0.24); border-color: #5865f2; color: #c7d2fe; }
+.ach-tier-tag.unlocked.pal-premium, .ach-badge-tier.unlocked.pal-premium { background: linear-gradient(90deg, rgba(245, 184, 0, 0.30), rgba(254, 240, 138, 0.22)); border-color: #f5b800; color: #fef08a; }
+
+.ach-badge-tile.unlocked.pal-discord {
+  border-color: #5865f2;
+  background: linear-gradient(180deg, rgba(88, 101, 242, 0.20) 0%, var(--surface) 100%);
+}
+
+.ach-badge-tile.unlocked.pal-premium {
+  border-color: #f5b800;
+  background: linear-gradient(180deg, rgba(245, 184, 0, 0.24) 0%, var(--surface) 100%);
+  box-shadow: 0 4px 16px rgba(245, 184, 0, 0.16);
+}
+
+.ach-action-btn {
+  padding: 4px 9px !important;
+  font-size: 11px !important;
+  min-height: 28px !important;
+  margin-bottom: 4px;
+}
 
 :root[data-theme="light"] .ach-tier-tag.unlocked.tier-1, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-1 { color: #8c4412; }
 :root[data-theme="light"] .ach-tier-tag.unlocked.tier-2, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-2 { color: #334155; }

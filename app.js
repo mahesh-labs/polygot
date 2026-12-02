@@ -128,6 +128,8 @@ const state = {
     earnedBadges: [],
     xpHistory: {},
     studySeconds: 0,
+    joinedDiscord: false,
+    reportedFeedback: false,
     xp: 0,
     streak: 1,
     bestStreak: 1,
@@ -733,6 +735,8 @@ function loadLocalState() {
         earnedBadges: Array.isArray(savedProgress.earnedBadges) ? savedProgress.earnedBadges : [],
         xpHistory: savedProgress.xpHistory && typeof savedProgress.xpHistory === 'object' ? savedProgress.xpHistory : {},
         studySeconds: Math.max(0, Number(savedProgress.studySeconds) || 0),
+        joinedDiscord: Boolean(savedProgress.joinedDiscord),
+        reportedFeedback: Boolean(savedProgress.reportedFeedback),
         bestStreak: Math.max(Number(savedProgress.bestStreak) || 1, Number(savedProgress.streak) || 1)
       };
     }
@@ -1319,6 +1323,8 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     earnedBadges: [],
     xpHistory: {},
     studySeconds: 0,
+    joinedDiscord: false,
+    reportedFeedback: false,
     xp: 0,
     streak: 1,
     bestStreak: 1,
@@ -1329,6 +1335,8 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     earnedBadges: Array.isArray(data.progress?.earnedBadges) ? data.progress.earnedBadges : [],
     xpHistory: data.progress?.xpHistory && typeof data.progress.xpHistory === 'object' ? data.progress.xpHistory : {},
     studySeconds: Math.max(0, Number(data.progress?.studySeconds) || 0),
+    joinedDiscord: Boolean(data.progress?.joinedDiscord),
+    reportedFeedback: Boolean(data.progress?.reportedFeedback),
     bestStreak: Math.max(Number(data.progress?.bestStreak) || 1, Number(data.progress?.streak) || 1)
   };
   state.srs = data.srs && typeof data.srs === 'object' ? data.srs : {};
@@ -1603,7 +1611,9 @@ function renderAuthGate() {
           &nbsp;·&nbsp;
           <a href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">GitHub</a>
           &nbsp;·&nbsp;
-          <a href="${escapeHtml(APP_CONFIG.discordUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">Discord</a>
+          <a href="${escapeHtml(APP_CONFIG.discordUrl)}" data-discord-link="true" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">Discord</a>
+          &nbsp;·&nbsp;
+          <button type="button" data-open-feedback="true" style="background:none;border:none;padding:0;color:var(--text-muted);text-decoration:underline;font:inherit;cursor:pointer;">Report Bug</button>
         </div>
       </div>
     </div>
@@ -3112,7 +3122,9 @@ function renderProfileView(course) {
     masteredChars,
     srsCount,
     enrolledCount: enrolledCourses.length,
-    activeDays: cal.activeDays
+    activeDays: cal.activeDays,
+    joinedDiscord: Boolean(state.progress.joinedDiscord),
+    reportedFeedback: Boolean(state.progress.reportedFeedback)
   });
   const customBadges = Array.isArray(state.progress.earnedBadges) ? state.progress.earnedBadges : [];
   const activeAchCat = state.achievementFilter || 'all';
@@ -3347,7 +3359,7 @@ function renderProfileView(course) {
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
               <div>
                 <h3 style="margin:0;">${uiIcon('trophy', 19)} Milestone Achievements</h3>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ach.unlockedCount} of ${ach.totalCount} custom emblems unlocked across 7 tracks</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ach.unlockedCount} of ${ach.totalCount} custom emblems unlocked across ${ach.categories.length} tracks</div>
               </div>
               <span class="pill accent">${ach.overallPct}% Complete</span>
             </div>
@@ -3357,7 +3369,7 @@ function renderProfileView(course) {
               ${ach.categories
                 .map(
                   (cat) => `
-                    <button type="button" class="ach-filter-chip ${activeAchCat === cat.id ? 'active' : ''}" data-ach-cat="${escapeHtml(cat.id)}">
+                    <button type="button" class="ach-filter-chip ${activeAchCat === cat.id ? 'active' : ''} ${cat.isPremium ? 'is-premium-chip' : ''}" data-ach-cat="${escapeHtml(cat.id)}">
                       ${escapeHtml(cat.label)} <span>${cat.unlockedCount}/${cat.totalCount}</span>
                     </button>
                   `
@@ -3370,7 +3382,7 @@ function renderProfileView(course) {
                 .map((cat) => {
                   const catPct = Math.round((cat.unlockedCount / Math.max(1, cat.totalCount)) * 100);
                   return `
-                    <div class="ach-category-block" data-ach-block="${escapeHtml(cat.id)}">
+                    <div class="ach-category-block ${cat.isPremium ? 'is-premium-block' : ''}" data-ach-block="${escapeHtml(cat.id)}">
                       <div class="ach-category-head">
                         <div>
                           <div class="ach-category-title">${escapeHtml(cat.label)}</div>
@@ -3388,11 +3400,18 @@ function renderProfileView(course) {
                         ${cat.items
                           .map(
                             (a) => `
-                              <div class="ach-badge-tile ${a.unlocked ? 'unlocked' : ''} ${a.isNext ? 'is-next' : ''}" title="${escapeHtml(a.title)} — ${escapeHtml(a.desc)}">
+                              <div class="ach-badge-tile ${a.unlocked ? 'unlocked' : ''} ${a.isNext ? 'is-next' : ''} ${a.paletteKey ? `pal-${escapeHtml(a.paletteKey)}` : ''}" title="${escapeHtml(a.title)} — ${escapeHtml(a.desc)}">
                                 <div class="ach-badge-logo">${a.logoSvg}</div>
                                 <div class="ach-badge-title">${escapeHtml(a.title)}</div>
-                                <div class="ach-badge-tier tier-${a.tier} ${a.unlocked ? 'unlocked' : ''}">${escapeHtml(a.tierName)}</div>
+                                <div class="ach-badge-tier tier-${a.tier} ${a.unlocked ? 'unlocked' : ''} ${a.paletteKey ? `pal-${escapeHtml(a.paletteKey)}` : ''}">${escapeHtml(a.tierName)}</div>
                                 <div class="ach-badge-desc">${escapeHtml(a.desc)}</div>
+                                ${
+                                  !a.unlocked && a.actionType === 'discord'
+                                    ? `<button type="button" class="btn btn-primary btn-sm ach-action-btn" data-ach-action="discord">${uiIcon('discord', 13)} Join Discord ↗</button>`
+                                    : !a.unlocked && a.actionType === 'feedback'
+                                      ? `<button type="button" class="btn btn-sm ach-action-btn" data-open-feedback="true">${uiIcon('bug', 13)} Open Report</button>`
+                                      : ''
+                                }
                                 <div class="mini-progress-track" style="width:100%;height:5px;margin-top:auto;">
                                   <div class="mini-progress-fill" style="width:${a.pct}%;"></div>
                                 </div>
@@ -4008,7 +4027,7 @@ function renderSettingsView(course) {
               }
               <a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('github', 14)} GitHub</a>
               <button type="button" class="btn btn-sm" data-open-feedback="true">${uiIcon('bug', 14)} Report Bug / Idea</button>
-              <a class="btn btn-sm" href="${escapeHtml(APP_CONFIG.discordUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('discord', 14)} Discord</a>
+              <a class="btn btn-sm" href="${escapeHtml(APP_CONFIG.discordUrl)}" data-discord-link="true" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('discord', 14)} Discord</a>
               <a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}/releases" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('download', 14)} Releases</a>
               <a class="btn btn-sm" href="./privacy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Privacy Policy</a>
             </div>
@@ -4607,61 +4626,7 @@ function attachEvents(course) {
     modalRefreshCatalogBtn.addEventListener('click', () => autoRefreshLiveCatalog({ force: true, silent: false }));
   }
 
-  // Global Report Bug / Suggestion Modal bindings
-  document.querySelectorAll('[data-open-feedback]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.showFeedbackModal = true;
-      render();
-    });
-  });
-  const feedbackBackdrop = document.getElementById('feedback-modal-backdrop');
-  if (feedbackBackdrop) {
-    feedbackBackdrop.addEventListener('click', (e) => {
-      if (e.target === feedbackBackdrop || e.target.closest('[data-close-feedback]')) {
-        state.showFeedbackModal = false;
-        render();
-      }
-    });
-  }
-  document.querySelectorAll('[data-feedback-kind]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.feedbackDraft = { ...state.feedbackDraft, kind: btn.dataset.feedbackKind };
-      render();
-    });
-  });
-  const fbTitle = document.getElementById('feedback-title-input');
-  if (fbTitle) fbTitle.addEventListener('input', () => { state.feedbackDraft.title = fbTitle.value; });
-  const fbDesc = document.getElementById('feedback-desc-input');
-  if (fbDesc) fbDesc.addEventListener('input', () => { state.feedbackDraft.description = fbDesc.value; });
-  const fbForm = document.getElementById('feedback-modal-form');
-  if (fbForm) {
-    fbForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const activeCourse = getActiveCourse();
-      const diagnostics = {
-        AppVersion: `v${APP_CONFIG.appVersion}`,
-        Platform: getPlatformLabel(),
-        Screen: state.view,
-        Course: activeCourse ? `${activeCourse.id} (${activeCourse.title})` : 'none',
-        Theme: state.theme
-      };
-      if (state.drawSession?.items?.[state.drawSession.index]) {
-        diagnostics.ActiveCharacter = state.drawSession.items[state.drawSession.index].glyph;
-      }
-      const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
-        kind: state.feedbackDraft.kind || 'bug',
-        title: state.feedbackDraft.title,
-        description: state.feedbackDraft.description,
-        diagnostics
-      });
-      openExternalLink(url);
-      state.showFeedbackModal = false;
-      state.feedbackDraft = { kind: 'bug', title: '', description: '' };
-      showAudioToast('Opening GitHub Issue form with diagnostics attached!');
-      render();
-    });
-  }
+  attachFeedbackModalEvents();
 
   // Roles & Course Review Queue bindings
   const saveHandleBtn = document.getElementById('settings-save-handle-btn');
@@ -6102,6 +6067,8 @@ function attachEvents(course) {
         earnedBadges: [],
         xpHistory: {},
         studySeconds: 0,
+        joinedDiscord: false,
+        reportedFeedback: false,
         xp: 0,
         streak: 1,
         bestStreak: 1,
@@ -6195,26 +6162,125 @@ async function runUpdateCheck(manual = false) {
   }
 }
 
+function attachFeedbackModalEvents() {
+  document.querySelectorAll('[data-open-feedback]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.showFeedbackModal = true;
+      render();
+      requestAnimationFrame(() => {
+        document.getElementById('feedback-title-input')?.focus();
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-discord-link]').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (!state.progress.joinedDiscord) {
+        state.progress.joinedDiscord = true;
+        saveLocalState();
+        autoBackupToGoogleDrive(false);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-ach-action="discord"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openExternalLink(APP_CONFIG.discordUrl);
+      if (!state.progress.joinedDiscord) {
+        state.progress.joinedDiscord = true;
+        saveLocalState();
+        autoBackupToGoogleDrive(false);
+        showAudioToast('Discord Member badge unlocked!');
+        render();
+      }
+    });
+  });
+
+  const feedbackBackdrop = document.getElementById('feedback-modal-backdrop');
+  if (feedbackBackdrop) {
+    feedbackBackdrop.addEventListener('click', (e) => {
+      if (e.target === feedbackBackdrop || e.target.closest('[data-close-feedback]')) {
+        state.showFeedbackModal = false;
+        render();
+      }
+    });
+  }
+  document.querySelectorAll('[data-feedback-kind]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.feedbackDraft = { ...state.feedbackDraft, kind: btn.dataset.feedbackKind };
+      render();
+    });
+  });
+  const fbTitle = document.getElementById('feedback-title-input');
+  if (fbTitle) fbTitle.addEventListener('input', () => { state.feedbackDraft.title = fbTitle.value; });
+  const fbDesc = document.getElementById('feedback-desc-input');
+  if (fbDesc) fbDesc.addEventListener('input', () => { state.feedbackDraft.description = fbDesc.value; });
+  const fbForm = document.getElementById('feedback-modal-form');
+  if (fbForm) {
+    fbForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const activeCourse = getActiveCourse();
+      const diagnostics = {
+        AppEdition: APP_CONFIG.appEdition || 'base',
+        AppVersion: `v${APP_CONFIG.appVersion}`,
+        Platform: getPlatformLabel(),
+        Screen: state.view,
+        Course: activeCourse ? `${activeCourse.id} (${activeCourse.title})` : 'none',
+        Theme: state.theme
+      };
+      if (state.drawSession?.items?.[state.drawSession.index]) {
+        diagnostics.ActiveCharacter = state.drawSession.items[state.drawSession.index].glyph;
+      }
+      const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
+        kind: state.feedbackDraft.kind || 'bug',
+        title: state.feedbackDraft.title,
+        description: state.feedbackDraft.description,
+        diagnostics
+      });
+      openExternalLink(url);
+      if (!state.progress.reportedFeedback) {
+        state.progress.reportedFeedback = true;
+        saveLocalState();
+        autoBackupToGoogleDrive(false);
+      }
+      state.showFeedbackModal = false;
+      state.feedbackDraft = { kind: 'bug', title: '', description: '' };
+      showAudioToast('Opening GitHub Issue form with diagnostics attached!');
+      render();
+    });
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.showFeedbackModal) {
+      state.showFeedbackModal = false;
+      render();
+    }
+  });
+}
+
 function renderFeedbackModal() {
   if (!state.showFeedbackModal) return '';
   const fd = state.feedbackDraft || { kind: 'bug', title: '', description: '' };
   const activeCourse = getActiveCourse();
   const isBug = (fd.kind || 'bug') === 'bug';
   return `
-    <div class="modal-backdrop" id="feedback-modal-backdrop" role="dialog" aria-modal="true" aria-label="Report bug or suggestion">
-      <div class="modal-card" style="max-width:520px;">
-        <div class="modal-header">
-          <div style="display:flex;align-items:center;gap:10px;">
+    <div id="feedback-modal-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Report bug or suggestion">
+      <div class="ol-select-modal feedback-modal">
+        <div class="ol-select-modal-header">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span class="accordion-icon-badge">${uiIcon('bug', 18)}</span>
-            <div>
-              <h2 style="margin:0;font-size:18px;">Report Bug or Suggestion</h2>
-              <div style="font-size:12px;color:var(--text-muted);">Opens a pre-filled GitHub Issue with app diagnostics attached.</div>
+            <div style="min-width:0;">
+              <div class="ol-select-modal-title">Report Bug or Suggestion</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Opens a pre-filled GitHub Issue with app diagnostics attached.</div>
             </div>
           </div>
-          <button type="button" class="icon-btn" data-close-feedback="true" aria-label="Close">${uiIcon('x', 18)}</button>
+          <button type="button" class="ol-select-close" data-close-feedback="true" aria-label="Close">${uiIcon('x', 18)}</button>
         </div>
 
-        <form id="feedback-modal-form" style="display:grid;gap:12px;margin-top:12px;">
+        <form id="feedback-modal-form" class="feedback-modal-body">
           <div class="segmented-control" role="group" aria-label="Feedback type" style="width:100%;">
             <button type="button" class="seg-btn ${isBug ? 'active' : ''}" data-feedback-kind="bug" style="flex:1;">Bug Report</button>
             <button type="button" class="seg-btn ${!isBug ? 'active' : ''}" data-feedback-kind="suggestion" style="flex:1;">Feature Suggestion</button>
@@ -6669,7 +6735,10 @@ function render() {
 
   // Startup Sign in with Google gate (across Web, Desktop, and Android Mobile)
   if (!getGoogleSession() && !state.guestMode) {
-    document.getElementById('app').innerHTML = renderAuthGate();
+    document.getElementById('app').innerHTML = `
+      ${renderAuthGate()}
+      ${renderFeedbackModal()}
+    `;
     const gateSignIn = document.getElementById('gate-google-signin-btn');
     if (gateSignIn) gateSignIn.addEventListener('click', handleGoogleSignInAndSync);
     const gateSkip = document.getElementById('gate-continue-offline-btn');
@@ -6680,6 +6749,7 @@ function render() {
         render();
       });
     }
+    attachFeedbackModalEvents();
     return;
   }
 
@@ -6688,6 +6758,7 @@ function render() {
     document.getElementById('app').innerHTML = `
       ${renderCourseOnboarding()}
       ${renderCourseInfoModal()}
+      ${renderFeedbackModal()}
       <div id="audio-toast" class="app-toast" role="status" aria-live="polite" style="display:${state.audioToast ? 'inline-flex' : 'none'};" title="Tap to dismiss">
         <span class="toast-text">${escapeHtml(state.audioToast)}</span>
         <span class="toast-dismiss" aria-hidden="true">${uiIcon('x', 14)}</span>
@@ -6741,6 +6812,7 @@ function render() {
     document.querySelectorAll('[data-open-external]').forEach((btn) => {
       btn.addEventListener('click', () => openExternalLink(btn.dataset.openExternal));
     });
+    attachFeedbackModalEvents();
     return;
   }
 

@@ -135,6 +135,8 @@
     let showCustomStandard = false;
     let showCustomLevel = false;
     let showGuidelinesModal = false;
+    let showBugModal = false;
+    let bugDraft = { kind: 'bug', title: '', description: '' };
 
     const AI_GUIDELINES_PROMPT = `You are an expert language teacher designing a course JSON file for Polygot (https://github.com/mahesh-labs/polygot).
 
@@ -1083,6 +1085,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
       const modalRoot = document.getElementById('studio-modal-root');
       if (modalRoot) {
+        const isBug = (bugDraft.kind || 'bug') === 'bug';
         modalRoot.innerHTML = showGuidelinesModal
           ? `
             <div class="modal-backdrop" id="guidelines-modal-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:1000;display:grid;place-items:center;padding:16px;">
@@ -1104,7 +1107,42 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               </div>
             </div>
           `
-          : '';
+          : showBugModal
+            ? `
+              <div class="ol-select-overlay" id="studio-bug-modal-backdrop" role="dialog" aria-modal="true" aria-label="Report bug or suggestion" style="z-index:1000;">
+                <div class="ol-select-modal feedback-modal">
+                  <div class="ol-select-modal-header">
+                    <div>
+                      <div class="ol-select-modal-title">Report Bug or Suggestion</div>
+                      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Opens a pre-filled GitHub Issue with Course Studio diagnostics attached.</div>
+                    </div>
+                    <button type="button" class="ol-select-close" data-close-studio-bug="true" aria-label="Close">✕</button>
+                  </div>
+                  <form id="studio-bug-form" class="feedback-modal-body">
+                    <div class="segmented-control" style="width:100%;">
+                      <button type="button" class="seg-btn ${isBug ? 'active' : ''}" data-studio-bug-kind="bug" style="flex:1;">Bug Report</button>
+                      <button type="button" class="seg-btn ${!isBug ? 'active' : ''}" data-studio-bug-kind="suggestion" style="flex:1;">Feature Suggestion</button>
+                    </div>
+                    <div>
+                      <label class="field-label">Short Title</label>
+                      <input class="input" id="studio-bug-title" value="${esc(bugDraft.title || '')}" placeholder="${isBug ? 'e.g. Stroke editor reverses waypoint on click' : 'e.g. Add bulk CSV import to Course Studio'}" required />
+                    </div>
+                    <div>
+                      <label class="field-label">Details</label>
+                      <textarea class="input" id="studio-bug-desc" rows="4" placeholder="${isBug ? 'What happened and what did you expect?' : 'Describe your idea for Course Studio...'}" required>${esc(bugDraft.description || '')}</textarea>
+                    </div>
+                    <div style="font-size:11px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
+                      Auto-attached: <strong>Course Studio v${esc(APP_CONFIG.appVersion)}</strong> · Tab: <code>${esc(activeTab)}</code> · Draft: <code>${esc(draft.id)}</code>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-sm" data-close-studio-bug="true">Cancel</button>
+                      <button type="submit" class="btn btn-primary btn-sm">Submit on GitHub ↗</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `
+            : '';
       }
 
       bindDynamicEvents();
@@ -1244,6 +1282,39 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.getElementById('close-guidelines-btn')?.addEventListener('click', () => { showGuidelinesModal = false; render(); });
       document.getElementById('guidelines-modal-backdrop')?.addEventListener('click', (e) => {
         if (e.target.id === 'guidelines-modal-backdrop') { showGuidelinesModal = false; render(); }
+      });
+      document.getElementById('studio-bug-modal-backdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'studio-bug-modal-backdrop' || e.target.closest('[data-close-studio-bug]')) {
+          showBugModal = false;
+          render();
+        }
+      });
+      document.querySelectorAll('[data-studio-bug-kind]').forEach((b) => {
+        b.addEventListener('click', () => {
+          bugDraft.kind = b.dataset.studioBugKind;
+          render();
+        });
+      });
+      document.getElementById('studio-bug-title')?.addEventListener('input', (e) => { bugDraft.title = e.target.value; });
+      document.getElementById('studio-bug-desc')?.addEventListener('input', (e) => { bugDraft.description = e.target.value; });
+      document.getElementById('studio-bug-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
+          kind: bugDraft.kind || 'bug',
+          title: bugDraft.title,
+          description: bugDraft.description,
+          diagnostics: {
+            App: 'Polygot Course Studio',
+            Version: APP_CONFIG.appVersion,
+            ActiveTab: activeTab,
+            DraftId: draft.id
+          }
+        });
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showBugModal = false;
+        bugDraft = { kind: 'bug', title: '', description: '' };
+        showStatus('Opened pre-filled GitHub Issue form with Studio diagnostics!');
+        render();
       });
       document.getElementById('copy-guidelines-btn')?.addEventListener('click', async () => {
         try {
@@ -1717,18 +1788,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
     document.getElementById('studio-guidelines-btn').addEventListener('click', () => { showGuidelinesModal = true; render(); });
     document.getElementById('studio-bug-btn').addEventListener('click', () => {
-      const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
-        kind: 'bug',
-        title: 'Course Studio issue / suggestion',
-        description: '',
-        diagnostics: {
-          App: 'Polygot Course Studio',
-          Version: APP_CONFIG.appVersion,
-          ActiveTab: activeTab,
-          DraftId: draft.id
-        }
-      });
-      window.open(url, '_blank', 'noopener,noreferrer');
+      showBugModal = true;
+      render();
+      requestAnimationFrame(() => document.getElementById('studio-bug-title')?.focus());
     });
     document.getElementById('studio-theme-btn').addEventListener('click', () => document.body.classList.toggle('theme-light'));
     const impBtn = document.getElementById('studio-import-btn');
