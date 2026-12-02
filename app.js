@@ -4031,9 +4031,14 @@ function renderSettingsView(course) {
           <div style="padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div style="font-size:13px;color:var(--text-muted);max-width:460px;">
               Build new language courses in the dedicated <strong>Polygot Web Course Studio</strong> (with AI prompt guidelines &amp; custom stroke mapping) and submit them for Tester review &amp; Admin approval.
+              ${!googleSession?.user?.email ? '<div style="margin-top:6px;color:var(--accent-text);font-weight:700;">🔒 Sign in with Google to unlock Course Studio.</div>' : ''}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" id="open-course-studio-btn" data-open-external="${escapeHtml(studioUrl)}">${uiIcon('wrench', 15)} Open Web Course Studio ↗</button>
+              ${
+                googleSession?.user?.email
+                  ? `<button type="button" class="btn btn-primary btn-sm" id="open-course-studio-btn" data-open-external="${escapeHtml(studioUrl)}">${uiIcon('wrench', 15)} Open Web Course Studio ↗</button>`
+                  : `<button type="button" class="btn btn-primary btn-sm" id="studio-signin-required-btn" ${state.googleBusy ? 'disabled' : ''}>${uiIcon('shield', 15)} ${state.googleBusy ? 'Signing in...' : 'Sign in to Open Studio'}</button>`
+              }
               <a class="btn btn-sm" href="https://github.com/${escapeHtml(state.syncSettings.githubRepo)}/blob/${escapeHtml(state.syncSettings.githubBranch)}/CONTRIBUTING_COURSES.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('book', 14)} Guide ↗</a>
             </div>
           </div>
@@ -6353,6 +6358,11 @@ function attachEvents(course) {
   const googleSignInBtn = document.getElementById('google-signin-btn');
   if (googleSignInBtn) {
     googleSignInBtn.addEventListener('click', handleGoogleSignInAndSync);
+  }
+
+  const studioSignInBtn = document.getElementById('studio-signin-required-btn');
+  if (studioSignInBtn) {
+    studioSignInBtn.addEventListener('click', handleGoogleSignInAndSync);
   }
 
   const sidebarSignInBtn = document.getElementById('sidebar-signin-btn');
