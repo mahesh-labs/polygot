@@ -3741,25 +3741,49 @@ select.input {
 
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 10px;
 }
 
 .ach-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding: 12px 14px;
   border-radius: 16px;
   background: var(--surface-elevated);
   border: 2px solid var(--border);
-  opacity: 0.72;
+  opacity: 0.78;
+}
+
+.ach-card.is-next {
+  opacity: 0.96;
+  border-color: var(--accent-border);
 }
 
 .ach-card.unlocked {
   opacity: 1;
   border-color: var(--accent-border);
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface-elevated) 100%);
+}
+
+.ach-logo-wrap {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ach-logo-svg {
+  display: block;
+  overflow: visible;
+  transition: transform 0.16s ease;
+}
+
+.ach-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .ach-icon {
@@ -3797,4 +3821,186 @@ select.input {
   font-weight: 800;
   color: var(--accent-text);
   margin-top: 4px;
+}
+
+.ach-tier-tag,
+.ach-badge-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ach-tier-tag.unlocked.tier-1, .ach-badge-tier.unlocked.tier-1 { background: rgba(196, 113, 56, 0.22); border-color: #c47138; color: #f6b880; }
+.ach-tier-tag.unlocked.tier-2, .ach-badge-tier.unlocked.tier-2 { background: rgba(148, 163, 184, 0.22); border-color: #94a3b8; color: #e2e8f0; }
+.ach-tier-tag.unlocked.tier-3, .ach-badge-tier.unlocked.tier-3 { background: rgba(245, 184, 0, 0.22); border-color: #f5b800; color: #fde047; }
+.ach-tier-tag.unlocked.tier-4, .ach-badge-tier.unlocked.tier-4 { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #6ee7b7; }
+.ach-tier-tag.unlocked.tier-5, .ach-badge-tier.unlocked.tier-5 { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #7dd3fc; }
+.ach-tier-tag.unlocked.tier-6, .ach-badge-tier.unlocked.tier-6 { background: rgba(168, 85, 247, 0.22); border-color: #a855f7; color: #e9d5ff; }
+.ach-tier-tag.unlocked.tier-7, .ach-badge-tier.unlocked.tier-7 { background: rgba(244, 63, 94, 0.22); border-color: #f43f5e; color: #fda4af; }
+.ach-tier-tag.unlocked.tier-8, .ach-badge-tier.unlocked.tier-8 { background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.28)); border-color: #7dd3fc; color: #fef08a; }
+
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-1, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-1 { color: #8c4412; }
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-2, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-2 { color: #334155; }
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-3, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-3 { color: #854d0e; }
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-4, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-4 { color: #065f46; }
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-5, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-5 { color: #1d4ed8; }
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-6, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-6 { color: #6b21a8; }
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-7, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-7 { color: #9f1239; }
+:root[data-theme="light"] .ach-tier-tag.unlocked.tier-8, :root[data-theme="light"] .ach-badge-tier.unlocked.tier-8 { color: #1e3a8a; }
+
+.ach-filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  scrollbar-width: thin;
+}
+
+.ach-filter-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.14s ease;
+}
+
+.ach-filter-chip span {
+  opacity: 0.78;
+  font-weight: 800;
+}
+
+.ach-filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent-border);
+  color: var(--on-accent);
+}
+
+.ach-category-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.ach-category-block {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--surface-elevated);
+  border: 2px solid var(--border);
+}
+
+.ach-category-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ach-category-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.ach-category-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.ach-category-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ach-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 10px;
+}
+
+.ach-badge-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 12px 10px 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  opacity: 0.72;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.ach-badge-tile:hover {
+  transform: translateY(-2px);
+}
+
+.ach-badge-tile.is-next {
+  opacity: 0.96;
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.ach-badge-tile.unlocked {
+  opacity: 1;
+  border-color: var(--accent-border);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%);
+}
+
+.ach-badge-logo {
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+
+.ach-badge-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.ach-badge-desc {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.ach-badge-progress {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--accent-text);
+  margin-top: 2px;
+}
+
+@media (max-width: 460px) {
+  .ach-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

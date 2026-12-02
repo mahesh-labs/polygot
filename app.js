@@ -77,7 +77,7 @@ import {
   buildRoleRequestIssueUrl,
   buildBugOrSuggestionIssueUrl
 } from './src/roles.js';
-import { getLocalIsoDate, buildXpCalendarData, computeAchievements } from './src/achievements.js';
+import { getLocalIsoDate, formatStudyDuration, buildXpCalendarData, computeAchievements } from './src/achievements.js';
 
 const STORAGE_KEYS = {
   COURSES: 'polygot_custom_courses_v2',
@@ -109,7 +109,8 @@ const state = {
   courseReviewDraft: { rating: 5, comment: '' },
   courseReviewNotice: '',
   selectedSectionId: 'all',
-  profileTab: 'courses', // 'courses' | 'customize' | 'edit'
+  profileTab: 'courses', // 'courses' | 'achievements' | 'customize' | 'edit'
+  achievementFilter: 'all',
   settingsOpenSection: 'preferences', // 'preferences' | 'course' | 'studio' | 'data' | 'about'
   liveCatalogSyncing: false,
   liveCatalogLastSyncedAt: 0,
@@ -126,6 +127,7 @@ const state = {
     charMastery: {},
     earnedBadges: [],
     xpHistory: {},
+    studySeconds: 0,
     xp: 0,
     streak: 1,
     bestStreak: 1,
@@ -730,6 +732,7 @@ function loadLocalState() {
         charMastery: savedProgress.charMastery || {},
         earnedBadges: Array.isArray(savedProgress.earnedBadges) ? savedProgress.earnedBadges : [],
         xpHistory: savedProgress.xpHistory && typeof savedProgress.xpHistory === 'object' ? savedProgress.xpHistory : {},
+        studySeconds: Math.max(0, Number(savedProgress.studySeconds) || 0),
         bestStreak: Math.max(Number(savedProgress.bestStreak) || 1, Number(savedProgress.streak) || 1)
       };
     }
@@ -864,6 +867,26 @@ function awardXp(amount) {
   }
   const today = getLocalIsoDate();
   state.progress.xpHistory[today] = (Number(state.progress.xpHistory[today]) || 0) + amt;
+}
+
+let studyTimerStarted = false;
+let lastInteractionAt = Date.now();
+function initStudyTimer() {
+  if (studyTimerStarted || typeof window === 'undefined') return;
+  studyTimerStarted = true;
+  const bump = () => {
+    lastInteractionAt = Date.now();
+  };
+  window.addEventListener('pointerdown', bump, { passive: true });
+  window.addEventListener('keydown', bump, { passive: true });
+  window.addEventListener('touchstart', bump, { passive: true });
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastInteractionAt > 120000) return; // pause when idle > 2 min
+    if (!state.guestMode && !getGoogleSession()) return;
+    state.progress.studySeconds = (Number(state.progress.studySeconds) || 0) + 15;
+    saveLocalState();
+  }, 15000);
 }
 
 let currentAudioEl = null;
@@ -1295,6 +1318,7 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     charMastery: {},
     earnedBadges: [],
     xpHistory: {},
+    studySeconds: 0,
     xp: 0,
     streak: 1,
     bestStreak: 1,
@@ -1304,6 +1328,7 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     ...(data.progress || {}),
     earnedBadges: Array.isArray(data.progress?.earnedBadges) ? data.progress.earnedBadges : [],
     xpHistory: data.progress?.xpHistory && typeof data.progress.xpHistory === 'object' ? data.progress.xpHistory : {},
+    studySeconds: Math.max(0, Number(data.progress?.studySeconds) || 0),
     bestStreak: Math.max(Number(data.progress?.bestStreak) || 1, Number(data.progress?.streak) || 1)
   };
   state.srs = data.srs && typeof data.srs === 'object' ? data.srs : {};
@@ -3077,10 +3102,12 @@ function renderProfileView(course) {
   const cal = buildXpCalendarData(state.progress.xpHistory || {}, goalXp, 12);
   const todayGoalPct = Math.min(100, Math.round((cal.todayXp / Math.max(1, goalXp)) * 100));
   const bestStreak = Math.max(Number(state.progress.bestStreak) || 1, Number(state.progress.streak) || 1);
+  const studySeconds = Math.max(0, Number(state.progress.studySeconds) || 0);
   const ach = computeAchievements({
     xp: state.progress.xp || 0,
     streak: state.progress.streak || 0,
     bestStreak,
+    studySeconds,
     completedLessons: completedLessonsCount,
     masteredChars,
     srsCount,
@@ -3088,6 +3115,11 @@ function renderProfileView(course) {
     activeDays: cal.activeDays
   });
   const customBadges = Array.isArray(state.progress.earnedBadges) ? state.progress.earnedBadges : [];
+  const activeAchCat = state.achievementFilter || 'all';
+  const visibleAchCategories =
+    activeAchCat === 'all'
+      ? ach.categories
+      : ach.categories.filter((cat) => cat.id === activeAchCat);
 
   return `
     ${renderHudBar(course)}
@@ -3153,8 +3185,8 @@ function renderProfileView(course) {
               <div class="stat-card-value">${completedLessonsCount}/${totalLessonsAll}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card-label">Cards · Chars</div>
-              <div class="stat-card-value">${srsCount} · ${masteredChars}</div>
+              <div class="stat-card-label">Study Time</div>
+              <div class="stat-card-value" style="color:#38bdf8;">${formatStudyDuration(studySeconds)}</div>
             </div>
           </div>
 
@@ -3215,24 +3247,26 @@ function renderProfileView(course) {
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
               <div>
                 <h3 style="margin:0;">${uiIcon('trophy', 18)} Achievements (${ach.unlockedCount}/${ach.totalCount})</h3>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Milestones &amp; custom lesson badges earned across all courses.</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Tiered custom emblems across streaks, XP, study time &amp; mastery.</div>
               </div>
               <button type="button" class="btn btn-sm" data-profile-tab="achievements">View All ${uiIcon('arrowRight', 14)}</button>
             </div>
             <div class="ach-grid">
-              ${ach.list
-                .slice(0, 4)
+              ${ach.highlights
                 .map(
                   (a) => `
-                    <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
-                      <div class="ach-icon">${a.icon}</div>
+                    <div class="ach-card ${a.unlocked ? 'unlocked' : ''} ${a.isNext ? 'is-next' : ''}">
+                      <div class="ach-logo-wrap">${a.logoSvgSm}</div>
                       <div style="min-width:0;flex:1;">
-                        <div class="ach-title">${escapeHtml(a.title)}</div>
+                        <div class="ach-card-top">
+                          <span class="ach-title">${escapeHtml(a.title)}</span>
+                          <span class="ach-tier-tag tier-${a.tier} ${a.unlocked ? 'unlocked' : ''}">${escapeHtml(a.tierName)}</span>
+                        </div>
                         <div class="ach-desc">${escapeHtml(a.desc)}</div>
                         <div class="mini-progress-track" style="margin-top:6px;height:6px;">
                           <div class="mini-progress-fill" style="width:${a.pct}%;"></div>
                         </div>
-                        <div class="ach-meta">${a.unlocked ? '✓ Unlocked' : `${Math.min(a.cur, a.target)} / ${a.target}`}</div>
+                        <div class="ach-meta">${escapeHtml(a.progressText)}</div>
                       </div>
                     </div>
                   `
@@ -3309,31 +3343,68 @@ function renderProfileView(course) {
               `
               : ''
           }
-          <section class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <section class="card" id="profile-achievements-all">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
               <div>
-                <h3 style="margin:0;">${uiIcon('trophy', 19)} All Milestone Achievements</h3>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ach.unlockedCount} of ${ach.totalCount} milestones unlocked</div>
+                <h3 style="margin:0;">${uiIcon('trophy', 19)} Milestone Achievements</h3>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ach.unlockedCount} of ${ach.totalCount} custom emblems unlocked across 7 tracks</div>
               </div>
-              <span class="pill accent">${Math.round((ach.unlockedCount / ach.totalCount) * 100)}% Complete</span>
+              <span class="pill accent">${ach.overallPct}% Complete</span>
             </div>
-            <div class="ach-grid">
-              ${ach.list
+
+            <div class="ach-filter-bar" role="tablist" aria-label="Achievement categories">
+              <button type="button" class="ach-filter-chip ${activeAchCat === 'all' ? 'active' : ''}" data-ach-cat="all">All (${ach.unlockedCount}/${ach.totalCount})</button>
+              ${ach.categories
                 .map(
-                  (a) => `
-                    <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
-                      <div class="ach-icon">${a.icon}</div>
-                      <div style="min-width:0;flex:1;">
-                        <div class="ach-title">${escapeHtml(a.title)}</div>
-                        <div class="ach-desc">${escapeHtml(a.desc)}</div>
-                        <div class="mini-progress-track" style="margin-top:6px;height:6px;">
-                          <div class="mini-progress-fill" style="width:${a.pct}%;"></div>
-                        </div>
-                        <div class="ach-meta">${a.unlocked ? '✓ Unlocked' : `${Math.min(a.cur, a.target)} / ${a.target} (${a.pct}%)`}</div>
-                      </div>
-                    </div>
+                  (cat) => `
+                    <button type="button" class="ach-filter-chip ${activeAchCat === cat.id ? 'active' : ''}" data-ach-cat="${escapeHtml(cat.id)}">
+                      ${escapeHtml(cat.label)} <span>${cat.unlockedCount}/${cat.totalCount}</span>
+                    </button>
                   `
                 )
+                .join('')}
+            </div>
+
+            <div class="ach-category-stack">
+              ${visibleAchCategories
+                .map((cat) => {
+                  const catPct = Math.round((cat.unlockedCount / Math.max(1, cat.totalCount)) * 100);
+                  return `
+                    <div class="ach-category-block" data-ach-block="${escapeHtml(cat.id)}">
+                      <div class="ach-category-head">
+                        <div>
+                          <div class="ach-category-title">${escapeHtml(cat.label)}</div>
+                          <div class="ach-category-sub">${escapeHtml(cat.subtitle)}</div>
+                        </div>
+                        <div class="ach-category-right">
+                          <span class="pill" style="font-size:11px;padding:3px 9px;">${escapeHtml(cat.metricSummary)}</span>
+                          <span class="pill accent" style="font-size:11px;padding:3px 9px;">${cat.unlockedCount}/${cat.totalCount}</span>
+                        </div>
+                      </div>
+                      <div class="mini-progress-track" style="height:6px;margin-bottom:12px;">
+                        <div class="mini-progress-fill" style="width:${catPct}%;"></div>
+                      </div>
+                      <div class="ach-showcase-grid">
+                        ${cat.items
+                          .map(
+                            (a) => `
+                              <div class="ach-badge-tile ${a.unlocked ? 'unlocked' : ''} ${a.isNext ? 'is-next' : ''}" title="${escapeHtml(a.title)} — ${escapeHtml(a.desc)}">
+                                <div class="ach-badge-logo">${a.logoSvg}</div>
+                                <div class="ach-badge-title">${escapeHtml(a.title)}</div>
+                                <div class="ach-badge-tier tier-${a.tier} ${a.unlocked ? 'unlocked' : ''}">${escapeHtml(a.tierName)}</div>
+                                <div class="ach-badge-desc">${escapeHtml(a.desc)}</div>
+                                <div class="mini-progress-track" style="width:100%;height:5px;margin-top:auto;">
+                                  <div class="mini-progress-fill" style="width:${a.pct}%;"></div>
+                                </div>
+                                <div class="ach-badge-progress">${escapeHtml(a.progressText)}</div>
+                              </div>
+                            `
+                          )
+                          .join('')}
+                      </div>
+                    </div>
+                  `;
+                })
                 .join('')}
             </div>
           </section>
@@ -4362,6 +4433,13 @@ function attachEvents(course) {
   document.querySelectorAll('[data-profile-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.profileTab = btn.dataset.profileTab || 'courses';
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-ach-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.achievementFilter = btn.dataset.achCat || 'all';
       render();
     });
   });
@@ -6023,6 +6101,7 @@ function attachEvents(course) {
         charMastery: {},
         earnedBadges: [],
         xpHistory: {},
+        studySeconds: 0,
         xp: 0,
         streak: 1,
         bestStreak: 1,
@@ -6846,6 +6925,7 @@ async function init() {
 
   // Sync device notification schedules (Android AlarmManager/JobScheduler or Web reminder loop)
   syncDeviceNotifications();
+  initStudyTimer();
 
   // Immediately check GitHub Releases for a newer version, auto-sync live course catalog, roles & public course ratings
   runUpdateCheck(false);
