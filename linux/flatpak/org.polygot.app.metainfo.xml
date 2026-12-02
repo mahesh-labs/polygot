@@ -22,6 +22,11 @@
   </developer>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.2.2-beta" date="2026-12-02">
+      <description>
+        <p>Full Profile Dashboard with Today's XP Goal bar, 12-week Rich Yellow XP Activity Calendar heatmap, and active Study Time tracking; 48 stepped milestone achievements across 7 tracks (Daily Streak 1D–5Y, XP 10–50K, Time Spent 10m–100h, Lessons, Script Writing, Flashcards, and Polyglot) with custom metallic SVG crest logos; full-width mobile character writing box; global Report Bug / Suggestion button with auto-attached diagnostics; Course Studio language/level dropdown pools and copyable AI Course Generator Guidelines; and Role-Based Course Governance (User, Professor, Tester, Admin) with pre-approval review queue.</p>
+      </description>
+    </release>
     <release version="0.2.1-beta" date="2026-12-01">
       <description>
         <p>Complete verified stroke-order database across all 13 languages (775 base glyphs across Tamil, Malayalam, Hindi, Kannada, Telugu, Arabic, Japanese, Chinese, Korean, Russian, and Latin + automatic Abugida, Hangul, and digraph composition); Interactive Custom Character Stroke Designer in Web Course Studio (freehand drawing, click waypoints, stroke reordering/reversing, live animation, and JSON export); Flashcard Pronounce button moved inside both card faces without flipping; persistent Android Google Sign-In with silent background token refresh; and Settings accordion scroll anchoring so active sections stay in focus.</p>

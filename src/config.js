@@ -5,7 +5,7 @@
  */
 
 export const APP_CONFIG = {
-  appVersion: '0.2.1-beta',
+  appVersion: '0.2.2-beta',
   publicWebUrl: 'https://mahesh-labs.github.io/polygot/',
   githubRepo: 'mahesh-labs/polygot',
   githubBranch: 'main',

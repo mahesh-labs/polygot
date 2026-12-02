@@ -1,5 +1,5 @@
 param(
-  [string]$Version = $(if ($env:APP_VERSION) { $env:APP_VERSION } else { "0.2.1-beta" })
+  [string]$Version = $(if ($env:APP_VERSION) { $env:APP_VERSION } else { "0.2.2-beta" })
 )
 
 $ErrorActionPreference = "Stop"
