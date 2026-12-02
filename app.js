@@ -961,6 +961,7 @@ function showAudioToast(msg) {
     if (el) el.style.display = 'none';
   }, 2600);
 }
+const showToast = showAudioToast;
 
 function cleanSpeechText(text) {
   return String(text || '')
@@ -1556,19 +1557,30 @@ function autoBackupToGoogleDrive(immediate = false) {
   else autoBackupTimer = setTimeout(run, 1500);
 }
 
+async function restoreWithTimeout(ms = 8000) {
+  return Promise.race([
+    restoreFromGoogleDrive(),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Cloud sync timed out.')), ms))
+  ]);
+}
+
 async function syncFromCloudBeforeUi() {
   if (!getGoogleSession()) return;
   state.syncingCloud = true;
   render();
   try {
-    const { text, modifiedTime, fromLegacyFile } = await restoreFromGoogleDrive();
+    const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(8000);
     restoreBackupPayload(text, 'Google Drive', modifiedTime);
+    await Promise.race([
+      Promise.all(state.enrolledCourseIds.map((id) => ensureCourseLoaded(id).catch(() => null))),
+      new Promise((r) => setTimeout(r, 4000))
+    ]);
     if (fromLegacyFile) {
       // Seamlessly migrate legacy openlingo-backup.json -> polygot-backup.json
       autoBackupToGoogleDrive(true);
     }
   } catch {
-    // No remote backup yet or offline — continue smoothly with local data
+    // No remote backup yet, timed out, or offline — continue smoothly with local data
   } finally {
     state.syncingCloud = false;
     render();
@@ -1588,19 +1600,26 @@ async function handleGoogleSignInAndSync() {
     state.guestMode = false;
     localStorage.removeItem(STORAGE_KEYS.GUEST);
 
-    // Sync FIRST from Google Drive before showing the main UI!
+    // Sync FIRST from Google Drive before showing the main UI (capped at 8s so it never hangs)
     state.syncingCloud = true;
     render();
     try {
-      const { text, modifiedTime, fromLegacyFile } = await restoreFromGoogleDrive();
+      const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(8000);
       restoreBackupPayload(text, 'Google Drive', modifiedTime);
+      await Promise.race([
+        Promise.all(state.enrolledCourseIds.map((id) => ensureCourseLoaded(id).catch(() => null))),
+        new Promise((r) => setTimeout(r, 4000))
+      ]);
       if (fromLegacyFile) {
         autoBackupToGoogleDrive(true);
       }
     } catch {
       if (state.progress.xp > 0 || Object.keys(state.progress.completedLessons || {}).length > 0) {
-        const res = await backupToGoogleDrive(buildBackupPayload()).catch(() => null);
-        if (res) recordSyncTimestamp('Google Drive', res.savedAt);
+        backupToGoogleDrive(buildBackupPayload())
+          .then((res) => {
+            if (res) recordSyncTimestamp('Google Drive', res.savedAt);
+          })
+          .catch(() => null);
       }
       state.backupMessage = `Signed in as ${session.user?.email || session.user?.name || 'Google user'}. Auto-sync to Google Drive is active!`;
     }
@@ -7570,9 +7589,16 @@ function render() {
           <p style="margin:8px 0 0;font-size:15px;color:var(--text-muted);">
             Loading your latest lessons, streak, and flashcards from Google Drive.
           </p>
+          <button type="button" class="auth-skip-btn" id="skip-cloud-sync-btn" style="margin-top:16px;">
+            Continue without waiting →
+          </button>
         </div>
       </div>
     `;
+    document.getElementById('skip-cloud-sync-btn')?.addEventListener('click', () => {
+      state.syncingCloud = false;
+      render();
+    });
     return;
   }
 

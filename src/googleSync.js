@@ -70,20 +70,37 @@ function persistSession() {
 
 restorePersistedSession();
 
+function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  if (typeof AbortController === 'undefined') return fetch(url, options);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
 function loadGisScript() {
   if (window.google?.accounts?.oauth2) return Promise.resolve();
   if (gisLoadPromise) return gisLoadPromise;
 
   gisLoadPromise = new Promise((resolve, reject) => {
+    let settled = false;
+    const done = (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) {
+        gisLoadPromise = null;
+        reject(err);
+      } else {
+        resolve();
+      }
+    };
+    const timer = setTimeout(() => done(new Error('Google Sign-In script timed out. Check your connection.')), 10000);
     const script = document.createElement('script');
     script.src = GIS_SCRIPT_URL;
     script.async = true;
     script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => {
-      gisLoadPromise = null;
-      reject(new Error('Could not load Google Sign-In script. Check your internet connection.'));
-    };
+    script.onload = () => done(null);
+    script.onerror = () => done(new Error('Could not load Google Sign-In script. Check your internet connection.'));
     document.head.appendChild(script);
   });
   return gisLoadPromise;
@@ -199,7 +216,7 @@ async function ensureFreshAccessToken(forceRefresh = false) {
 
 async function detectDesktopBridge() {
   try {
-    const res = await fetch('/__desktop/info', { cache: 'no-store' });
+    const res = await fetchWithTimeout('/__desktop/info', { cache: 'no-store' }, 1500);
     if (!res.ok) return false;
     const data = await res.json();
     return Boolean(data && data.desktop);
@@ -316,9 +333,9 @@ export async function signInWithGoogle(webClientId, androidClientId = '') {
 
   // Fetch basic user profile (name, email, picture)
   try {
-    const profRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    const profRes = await fetchWithTimeout('https://www.googleapis.com/oauth2/v3/userinfo', {
       headers: { Authorization: `Bearer ${accessToken}` }
-    });
+    }, 6000);
     if (profRes.ok) {
       userProfile = await profRes.json();
     }
@@ -356,9 +373,9 @@ async function findExistingBackupFile(token, { includeLegacy = false } = {}) {
     : `name='${BACKUP_FILENAME}' and trashed=false`;
   const q = encodeURIComponent(queryStr);
   const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     headers: { Authorization: `Bearer ${token}` }
-  });
+  }, 8000);
   if (res.status === 401) {
     invalidateExpiredToken();
     throw new Error('Google session expired. Tap "Reconnect Google" in Settings to resume Drive sync.');
@@ -477,9 +494,9 @@ export async function restoreFromGoogleDrive(allowRetry = true) {
   }
 
   const downloadUrl = `https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`;
-  const res = await fetch(downloadUrl, {
+  const res = await fetchWithTimeout(downloadUrl, {
     headers: { Authorization: `Bearer ${token}` }
-  });
+  }, 8000);
   if (res.status === 401) {
     if (allowRetry && hasAndroidSilentRefresh()) {
       const fresh = await ensureFreshAccessToken(true);
