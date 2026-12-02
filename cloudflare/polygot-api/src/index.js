@@ -20,6 +20,11 @@ const GEMINI_FALLBACK_MODELS = [
   'gemini-2.0-flash-lite'
 ];
 
+const WORKERS_AI_MODELS = [
+  { id: '@cf/google/gemma-4-26b-a4b-it', label: 'gemma-4-cf', maxTokens: 1800 },
+  { id: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', label: 'llama-3.3-cf', maxTokens: 900 }
+];
+
 function resolveCorsOrigin(origin) {
   if (!origin || origin === 'null') return '*';
   try {
@@ -234,10 +239,13 @@ async function callGeminiJson(apiKey, preferredModel, systemInstruction, userPro
   let lastError = 'Gemini request failed.';
 
   for (const model of models) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
@@ -288,6 +296,69 @@ async function callGeminiJson(apiKey, preferredModel, systemInstruction, userPro
   return { error: lastError, status: 502 };
 }
 
+async function callWorkersAiJson(aiBinding, systemInstruction, userPrompt) {
+  if (!aiBinding) return { error: 'Workers AI binding unavailable.', status: 503 };
+  let lastError = 'Workers AI request failed.';
+
+  for (const cfg of WORKERS_AI_MODELS) {
+    try {
+      const out = await aiBinding.run(cfg.id, {
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: userPrompt }
+        ],
+        max_tokens: cfg.maxTokens,
+        temperature: 0.3
+      });
+
+      if (out && typeof out.response === 'object' && out.response !== null && out.response.summary) {
+        return { data: out.response, model: cfg.label };
+      }
+
+      const candidate =
+        typeof out === 'string'
+          ? out
+          : typeof out?.choices?.[0]?.message?.content === 'string' && out.choices[0].message.content.trim()
+            ? out.choices[0].message.content
+            : typeof out?.response === 'string'
+              ? out.response
+              : '';
+
+      if (!candidate.trim()) {
+        lastError = `Workers AI (${cfg.label}) returned an empty response.`;
+        continue;
+      }
+
+      const startIdx = candidate.indexOf('{');
+      const endIdx = candidate.lastIndexOf('}');
+      const jsonSlice = startIdx !== -1 && endIdx > startIdx ? candidate.slice(startIdx, endIdx + 1) : candidate;
+      try {
+        const parsed = JSON.parse(jsonSlice);
+        if (parsed && typeof parsed === 'object') {
+          return { data: parsed, model: cfg.label };
+        }
+      } catch {
+        return {
+          data: {
+            summary: candidate.trim().slice(0, 800),
+            breakdown: [],
+            grammarTip: '',
+            pronunciationTip: '',
+            memoryTrick: '',
+            examples: []
+          },
+          model: cfg.label
+        };
+      }
+    } catch (err) {
+      lastError = String(err?.message || err);
+      console.log(JSON.stringify({ event: 'workers_ai_error', model: cfg.id, message: lastError }));
+    }
+  }
+
+  return { error: lastError, status: 502 };
+}
+
 async function handleAiExplain(request, env, ctx) {
   const parsed = await readBoundedJson(request);
   if (parsed.error) {
@@ -330,13 +401,13 @@ async function handleAiExplain(request, env, ctx) {
   }
 
   const apiKey = String(env.GEMINI_API_KEY || '').trim();
-  if (!apiKey) {
+  if (!apiKey && !env.AI) {
     return jsonResponse(
       request,
       {
         ok: false,
         code: 'AI_NOT_CONFIGURED',
-        error: 'Polygot AI Assistant is almost ready — add GEMINI_API_KEY in Cloudflare Worker secrets to activate.'
+        error: 'Polygot AI Assistant is not configured yet.'
       },
       503
     );
@@ -376,7 +447,10 @@ async function handleAiExplain(request, env, ctx) {
     .join('\n');
 
   const preferredModel = String(env.GEMINI_MODEL || 'gemini-2.5-flash-lite').trim();
-  const aiRes = await callGeminiJson(apiKey, preferredModel, systemInstruction, contextLines);
+  let aiRes = apiKey ? await callGeminiJson(apiKey, preferredModel, systemInstruction, contextLines) : { error: 'no_key' };
+  if (aiRes.error && env.AI) {
+    aiRes = await callWorkersAiJson(env.AI, systemInstruction, contextLines);
+  }
   if (aiRes.error) {
     return jsonResponse(request, { ok: false, error: aiRes.error }, aiRes.status || 502);
   }
@@ -428,9 +502,9 @@ export default {
       return jsonResponse(request, {
         ok: true,
         service: 'polygot-api',
-        version: '1.1.0',
+        version: '1.2.0',
         reportReady: Boolean(String(env.GITHUB_ISSUES_TOKEN || '').trim()),
-        aiReady: Boolean(String(env.GEMINI_API_KEY || '').trim()),
+        aiReady: Boolean(String(env.GEMINI_API_KEY || '').trim() || env.AI),
         endpoints: ['/api/health', '/api/report', '/api/ai/explain']
       });
     }

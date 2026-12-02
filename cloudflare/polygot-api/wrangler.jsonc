@@ -16,6 +16,9 @@
     "GITHUB_REPO": "mahesh-labs/polygot",
     "GEMINI_MODEL": "gemini-2.5-flash-lite"
   },
+  "ai": {
+    "binding": "AI"
+  },
   "kv_namespaces": [
     {
       "binding": "POLYGOT_RATE_LIMIT",
