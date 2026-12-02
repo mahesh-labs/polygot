@@ -509,10 +509,19 @@ function getAvailableMatrixTargets(sourceCode, excludeEnrolled = false) {
 }
 
 function getUnitSolidColor(unitColor) {
-  // Keep Rich Yellow as primary brand accent instead of legacy green/purple defaults
+  // Follow the active edition's theme accent (Royal Indigo in Base, Royal Gold in Premium)
   const c = (unitColor || '').toLowerCase();
-  if (!c || c === '#10b981' || c === '#059669' || c === '#7c3aed' || c === '#6d28d9') {
-    return '#eab308';
+  if (
+    !c ||
+    c === '#eab308' ||
+    c === '#f5b800' ||
+    c === '#f59e0b' ||
+    c === '#10b981' ||
+    c === '#059669' ||
+    c === '#7c3aed' ||
+    c === '#6d28d9'
+  ) {
+    return 'var(--accent)';
   }
   return unitColor;
 }

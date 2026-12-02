@@ -622,19 +622,19 @@ select option:checked {
   gap: 8px;
   padding: 10px 16px;
   border-radius: 14px;
-  border: 2.5px solid rgba(26, 18, 4, 0.28);
-  background: rgba(26, 18, 4, 0.86);
-  color: #fef08a;
+  border: 2.5px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 23, 42, 0.56);
+  color: #ffffff;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.32);
   transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
 }
 
 .banner-btn:hover {
-  background: rgba(0, 0, 0, 0.34);
+  background: rgba(15, 23, 42, 0.74);
   transform: translateY(-1px);
 }
 
