@@ -22,6 +22,11 @@
   </developer>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.2.4-beta" date="2026-12-02">
+      <description>
+        <p>Royal Indigo signature theme and recolored icons for Base Polygot; redesigned interactive XP Activity Calendar with Monthly Grid, compact 20-week Heatmap, and 7-Day Rhythm strip; crisp sidebar brand alignment; one-click Cloudflare Worker auto-submit Bug and Feature Reporter (no GitHub account required); and tasteful non-forced Polygot Premium spotlight popups.</p>
+      </description>
+    </release>
     <release version="0.2.3-beta" date="2026-12-02">
       <description>
         <p>Upgraded Android Google Sign-In picker to Google Identity Services Material You bottom sheet (with profile photos, Polygot branding, and dark/light theme matching); fixed Bug Report / Suggestion modal to render as a crisp floating popup across every screen (Web, Android, Windows, Linux, Auth Gate, and Course Studio); and added the Community achievement track with custom Blurple-Gold Discord Member and Bug Hunter crest badges.</p>

@@ -206,7 +206,7 @@ export function syncNotificationsSchedule(prefs, snapshot = {}) {
     streak: Number(snapshot.streak) || 0,
     lastActiveDay: snapshot.lastActiveDay || '',
     dueCardsCount: Number(snapshot.dueCardsCount) || 0,
-    appVersion: snapshot.appVersion || '0.2.3-beta',
+    appVersion: snapshot.appVersion || '0.2.4-beta',
     githubRepo: snapshot.githubRepo || 'mahesh-labs/polygot'
   };
 
