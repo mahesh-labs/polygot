@@ -77,6 +77,7 @@ import {
   buildRoleRequestIssueUrl,
   buildBugOrSuggestionIssueUrl
 } from './src/roles.js';
+import { getLocalIsoDate, buildXpCalendarData, computeAchievements } from './src/achievements.js';
 
 const STORAGE_KEYS = {
   COURSES: 'polygot_custom_courses_v2',
@@ -124,8 +125,10 @@ const state = {
     unlockedUnits: {},
     charMastery: {},
     earnedBadges: [],
+    xpHistory: {},
     xp: 0,
     streak: 1,
+    bestStreak: 1,
     lastActiveDay: null,
     hearts: 5,
     chillMode: false
@@ -725,7 +728,9 @@ function loadLocalState() {
         ...state.progress,
         ...savedProgress,
         charMastery: savedProgress.charMastery || {},
-        earnedBadges: Array.isArray(savedProgress.earnedBadges) ? savedProgress.earnedBadges : []
+        earnedBadges: Array.isArray(savedProgress.earnedBadges) ? savedProgress.earnedBadges : [],
+        xpHistory: savedProgress.xpHistory && typeof savedProgress.xpHistory === 'object' ? savedProgress.xpHistory : {},
+        bestStreak: Math.max(Number(savedProgress.bestStreak) || 1, Number(savedProgress.streak) || 1)
       };
     }
     const savedSrs = JSON.parse(localStorage.getItem(STORAGE_KEYS.SRS) || 'null');
@@ -835,11 +840,11 @@ function syncDeviceNotifications() {
 }
 
 function recordStudyActivity() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalIsoDate();
   if (state.progress.lastActiveDay !== today) {
     if (state.progress.lastActiveDay) {
-      const prev = new Date(state.progress.lastActiveDay);
-      const curr = new Date(today);
+      const prev = new Date(state.progress.lastActiveDay + 'T00:00:00');
+      const curr = new Date(today + 'T00:00:00');
       const diffDays = Math.round((curr - prev) / 86400000);
       state.progress.streak = diffDays === 1 ? state.progress.streak + 1 : 1;
     } else {
@@ -847,6 +852,18 @@ function recordStudyActivity() {
     }
     state.progress.lastActiveDay = today;
   }
+  state.progress.bestStreak = Math.max(Number(state.progress.bestStreak) || 1, Number(state.progress.streak) || 1);
+}
+
+function awardXp(amount) {
+  const amt = Math.max(0, Number(amount) || 0);
+  if (!amt) return;
+  state.progress.xp = (Number(state.progress.xp) || 0) + amt;
+  if (!state.progress.xpHistory || typeof state.progress.xpHistory !== 'object') {
+    state.progress.xpHistory = {};
+  }
+  const today = getLocalIsoDate();
+  state.progress.xpHistory[today] = (Number(state.progress.xpHistory[today]) || 0) + amt;
 }
 
 let currentAudioEl = null;
@@ -1177,7 +1194,7 @@ function goNextFlashcard() {
   if (!state.flashcardSession.reviewedIds[item.id]) {
     const current = state.srs[item.id] || createCardState(item.id);
     state.srs[item.id] = scheduleReview(current, RATINGS.GOOD);
-    state.progress.xp += 5;
+    awardXp(5);
     state.flashcardSession.reviewedIds[item.id] = true;
     recordStudyActivity();
     saveLocalState();
@@ -1204,7 +1221,7 @@ function rateCurrentFlashcard(rating) {
 
   const current = state.srs[item.id] || createCardState(item.id);
   state.srs[item.id] = scheduleReview(current, rating);
-  state.progress.xp += rating >= RATINGS.GOOD ? 5 : 2;
+  awardXp(rating >= RATINGS.GOOD ? 5 : 2);
   recordStudyActivity();
   saveLocalState();
   autoBackupToGoogleDrive(false);
@@ -1277,13 +1294,17 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     unlockedUnits: {},
     charMastery: {},
     earnedBadges: [],
+    xpHistory: {},
     xp: 0,
     streak: 1,
+    bestStreak: 1,
     lastActiveDay: null,
     hearts: 5,
     chillMode: false,
     ...(data.progress || {}),
-    earnedBadges: Array.isArray(data.progress?.earnedBadges) ? data.progress.earnedBadges : []
+    earnedBadges: Array.isArray(data.progress?.earnedBadges) ? data.progress.earnedBadges : [],
+    xpHistory: data.progress?.xpHistory && typeof data.progress.xpHistory === 'object' ? data.progress.xpHistory : {},
+    bestStreak: Math.max(Number(data.progress?.bestStreak) || 1, Number(data.progress?.streak) || 1)
   };
   state.srs = data.srs && typeof data.srs === 'object' ? data.srs : {};
 
@@ -3043,6 +3064,31 @@ function renderProfileView(course) {
   const selectedPreset = !state.profile.avatarDataUrl ? findPresetByGlyph(state.profile.avatarEmoji) : null;
   const tab = state.profileTab || 'courses';
 
+  const roleInfo = resolveUserRoles(googleSession?.user || getRememberedGoogleUser() || null, getSavedCreatorHandle());
+  const rolePillClass =
+    roleInfo.primaryRole === 'admin'
+      ? 'role-pill-admin'
+      : roleInfo.primaryRole === 'professor'
+        ? 'role-pill-professor'
+        : roleInfo.primaryRole === 'tester'
+          ? 'role-pill-tester'
+          : '';
+
+  const cal = buildXpCalendarData(state.progress.xpHistory || {}, goalXp, 12);
+  const todayGoalPct = Math.min(100, Math.round((cal.todayXp / Math.max(1, goalXp)) * 100));
+  const bestStreak = Math.max(Number(state.progress.bestStreak) || 1, Number(state.progress.streak) || 1);
+  const ach = computeAchievements({
+    xp: state.progress.xp || 0,
+    streak: state.progress.streak || 0,
+    bestStreak,
+    completedLessons: completedLessonsCount,
+    masteredChars,
+    srsCount,
+    enrolledCount: enrolledCourses.length,
+    activeDays: cal.activeDays
+  });
+  const customBadges = Array.isArray(state.progress.earnedBadges) ? state.progress.earnedBadges : [];
+
   return `
     ${renderHudBar(course)}
     <div class="header-bar">
@@ -3062,20 +3108,30 @@ function renderProfileView(course) {
             <button type="button" class="avatar-cam-btn" id="profile-avatar-upload-btn" title="Upload custom profile picture" aria-label="Upload custom profile picture">${uiIcon('camera', 16)}</button>
             <input type="file" id="profile-avatar-input" accept="image/*" style="display:none;" />
           </div>
-          <div style="min-width:0;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <h2 style="margin:0;font-size:22px;font-weight:700;">${escapeHtml(displayName)}</h2>
-              <span class="pill accent">${googleSession ? `${uiIcon('cloud', 14)} Synced` : 'Offline'}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <h2 style="margin:0;font-size:21px;font-weight:700;">${escapeHtml(displayName)}</h2>
+              <span class="pill ${rolePillClass}" style="font-size:11px;padding:2px 8px;">${escapeHtml(roleInfo.primaryLabel)}</span>
+              <span class="pill accent" style="font-size:11px;padding:2px 8px;">${googleSession ? `${uiIcon('cloud', 13)} Synced` : 'Offline'}</span>
             </div>
             ${state.profile.bio ? `<div style="font-size:13px;color:var(--text-muted);margin-top:4px;">${escapeHtml(state.profile.bio)}</div>` : ''}
-            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Daily Goal: <strong>${goalXp} XP</strong> · ${enrolledCourses.length} course${enrolledCourses.length === 1 ? '' : 's'}</div>
+            <div style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;">
+                <span style="color:var(--text-muted);">Today's XP Goal</span>
+                <strong style="color:${cal.todayXp >= goalXp ? '#34d399' : 'var(--accent-text)'};">${cal.todayXp} / ${goalXp} XP ${cal.todayXp >= goalXp ? '✓' : ''}</strong>
+              </div>
+              <div class="mini-progress-track" style="height:8px;">
+                <div class="mini-progress-fill" style="width:${todayGoalPct}%;${cal.todayXp >= goalXp ? 'background:#34d399;' : ''}"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <div class="section-tabs" role="tablist" aria-label="Profile sections">
-      <button type="button" role="tab" aria-selected="${tab === 'courses'}" class="section-tab-btn ${tab === 'courses' ? 'active' : ''}" data-profile-tab="courses">${uiIcon('book', 15)} Overview &amp; Courses</button>
+      <button type="button" role="tab" aria-selected="${tab === 'courses'}" class="section-tab-btn ${tab === 'courses' ? 'active' : ''}" data-profile-tab="courses">${uiIcon('zap', 15)} Dashboard</button>
+      <button type="button" role="tab" aria-selected="${tab === 'achievements'}" class="section-tab-btn ${tab === 'achievements' ? 'active' : ''}" data-profile-tab="achievements">${uiIcon('trophy', 15)} Achievements (${ach.unlockedCount + customBadges.length})</button>
       <button type="button" role="tab" aria-selected="${tab === 'customize'}" class="section-tab-btn ${tab === 'customize' ? 'active' : ''}" data-profile-tab="customize">${uiIcon('palette', 15)} Icon &amp; Avatar</button>
       <button type="button" role="tab" aria-selected="${tab === 'edit'}" class="section-tab-btn ${tab === 'edit' ? 'active' : ''}" data-profile-tab="edit">${uiIcon('user', 15)} Edit Details</button>
     </div>
@@ -3085,22 +3141,105 @@ function renderProfileView(course) {
         ? `
           <div class="profile-stats-compact">
             <div class="stat-card">
-              <div class="stat-card-label">Streak</div>
+              <div class="stat-card-label">Streak (Best ${bestStreak}d)</div>
               <div class="stat-card-value" style="color:#f97316;">${uiIcon('flame', 19)} ${state.progress.streak}d</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card-label">Total XP</div>
+              <div class="stat-card-label">Total XP (7d: +${cal.last7Xp})</div>
               <div class="stat-card-value" style="color:#eab308;">${uiIcon('zap', 19)} ${state.progress.xp}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card-label">Lessons</div>
+              <div class="stat-card-label">Lessons Done</div>
               <div class="stat-card-value">${completedLessonsCount}/${totalLessonsAll}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card-label">Cards / Chars</div>
+              <div class="stat-card-label">Cards · Chars</div>
               <div class="stat-card-value">${srsCount} · ${masteredChars}</div>
             </div>
           </div>
+
+          <section class="card xp-cal-card" id="profile-xp-calendar">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;">${uiIcon('flame', 18)} XP Activity Calendar</h3>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+                  <strong>${cal.activeDays}</strong> active day${cal.activeDays === 1 ? '' : 's'} in the last 12 weeks · Best day: <strong>${cal.maxDayXp} XP</strong>
+                </div>
+              </div>
+              <span class="pill" id="xp-cal-selected-label" style="font-size:11px;padding:3px 9px;">Today: ${cal.todayXp} XP</span>
+            </div>
+
+            <div class="xp-cal-scroll">
+              <div class="xp-cal-grid">
+                <div class="xp-cal-dow-col" aria-hidden="true">
+                  <span></span><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span>
+                </div>
+                ${cal.columns
+                  .map(
+                    (col) => `
+                      <div class="xp-cal-week">
+                        <div class="xp-cal-month">${escapeHtml(col.monthLabel)}</div>
+                        ${col.days
+                          .map(
+                            (day) => `
+                              <button
+                                type="button"
+                                class="xp-cal-cell lvl-${day.level} ${day.isToday ? 'is-today' : ''} ${day.isFuture ? 'is-future' : ''}"
+                                data-cal-day="${escapeHtml(day.label)} · ${day.xp} XP"
+                                title="${escapeHtml(day.label)}: ${day.xp} XP"
+                                aria-label="${escapeHtml(day.label)}: ${day.xp} XP"
+                                ${day.isFuture ? 'disabled' : ''}
+                              ></button>
+                            `
+                          )
+                          .join('')}
+                      </div>
+                    `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="xp-cal-legend">
+              <span>Less</span>
+              <span class="xp-cal-swatch lvl-0"></span>
+              <span class="xp-cal-swatch lvl-1"></span>
+              <span class="xp-cal-swatch lvl-2"></span>
+              <span class="xp-cal-swatch lvl-3"></span>
+              <span class="xp-cal-swatch lvl-4"></span>
+              <span>More</span>
+            </div>
+          </section>
+
+          <section class="card" id="profile-achievements-preview">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0;">${uiIcon('trophy', 18)} Achievements (${ach.unlockedCount}/${ach.totalCount})</h3>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Milestones &amp; custom lesson badges earned across all courses.</div>
+              </div>
+              <button type="button" class="btn btn-sm" data-profile-tab="achievements">View All ${uiIcon('arrowRight', 14)}</button>
+            </div>
+            <div class="ach-grid">
+              ${ach.list
+                .slice(0, 4)
+                .map(
+                  (a) => `
+                    <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
+                      <div class="ach-icon">${a.icon}</div>
+                      <div style="min-width:0;flex:1;">
+                        <div class="ach-title">${escapeHtml(a.title)}</div>
+                        <div class="ach-desc">${escapeHtml(a.desc)}</div>
+                        <div class="mini-progress-track" style="margin-top:6px;height:6px;">
+                          <div class="mini-progress-fill" style="width:${a.pct}%;"></div>
+                        </div>
+                        <div class="ach-meta">${a.unlocked ? '✓ Unlocked' : `${Math.min(a.cur, a.target)} / ${a.target}`}</div>
+                      </div>
+                    </div>
+                  `
+                )
+                .join('')}
+            </div>
+          </section>
 
           <section class="card" id="profile-courses-section">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
@@ -3135,6 +3274,66 @@ function renderProfileView(course) {
                     </div>
                   `;
                 })
+                .join('')}
+            </div>
+          </section>
+        `
+        : ''
+    }
+
+    ${
+      tab === 'achievements'
+        ? `
+          ${
+            customBadges.length
+              ? `
+                <section class="card">
+                  <h3 style="margin-top:0;">${uiIcon('sparkles', 18)} Course Reward Badges (${customBadges.length})</h3>
+                  <div class="ach-grid">
+                    ${customBadges
+                      .map(
+                        (b) => `
+                          <div class="ach-card unlocked">
+                            <div class="ach-icon">${escapeHtml(b.icon || '🏅')}</div>
+                            <div style="min-width:0;flex:1;">
+                              <div class="ach-title">${escapeHtml(b.title || 'Course Badge')}</div>
+                              <div class="ach-desc">${escapeHtml(b.courseTitle || b.courseId || 'Special lesson reward')}</div>
+                              <div class="ach-meta">✓ Earned</div>
+                            </div>
+                          </div>
+                        `
+                      )
+                      .join('')}
+                  </div>
+                </section>
+              `
+              : ''
+          }
+          <section class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <div>
+                <h3 style="margin:0;">${uiIcon('trophy', 19)} All Milestone Achievements</h3>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ach.unlockedCount} of ${ach.totalCount} milestones unlocked</div>
+              </div>
+              <span class="pill accent">${Math.round((ach.unlockedCount / ach.totalCount) * 100)}% Complete</span>
+            </div>
+            <div class="ach-grid">
+              ${ach.list
+                .map(
+                  (a) => `
+                    <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
+                      <div class="ach-icon">${a.icon}</div>
+                      <div style="min-width:0;flex:1;">
+                        <div class="ach-title">${escapeHtml(a.title)}</div>
+                        <div class="ach-desc">${escapeHtml(a.desc)}</div>
+                        <div class="mini-progress-track" style="margin-top:6px;height:6px;">
+                          <div class="mini-progress-fill" style="width:${a.pct}%;"></div>
+                        </div>
+                        <div class="ach-meta">${a.unlocked ? '✓ Unlocked' : `${Math.min(a.cur, a.target)} / ${a.target} (${a.pct}%)`}</div>
+                      </div>
+                    </div>
+                  `
+                )
                 .join('')}
             </div>
           </section>
@@ -4167,6 +4366,13 @@ function attachEvents(course) {
     });
   });
 
+  document.querySelectorAll('[data-cal-day]').forEach((cell) => {
+    cell.addEventListener('click', () => {
+      const lbl = document.getElementById('xp-cal-selected-label');
+      if (lbl) lbl.textContent = cell.dataset.calDay;
+    });
+  });
+
   const focusSettingsSection = (id, isOpening, prevRectTop = null) => {
     requestAnimationFrame(() => {
       const target = document.getElementById(`settings-acc-${id}`);
@@ -4884,7 +5090,7 @@ function attachEvents(course) {
             } else if (!isWordMode) {
               state.progress.charMastery[ch.glyph] = Math.min(4, (state.progress.charMastery[ch.glyph] || 0) + 1);
             }
-            state.progress.xp += isWordMode ? 10 : 5;
+            awardXp(isWordMode ? 10 : 5);
             recordStudyActivity();
             saveLocalState();
             autoBackupToGoogleDrive(false);
@@ -4924,7 +5130,7 @@ function attachEvents(course) {
         if (nextIdx >= ds.items.length) {
           if (isTestMode || isWordMode) {
             ds.completed = true;
-            state.progress.xp += 30;
+            awardXp(30);
             recordStudyActivity();
             saveLocalState();
             render();
@@ -5004,7 +5210,7 @@ function attachEvents(course) {
       d.answered = false;
       d.selectedGlyph = null;
       if (d.index >= d.questions.length) {
-        state.progress.xp += 20;
+        awardXp(20);
         recordStudyActivity();
         saveLocalState();
       }
@@ -5058,7 +5264,7 @@ function attachEvents(course) {
         const pct = Math.round((p.correctCount / p.questions.length) * 100);
         if (pct >= 80) {
           state.progress.unlockedUnits[`${course.id}:${p.unit.id}`] = true;
-          state.progress.xp += 40;
+          awardXp(40);
           recordStudyActivity();
           saveLocalState();
           autoBackupToGoogleDrive(true);
@@ -5130,7 +5336,7 @@ function attachEvents(course) {
       const rewards = session.lesson.rewards || {};
       const xpAward = Number(rewards.xpBonus) > 0 ? Number(rewards.xpBonus) : 25;
       state.progress.completedLessons[key] = true;
-      state.progress.xp += xpAward;
+      awardXp(xpAward);
       state.progress.hearts = 5;
       if (rewards.badgeTitle) {
         if (!Array.isArray(state.progress.earnedBadges)) state.progress.earnedBadges = [];
@@ -5199,7 +5405,7 @@ function attachEvents(course) {
       session.wasCorrect = normalizeAnswer(builtSentence) === ex.expectedNorm;
       if (session.wasCorrect) {
         session.correctCount += 1;
-        state.progress.xp += 10;
+        awardXp(10);
       } else if (!state.progress.chillMode) {
         state.progress.hearts = Math.max(0, state.progress.hearts - 1);
       }
@@ -5268,7 +5474,7 @@ function attachEvents(course) {
           session.answered = true;
           session.wasCorrect = true;
           session.correctCount += 1;
-          state.progress.xp += 10;
+          awardXp(10);
           speakText(ex.glyph, course.targetLang?.speechLocale);
           saveLocalState();
         }
@@ -5816,8 +6022,10 @@ function attachEvents(course) {
         unlockedUnits: {},
         charMastery: {},
         earnedBadges: [],
+        xpHistory: {},
         xp: 0,
         streak: 1,
+        bestStreak: 1,
         lastActiveDay: null,
         hearts: 5,
         chillMode: false
