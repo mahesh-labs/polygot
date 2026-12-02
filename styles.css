@@ -1,28 +1,35 @@
 /* ==========================================================================
-   Polygot — Rich Yellow Tactile 3D Puzzle Skin (Flat Solid Colors · Zero Gradients)
+   Polygot — Royal Indigo Tactile 3D Puzzle Skin (Flat Solid Colors · Zero Gradients)
    ========================================================================== */
 
 :root {
   color-scheme: dark;
-  --bg: #12100b;
-  --surface: #1c1810;
-  --surface-elevated: #272115;
-  --border: #443922;
-  --card-lip: #0a0805;
-  --btn-lip: #120e07;
-  --scroll-track: #12100b;
-  --scroll-thumb: #4a3d22;
-  --scroll-thumb-hover: #f5b800;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23fde047' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  --text: #fffdf5;
-  --text-muted: #c9be9e;
-  --accent: #f5b800;
-  --accent-strong: #d99b00;
-  --accent-lip: #9a6500;
-  --accent-border: #fde047;
-  --accent-text: #fde047;
-  --accent-soft: rgba(245, 184, 0, 0.2);
-  --on-accent: #1a1204;
+  --bg: #0c0e1a;
+  --surface: #14172a;
+  --surface-elevated: #1d223c;
+  --border: #2f3761;
+  --card-lip: #070912;
+  --btn-lip: #0c0f1e;
+  --scroll-track: #0c0e1a;
+  --scroll-thumb: #364070;
+  --scroll-thumb-hover: #6366f1;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23a5b4fc' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  --text: #f5f7ff;
+  --text-muted: #a6b0d6;
+  --accent: #6366f1;
+  --accent-strong: #4f46e5;
+  --accent-lip: #3730a3;
+  --accent-border: #818cf8;
+  --accent-text: #a5b4fc;
+  --accent-soft: rgba(99, 102, 241, 0.22);
+  --accent-pulse-a: rgba(99, 102, 241, 0.72);
+  --accent-pulse-b: rgba(99, 102, 241, 0);
+  --on-accent: #ffffff;
+  --cal-lvl-1: rgba(99, 102, 241, 0.28);
+  --cal-lvl-2: rgba(99, 102, 241, 0.56);
+  --cal-lvl-3: #6366f1;
+  --cal-lvl-4: #a5b4fc;
+  --cal-lvl-4-glow: rgba(129, 140, 248, 0.55);
   --gold: #facc15;
   --gold-lip: #a16207;
   --blue: #38bdf8;
@@ -30,9 +37,9 @@
   --danger: #fb7185;
   --danger-solid: #e11d48;
   --danger-lip: #9f1239;
-  --grammar-bg: #241d10;
-  --grammar-border: #f5b800;
-  --grammar-text: #fef3c7;
+  --grammar-bg: #171a33;
+  --grammar-border: #6366f1;
+  --grammar-text: #e0e7ff;
   --radius: 22px;
   --nav-width: 274px;
   --font-display: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", "Noto Sans JP", "Noto Sans Malayalam", sans-serif;
@@ -42,30 +49,37 @@
 :root.theme-light,
 body.theme-light {
   color-scheme: light;
-  --bg: #fffdf2;
+  --bg: #f5f6ff;
   --surface: #ffffff;
-  --surface-elevated: #fef8dc;
-  --border: #ead584;
-  --card-lip: #dfc256;
-  --btn-lip: #d4b445;
-  --scroll-track: #fffdf2;
-  --scroll-thumb: #dfc256;
-  --scroll-thumb-hover: #eab308;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239a6100' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  --text: #1c1607;
-  --text-muted: #6b5c34;
-  --accent: #eab308;
-  --accent-strong: #ca8a04;
-  --accent-lip: #925c04;
-  --accent-border: #facc15;
-  --accent-text: #9a6100;
-  --accent-soft: #fef3c7;
-  --on-accent: #1a1204;
+  --surface-elevated: #eef0ff;
+  --border: #c7d2fe;
+  --card-lip: #a5b4fc;
+  --btn-lip: #94a3f8;
+  --scroll-track: #f5f6ff;
+  --scroll-thumb: #a5b4fc;
+  --scroll-thumb-hover: #4f46e5;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%234338ca' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  --text: #11152c;
+  --text-muted: #525c85;
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-lip: #312e81;
+  --accent-border: #6366f1;
+  --accent-text: #4338ca;
+  --accent-soft: #e0e7ff;
+  --accent-pulse-a: rgba(79, 70, 229, 0.58);
+  --accent-pulse-b: rgba(79, 70, 229, 0);
+  --on-accent: #ffffff;
+  --cal-lvl-1: rgba(79, 70, 229, 0.22);
+  --cal-lvl-2: rgba(79, 70, 229, 0.48);
+  --cal-lvl-3: #4f46e5;
+  --cal-lvl-4: #312e81;
+  --cal-lvl-4-glow: rgba(79, 70, 229, 0.42);
   --blue: #0284c7;
   --danger: #e11d48;
-  --grammar-bg: #fef9c3;
-  --grammar-border: #eab308;
-  --grammar-text: #451a03;
+  --grammar-bg: #eef2ff;
+  --grammar-border: #4f46e5;
+  --grammar-text: #1e1b4b;
 }
 
 * {
@@ -2477,9 +2491,9 @@ select.input {
 }
 
 @keyframes lessonNodePulse {
-  0% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 rgba(245, 184, 0, 0.72); }
-  50% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 18px rgba(245, 184, 0, 0); }
-  100% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 rgba(245, 184, 0, 0); }
+  0% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 var(--accent-pulse-a); }
+  50% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 18px var(--accent-pulse-b); }
+  100% { box-shadow: 0 9px 0 var(--accent-lip), 0 0 0 0 var(--accent-pulse-b); }
 }
 
 /* ==========================================================================
@@ -3201,7 +3215,7 @@ select.input {
 
 .flashcard-swipe-badge.right {
   left: 18px;
-  background: rgba(245, 184, 0, 0.2);
+  background: var(--accent-soft);
   border: 2.5px solid var(--accent-border);
   color: var(--accent-text);
 }
@@ -3732,10 +3746,10 @@ select.input {
 }
 
 .xp-cal-cell.lvl-0, .xp-cal-swatch.lvl-0 { background: var(--surface-elevated); border-color: var(--border); }
-.xp-cal-cell.lvl-1, .xp-cal-swatch.lvl-1 { background: rgba(234, 179, 8, 0.28); }
-.xp-cal-cell.lvl-2, .xp-cal-swatch.lvl-2 { background: rgba(234, 179, 8, 0.55); }
-.xp-cal-cell.lvl-3, .xp-cal-swatch.lvl-3 { background: #eab308; }
-.xp-cal-cell.lvl-4, .xp-cal-swatch.lvl-4 { background: #fde047; box-shadow: 0 0 8px rgba(250, 204, 21, 0.5); }
+.xp-cal-cell.lvl-1, .xp-cal-swatch.lvl-1 { background: var(--cal-lvl-1); }
+.xp-cal-cell.lvl-2, .xp-cal-swatch.lvl-2 { background: var(--cal-lvl-2); }
+.xp-cal-cell.lvl-3, .xp-cal-swatch.lvl-3 { background: var(--cal-lvl-3); }
+.xp-cal-cell.lvl-4, .xp-cal-swatch.lvl-4 { background: var(--cal-lvl-4); box-shadow: 0 0 8px var(--cal-lvl-4-glow); }
 
 .xp-cal-legend {
   display: flex;

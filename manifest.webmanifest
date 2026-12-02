@@ -4,8 +4,8 @@
   "description": "Community-driven, cross-platform language learning app with structured syllabi, handwriting canvas, spaced-repetition flashcards, and private Google Drive sync.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#12100b",
-  "theme_color": "#eab308",
+  "background_color": "#0c0e1a",
+  "theme_color": "#4f46e5",
   "icons": [
     {
       "src": "./assets/icons/polygot-icon.svg",
