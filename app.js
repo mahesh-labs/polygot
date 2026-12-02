@@ -4518,6 +4518,92 @@ function publishLearningContext(course) {
 
   window.POLYGOT_LEARNING_CONTEXT = ctx;
   window.dispatchEvent(new CustomEvent('polygot:context-change', { detail: ctx }));
+
+  // Publish course curriculum snapshot & progress bridge (consumed by Polygot Premium Course AI Tutor; zero UI in Base)
+  if (course) {
+    const ordered = getOrderedLessons(course);
+    const doneEntries = ordered.filter((e) => state.progress.completedLessons[e.key]);
+    const nextEntry = ordered.find((e) => !state.progress.completedLessons[e.key]) || ordered[ordered.length - 1] || null;
+    const lessonItems = (nextEntry?.lesson?.items || []).slice(0, 8).map((it) => ({
+      id: it.id,
+      term: it.term || '',
+      transliteration: it.transliteration || '',
+      translation: it.translation || ''
+    }));
+    const reviewItems = doneEntries
+      .slice(-2)
+      .flatMap((e) => e.lesson?.items || [])
+      .slice(0, 6)
+      .map((it) => ({
+        id: it.id,
+        term: it.term || '',
+        transliteration: it.transliteration || '',
+        translation: it.translation || ''
+      }));
+
+    const snapshot = {
+      courseId: course.id,
+      courseTitle: course.title || `${course.sourceLang?.name || 'English'} → ${course.targetLang?.name || 'Target'}`,
+      sourceLang: course.sourceLang?.name || 'English',
+      targetLang: course.targetLang?.name || 'Target Language',
+      speechLocale: course.targetLang?.speechLocale || 'en-US',
+      completedLessons: doneEntries.length,
+      totalLessons: ordered.length,
+      xp: Number(state.progress.xp) || 0,
+      streak: Number(state.progress.streak) || 1,
+      activeUnitTitle: nextEntry?.unit?.title || '',
+      activeLessonTitle: nextEntry?.lesson?.title || '',
+      activeLessonKey: nextEntry?.key || '',
+      activeLessonCompleted: Boolean(nextEntry && state.progress.completedLessons[nextEntry.key]),
+      lessonItems,
+      reviewItems
+    };
+
+    window.POLYGOT_COURSE_SNAPSHOT = snapshot;
+    window.POLYGOT_COURSE_TUTOR_BRIDGE = {
+      getSnapshot: () => window.POLYGOT_COURSE_SNAPSHOT,
+      awardTutorXp: (amount, note = 'AI Tutor Practice') => {
+        const amt = Math.min(25, Math.max(1, Math.round(Number(amount) || 0)));
+        if (!amt) return 0;
+        awardXp(amt);
+        recordStudyActivity();
+        saveLocalState();
+        autoBackupToGoogleDrive(false);
+        showToast(`+${amt} XP · ${note}`);
+        render();
+        return amt;
+      },
+      completeActiveLesson: (lessonKey) => {
+        const key = String(lessonKey || '').trim();
+        if (!key) return false;
+        const activeCourse = getActiveCourse();
+        if (!activeCourse) return false;
+        const match = getOrderedLessons(activeCourse).find((e) => e.key === key);
+        if (!match) return false;
+        const alreadyDone = Boolean(state.progress.completedLessons[key]);
+        state.progress.completedLessons[key] = true;
+        if (match.unit?.id) {
+          state.progress.unlockedUnits[`${activeCourse.id}:${match.unit.id}`] = true;
+        }
+        (match.lesson?.items || []).forEach((it) => {
+          if (it?.id && !state.srs[it.id]) {
+            state.srs[it.id] = createCardState(it.id);
+          }
+        });
+        awardXp(alreadyDone ? 10 : 25);
+        recordStudyActivity();
+        saveLocalState();
+        autoBackupToGoogleDrive(false);
+        showToast(alreadyDone ? '+10 XP · Lesson Reviewed via AI Tutor!' : '★ +25 XP · Lesson Step Completed via AI Tutor!');
+        render();
+        return true;
+      }
+    };
+    window.dispatchEvent(new CustomEvent('polygot:course-change', { detail: snapshot }));
+  } else {
+    window.POLYGOT_COURSE_SNAPSHOT = null;
+    window.dispatchEvent(new CustomEvent('polygot:course-change', { detail: null }));
+  }
 }
 
 function attachEvents(course) {

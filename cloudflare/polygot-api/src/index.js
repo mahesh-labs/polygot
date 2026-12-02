@@ -6,10 +6,11 @@
  *  - POST /api/ai/explain  -> Polygot Premium AI "Explain This" Tutor (Gemini Flash-Lite + KV cache)
  */
 
-const MAX_BODY_BYTES = 16 * 1024;
+const MAX_BODY_BYTES = 24 * 1024;
 const REPORT_LIMIT_PER_HOUR = 5;
 const REPORT_WINDOW_SECONDS = 3600;
 const AI_EXPLAIN_LIMIT_PER_DAY = 60;
+const AI_TUTOR_LIMIT_PER_DAY = 80;
 const AI_WINDOW_SECONDS = 86400;
 const AI_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const ALLOWED_GITHUB_REPO = 'mahesh-labs/polygot';
@@ -311,7 +312,7 @@ async function callWorkersAiJson(aiBinding, systemInstruction, userPrompt) {
         temperature: 0.3
       });
 
-      if (out && typeof out.response === 'object' && out.response !== null && out.response.summary) {
+      if (out && typeof out.response === 'object' && out.response !== null && (out.response.summary || out.response.reply)) {
         return { data: out.response, model: cfg.label };
       }
 
@@ -489,6 +490,171 @@ async function handleAiExplain(request, env, ctx) {
   );
 }
 
+async function handleAiTutor(request, env) {
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) {
+    return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
+  }
+  const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+
+  const courseId = sanitizeLine(body.courseId || 'general', 60);
+  const sourceLang = sanitizeLine(body.sourceLang || 'English', 50);
+  const targetLang = sanitizeLine(body.targetLang || 'the target language', 50);
+  const modeRaw = sanitizeLine(body.mode || 'chat', 20).toLowerCase();
+  const mode = ['chat', 'quiz', 'puzzle', 'talk'].includes(modeRaw) ? modeRaw : 'chat';
+  const action = sanitizeLine(body.action || '', 30).toLowerCase();
+  const unitTitle = sanitizeLine(body.unitTitle, 120);
+  const lessonTitle = sanitizeLine(body.lessonTitle, 120);
+  const progressSummary = sanitizeLine(body.progressSummary, 80);
+  const userMessage = sanitizeMultiline(body.userMessage, 500);
+
+  if (!userMessage && !action) {
+    return jsonResponse(request, { ok: false, error: 'Please write a message or pick a practice mode.' }, 400);
+  }
+
+  const apiKey = String(env.GEMINI_API_KEY || '').trim();
+  if (!apiKey && !env.AI) {
+    return jsonResponse(
+      request,
+      { ok: false, code: 'AI_NOT_CONFIGURED', error: 'Polygot AI Tutor is not configured yet.' },
+      503
+    );
+  }
+
+  const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rl = await checkRateLimit(env, 'ai-tutor', clientIp, AI_TUTOR_LIMIT_PER_DAY, AI_WINDOW_SECONDS);
+  if (!rl.allowed) {
+    return jsonResponse(
+      request,
+      { ok: false, code: 'RATE_LIMITED', error: 'Daily AI Tutor limit reached (80 turns/day). Come back tomorrow to continue practicing!' },
+      429
+    );
+  }
+
+  const lessonItems = (Array.isArray(body.lessonItems) ? body.lessonItems : [])
+    .slice(0, 8)
+    .map((it) => {
+      const term = sanitizeLine(it?.term, 100);
+      const reading = sanitizeLine(it?.transliteration || it?.reading, 100);
+      const meaning = sanitizeLine(it?.translation || it?.meaning, 120);
+      return term ? `${term}${reading ? ` (${reading})` : ''} = ${meaning}` : '';
+    })
+    .filter(Boolean);
+
+  const reviewItems = (Array.isArray(body.reviewItems) ? body.reviewItems : [])
+    .slice(0, 6)
+    .map((it) => {
+      const term = sanitizeLine(it?.term, 100);
+      const reading = sanitizeLine(it?.transliteration || it?.reading, 100);
+      const meaning = sanitizeLine(it?.translation || it?.meaning, 120);
+      return term ? `${term}${reading ? ` (${reading})` : ''} = ${meaning}` : '';
+    })
+    .filter(Boolean);
+
+  const history = (Array.isArray(body.history) ? body.history : [])
+    .slice(-8)
+    .map((h) => {
+      const role = h?.role === 'assistant' ? 'Tutor' : 'Learner';
+      const text = sanitizeLine(h?.text, 220);
+      return text ? `${role}: ${text}` : '';
+    })
+    .filter(Boolean);
+
+  const modeRules = {
+    chat: 'Have a friendly, encouraging interactive practice chat using the current course vocabulary. Gently correct mistakes and ask a natural next question.',
+    quiz: 'Act as a course quiz coach. Ask ONE clear question directly from the current lesson items (translation, meaning, or phrase usage). If the learner just answered a previous quiz question, grade it warmly (status: "correct", "almost", or "incorrect", awarding 10 XP for correct or 5 XP for almost) AND immediately ask the next course question.',
+    puzzle: 'Give ONE fun mini-puzzle (multiple-choice, word scramble, or fill-in-the-blank) built strictly from the current lesson items. Include 3-4 short clickable options in puzzle.options and a short puzzle.hint. If the learner just solved a puzzle, grade it warmly and give a fresh mini-puzzle!',
+    talk: 'Act as a friendly speaking partner. Speak a short, natural sentence in the target language using the course vocabulary, provide its romanization and translation, and invite the learner to say or type a short reply.'
+  };
+
+  const systemInstruction = [
+    `You are Polygot AI Tutor, a warm, motivating personal language coach strictly scoped to the learner's ${sourceLang} -> ${targetLang} course.`,
+    `Stay 100% focused on teaching ${targetLang}. Politely steer off-topic chats back to practicing ${targetLang}.`,
+    `Always write explanations in ${sourceLang}, and ALWAYS include native ${targetLang} script + accurate romanization whenever showing ${targetLang} words.`,
+    `Active practice mode: ${mode.toUpperCase()} — ${modeRules[mode]}`,
+    `Return ONLY valid JSON matching this exact shape (no markdown fences):`,
+    `{"reply":"1-3 concise, warm sentences in ${sourceLang}","targetPhrase":"optional native ${targetLang} phrase to practice/listen to (empty string if none)","reading":"romanization of targetPhrase","translation":"meaning in ${sourceLang}","feedback":{"status":"correct|almost|incorrect|none","note":"short praise or gentle correction when evaluating the learner's message, else empty"},"puzzle":null,"quickReplies":["short reply 1","short reply 2","short reply 3"],"xpAward":0}`,
+    `When mode is "quiz" or "puzzle", populate "puzzle" as {"kind":"choice|translate|fill|scramble","prompt":"clear question","options":["opt1","opt2","opt3"],"hint":"short hint"} (use options for clickable choices!).`,
+    `Set xpAward to 10 when feedback.status is "correct", 5 when "almost", and 0 otherwise.`
+  ].join('\n');
+
+  const promptParts = [
+    `Course: ${sourceLang} -> ${targetLang} (${courseId})`,
+    unitTitle ? `Current Unit: ${unitTitle}` : '',
+    lessonTitle ? `Current Lesson: ${lessonTitle}` : '',
+    progressSummary ? `Learner Progress: ${progressSummary}` : '',
+    lessonItems.length ? `Current Lesson Vocabulary:\n- ${lessonItems.join('\n- ')}` : '',
+    reviewItems.length ? `Previously Learned Items:\n- ${reviewItems.join('\n- ')}` : '',
+    history.length ? `Recent Conversation:\n${history.join('\n')}` : '',
+    action
+      ? `Learner tapped quick action: "${action}" in ${mode} mode. Start or continue an engaging ${mode} turn using the current lesson items.`
+      : `Learner says: ${userMessage}`
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  const preferredModel = String(env.GEMINI_MODEL || 'gemini-2.5-flash-lite').trim();
+  let aiRes = apiKey ? await callGeminiJson(apiKey, preferredModel, systemInstruction, promptParts) : { error: 'no_key' };
+  if (aiRes.error && env.AI) {
+    aiRes = await callWorkersAiJson(env.AI, systemInstruction, promptParts);
+  }
+  if (aiRes.error) {
+    return jsonResponse(request, { ok: false, error: aiRes.error }, aiRes.status || 502);
+  }
+
+  const d = aiRes.data || {};
+  const fbRaw = d.feedback && typeof d.feedback === 'object' ? d.feedback : {};
+  const fbStatus = ['correct', 'almost', 'incorrect'].includes(String(fbRaw.status || '').toLowerCase())
+    ? String(fbRaw.status).toLowerCase()
+    : 'none';
+  const rawXp = Number(d.xpAward);
+  let xpAward = 0;
+  if (fbStatus === 'correct') xpAward = Math.min(15, Math.max(5, Number.isFinite(rawXp) && rawXp > 0 ? Math.round(rawXp) : 10));
+  else if (fbStatus === 'almost') xpAward = Math.min(10, Math.max(2, Number.isFinite(rawXp) && rawXp > 0 ? Math.round(rawXp) : 5));
+
+  let puzzle = null;
+  if (d.puzzle && typeof d.puzzle === 'object' && d.puzzle.prompt) {
+    puzzle = {
+      kind: sanitizeLine(d.puzzle.kind || 'choice', 20),
+      prompt: sanitizeLine(d.puzzle.prompt, 240),
+      options: Array.isArray(d.puzzle.options)
+        ? d.puzzle.options.map((o) => sanitizeLine(o, 100)).filter(Boolean).slice(0, 4)
+        : [],
+      hint: sanitizeLine(d.puzzle.hint || '', 160)
+    };
+  }
+
+  const tutorReply = {
+    reply: String(d.reply || d.summary || '').trim().slice(0, 900) || `Let's practice ${targetLang} together!`,
+    targetPhrase: sanitizeLine(d.targetPhrase || '', 220),
+    reading: sanitizeLine(d.reading || '', 220),
+    translation: sanitizeLine(d.translation || '', 240),
+    feedback: {
+      status: fbStatus,
+      note: sanitizeLine(fbRaw.note || '', 240)
+    },
+    puzzle,
+    quickReplies: Array.isArray(d.quickReplies)
+      ? d.quickReplies.map((q) => sanitizeLine(q, 80)).filter(Boolean).slice(0, 3)
+      : [],
+    xpAward,
+    model: aiRes.model
+  };
+
+  console.log(JSON.stringify({ event: 'ai_tutor_served', courseId, mode, model: aiRes.model, fbStatus, xpAward }));
+
+  return jsonResponse(
+    request,
+    {
+      ok: true,
+      model: aiRes.model,
+      remainingToday: rl.remaining,
+      turn: tutorReply
+    },
+    200
+  );
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
@@ -502,10 +668,10 @@ export default {
       return jsonResponse(request, {
         ok: true,
         service: 'polygot-api',
-        version: '1.2.0',
+        version: '1.3.0',
         reportReady: Boolean(String(env.GITHUB_ISSUES_TOKEN || '').trim()),
         aiReady: Boolean(String(env.GEMINI_API_KEY || '').trim() || env.AI),
-        endpoints: ['/api/health', '/api/report', '/api/ai/explain']
+        endpoints: ['/api/health', '/api/report', '/api/ai/explain', '/api/ai/tutor']
       });
     }
 
@@ -515,6 +681,10 @@ export default {
 
     if (request.method === 'POST' && path === '/api/ai/explain') {
       return handleAiExplain(request, env, ctx);
+    }
+
+    if (request.method === 'POST' && path === '/api/ai/tutor') {
+      return handleAiTutor(request, env);
     }
 
     return jsonResponse(request, { ok: false, error: 'Not found.' }, 404);
