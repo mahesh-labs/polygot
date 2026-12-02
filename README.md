@@ -10,10 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://mahesh-labs.github.io/polygot/"><strong>🌐 Launch Live Web App</strong></a> &nbsp;·&nbsp;
+  <a href="https://polygot-app.pages.dev/"><strong>🌐 Launch Live Web App</strong></a> &nbsp;·&nbsp;
+  <a href="https://polygot-app.pages.dev/studio.html"><strong>🎨 Course Studio</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/mahesh-labs/polygot/releases"><strong>📦 Download (Android / Windows / Linux)</strong></a> &nbsp;·&nbsp;
   <a href="https://discord.gg/pYMKxY4jE"><strong>💬 Join Discord</strong></a> &nbsp;·&nbsp;
-  <a href="https://mahesh-labs.github.io/polygot/privacy.html"><strong>🔒 Privacy Policy</strong></a> &nbsp;·&nbsp;
+  <a href="https://polygot-app.pages.dev/privacy.html"><strong>🔒 Privacy Policy</strong></a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING_COURSES.md"><strong>🌍 Contribute Courses</strong></a>
 </p>
 
@@ -23,7 +24,7 @@
 
 Start learning immediately in any desktop or mobile browser — no installation required:
 
-👉 **https://mahesh-labs.github.io/polygot/**
+👉 **https://polygot-app.pages.dev/** &nbsp;(Course Studio: **https://polygot-app.pages.dev/studio.html**)
 
 - Installable as a **Progressive Web App (PWA)** on Chrome, Edge, Brave, Safari, iOS, and Android.
 - Works **100% offline** after the first visit via Service Worker caching.
@@ -118,4 +119,4 @@ polygot/
 
 ## 🔒 Privacy & Security
 
-Polygot runs **zero backend servers**, zero ads, and zero trackers. All progress is stored locally on your device, and optional Google Sign-In writes only a single `polygot-backup.json` file into your private Google Drive `appDataFolder` (`drive.appdata` non-sensitive scope) — Polygot cannot read any other files in your Drive. See the full [Privacy Policy](https://mahesh-labs.github.io/polygot/privacy.html).
+Polygot runs **zero backend servers**, zero ads, and zero trackers. All progress is stored locally on your device, and optional Google Sign-In writes only a single `polygot-backup.json` file into your private Google Drive `appDataFolder` (`drive.appdata` non-sensitive scope) — Polygot cannot read any other files in your Drive. See the full [Privacy Policy](https://polygot-app.pages.dev/privacy.html).

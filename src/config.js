@@ -8,7 +8,7 @@ export const APP_CONFIG = {
   appVersion: '0.2.4-beta',
   allowGuestMode: true,
   apiBaseUrl: 'https://polygot-api.mahesh-makes-it.workers.dev',
-  publicWebUrl: 'https://mahesh-labs.github.io/polygot/',
+  publicWebUrl: 'https://polygot-app.pages.dev/',
   premiumWebUrl: 'https://polygot-premium.pages.dev/',
   githubRepo: 'mahesh-labs/polygot',
   githubBranch: 'main',

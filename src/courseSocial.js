@@ -248,7 +248,7 @@ export function getCourseMeta(course, fallback = {}) {
 }
 
 export function buildCourseShareUrl({ id, importUrl = '' }) {
-  const base = (APP_CONFIG.publicWebUrl || 'https://mahesh-labs.github.io/polygot/').replace(/\/?$/, '/');
+  const base = (APP_CONFIG.publicWebUrl || 'https://polygot-app.pages.dev/').replace(/\/?$/, '/');
   const params = new URLSearchParams();
   if (id) params.set('course', String(id));
   if (importUrl && /^https:\/\//i.test(importUrl)) {
