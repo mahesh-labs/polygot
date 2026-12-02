@@ -4547,3 +4547,178 @@ select.input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Polygot Premium Tasteful Spotlight Popup (Base Edition Only)
+   ========================================================================== */
+.premium-promo-overlay {
+  z-index: 220 !important;
+  background: rgba(8, 7, 14, 0.8) !important;
+  animation: none !important;
+}
+
+.premium-promo-modal {
+  max-width: 440px !important;
+  max-height: 86vh !important;
+  background: #17130b !important;
+  border: 2.5px solid #f5b800 !important;
+  box-shadow: 0 10px 0 #8a5900, 0 24px 54px rgba(0, 0, 0, 0.58) !important;
+  color: #fffdf5 !important;
+  animation: none !important;
+}
+
+.premium-promo-hero {
+  padding: 18px 20px 16px;
+  background: linear-gradient(145deg, rgba(245, 184, 0, 0.22) 0%, rgba(234, 179, 8, 0.06) 65%, #17130b 100%);
+  border-bottom: 1.5px solid rgba(245, 184, 0, 0.28);
+}
+
+.premium-promo-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.premium-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #fbbf24 100%);
+  color: #1a1204;
+  font-family: var(--font-display, "Fredoka", sans-serif);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 10px rgba(245, 184, 0, 0.36);
+}
+
+.premium-promo-close {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(245, 184, 0, 0.35) !important;
+  color: #fef3c7 !important;
+}
+
+.premium-promo-eyebrow {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fde047;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.premium-promo-title {
+  margin: 0;
+  font-family: var(--font-display, "Fredoka", sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fffdf5;
+}
+
+.premium-promo-desc {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #d6cba8;
+}
+
+.premium-promo-body {
+  padding: 16px 20px 18px;
+  display: grid;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.premium-promo-perks {
+  display: grid;
+  gap: 9px;
+}
+
+.premium-promo-perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(245, 184, 0, 0.22);
+}
+
+.premium-promo-perk-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(245, 184, 0, 0.18);
+  color: #fde047;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.premium-promo-perk strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fffdf5;
+  line-height: 1.25;
+}
+
+.premium-promo-perk span {
+  display: block;
+  font-size: 11.5px;
+  color: #c9be9e;
+  margin-top: 1px;
+}
+
+.premium-promo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.premium-promo-cta {
+  flex: 1 1 190px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #fbbf24 100%);
+  color: #1a1204;
+  font-family: var(--font-display, "Fredoka", sans-serif);
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #9a6500, 0 8px 20px rgba(245, 184, 0, 0.34);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.premium-promo-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 #9a6500, 0 10px 24px rgba(245, 184, 0, 0.44);
+}
+
+.premium-promo-cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #9a6500;
+}
+
+.premium-promo-later {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(245, 184, 0, 0.28) !important;
+  color: #e7dec2 !important;
+  padding: 11px 14px !important;
+}
+
+.premium-promo-foot {
+  text-align: center;
+  font-size: 11px;
+  color: #a69975;
+}

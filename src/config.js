@@ -6,8 +6,10 @@
 
 export const APP_CONFIG = {
   appVersion: '0.2.3-beta',
+  allowGuestMode: true,
   apiBaseUrl: 'https://polygot-api.mahesh-makes-it.workers.dev',
   publicWebUrl: 'https://mahesh-labs.github.io/polygot/',
+  premiumWebUrl: 'https://mahesh-labs.github.io/polygot-premium/',
   githubRepo: 'mahesh-labs/polygot',
   githubBranch: 'main',
   discordUrl: 'https://discord.gg/pYMKxY4jE',

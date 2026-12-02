@@ -63,6 +63,7 @@ import {
   syncNotificationsSchedule,
   notifyAppUpdateAvailable,
   notifyNewCoursesAvailable,
+  notifyPremiumSpotlight,
   sendTestNotification
 } from './src/notifications.js';
 import {
@@ -97,7 +98,8 @@ const STORAGE_KEYS = {
   PROFILE: 'polygot_profile_v1',
   PREFS: 'polygot_prefs_v1',
   ENROLLED: 'polygot_enrolled_courses_v1',
-  LIVE_CATALOG: 'polygot_live_catalog_v1'
+  LIVE_CATALOG: 'polygot_live_catalog_v1',
+  PREMIUM_PROMO: 'polygot_premium_promo_v1'
 };
 
 const state = {
@@ -194,8 +196,18 @@ const state = {
   xpCalMode: 'month', // 'month' | 'heatmap'
   xpCalYear: null,
   xpCalMonth: null,
-  xpCalSelectedIso: null
+  xpCalSelectedIso: null,
+  showPremiumPromoModal: false,
+  premiumPromoVariant: 0
 };
+
+function isPremiumEdition() {
+  return APP_CONFIG.appEdition === 'premium' || Boolean(window.POLYGOT_PREMIUM);
+}
+
+function isGuestModeAllowed() {
+  return APP_CONFIG.allowGuestMode !== false && !isPremiumEdition();
+}
 
 function tCourse(course, key, vars = {}) {
   let str = course?.i18n?.ui?.[key];
@@ -788,7 +800,12 @@ function loadLocalState() {
         googleClientId: APP_CONFIG.googleClientId || savedSettings.googleClientId || ''
       };
     }
-    state.guestMode = localStorage.getItem(STORAGE_KEYS.GUEST) === 'true';
+    if (isGuestModeAllowed()) {
+      state.guestMode = localStorage.getItem(STORAGE_KEYS.GUEST) === 'true';
+    } else {
+      state.guestMode = false;
+      localStorage.removeItem(STORAGE_KEYS.GUEST);
+    }
     const savedSyncMeta = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_META) || 'null');
     if (savedSyncMeta) state.syncMeta = savedSyncMeta;
 
@@ -1590,20 +1607,29 @@ async function handleGoogleSignInAndSync() {
 
 function renderAuthGate() {
   const googleLogoSvg = `<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+  const premium = isPremiumEdition();
+  const guestAllowed = isGuestModeAllowed();
 
   return `
     <div class="auth-screen">
       <div class="auth-card">
-        <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:82px;height:82px;border-radius:50%;margin:0 auto 14px;display:block;" />
-        <h1 style="margin:0;font-size:32px;font-weight:700;">Polygot</h1>
+        <img src="${escapeHtml(getAppIconSrc())}" alt="${premium ? 'Polygot Premium' : 'Polygot'}" style="width:82px;height:82px;border-radius:50%;margin:0 auto 14px;display:block;" />
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <h1 style="margin:0;font-size:30px;font-weight:700;">${premium ? 'Polygot Premium' : 'Polygot'}</h1>
+          ${premium ? `<span class="premium-crown-badge">★ PREMIUM</span>` : ''}
+        </div>
         <p style="margin:8px 0 0;font-size:15px;color:var(--text-muted);">
-          Free &amp; open-source language learning. Sign in with Google to sync your progress privately across desktop, web, and Android via your own Google Drive.
+          ${
+            premium
+              ? 'Sign in with Google to unlock Polygot Premium, ✦ AI Explain on every lesson, exclusive achievements, and private cloud sync across web, desktop, and Android.'
+              : 'Free &amp; open-source language learning. Sign in with Google to sync your progress privately across desktop, web, and Android via your own Google Drive.'
+          }
         </p>
 
         <div class="auth-pills">
           <span class="pill accent">13 Languages</span>
           <span class="pill accent">156 Language Pairs</span>
-          <span class="pill accent">Beginner → Mastery</span>
+          <span class="pill accent">${premium ? '✦ AI Explain Included' : 'Beginner → Mastery'}</span>
         </div>
 
         ${state.authError ? `<div class="draw-feedback retry" style="max-width:none;margin-bottom:14px;">${escapeHtml(state.authError)}</div>` : ''}
@@ -1613,9 +1639,19 @@ function renderAuthGate() {
           <span>${state.googleBusy ? 'Signing in & syncing...' : 'Continue with Google'}</span>
         </button>
 
-        <button class="auth-skip-btn" id="gate-continue-offline-btn">
-          Continue offline without signing in →
-        </button>
+        ${
+          guestAllowed
+            ? `
+              <button class="auth-skip-btn" id="gate-continue-offline-btn">
+                Continue offline without signing in →
+              </button>
+            `
+            : `
+              <div style="margin-top:12px;font-size:12px;color:var(--text-muted);font-weight:600;">
+                Google account sign-in is required for Polygot Premium.
+              </div>
+            `
+        }
 
         <div style="margin-top:18px;font-size:11px;color:var(--text-muted);line-height:1.6;">
           Zero servers · Your progress stays privately in your own Google Drive AppData &amp; device.<br />
@@ -4483,6 +4519,10 @@ function attachEvents(course) {
   document.querySelectorAll('[data-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.nav;
+      const justFinishedLesson = Boolean(
+        state.lessonSession && state.lessonSession.index >= (state.lessonSession.exercises?.length || 0)
+      );
+      if (justFinishedLesson) state.lessonSession = null;
       state.scriptDrill = null;
       state.drawSession = null;
       state.drawController = null;
@@ -4494,6 +4534,13 @@ function attachEvents(course) {
         state.view = target;
         state.studioMessage = '';
         render();
+      }
+      if (!isPremiumEdition()) {
+        if (justFinishedLesson) {
+          maybeTriggerPremiumPromo('lesson');
+        } else if (target === 'profile' || target === 'syllabus' || target === 'flashcards') {
+          maybeTriggerPremiumPromo('nav');
+        }
       }
     });
   });
@@ -4933,6 +4980,7 @@ function attachEvents(course) {
   }
 
   attachFeedbackModalEvents();
+  attachPremiumPromoModalEvents();
 
   // Roles & Course Review Queue bindings
   const saveHandleBtn = document.getElementById('settings-save-handle-btn');
@@ -6468,6 +6516,201 @@ async function runUpdateCheck(manual = false) {
   }
 }
 
+const PREMIUM_PROMO_COOLDOWN_MS = 3 * 60 * 60 * 1000; // 3 hours between occasional popups
+const PREMIUM_PROMO_VARIANTS = [
+  {
+    eyebrow: '✦ AI-Powered Learning',
+    title: 'Stuck on a tricky phrase? Try Polygot Premium',
+    desc: 'Tap ✦ AI Explain on any lesson, flashcard, or script drill for instant word-by-word breakdowns, grammar rules, and spoken examples.'
+  },
+  {
+    eyebrow: '★ Royal Gold Edition',
+    title: 'Upgrade to Polygot Premium',
+    desc: 'Enjoy the signature Royal Gold theme, exclusive crowned achievements, ✦ AI Explain on every learning screen, and seamless cloud sync.'
+  },
+  {
+    eyebrow: '✦ Learn Faster, Remember More',
+    title: 'Meet Your Instant Language Assistant',
+    desc: 'Get tailored pronunciation tips, catchy memory tricks, and follow-up Q&A right inside your exercises — available on Web, Android & Desktop.'
+  },
+  {
+    eyebrow: '★ Early Access Perks',
+    title: 'Support Polygot & Unlock Premium',
+    desc: 'Unlock ✦ AI Explain today plus upcoming Course AI Tutor chats & Friend Quiz battles — while keeping all your courses synced.'
+  }
+];
+
+let premiumPromoNavCount = 0;
+let premiumPromoTimerStarted = false;
+
+function loadPremiumPromoMeta() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PREMIUM_PROMO) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function savePremiumPromoMeta(meta) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.PREMIUM_PROMO, JSON.stringify(meta || {}));
+  } catch {}
+}
+
+function canShowPremiumPromoNow() {
+  if (isPremiumEdition()) return false;
+  if (!getGoogleSession() && !state.guestMode) return false;
+  if (getEnrolledCourses().length === 0) return false;
+  if (
+    state.showPremiumPromoModal ||
+    state.showFeedbackModal ||
+    state.showAddCourseModal ||
+    state.courseInfoModalId ||
+    state.lessonSheet ||
+    state.lessonSession ||
+    state.placementSession ||
+    state.drawSession ||
+    state.scriptDrill
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function openPremiumPromoModal(force = false) {
+  if (isPremiumEdition()) return false;
+  if (!force && !canShowPremiumPromoNow()) return false;
+  const meta = loadPremiumPromoMeta();
+  const count = Number(meta.showCount) || 0;
+  state.premiumPromoVariant = count % PREMIUM_PROMO_VARIANTS.length;
+  state.showPremiumPromoModal = true;
+  meta.lastShownAt = Date.now();
+  meta.showCount = count + 1;
+  savePremiumPromoMeta(meta);
+  render();
+  return true;
+}
+
+function maybeTriggerPremiumPromo(reason = 'timer') {
+  if (isPremiumEdition()) return false;
+  if (!canShowPremiumPromoNow()) return false;
+  const meta = loadPremiumPromoMeta();
+  const lastShownAt = Number(meta.lastShownAt) || 0;
+  if (lastShownAt && Date.now() - lastShownAt < PREMIUM_PROMO_COOLDOWN_MS) {
+    return false;
+  }
+  if (reason === 'nav') {
+    premiumPromoNavCount += 1;
+    if (premiumPromoNavCount < 3) return false;
+    premiumPromoNavCount = 0;
+  }
+  return openPremiumPromoModal(false);
+}
+
+function initPremiumPromoScheduler() {
+  if (isPremiumEdition() || premiumPromoTimerStarted) return;
+  premiumPromoTimerStarted = true;
+
+  // Expose safe dev/preview trigger only on Base edition
+  if (typeof window !== 'undefined') {
+    window.__polygotShowPremiumPromo = () => openPremiumPromoModal(true);
+  }
+
+  // Gentle delayed spotlight once per cooldown when user is browsing (never interrupts active drills)
+  setTimeout(() => {
+    if (document.visibilityState === 'visible') {
+      maybeTriggerPremiumPromo('timer');
+    }
+    notifyPremiumSpotlight({ isPremium: isPremiumEdition(), cooldownHours: 24 }).catch(() => {});
+  }, 75 * 1000);
+}
+
+function renderPremiumPromoModal() {
+  if (isPremiumEdition() || !state.showPremiumPromoModal) return '';
+  const variant = PREMIUM_PROMO_VARIANTS[state.premiumPromoVariant % PREMIUM_PROMO_VARIANTS.length] || PREMIUM_PROMO_VARIANTS[0];
+  const premiumUrl = APP_CONFIG.premiumWebUrl || 'https://mahesh-labs.github.io/polygot-premium/';
+
+  return `
+    <div id="premium-promo-backdrop" class="ol-select-overlay premium-promo-overlay" role="dialog" aria-modal="true" aria-label="Discover Polygot Premium">
+      <div class="ol-select-modal premium-promo-modal">
+        <div class="premium-promo-hero">
+          <div class="premium-promo-toprow">
+            <span class="premium-promo-badge">★ POLYGOT PREMIUM</span>
+            <button type="button" class="ol-select-close premium-promo-close" id="close-premium-promo-btn" aria-label="Close">✕</button>
+          </div>
+          <div class="premium-promo-eyebrow">${escapeHtml(variant.eyebrow)}</div>
+          <h3 class="premium-promo-title">${escapeHtml(variant.title)}</h3>
+          <p class="premium-promo-desc">${escapeHtml(variant.desc)}</p>
+        </div>
+
+        <div class="premium-promo-body">
+          <div class="premium-promo-perks">
+            <div class="premium-promo-perk">
+              <span class="premium-promo-perk-icon">✦</span>
+              <div>
+                <strong>AI Explain on Every Screen</strong>
+                <span>Instant grammar, script breakdowns &amp; spoken examples</span>
+              </div>
+            </div>
+            <div class="premium-promo-perk">
+              <span class="premium-promo-perk-icon">★</span>
+              <div>
+                <strong>Royal Gold Theme &amp; Exclusive Badges</strong>
+                <span>Signature gold edition with crowned achievements</span>
+              </div>
+            </div>
+            <div class="premium-promo-perk">
+              <span class="premium-promo-perk-icon">☁</span>
+              <div>
+                <strong>Web, Android &amp; Desktop Sync</strong>
+                <span>Private Google Drive sync across all your devices</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="premium-promo-actions">
+            <button type="button" class="premium-promo-cta" id="premium-promo-open-btn" data-premium-url="${escapeHtml(premiumUrl)}">
+              <span>Try Polygot Premium ✦</span>
+            </button>
+            <button type="button" class="btn btn-sm premium-promo-later" id="premium-promo-later-btn">
+              Maybe Later
+            </button>
+          </div>
+          <div class="premium-promo-foot">Completely optional · Base Polygot stays free &amp; open-source forever</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function attachPremiumPromoModalEvents() {
+  if (isPremiumEdition()) return;
+  const backdrop = document.getElementById('premium-promo-backdrop');
+  if (!backdrop) return;
+  const closePromo = () => {
+    state.showPremiumPromoModal = false;
+    render();
+  };
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closePromo();
+  });
+  document.getElementById('close-premium-promo-btn')?.addEventListener('click', closePromo);
+  document.getElementById('premium-promo-later-btn')?.addEventListener('click', closePromo);
+  document.getElementById('premium-promo-open-btn')?.addEventListener('click', (e) => {
+    const url = e.currentTarget.dataset.premiumUrl || APP_CONFIG.premiumWebUrl;
+    state.showPremiumPromoModal = false;
+    render();
+    if (url) openExternalLink(url);
+  });
+  const onKey = (e) => {
+    if (e.key === 'Escape' && state.showPremiumPromoModal) {
+      window.removeEventListener('keydown', onKey);
+      closePromo();
+    }
+  };
+  window.addEventListener('keydown', onKey, { once: true });
+}
+
 function attachFeedbackModalEvents() {
   document.querySelectorAll('[data-open-feedback]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -7182,7 +7425,11 @@ function render() {
   }
 
   // Startup Sign in with Google gate (across Web, Desktop, and Android Mobile)
-  if (!getGoogleSession() && !state.guestMode) {
+  if (!getGoogleSession() && (!state.guestMode || !isGuestModeAllowed())) {
+    if (!isGuestModeAllowed() && state.guestMode) {
+      state.guestMode = false;
+      localStorage.removeItem(STORAGE_KEYS.GUEST);
+    }
     document.getElementById('app').innerHTML = `
       ${renderAuthGate()}
       ${renderFeedbackModal()}
@@ -7190,7 +7437,7 @@ function render() {
     const gateSignIn = document.getElementById('gate-google-signin-btn');
     if (gateSignIn) gateSignIn.addEventListener('click', handleGoogleSignInAndSync);
     const gateSkip = document.getElementById('gate-continue-offline-btn');
-    if (gateSkip) {
+    if (gateSkip && isGuestModeAllowed()) {
       gateSkip.addEventListener('click', () => {
         state.guestMode = true;
         localStorage.setItem(STORAGE_KEYS.GUEST, 'true');
@@ -7261,6 +7508,7 @@ function render() {
       btn.addEventListener('click', () => openExternalLink(btn.dataset.openExternal));
     });
     attachFeedbackModalEvents();
+  attachPremiumPromoModalEvents();
     return;
   }
 
@@ -7296,6 +7544,7 @@ function render() {
     ${renderAddCourseModal()}
     ${renderCourseInfoModal()}
     ${renderFeedbackModal()}
+    ${renderPremiumPromoModal()}
     ${isActiveDrill ? '' : renderUpdateModal()}
     <div id="audio-toast" class="app-toast" role="status" aria-live="polite" style="display:${state.audioToast ? 'inline-flex' : 'none'};" title="Tap to dismiss">
       <span class="toast-text">${escapeHtml(state.audioToast)}</span>
@@ -7398,7 +7647,7 @@ async function init() {
       await ensureCourseLoaded(sharedCourseId).catch(() => null);
       state.courseInfoModalId = sharedCourseId;
     }
-    if (state.courseInfoModalId) {
+    if (state.courseInfoModalId && isGuestModeAllowed()) {
       state.guestMode = true;
     }
   } catch {
@@ -7421,7 +7670,11 @@ async function init() {
     state.lessonSession = null;
     state.drawSession = null;
     state.drawController = null;
-    state.guestMode = true;
+    if (isGuestModeAllowed()) state.guestMode = true;
+    if (targetView === 'premium_promo' && !isPremiumEdition()) {
+      openPremiumPromoModal(true);
+      return;
+    }
     if (targetView === 'flashcards') {
       state.view = 'flashcards';
       startFlashcardSession(getActiveCourse());
@@ -7447,6 +7700,7 @@ async function init() {
   // Sync device notification schedules (Android AlarmManager/JobScheduler or Web reminder loop)
   syncDeviceNotifications();
   initStudyTimer();
+  initPremiumPromoScheduler();
 
   // Immediately check GitHub Releases for a newer version, auto-sync live course catalog, roles & public course ratings
   runUpdateCheck(false);

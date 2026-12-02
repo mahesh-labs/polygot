@@ -360,6 +360,54 @@ export async function notifyNewCoursesAvailable(newCount) {
   return sent;
 }
 
+const PREMIUM_SPOTLIGHT_MESSAGES = [
+  {
+    title: '★ Unlock ✦ AI Explain with Polygot Premium',
+    body: 'Get instant word-by-word breakdowns, grammar tips & pronunciation help on every lesson.'
+  },
+  {
+    title: '★ Try the Royal Gold Polygot Premium Edition',
+    body: 'Exclusive crowned achievements, AI Explain on every screen & seamless cloud sync.'
+  },
+  {
+    title: '✦ Learn faster with Polygot Premium',
+    body: 'Stuck on a script or phrase? Tap ✦ AI Explain anytime in Polygot Premium.'
+  }
+];
+
+export async function notifyPremiumSpotlight({ isPremium = false, cooldownHours = 24 } = {}) {
+  if (isPremium) return false;
+  const prefs = loadNotificationPrefs();
+  if (!prefs.enabled) return false;
+
+  const meta = loadNotificationMeta();
+  const lastAt = Number(meta.lastPremiumSpotlightAt) || 0;
+  const cooldownMs = Math.max(1, cooldownHours) * 60 * 60 * 1000;
+  if (lastAt && Date.now() - lastAt < cooldownMs) return false;
+
+  const idx = (Number(meta.premiumSpotlightCount) || 0) % PREMIUM_SPOTLIGHT_MESSAGES.length;
+  const msg = PREMIUM_SPOTLIGHT_MESSAGES[idx];
+
+  let sent = false;
+  if (hasAndroidBridge() && typeof window.AndroidNotifications.notifyNow === 'function') {
+    try {
+      sent = Boolean(window.AndroidNotifications.notifyNow('updates', msg.title, msg.body, 'premium_promo'));
+    } catch {}
+  } else {
+    sent = await showWebNotification(msg.title, msg.body, {
+      tag: 'polygot-premium-spotlight',
+      targetView: 'premium_promo'
+    });
+  }
+
+  if (sent) {
+    meta.lastPremiumSpotlightAt = Date.now();
+    meta.premiumSpotlightCount = idx + 1;
+    saveNotificationMeta(meta);
+  }
+  return sent;
+}
+
 export async function sendTestNotification(courseName = 'your language course') {
   const status = getNotificationPermissionStatus();
   if (status !== 'granted') {
