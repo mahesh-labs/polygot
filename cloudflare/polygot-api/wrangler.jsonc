@@ -27,6 +27,10 @@
     {
       "binding": "POLYGOT_AI_CACHE",
       "id": "21a01434b2f94626a0e49ce2f79ff7a0"
+    },
+    {
+      "binding": "POLYGOT_SOCIAL",
+      "id": "f721b72b8e664403a14137527d48e2ad"
     }
   ]
 }

@@ -4599,6 +4599,63 @@ function publishLearningContext(course) {
         return true;
       }
     };
+    window.POLYGOT_SOCIAL_BRIDGE = {
+      getIdentity: () => {
+        const gUser = getGoogleSession()?.user || getRememberedGoogleUser() || null;
+        return {
+          rawIdentityKey: String(gUser?.email || gUser?.sub || gUser?.id || '').trim().toLowerCase(),
+          displayName: getDisplayName(),
+          avatarEmoji: state.profile?.avatarEmoji || '',
+          courseId: course.id,
+          courseTitle: `${course.sourceLang?.name || 'English'} → ${course.targetLang?.name || 'Target'}`,
+          sourceLang: course.sourceLang?.name || 'English',
+          targetLang: course.targetLang?.name || 'Target',
+          speechLocale: course.targetLang?.speechLocale || 'en-US',
+          xp: Number(state.progress.xp) || 0,
+          streak: Number(state.progress.streak) || 1,
+          completedLessons: Object.keys(state.progress.completedLessons || {}).length,
+          publicWebUrl: APP_CONFIG.publicWebUrl || 'https://mahesh-labs.github.io/polygot-premium/'
+        };
+      },
+      generateDuelQuestions: (count = 5) => {
+        const active = getActiveCourse();
+        if (!active) return [];
+        const allItems = getAllItems(active).filter((it) => it?.term && it?.translation);
+        if (allItems.length < 4) return [];
+        const pool = [...allItems].sort(() => Math.random() - 0.5);
+        const picked = pool.slice(0, Math.min(count, pool.length));
+        return picked.map((it, idx) => {
+          const askMeaning = idx % 2 === 0;
+          const distractors = allItems
+            .filter((o) => o.id !== it.id && (askMeaning ? o.translation !== it.translation : o.term !== it.term))
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+          if (askMeaning) {
+            const opts = [it.translation, ...distractors.map((d) => d.translation)].sort(() => Math.random() - 0.5);
+            return {
+              prompt: `What does "${it.term}" mean?`,
+              term: it.term,
+              reading: it.transliteration || '',
+              options: opts,
+              answer: it.translation
+            };
+          }
+          const fmtTarget = (x) => (x.transliteration ? `${x.term} (${x.transliteration})` : x.term);
+          const ansStr = fmtTarget(it);
+          const opts = [ansStr, ...distractors.map(fmtTarget)].sort(() => Math.random() - 0.5);
+          return {
+            prompt: `How do you say "${it.translation}" in ${active.targetLang?.name || 'this language'}?`,
+            term: it.term,
+            reading: it.transliteration || '',
+            options: opts,
+            answer: ansStr
+          };
+        });
+      },
+      awardSocialXp: (amount, note = 'Friend Quiz Duel') => {
+        return window.POLYGOT_COURSE_TUTOR_BRIDGE.awardTutorXp(amount, note);
+      }
+    };
     window.dispatchEvent(new CustomEvent('polygot:course-change', { detail: snapshot }));
   } else {
     window.POLYGOT_COURSE_SNAPSHOT = null;

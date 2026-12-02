@@ -11,6 +11,8 @@ const REPORT_LIMIT_PER_HOUR = 5;
 const REPORT_WINDOW_SECONDS = 3600;
 const AI_EXPLAIN_LIMIT_PER_DAY = 60;
 const AI_TUTOR_LIMIT_PER_DAY = 80;
+const SOCIAL_LIMIT_PER_HOUR = 120;
+const SOCIAL_DUEL_TTL_SECONDS = 60 * 60 * 24 * 14; // 14 days
 const AI_WINDOW_SECONDS = 86400;
 const AI_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const ALLOWED_GITHUB_REPO = 'mahesh-labs/polygot';
@@ -655,6 +657,375 @@ async function handleAiTutor(request, env) {
   );
 }
 
+/* ==========================================================================
+   Polygot Premium — Community Friends, Leaderboard & Head-to-Head Quiz Duels
+   ========================================================================== */
+function sanitizeUserId(raw) {
+  return String(raw || '')
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 48);
+}
+
+function sanitizeCode(raw) {
+  return String(raw || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]/g, '')
+    .slice(0, 16);
+}
+
+async function deriveFriendCode(userId) {
+  const hex = await sha256Hex(`polygot-friend-code:${userId}`);
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let out = 'PG-';
+  for (let i = 0; i < 6; i++) {
+    const byteVal = parseInt(hex.slice(i * 2, i * 2 + 2), 16) || 0;
+    out += alphabet[byteVal % alphabet.length];
+  }
+  return out;
+}
+
+function makeDuelId() {
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  let out = 'DUEL-';
+  for (let i = 0; i < 6; i++) {
+    out += alphabet[bytes[i] % alphabet.length];
+  }
+  return out;
+}
+
+function toPublicProfile(p) {
+  if (!p) return null;
+  return {
+    userId: p.userId,
+    friendCode: p.friendCode,
+    displayName: p.displayName || 'Polygot Learner',
+    avatarEmoji: p.avatarEmoji || '',
+    courseId: p.courseId || '',
+    courseTitle: p.courseTitle || '',
+    xp: Math.max(0, Number(p.xp) || 0),
+    streak: Math.max(1, Number(p.streak) || 1),
+    completedLessons: Math.max(0, Number(p.completedLessons) || 0),
+    duelWins: Math.max(0, Number(p.duelWins) || 0),
+    duelPlayed: Math.max(0, Number(p.duelPlayed) || 0),
+    updatedAt: Number(p.updatedAt) || Date.now()
+  };
+}
+
+async function loadHydratedFriends(env, friendIds = []) {
+  const uniq = [...new Set((friendIds || []).filter(Boolean))].slice(0, 50);
+  const profiles = await Promise.all(
+    uniq.map((fid) => env.POLYGOT_SOCIAL.get(`social:user:${fid}`, 'json').catch(() => null))
+  );
+  return profiles
+    .filter(Boolean)
+    .map(toPublicProfile)
+    .sort((a, b) => b.xp - a.xp || b.duelWins - a.duelWins);
+}
+
+async function loadHydratedDuels(env, duelIds = []) {
+  const uniq = [...new Set((duelIds || []).filter(Boolean))].slice(-20).reverse();
+  const duels = await Promise.all(
+    uniq.map((did) => env.POLYGOT_SOCIAL.get(`social:duel:${did}`, 'json').catch(() => null))
+  );
+  return duels.filter(Boolean);
+}
+
+async function handleSocialProfile(request, env) {
+  if (!env.POLYGOT_SOCIAL) {
+    return jsonResponse(request, { ok: false, error: 'Social storage is not configured yet.' }, 503);
+  }
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+
+  const userId = sanitizeUserId(body.userId);
+  if (userId.length < 8) {
+    return jsonResponse(request, { ok: false, error: 'Valid signed-in userId is required.' }, 400);
+  }
+
+  const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rl = await checkRateLimit(env, 'social', clientIp, SOCIAL_LIMIT_PER_HOUR, REPORT_WINDOW_SECONDS);
+  if (!rl.allowed) return jsonResponse(request, { ok: false, error: 'Too many requests. Please slow down.' }, 429);
+
+  const existing = (await env.POLYGOT_SOCIAL.get(`social:user:${userId}`, 'json').catch(() => null)) || {};
+  const friendCode = existing.friendCode || (await deriveFriendCode(userId));
+
+  const updated = {
+    userId,
+    friendCode,
+    displayName: sanitizeLine(body.displayName || existing.displayName || 'Polygot Learner', 50),
+    avatarEmoji: sanitizeLine(body.avatarEmoji ?? existing.avatarEmoji ?? '', 8),
+    courseId: sanitizeLine(body.courseId || existing.courseId || '', 40),
+    courseTitle: sanitizeLine(body.courseTitle || existing.courseTitle || '', 80),
+    xp: Math.max(0, Number(body.xp ?? existing.xp) || 0),
+    streak: Math.max(1, Number(body.streak ?? existing.streak) || 1),
+    completedLessons: Math.max(0, Number(body.completedLessons ?? existing.completedLessons) || 0),
+    duelWins: Math.max(0, Number(existing.duelWins) || 0),
+    duelPlayed: Math.max(0, Number(existing.duelPlayed) || 0),
+    friendIds: Array.isArray(existing.friendIds) ? existing.friendIds.slice(0, 50) : [],
+    duelIds: Array.isArray(existing.duelIds) ? existing.duelIds.slice(-20) : [],
+    updatedAt: Date.now()
+  };
+
+  await Promise.all([
+    env.POLYGOT_SOCIAL.put(`social:user:${userId}`, JSON.stringify(updated)),
+    env.POLYGOT_SOCIAL.put(`social:code:${friendCode}`, userId)
+  ]);
+
+  const [friends, duels] = await Promise.all([
+    loadHydratedFriends(env, updated.friendIds),
+    loadHydratedDuels(env, updated.duelIds)
+  ]);
+
+  return jsonResponse(request, {
+    ok: true,
+    profile: toPublicProfile(updated),
+    friends,
+    duels
+  });
+}
+
+async function handleSocialAddFriend(request, env) {
+  if (!env.POLYGOT_SOCIAL) return jsonResponse(request, { ok: false, error: 'Social storage unavailable.' }, 503);
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+
+  const userId = sanitizeUserId(body.userId);
+  const rawCode = sanitizeCode(body.friendCode);
+  const friendCode = rawCode.startsWith('PG-') ? rawCode : rawCode.length === 6 ? `PG-${rawCode}` : rawCode;
+
+  if (userId.length < 8 || friendCode.length < 5) {
+    return jsonResponse(request, { ok: false, error: 'Enter a valid Friend Code (e.g. PG-7K4M9X).' }, 400);
+  }
+
+  const targetUserId = await env.POLYGOT_SOCIAL.get(`social:code:${friendCode}`);
+  if (!targetUserId) {
+    return jsonResponse(request, { ok: false, error: `No Polygot Premium learner found for code "${friendCode}". Ask them to open Friends Hub once first!` }, 404);
+  }
+  if (targetUserId === userId) {
+    return jsonResponse(request, { ok: false, error: 'That is your own Friend Code! Share it with a friend instead.' }, 400);
+  }
+
+  const [me, them] = await Promise.all([
+    env.POLYGOT_SOCIAL.get(`social:user:${userId}`, 'json'),
+    env.POLYGOT_SOCIAL.get(`social:user:${targetUserId}`, 'json')
+  ]);
+  if (!me || !them) {
+    return jsonResponse(request, { ok: false, error: 'Could not load friend profile. Please refresh and try again.' }, 404);
+  }
+
+  const myFriends = new Set(Array.isArray(me.friendIds) ? me.friendIds : []);
+  const theirFriends = new Set(Array.isArray(them.friendIds) ? them.friendIds : []);
+  myFriends.add(targetUserId);
+  theirFriends.add(userId);
+  me.friendIds = [...myFriends].slice(0, 50);
+  them.friendIds = [...theirFriends].slice(0, 50);
+
+  await Promise.all([
+    env.POLYGOT_SOCIAL.put(`social:user:${userId}`, JSON.stringify(me)),
+    env.POLYGOT_SOCIAL.put(`social:user:${targetUserId}`, JSON.stringify(them))
+  ]);
+
+  const friends = await loadHydratedFriends(env, me.friendIds);
+  console.log(JSON.stringify({ event: 'social_friend_added', friendCode }));
+  return jsonResponse(request, { ok: true, friend: toPublicProfile(them), friends });
+}
+
+async function handleSocialRemoveFriend(request, env) {
+  if (!env.POLYGOT_SOCIAL) return jsonResponse(request, { ok: false, error: 'Social storage unavailable.' }, 503);
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+
+  const userId = sanitizeUserId(body.userId);
+  const friendUserId = sanitizeUserId(body.friendUserId);
+  if (userId.length < 8 || friendUserId.length < 8) {
+    return jsonResponse(request, { ok: false, error: 'Invalid friend request.' }, 400);
+  }
+
+  const [me, them] = await Promise.all([
+    env.POLYGOT_SOCIAL.get(`social:user:${userId}`, 'json'),
+    env.POLYGOT_SOCIAL.get(`social:user:${friendUserId}`, 'json')
+  ]);
+  if (me) {
+    me.friendIds = (me.friendIds || []).filter((id) => id !== friendUserId);
+    await env.POLYGOT_SOCIAL.put(`social:user:${userId}`, JSON.stringify(me));
+  }
+  if (them) {
+    them.friendIds = (them.friendIds || []).filter((id) => id !== userId);
+    await env.POLYGOT_SOCIAL.put(`social:user:${friendUserId}`, JSON.stringify(them));
+  }
+
+  const friends = me ? await loadHydratedFriends(env, me.friendIds) : [];
+  return jsonResponse(request, { ok: true, friends });
+}
+
+async function handleSocialCreateDuel(request, env) {
+  if (!env.POLYGOT_SOCIAL) return jsonResponse(request, { ok: false, error: 'Social storage unavailable.' }, 503);
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+
+  const creatorId = sanitizeUserId(body.creatorId);
+  const opponentId = sanitizeUserId(body.opponentId || '');
+  const creatorName = sanitizeLine(body.creatorName || 'Polygot Learner', 50);
+  const opponentName = sanitizeLine(body.opponentName || '', 50);
+  const courseId = sanitizeLine(body.courseId || '', 40);
+  const courseTitle = sanitizeLine(body.courseTitle || 'Language Quiz', 80);
+  const speechLocale = sanitizeLine(body.speechLocale || 'en-US', 20);
+
+  const rawQs = Array.isArray(body.questions) ? body.questions.slice(0, 5) : [];
+  const questions = rawQs
+    .map((q) => ({
+      prompt: sanitizeLine(q?.prompt, 180),
+      term: sanitizeLine(q?.term, 120),
+      reading: sanitizeLine(q?.reading, 120),
+      options: Array.isArray(q?.options) ? q.options.map((o) => sanitizeLine(o, 120)).filter(Boolean).slice(0, 4) : [],
+      answer: sanitizeLine(q?.answer, 120)
+    }))
+    .filter((q) => q.prompt && q.options.length >= 2 && q.answer);
+
+  if (creatorId.length < 8 || questions.length < 3) {
+    return jsonResponse(request, { ok: false, error: 'Valid creator and at least 3 quiz questions are required.' }, 400);
+  }
+
+  const creatorScore = Math.max(0, Math.min(questions.length, Math.round(Number(body.creatorScore) || 0)));
+  const creatorTimeMs = Math.max(500, Math.min(300000, Math.round(Number(body.creatorTimeMs) || 15000)));
+  const duelId = makeDuelId();
+
+  const duel = {
+    id: duelId,
+    status: 'pending', // 'pending' | 'completed'
+    courseId,
+    courseTitle,
+    speechLocale,
+    creatorId,
+    creatorName,
+    creatorScore,
+    creatorTimeMs,
+    opponentId: opponentId || '',
+    opponentName: opponentName || '',
+    opponentScore: null,
+    opponentTimeMs: null,
+    winnerId: null,
+    winnerName: '',
+    totalQuestions: questions.length,
+    questions,
+    createdAt: Date.now(),
+    completedAt: null
+  };
+
+  await env.POLYGOT_SOCIAL.put(`social:duel:${duelId}`, JSON.stringify(duel), {
+    expirationTtl: SOCIAL_DUEL_TTL_SECONDS
+  });
+
+  // Attach duel to creator (and targeted opponent if provided)
+  const attachTargets = [creatorId, opponentId].filter((id) => id && id.length >= 8);
+  await Promise.all(
+    attachTargets.map(async (uid) => {
+      const prof = await env.POLYGOT_SOCIAL.get(`social:user:${uid}`, 'json').catch(() => null);
+      if (prof) {
+        const list = Array.isArray(prof.duelIds) ? prof.duelIds : [];
+        if (!list.includes(duelId)) list.push(duelId);
+        prof.duelIds = list.slice(-20);
+        await env.POLYGOT_SOCIAL.put(`social:user:${uid}`, JSON.stringify(prof));
+      }
+    })
+  );
+
+  console.log(JSON.stringify({ event: 'social_duel_created', duelId, courseId, hasOpponent: Boolean(opponentId) }));
+  return jsonResponse(request, { ok: true, duel }, 201);
+}
+
+async function handleSocialGetDuel(request, env, duelIdRaw) {
+  if (!env.POLYGOT_SOCIAL) return jsonResponse(request, { ok: false, error: 'Social storage unavailable.' }, 503);
+  const duelId = sanitizeCode(duelIdRaw);
+  if (!duelId) return jsonResponse(request, { ok: false, error: 'Missing duel ID.' }, 400);
+  const duel = await env.POLYGOT_SOCIAL.get(`social:duel:${duelId}`, 'json');
+  if (!duel) return jsonResponse(request, { ok: false, error: 'Duel not found or expired.' }, 404);
+  return jsonResponse(request, { ok: true, duel });
+}
+
+async function handleSocialSubmitDuel(request, env) {
+  if (!env.POLYGOT_SOCIAL) return jsonResponse(request, { ok: false, error: 'Social storage unavailable.' }, 503);
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (parsed.error) return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+
+  const duelId = sanitizeCode(body.duelId);
+  const userId = sanitizeUserId(body.userId);
+  const displayName = sanitizeLine(body.displayName || 'Polygot Learner', 50);
+  if (!duelId || userId.length < 8) {
+    return jsonResponse(request, { ok: false, error: 'Missing duel ID or player identity.' }, 400);
+  }
+
+  const duel = await env.POLYGOT_SOCIAL.get(`social:duel:${duelId}`, 'json');
+  if (!duel) return jsonResponse(request, { ok: false, error: 'Duel not found or expired.' }, 404);
+  if (duel.creatorId === userId) {
+    return jsonResponse(request, { ok: false, error: 'You created this duel — share it with a friend to play against you!' }, 400);
+  }
+  if (duel.status === 'completed') {
+    return jsonResponse(request, { ok: true, duel, alreadyCompleted: true });
+  }
+
+  const oppScore = Math.max(0, Math.min(duel.totalQuestions || 5, Math.round(Number(body.score) || 0)));
+  const oppTimeMs = Math.max(500, Math.min(300000, Math.round(Number(body.timeMs) || 15000)));
+
+  duel.opponentId = userId;
+  duel.opponentName = displayName;
+  duel.opponentScore = oppScore;
+  duel.opponentTimeMs = oppTimeMs;
+  duel.status = 'completed';
+  duel.completedAt = Date.now();
+
+  if (oppScore > duel.creatorScore || (oppScore === duel.creatorScore && oppTimeMs < duel.creatorTimeMs)) {
+    duel.winnerId = userId;
+    duel.winnerName = displayName;
+  } else if (duel.creatorScore > oppScore || (oppScore === duel.creatorScore && duel.creatorTimeMs < oppTimeMs)) {
+    duel.winnerId = duel.creatorId;
+    duel.winnerName = duel.creatorName;
+  } else {
+    duel.winnerId = 'draw';
+    duel.winnerName = 'Draw';
+  }
+
+  await env.POLYGOT_SOCIAL.put(`social:duel:${duelId}`, JSON.stringify(duel), {
+    expirationTtl: SOCIAL_DUEL_TTL_SECONDS
+  });
+
+  // Update duel stats & attach duel to opponent (plus auto-link as friends if open link!)
+  const [creatorProf, oppProf] = await Promise.all([
+    env.POLYGOT_SOCIAL.get(`social:user:${duel.creatorId}`, 'json').catch(() => null),
+    env.POLYGOT_SOCIAL.get(`social:user:${userId}`, 'json').catch(() => null)
+  ]);
+
+  if (creatorProf) {
+    creatorProf.duelPlayed = (Number(creatorProf.duelPlayed) || 0) + 1;
+    if (duel.winnerId === duel.creatorId) creatorProf.duelWins = (Number(creatorProf.duelWins) || 0) + 1;
+    const fSet = new Set(Array.isArray(creatorProf.friendIds) ? creatorProf.friendIds : []);
+    fSet.add(userId);
+    creatorProf.friendIds = [...fSet].slice(0, 50);
+    await env.POLYGOT_SOCIAL.put(`social:user:${duel.creatorId}`, JSON.stringify(creatorProf));
+  }
+  if (oppProf) {
+    oppProf.duelPlayed = (Number(oppProf.duelPlayed) || 0) + 1;
+    if (duel.winnerId === userId) oppProf.duelWins = (Number(oppProf.duelWins) || 0) + 1;
+    const dList = Array.isArray(oppProf.duelIds) ? oppProf.duelIds : [];
+    if (!dList.includes(duelId)) dList.push(duelId);
+    oppProf.duelIds = dList.slice(-20);
+    const fSet = new Set(Array.isArray(oppProf.friendIds) ? oppProf.friendIds : []);
+    fSet.add(duel.creatorId);
+    oppProf.friendIds = [...fSet].slice(0, 50);
+    await env.POLYGOT_SOCIAL.put(`social:user:${userId}`, JSON.stringify(oppProf));
+  }
+
+  console.log(JSON.stringify({ event: 'social_duel_completed', duelId, winnerId: duel.winnerId }));
+  return jsonResponse(request, { ok: true, duel });
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
@@ -668,23 +1039,35 @@ export default {
       return jsonResponse(request, {
         ok: true,
         service: 'polygot-api',
-        version: '1.3.0',
+        version: '1.4.0',
         reportReady: Boolean(String(env.GITHUB_ISSUES_TOKEN || '').trim()),
         aiReady: Boolean(String(env.GEMINI_API_KEY || '').trim() || env.AI),
-        endpoints: ['/api/health', '/api/report', '/api/ai/explain', '/api/ai/tutor']
+        socialReady: Boolean(env.POLYGOT_SOCIAL),
+        endpoints: [
+          '/api/health',
+          '/api/report',
+          '/api/ai/explain',
+          '/api/ai/tutor',
+          '/api/social/profile',
+          '/api/social/friends/add',
+          '/api/social/friends/remove',
+          '/api/social/duels/create',
+          '/api/social/duels/:id',
+          '/api/social/duels/submit'
+        ]
       });
     }
 
-    if (request.method === 'POST' && path === '/api/report') {
-      return handleReport(request, env);
-    }
-
-    if (request.method === 'POST' && path === '/api/ai/explain') {
-      return handleAiExplain(request, env, ctx);
-    }
-
-    if (request.method === 'POST' && path === '/api/ai/tutor') {
-      return handleAiTutor(request, env);
+    if (request.method === 'POST' && path === '/api/report') return handleReport(request, env);
+    if (request.method === 'POST' && path === '/api/ai/explain') return handleAiExplain(request, env, ctx);
+    if (request.method === 'POST' && path === '/api/ai/tutor') return handleAiTutor(request, env);
+    if (request.method === 'POST' && path === '/api/social/profile') return handleSocialProfile(request, env);
+    if (request.method === 'POST' && path === '/api/social/friends/add') return handleSocialAddFriend(request, env);
+    if (request.method === 'POST' && path === '/api/social/friends/remove') return handleSocialRemoveFriend(request, env);
+    if (request.method === 'POST' && path === '/api/social/duels/create') return handleSocialCreateDuel(request, env);
+    if (request.method === 'POST' && path === '/api/social/duels/submit') return handleSocialSubmitDuel(request, env);
+    if (request.method === 'GET' && path.startsWith('/api/social/duels/')) {
+      return handleSocialGetDuel(request, env, path.slice('/api/social/duels/'.length));
     }
 
     return jsonResponse(request, { ok: false, error: 'Not found.' }, 404);
