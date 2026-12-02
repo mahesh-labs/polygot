@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v57';
+const CACHE_NAME = 'polygot-v58';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const ASSETS = [
   './src/appIcons.js',
   './src/updater.js',
   './src/notifications.js',
+  './src/roles.js',
   './src/courseMatrix.js',
   './src/srs.js',
   './src/exercises.js',
@@ -24,6 +25,8 @@ const ASSETS = [
   './manifest.webmanifest',
   './courses/registry.json',
   './courses/schema.json',
+  './courses/roles.json',
+  './courses/review-queue.json',
   './courses/matrix/syllabus.json',
   './courses/strokes/tamil.json',
   './courses/strokes/malayalam.json',

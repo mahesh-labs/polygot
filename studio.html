@@ -48,16 +48,19 @@
         </div>
       </a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="btn btn-sm" id="studio-theme-btn">Toggle Theme</button>
+        <span class="pill accent" id="studio-role-badge">Role: Learner</span>
+        <button type="button" class="btn btn-primary btn-sm" id="studio-guidelines-btn">AI Guidelines</button>
         <button type="button" class="btn btn-sm" id="studio-import-btn">Import JSON</button>
         <input type="file" id="studio-import-file" accept=".json,application/json" style="display:none;" />
         <button type="button" class="btn btn-sm" id="studio-download-btn">Download JSON</button>
-        <button type="button" class="btn btn-primary btn-sm" id="studio-submit-btn">Submit for Verification ↗</button>
-        <a class="btn btn-sm" href="./index.html" style="text-decoration:none;">← Back to App</a>
+        <button type="button" class="btn btn-sm" id="studio-bug-btn">Report Bug</button>
+        <button type="button" class="btn btn-sm" id="studio-theme-btn">Theme</button>
+        <a class="btn btn-sm" href="./index.html" style="text-decoration:none;">← App</a>
       </div>
     </header>
 
     <div id="studio-status" class="grammar-box" style="display:none;margin-bottom:14px;"></div>
+    <div id="studio-lock-banner" class="grammar-box" style="display:none;margin-bottom:14px;border-color:var(--danger);"></div>
 
     <div class="section-tabs" role="tablist">
       <button type="button" class="section-tab-btn active" data-tab="meta">1. Course Info</button>
@@ -68,13 +71,145 @@
     </div>
 
     <div id="studio-root"></div>
+    <div id="studio-modal-root"></div>
   </div>
 
   <script type="module">
     import { APP_CONFIG } from './src/config.js';
     import { buildAccurateStrokeGuides, preloadStrokeGuides } from './src/strokeGuides.js';
+    import { getGoogleSession, getRememberedGoogleUser } from './src/googleSync.js';
+    import {
+      loadRolesAndQueue,
+      resolveUserRoles,
+      canEditCourseDraft,
+      getSavedCreatorHandle,
+      setSavedCreatorHandle,
+      buildBugOrSuggestionIssueUrl
+    } from './src/roles.js';
 
     preloadStrokeGuides().catch(() => {});
+
+    const EXTRA_LANGUAGES = [
+      { code: 'de', name: 'German', nativeName: 'Deutsch', dir: 'ltr', usesTransliteration: false },
+      { code: 'it', name: 'Italian', nativeName: 'Italiano', dir: 'ltr', usesTransliteration: false },
+      { code: 'pt', name: 'Portuguese', nativeName: 'Português', dir: 'ltr', usesTransliteration: false },
+      { code: 'nl', name: 'Dutch', nativeName: 'Nederlands', dir: 'ltr', usesTransliteration: false },
+      { code: 'tr', name: 'Turkish', nativeName: 'Türkçe', dir: 'ltr', usesTransliteration: false },
+      { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', dir: 'ltr', usesTransliteration: false },
+      { code: 'th', name: 'Thai', nativeName: 'ไทย', dir: 'ltr', usesTransliteration: true },
+      { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', dir: 'ltr', usesTransliteration: true },
+      { code: 'mr', name: 'Marathi', nativeName: 'मराठी', dir: 'ltr', usesTransliteration: true },
+      { code: 'gu', name: 'Gujarati', nativeName: 'ગુજરાતી', dir: 'ltr', usesTransliteration: true },
+      { code: 'pa', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', dir: 'ltr', usesTransliteration: true },
+      { code: 'ur', name: 'Urdu', nativeName: 'اردو', dir: 'rtl', usesTransliteration: true },
+      { code: 'sv', name: 'Swedish', nativeName: 'Svenska', dir: 'ltr', usesTransliteration: false },
+      { code: 'pl', name: 'Polish', nativeName: 'Polski', dir: 'ltr', usesTransliteration: false },
+      { code: 'el', name: 'Greek', nativeName: 'Ελληνικά', dir: 'ltr', usesTransliteration: true },
+      { code: 'he', name: 'Hebrew', nativeName: 'עברית', dir: 'rtl', usesTransliteration: true },
+      { code: 'id', name: 'Indonesian', nativeName: 'Bahasa Indonesia', dir: 'ltr', usesTransliteration: false },
+      { code: 'ms', name: 'Malay', nativeName: 'Bahasa Melayu', dir: 'ltr', usesTransliteration: false },
+      { code: 'fil', name: 'Filipino', nativeName: 'Filipino', dir: 'ltr', usesTransliteration: false },
+      { code: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr', usesTransliteration: false },
+      { code: 'uk', name: 'Ukrainian', nativeName: 'Українська', dir: 'ltr', usesTransliteration: true },
+      { code: 'fa', name: 'Persian', nativeName: 'فارسی', dir: 'rtl', usesTransliteration: true }
+    ];
+
+    const STANDARDS_POOL = ['CEFR', 'JLPT', 'HSK', 'TOPIK', 'Stage', 'ACTFL'];
+    const LEVELS_POOL = [
+      { code: 'A1', tier: 'Beginner' },
+      { code: 'A2', tier: 'Elementary' },
+      { code: 'B1', tier: 'Intermediate' },
+      { code: 'B2', tier: 'Upper Intermediate' },
+      { code: 'C1', tier: 'Advanced' },
+      { code: 'C2', tier: 'Mastery' },
+      { code: 'N5', tier: 'Beginner' },
+      { code: 'N4', tier: 'Elementary' },
+      { code: 'N3', tier: 'Intermediate' },
+      { code: 'N2', tier: 'Upper Intermediate' },
+      { code: 'N1', tier: 'Mastery' }
+    ];
+
+    let languagePool = [...EXTRA_LANGUAGES];
+    let showCustomSourceLang = false;
+    let showCustomTargetLang = false;
+    let showCustomStandard = false;
+    let showCustomLevel = false;
+    let showGuidelinesModal = false;
+
+    const AI_GUIDELINES_PROMPT = `You are an expert language teacher designing a course JSON file for Polygot (https://github.com/mahesh-labs/polygot).
+
+OUTPUT RULES:
+1. Output ONLY raw valid JSON (no markdown commentary outside the JSON).
+2. Follow the exact schema below so the user can directly click "Import JSON" in Polygot Course Studio, refine it, and submit it for verification.
+3. Every item "id" MUST be globally unique inside the course (lowercase slug, e.g. "de-u1-hallo").
+4. Include rich vocab items (with optional "reading", "transliteration", and "example") PLUS a custom "activities" array mixing any of the 7 activity types in any order!
+
+SUPPORTED ACTIVITY TYPES (mix & match in any order; set "repeatCount": 1..10):
+- "tip": { "type": "tip", "title": "...", "body": "...", "example": "...", "repeatCount": 1 }
+- "mc-to-source": { "type": "mc-to-source", "prompt": "Target phrase", "answer": "Source meaning", "options": ["Source meaning", "D1", "D2", "D3"], "repeatCount": 1 }
+- "mc-to-target": { "type": "mc-to-target", "prompt": "Source meaning", "answer": "Target phrase", "options": ["Target phrase", "D1", "D2", "D3"], "repeatCount": 1 }
+- "word-bank": { "type": "word-bank", "prompt": "Translate this sentence", "answer": "Word1 Word2 Word3", "tokens": ["Word1", "Word2", "Word3"], "distractors": ["Extra1", "Extra2"], "repeatCount": 1 }
+- "writing": { "type": "writing", "glyph": "Ä", "meaning": "Letter description", "guideMode": "arrows", "repeatCount": 2 }
+- "type-recall": { "type": "type-recall", "prompt": "Source prompt", "answer": "Target answer", "acceptedAnswers": ["Target answer"], "repeatCount": 1 }
+- "audio-pick": { "type": "audio-pick", "speakValue": "Target audio text", "answer": "Source meaning", "options": ["Source meaning", "D1", "D2", "D3"], "repeatCount": 1 }
+
+CUSTOM LESSON REWARDS (optional per lesson):
+"rewards": { "xpBonus": 40, "badgeIcon": "🏅", "badgeTitle": "Badge Name", "completionMessage": "Great job!", "bonusHearts": true }
+
+CUSTOM CHARACTER STROKES (optional top-level "characterStrokes"):
+Maps any glyph to an array of strokes, where each stroke is an array of [x, y] normalized waypoints in 0.0..1.0 over the glyph's bounding box:
+"characterStrokes": { "Ä": [ [[0.5, 0.24], [0.1, 0.94]], [[0.5, 0.24], [0.9, 0.94]] ] }
+
+COMPLETE EXAMPLE JSON TEMPLATE:
+{
+  "id": "en-de-starter",
+  "version": "1.0.0",
+  "title": "German for English Speakers",
+  "subtitle": "Beginner to Conversational · CEFR A1",
+  "author": "Your Name",
+  "ownerId": "your-github-handle-or-email",
+  "standardName": "CEFR",
+  "sourceLang": { "code": "en", "name": "English", "dir": "ltr" },
+  "targetLang": { "code": "de", "name": "German", "nativeName": "Deutsch", "dir": "ltr", "usesTransliteration": false },
+  "characterStrokes": {},
+  "sections": [
+    {
+      "id": "sec-a1",
+      "jlptLevel": "A1",
+      "tier": "Beginner",
+      "color": "#eab308",
+      "units": [
+        {
+          "id": "unit-1",
+          "title": "Greetings & First Sentences",
+          "subtitle": "Essential polite & everyday phrases",
+          "color": "#eab308",
+          "grammarNotes": "Short, clear grammar explanation for this unit.",
+          "lessons": [
+            {
+              "id": "l-1-1",
+              "title": "Hello & Polite Phrases",
+              "rewards": { "xpBonus": 35, "badgeIcon": "🏅", "badgeTitle": "First Greeting", "completionMessage": "Well done!", "bonusHearts": true },
+              "items": [
+                { "id": "de-hallo", "term": "Hallo", "reading": "", "transliteration": "", "translation": "Hello", "example": { "term": "Hallo wie geht es dir", "translation": "Hello how are you" } },
+                { "id": "de-danke", "term": "Danke", "reading": "", "transliteration": "", "translation": "Thank you", "example": { "term": "Danke schön", "translation": "Thank you very much" } }
+              ],
+              "activities": [
+                { "type": "tip", "title": "Greetings", "body": "Use Hallo with friends and Guten Tag in polite settings.", "example": "Hallo! · Guten Tag!", "repeatCount": 1 },
+                { "type": "word-bank", "prompt": "Thank you very much", "answer": "Danke schön", "tokens": ["Danke", "schön"], "distractors": ["Hallo", "Bitte"], "repeatCount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
+- Source Language: [FILL IN, e.g. English]
+- Target Language: [FILL IN, e.g. German / Tamil / Malayalam]
+- Level & Topic: [FILL IN, e.g. A1 Beginner — Travel & Daily Conversation, 3 units, 2 lessons per unit]`;
 
     const DRAFT_KEY = 'polygot_studio_draft_v2';
     let activeTab = 'meta';
@@ -84,6 +219,31 @@
     let strokeInputMode = 'draw'; // 'draw' | 'points'
     let pendingWaypoints = [];
     let animFrameId = null;
+
+    function getCurrentGoogleUser() {
+      return getGoogleSession()?.user || getRememberedGoogleUser() || null;
+    }
+
+    async function loadLanguagePoolAndRoles() {
+      try {
+        const res = await fetch('./courses/matrix/syllabus.json');
+        if (res.ok) {
+          const syl = await res.json();
+          const matrixLangs = (syl.languages || []).map((l) => ({
+            code: l.code,
+            name: l.name,
+            nativeName: l.nativeName || l.name,
+            dir: l.dir || 'ltr',
+            usesTransliteration: l.usesTransliteration !== false,
+            builtIn: true
+          }));
+          const seen = new Set(matrixLangs.map((l) => l.code));
+          languagePool = [...matrixLangs, ...EXTRA_LANGUAGES.filter((l) => !seen.has(l.code))];
+        }
+      } catch {}
+      await loadRolesAndQueue(APP_CONFIG.githubRepo, APP_CONFIG.githubBranch).catch(() => {});
+      render();
+    }
 
     const ACTIVITY_TYPES = [
       { type: 'mc-to-source', label: 'Multiple Choice', desc: 'Target → Source' },
@@ -343,6 +503,30 @@
       saveDraft();
       document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
       const root = document.getElementById('studio-root');
+      const gUser = getCurrentGoogleUser();
+      const handle = getSavedCreatorHandle();
+      const editAccess = canEditCourseDraft(draft, gUser, handle);
+      const roleInfo = editAccess.roleInfo;
+
+      const roleBadge = document.getElementById('studio-role-badge');
+      if (roleBadge) {
+        roleBadge.textContent = `${roleInfo.primaryLabel}${roleInfo.identityLabel !== 'Guest' ? ' · ' + roleInfo.identityLabel : ''}`;
+      }
+      const lockBanner = document.getElementById('studio-lock-banner');
+      if (lockBanner) {
+        if (!editAccess.allowed) {
+          lockBanner.style.display = 'flex';
+          lockBanner.style.justifyContent = 'space-between';
+          lockBanner.style.alignItems = 'center';
+          lockBanner.style.gap = '10px';
+          lockBanner.style.flexWrap = 'wrap';
+          lockBanner.innerHTML = `<span>🔒 ${esc(editAccess.reason)}</span><button type="button" class="btn btn-primary btn-sm" id="fork-course-btn">Fork as New Course</button>`;
+        } else {
+          lockBanner.style.display = 'none';
+          lockBanner.innerHTML = '';
+        }
+      }
+
       const units = getUnits();
       if (selectedUnitIdx >= units.length) selectedUnitIdx = Math.max(0, units.length - 1);
       const unit = units[selectedUnitIdx];
@@ -350,17 +534,38 @@
       const lesson = unit?.lessons?.[selectedLessonIdx];
 
       if (activeTab === 'meta') {
+        const srcCode = draft.sourceLang?.code || 'en';
+        const tgtCode = draft.targetLang?.code || 'de';
+        const srcInPool = languagePool.some((l) => l.code === srcCode);
+        const tgtInPool = languagePool.some((l) => l.code === tgtCode);
+        const stdVal = draft.standardName || 'CEFR';
+        const stdInPool = STANDARDS_POOL.includes(stdVal);
+        const curLvlKey = `${draft.sections[0].jlptLevel || 'A1'}|${draft.sections[0].tier || 'Beginner'}`;
+        const lvlInPool = LEVELS_POOL.some((lv) => `${lv.code}|${lv.tier}` === curLvlKey);
+
         root.innerHTML = `
           <section class="card">
             <h2 style="margin-top:0;">Course Details</h2>
-            <p class="page-sub" style="margin-bottom:16px;">Configure your course identity, languages, and author credit.</p>
+            <p class="page-sub" style="margin-bottom:16px;">Pick from available languages or add a new language, set your Professor identity, and configure course metadata.</p>
+
+            <div style="padding:12px 14px;border-radius:14px;background:var(--surface-elevated);border:2px solid var(--border);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div style="font-weight:800;font-size:13px;">Creator Role: <span style="color:var(--accent-text);">${esc(roleInfo.primaryLabel)}</span></div>
+                <div style="font-size:12px;color:var(--text-muted);">Only the owning Professor or an Admin can edit &amp; submit an existing course for verification.</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input class="input" id="studio-handle-input" value="${esc(handle)}" placeholder="GitHub @handle or email" style="width:210px;padding:7px 10px;font-size:13px;" />
+                <button type="button" class="btn btn-sm" id="studio-save-handle-btn">Set Identity</button>
+              </div>
+            </div>
+
             <div class="form-grid">
               <div>
                 <label class="field-label">Course ID (lowercase slug)</label>
                 <input class="input" data-meta="id" value="${esc(draft.id)}" placeholder="en-de-starter" />
               </div>
               <div>
-                <label class="field-label">Author / Creator Name</label>
+                <label class="field-label">Author / Professor Name</label>
                 <input class="input" data-meta="author" value="${esc(draft.author)}" placeholder="Your name or GitHub @handle" />
               </div>
               <div>
@@ -371,31 +576,77 @@
                 <label class="field-label">Subtitle / Description</label>
                 <input class="input" data-meta="subtitle" value="${esc(draft.subtitle)}" placeholder="Beginner to Conversational" />
               </div>
+
               <div>
-                <label class="field-label">Source Language Name &amp; Code</label>
-                <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
-                  <input class="input" data-meta="sourceLang.name" value="${esc(draft.sourceLang.name)}" placeholder="English" />
-                  <input class="input" data-meta="sourceLang.code" value="${esc(draft.sourceLang.code)}" placeholder="en" />
-                </div>
+                <label class="field-label">Source Language (Learner Speaks)</label>
+                <select class="input" id="source-lang-select">
+                  ${languagePool
+                    .map(
+                      (l) =>
+                        `<option value="${esc(l.code)}" ${srcInPool && !showCustomSourceLang && l.code === srcCode ? 'selected' : ''}>${esc(l.name)} (${esc(l.code)})${l.builtIn ? ' ★' : ''}</option>`
+                    )
+                    .join('')}
+                  <option value="__custom__" ${!srcInPool || showCustomSourceLang ? 'selected' : ''}>+ Add new custom language...</option>
+                </select>
+                ${
+                  !srcInPool || showCustomSourceLang
+                    ? `<div style="display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:8px;">
+                         <input class="input" data-meta="sourceLang.name" value="${esc(draft.sourceLang.name)}" placeholder="Language name" />
+                         <input class="input" data-meta="sourceLang.code" value="${esc(draft.sourceLang.code)}" placeholder="code" />
+                       </div>`
+                    : `<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">Selected: <strong>${esc(draft.sourceLang.name)}</strong> · code <code>${esc(draft.sourceLang.code)}</code></div>`
+                }
               </div>
+
               <div>
-                <label class="field-label">Target Language Name, Native &amp; Code</label>
-                <div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;">
-                  <input class="input" data-meta="targetLang.name" value="${esc(draft.targetLang.name)}" placeholder="German" />
-                  <input class="input" data-meta="targetLang.nativeName" value="${esc(draft.targetLang.nativeName)}" placeholder="Deutsch" />
-                  <input class="input" data-meta="targetLang.code" value="${esc(draft.targetLang.code)}" placeholder="de" />
-                </div>
+                <label class="field-label">Target Language (Being Taught)</label>
+                <select class="input" id="target-lang-select">
+                  ${languagePool
+                    .map(
+                      (l) =>
+                        `<option value="${esc(l.code)}" ${tgtInPool && !showCustomTargetLang && l.code === tgtCode ? 'selected' : ''}>${esc(l.name)} — ${esc(l.nativeName)} (${esc(l.code)})${l.builtIn ? ' ★' : ''}</option>`
+                    )
+                    .join('')}
+                  <option value="__custom__" ${!tgtInPool || showCustomTargetLang ? 'selected' : ''}>+ Add new custom language...</option>
+                </select>
+                ${
+                  !tgtInPool || showCustomTargetLang
+                    ? `<div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;margin-top:8px;">
+                         <input class="input" data-meta="targetLang.name" value="${esc(draft.targetLang.name)}" placeholder="Language" />
+                         <input class="input" data-meta="targetLang.nativeName" value="${esc(draft.targetLang.nativeName)}" placeholder="Native script" />
+                         <input class="input" data-meta="targetLang.code" value="${esc(draft.targetLang.code)}" placeholder="code" />
+                       </div>`
+                    : `<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">Selected: <strong>${esc(draft.targetLang.name)} (${esc(draft.targetLang.nativeName)})</strong> · code <code>${esc(draft.targetLang.code)}</code></div>`
+                }
               </div>
+
               <div>
                 <label class="field-label">Proficiency Standard</label>
-                <input class="input" data-meta="standardName" value="${esc(draft.standardName || 'CEFR')}" placeholder="CEFR / JLPT / Stage" />
+                <select class="input" id="standard-select">
+                  ${STANDARDS_POOL.map((s) => `<option value="${esc(s)}" ${stdInPool && !showCustomStandard && s === stdVal ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                  <option value="__custom__" ${!stdInPool || showCustomStandard ? 'selected' : ''}>+ Add custom standard...</option>
+                </select>
+                ${
+                  !stdInPool || showCustomStandard
+                    ? `<input class="input" style="margin-top:8px;" data-meta="standardName" value="${esc(stdVal)}" placeholder="e.g. Custom Track" />`
+                    : ''
+                }
               </div>
+
               <div>
                 <label class="field-label">Level Tag &amp; Tier</label>
-                <div style="display:grid;grid-template-columns:100px 1fr;gap:8px;">
-                  <input class="input" data-sec="jlptLevel" value="${esc(draft.sections[0].jlptLevel)}" placeholder="A1" />
-                  <input class="input" data-sec="tier" value="${esc(draft.sections[0].tier)}" placeholder="Beginner" />
-                </div>
+                <select class="input" id="level-select">
+                  ${LEVELS_POOL.map((lv) => `<option value="${esc(lv.code + '|' + lv.tier)}" ${lvlInPool && !showCustomLevel && curLvlKey === lv.code + '|' + lv.tier ? 'selected' : ''}>${esc(lv.code)} — ${esc(lv.tier)}</option>`).join('')}
+                  <option value="__custom__" ${!lvlInPool || showCustomLevel ? 'selected' : ''}>+ Add custom level &amp; tier...</option>
+                </select>
+                ${
+                  !lvlInPool || showCustomLevel
+                    ? `<div style="display:grid;grid-template-columns:100px 1fr;gap:8px;margin-top:8px;">
+                         <input class="input" data-sec="jlptLevel" value="${esc(draft.sections[0].jlptLevel)}" placeholder="A1" />
+                         <input class="input" data-sec="tier" value="${esc(draft.sections[0].tier)}" placeholder="Beginner" />
+                       </div>`
+                    : ''
+                }
               </div>
             </div>
             <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -822,12 +1073,38 @@
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
               <button type="button" class="btn btn-primary btn-sm" id="copy-json-btn">Copy Course JSON</button>
               <button type="button" class="btn btn-sm" id="download-json-btn2">Download ${esc(draft.id || 'course')}.json</button>
-              <button type="button" class="btn btn-primary btn-sm" id="submit-verify-btn2" ${check.valid ? '' : 'disabled'}>Submit to GitHub for Verification ↗</button>
+              <button type="button" class="btn btn-primary btn-sm" id="submit-verify-btn2" ${check.valid && editAccess.allowed ? '' : 'disabled'}>Submit for Verification</button>
             </div>
             <label class="field-label">Generated Course JSON</label>
             <textarea class="input studio-json-box" readonly>${esc(prettyJson)}</textarea>
           </section>
         `;
+      }
+
+      const modalRoot = document.getElementById('studio-modal-root');
+      if (modalRoot) {
+        modalRoot.innerHTML = showGuidelinesModal
+          ? `
+            <div class="modal-backdrop" id="guidelines-modal-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:1000;display:grid;place-items:center;padding:16px;">
+              <div class="card" style="max-width:760px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+                  <div>
+                    <h2 style="margin:0;">AI Course Creation Guidelines</h2>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+                      Copy this complete prompt + JSON schema, paste it into ChatGPT / Claude / Gemini, generate your course JSON, then click <strong>Import JSON</strong> above to edit &amp; submit!
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="close-guidelines-btn">✕ Close</button>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="copy-guidelines-btn">Copy AI Prompt &amp; Guidelines</button>
+                  <button type="button" class="btn btn-sm" id="download-guidelines-btn">Download Guidelines (.md)</button>
+                </div>
+                <textarea class="input studio-json-box" id="ai-guidelines-textarea" style="min-height:360px;" readonly>${esc(AI_GUIDELINES_PROMPT)}</textarea>
+              </div>
+            </div>
+          `
+          : '';
       }
 
       bindDynamicEvents();
@@ -845,6 +1122,13 @@
     }
 
     async function submitForVerification() {
+      const gUser = getCurrentGoogleUser();
+      const handle = getSavedCreatorHandle();
+      const editAccess = canEditCourseDraft(draft, gUser, handle);
+      if (!editAccess.allowed) {
+        showStatus(editAccess.reason);
+        return;
+      }
       const check = validateDraft();
       if (!check.valid) {
         activeTab = 'json';
@@ -852,20 +1136,132 @@
         showStatus('Please fix the validation items before submitting.');
         return;
       }
+      if (!draft.ownerId) {
+        draft.ownerId = handle || gUser?.email || draft.author;
+        if (gUser?.email) draft.authorEmail = gUser.email;
+        saveDraft();
+      }
       const jsonText = JSON.stringify(draft, null, 2);
       try { await navigator.clipboard.writeText(jsonText); } catch {}
       downloadCurrentJson();
       const title = encodeURIComponent(`[Course Submission] ${draft.title} (${draft.id})`);
       const snippet = jsonText.length < 3200 ? `\n\n\`\`\`json\n${jsonText}\n\`\`\`` : '\n\n*(Please attach the downloaded `.json` file or paste the copied JSON here.)*';
       const body = encodeURIComponent(
-        `### New Polygot Course Submission\n- **Course ID:** \`${draft.id}\`\n- **Title:** ${draft.title}\n- **Author:** ${draft.author}\n- **Pair:** ${draft.sourceLang.name} → ${draft.targetLang.name}\n- **Stats:** ${check.unitCount} unit(s), ${check.totalItems} vocab items, ${check.totalActivities} custom activities${snippet}`
+        `### New Polygot Course Submission\n- **Course ID:** \`${draft.id}\`\n- **Title:** ${draft.title}\n- **Professor / Author:** ${draft.author} (${draft.ownerId})\n- **Submitted Role:** \`${editAccess.roleInfo.primaryRole}\`\n- **Pair:** ${draft.sourceLang.name} → ${draft.targetLang.name}\n- **Stats:** ${check.unitCount} unit(s), ${check.totalItems} vocab items, ${check.totalActivities} custom activities, ${check.mappedChars} custom stroke map(s)\n- **Workflow:** Pending Tester Review → Admin Final Approval${snippet}`
       );
       const url = `https://github.com/${APP_CONFIG.githubRepo}/issues/new?labels=course-submission&title=${title}&body=${body}`;
       window.open(url, '_blank', 'noopener,noreferrer');
-      showStatus('Course JSON copied & downloaded! Complete the pre-filled GitHub submission window for verification.');
+      showStatus('Course JSON copied & downloaded! Complete the submission window for Tester review & Admin verification.');
     }
 
     function bindDynamicEvents() {
+      document.getElementById('fork-course-btn')?.addEventListener('click', () => {
+        const handle = getSavedCreatorHandle() || getCurrentGoogleUser()?.email || '';
+        draft.id = `${draft.id || 'course'}-fork-${Date.now().toString(36).slice(-4)}`;
+        draft.ownerId = handle;
+        draft.authorEmail = getCurrentGoogleUser()?.email || '';
+        showStatus(`Forked as "${draft.id}" — you now own this copy and can edit & submit it!`);
+        render();
+      });
+
+      document.getElementById('studio-save-handle-btn')?.addEventListener('click', () => {
+        const val = document.getElementById('studio-handle-input')?.value || '';
+        setSavedCreatorHandle(val);
+        showStatus(val ? `Creator identity set to "${val}".` : 'Creator identity cleared.');
+        render();
+      });
+
+      document.getElementById('source-lang-select')?.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if (v === '__custom__') {
+          showCustomSourceLang = true;
+          render();
+          return;
+        }
+        showCustomSourceLang = false;
+        const lang = languagePool.find((l) => l.code === v);
+        if (lang) {
+          draft.sourceLang = { code: lang.code, name: lang.name, dir: lang.dir || 'ltr' };
+          draft.id = `${lang.code}-${draft.targetLang?.code || 'course'}-starter`;
+          draft.title = `${draft.targetLang?.name || 'Language'} for ${lang.name} Speakers`;
+          saveDraft();
+          render();
+        }
+      });
+
+      document.getElementById('target-lang-select')?.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if (v === '__custom__') {
+          showCustomTargetLang = true;
+          render();
+          return;
+        }
+        showCustomTargetLang = false;
+        const lang = languagePool.find((l) => l.code === v);
+        if (lang) {
+          draft.targetLang = {
+            code: lang.code,
+            name: lang.name,
+            nativeName: lang.nativeName || lang.name,
+            dir: lang.dir || 'ltr',
+            usesTransliteration: lang.usesTransliteration !== false
+          };
+          draft.id = `${draft.sourceLang?.code || 'en'}-${lang.code}-starter`;
+          draft.title = `${lang.name} for ${draft.sourceLang?.name || 'English'} Speakers`;
+          saveDraft();
+          render();
+        }
+      });
+
+      document.getElementById('standard-select')?.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if (v === '__custom__') {
+          showCustomStandard = true;
+          render();
+          return;
+        }
+        showCustomStandard = false;
+        draft.standardName = v;
+        saveDraft();
+        render();
+      });
+
+      document.getElementById('level-select')?.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if (v === '__custom__') {
+          showCustomLevel = true;
+          render();
+          return;
+        }
+        showCustomLevel = false;
+        const [code, tier] = v.split('|');
+        draft.sections[0].jlptLevel = code;
+        draft.sections[0].tier = tier;
+        saveDraft();
+        render();
+      });
+
+      document.getElementById('close-guidelines-btn')?.addEventListener('click', () => { showGuidelinesModal = false; render(); });
+      document.getElementById('guidelines-modal-backdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'guidelines-modal-backdrop') { showGuidelinesModal = false; render(); }
+      });
+      document.getElementById('copy-guidelines-btn')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(AI_GUIDELINES_PROMPT);
+          showStatus('Copied AI Guidelines & JSON schema prompt! Paste it into your AI agent to generate a course JSON.');
+        } catch {
+          showStatus('Select and copy the guidelines text in the box.');
+        }
+      });
+      document.getElementById('download-guidelines-btn')?.addEventListener('click', () => {
+        const blob = new Blob([AI_GUIDELINES_PROMPT], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'polygot-ai-course-guidelines.md';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
       document.querySelectorAll('[data-meta]').forEach((inp) => {
         inp.addEventListener('input', () => {
           const path = inp.dataset.meta.split('.');
@@ -1319,7 +1715,21 @@
     });
 
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
-    document.getElementById('studio-submit-btn').addEventListener('click', submitForVerification);
+    document.getElementById('studio-guidelines-btn').addEventListener('click', () => { showGuidelinesModal = true; render(); });
+    document.getElementById('studio-bug-btn').addEventListener('click', () => {
+      const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
+        kind: 'bug',
+        title: 'Course Studio issue / suggestion',
+        description: '',
+        diagnostics: {
+          App: 'Polygot Course Studio',
+          Version: APP_CONFIG.appVersion,
+          ActiveTab: activeTab,
+          DraftId: draft.id
+        }
+      });
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
     document.getElementById('studio-theme-btn').addEventListener('click', () => document.body.classList.toggle('theme-light'));
     const impBtn = document.getElementById('studio-import-btn');
     const impFile = document.getElementById('studio-import-file');
@@ -1341,6 +1751,7 @@
       impFile.value = '';
     });
 
+    loadLanguagePoolAndRoles();
     render();
   </script>
 </body>

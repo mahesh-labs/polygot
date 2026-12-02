@@ -855,24 +855,63 @@ select option:checked {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .draw-canvas-wrap {
   position: relative;
-  border-radius: 24px;
+  border-radius: 22px;
   border: 3px solid var(--border);
   background: var(--surface-elevated);
-  padding: 8px;
+  padding: 6px;
   box-shadow: 0 7px 0 var(--card-lip);
   width: 100%;
-  max-width: 304px;
+  max-width: 420px;
   display: flex;
   justify-content: center;
 }
 
 .draw-canvas-wrap.wide {
-  max-width: 548px;
+  max-width: 560px;
+}
+
+@media (max-width: 760px) {
+  .draw-studio.card {
+    padding: 12px 8px;
+  }
+  .draw-canvas-wrap {
+    max-width: 100%;
+    padding: 4px;
+    border-radius: 18px;
+  }
+  .draw-canvas-wrap.wide {
+    max-width: 100%;
+  }
+}
+
+.feedback-fab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.role-pill-admin {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border-color: var(--accent-border) !important;
+}
+
+.role-pill-professor {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+.role-pill-tester {
+  background: rgba(52, 211, 153, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
 }
 
 .mastery-dots {
@@ -2020,8 +2059,8 @@ select.input {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 9px 12px;
+    gap: 5px;
+    padding: 8px 8px;
     background: var(--surface);
     border-bottom: 3px solid var(--border);
     position: sticky;
@@ -2030,15 +2069,22 @@ select.input {
   }
 
   .mobile-topbar .icon-btn {
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 12px;
+    width: 31px !important;
+    height: 31px !important;
+    border-radius: 10px;
+    flex-shrink: 0;
   }
 
   .mobile-topbar img {
-    width: 34px !important;
-    height: 34px !important;
+    width: 28px !important;
+    height: 28px !important;
     border-radius: 50% !important;
+    flex-shrink: 0;
+  }
+
+  .mobile-hud-inline {
+    gap: 6px;
+    font-size: 12px;
   }
 
   .mobile-sync-strip {

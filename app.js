@@ -65,6 +65,18 @@ import {
   notifyNewCoursesAvailable,
   sendTestNotification
 } from './src/notifications.js';
+import {
+  loadRolesAndQueue,
+  resolveUserRoles,
+  getReviewQueue,
+  saveLocalTestReport,
+  getSavedCreatorHandle,
+  setSavedCreatorHandle,
+  buildTesterReportIssueUrl,
+  buildAdminApprovalIssueUrl,
+  buildRoleRequestIssueUrl,
+  buildBugOrSuggestionIssueUrl
+} from './src/roles.js';
 
 const STORAGE_KEYS = {
   COURSES: 'polygot_custom_courses_v2',
@@ -160,7 +172,10 @@ const state = {
   updateBannerDismissed: false,
   updateInstall: null,
   notifications: loadNotificationPrefs(),
-  notificationNotice: ''
+  notificationNotice: '',
+  showFeedbackModal: false,
+  feedbackDraft: { kind: 'bug', title: '', description: '' },
+  roleNotice: ''
 };
 
 function tCourse(course, key, vars = {}) {
@@ -1671,6 +1686,9 @@ function renderSidebar(course) {
         <button class="nav-btn ${state.view === 'settings' || state.view === 'studio' || state.view === 'backup' ? 'active' : ''}" data-nav="settings">
           ${uiIcon('settings', 22)} <span>Settings</span>
         </button>
+        <button class="nav-btn" data-open-feedback="true">
+          ${uiIcon('bug', 21)} <span>Report Bug / Idea</span>
+        </button>
       </nav>
 
       <div class="sidebar-stats">
@@ -1723,6 +1741,7 @@ function renderMobileTopbar(course) {
         <span style="color:#f43f5e;">${uiIcon('heart', 16)} ${state.progress.chillMode ? '∞' : state.progress.hearts}</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
+        <button class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 18)}</button>
         <button class="mobile-avatar-btn" data-nav="profile" title="Profile" aria-label="Profile">
           ${renderAvatarMarkup('xs')}
         </button>
@@ -2627,6 +2646,7 @@ function renderLessonView(course) {
     <div class="drill-topbar">
       <button class="icon-btn drill-exit-btn" data-nav="syllabus" title="Exit" aria-label="Exit">${uiIcon('x', 18)}</button>
       <div class="progress-track drill-progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
       <span class="hud-chip" style="color:#f43f5e;">${uiIcon('heart', 16)} ${state.progress.chillMode ? '∞' : `${state.progress.hearts}/5`}</span>
     </div>
     <div class="drill-meta-line" dir="${sDir}">
@@ -3284,6 +3304,7 @@ function renderSettingsView(course) {
       <button type="button" class="section-tab-btn ${openSec === 'notifications' ? 'active' : ''}" data-settings-tab="notifications">${uiIcon('bell', 15)} Reminders</button>
       <button type="button" class="section-tab-btn ${openSec === 'course' ? 'active' : ''}" data-settings-tab="course">${uiIcon('star', 15)} Course &amp; Share</button>
       <button type="button" class="section-tab-btn ${openSec === 'studio' ? 'active' : ''}" data-settings-tab="studio">${uiIcon('wrench', 15)} Studio</button>
+      <button type="button" class="section-tab-btn ${openSec === 'roles' ? 'active' : ''}" data-settings-tab="roles">${uiIcon('shield', 15)} Roles &amp; Review</button>
       <button type="button" class="section-tab-btn ${openSec === 'data' ? 'active' : ''}" data-settings-tab="data">${uiIcon('save', 15)} Backup &amp; Updates</button>
       <button type="button" class="section-tab-btn ${openSec === 'about' ? 'active' : ''}" data-settings-tab="about">${uiIcon('info', 15)} About</button>
     </div>
@@ -3502,7 +3523,7 @@ function renderSettingsView(course) {
         `
           <div style="padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div style="font-size:13px;color:var(--text-muted);max-width:460px;">
-              Build new language courses in the dedicated <strong>Polygot Web Course Studio</strong> and submit them for review. Once verified and approved, your course goes live automatically in every user's app!
+              Build new language courses in the dedicated <strong>Polygot Web Course Studio</strong> (with AI prompt guidelines &amp; custom stroke mapping) and submit them for Tester review &amp; Admin approval.
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary btn-sm" id="open-course-studio-btn" data-open-external="${escapeHtml(studioUrl)}">${uiIcon('wrench', 15)} Open Web Course Studio ↗</button>
@@ -3511,6 +3532,121 @@ function renderSettingsView(course) {
           </div>
         `
       )}
+
+      ${(() => {
+        const gUser = googleSession?.user || rememberedUser || null;
+        const savedHandle = getSavedCreatorHandle();
+        const roleInfo = resolveUserRoles(gUser, savedHandle);
+        const queue = getReviewQueue();
+        const rolePillClass =
+          roleInfo.primaryRole === 'admin'
+            ? 'role-pill-admin'
+            : roleInfo.primaryRole === 'professor'
+              ? 'role-pill-professor'
+              : roleInfo.primaryRole === 'tester'
+                ? 'role-pill-tester'
+                : '';
+
+        return accordion(
+          'roles',
+          'shield',
+          'Roles &amp; Course Review Queue',
+          `${escapeHtml(roleInfo.primaryLabel)} · ${roleInfo.isTester || roleInfo.isAdmin ? `${queue.length} course(s) in testing queue` : 'Professor, Tester & Admin workflow'}`,
+          `
+            <div class="settings-list" style="padding-top:8px;">
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span>Your Role</span>
+                    <span class="pill ${rolePillClass}" style="font-size:11px;padding:3px 9px;">${escapeHtml(roleInfo.primaryLabel)}</span>
+                  </div>
+                  <div class="settings-row-desc">
+                    Identity: <strong>${escapeHtml(roleInfo.identityLabel)}</strong> · Professors own &amp; submit courses, Testers preview &amp; rate before launch, Admins give final approval.
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <input class="input" id="settings-creator-handle-input" value="${escapeHtml(savedHandle)}" placeholder="GitHub @handle" style="width:150px;padding:6px 10px;font-size:12px;" />
+                  <button type="button" class="btn btn-sm" id="settings-save-handle-btn">Save</button>
+                </div>
+              </div>
+
+              ${
+                !roleInfo.isAdmin
+                  ? `
+                    <div class="settings-row">
+                      <div>
+                        <div class="settings-row-title">Apply for Professor or Tester Role</div>
+                        <div class="settings-row-desc">Design official courses as a Professor or early-test &amp; rate new courses as a Tester.</div>
+                      </div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm" data-request-role="professor">Request Professor ↗</button>
+                        <button type="button" class="btn btn-sm" data-request-role="tester">Request Tester ↗</button>
+                      </div>
+                    </div>
+                  `
+                  : `
+                    <div class="settings-row">
+                      <div>
+                        <div class="settings-row-title">Admin Role Governance</div>
+                        <div class="settings-row-desc">Add or remove Professors, Testers, and Admins directly in <code>courses/roles.json</code>.</div>
+                      </div>
+                      <button type="button" class="btn btn-primary btn-sm" data-open-external="https://github.com/${escapeHtml(state.syncSettings.githubRepo)}/edit/${escapeHtml(state.syncSettings.githubBranch)}/courses/roles.json">Manage Roles ↗</button>
+                    </div>
+                  `
+              }
+
+              ${
+                roleInfo.isTester || roleInfo.isAdmin
+                  ? `
+                    <div style="padding-top:10px;">
+                      <div class="settings-row-title" style="margin-bottom:8px;">Pre-Approval Testing Queue (${queue.length})</div>
+                      ${
+                        queue.length
+                          ? `<div style="display:grid;gap:10px;">
+                              ${queue
+                                .map(
+                                  (entry) => `
+                                    <div style="padding:12px;border-radius:14px;background:var(--surface-elevated);border:2px solid var(--border);display:grid;gap:8px;">
+                                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                        <div>
+                                          <div style="font-weight:800;font-size:14px;">${escapeHtml(entry.title || entry.id)}</div>
+                                          <div style="font-size:12px;color:var(--text-muted);">By ${escapeHtml(entry.author || entry.ownerId || 'Professor')} · Status: <strong>${escapeHtml(entry.effectiveStatus)}</strong> · ${(entry.testerReports || []).length} report(s)</div>
+                                        </div>
+                                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                          ${entry.jsonUrl || entry.path ? `<button type="button" class="btn btn-sm" data-test-preview-course="${escapeHtml(entry.id)}">Preview &amp; Test</button>` : ''}
+                                          ${roleInfo.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" data-admin-approve-course="${escapeHtml(entry.id)}">Final Approve ↗</button>` : ''}
+                                        </div>
+                                      </div>
+                                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                                        <select class="input" data-test-rating="${escapeHtml(entry.id)}" style="width:94px;padding:5px 8px;font-size:12px;">
+                                          <option value="5">5★ Great</option>
+                                          <option value="4">4★ Good</option>
+                                          <option value="3">3★ Fair</option>
+                                          <option value="2">2★ Needs work</option>
+                                          <option value="1">1★ Broken</option>
+                                        </select>
+                                        <input class="input" data-test-notes="${escapeHtml(entry.id)}" placeholder="Tester notes (optional)..." style="flex:1;min-width:140px;padding:5px 8px;font-size:12px;" />
+                                        <button type="button" class="btn btn-primary btn-sm" data-submit-test-verdict="${escapeHtml(entry.id)}|tested_pass">✓ Pass</button>
+                                        <button type="button" class="btn btn-danger btn-sm" data-submit-test-verdict="${escapeHtml(entry.id)}|changes_requested">✕ Changes</button>
+                                      </div>
+                                    </div>
+                                  `
+                                )
+                                .join('')}
+                            </div>`
+                          : `<div style="font-size:13px;color:var(--text-muted);padding:10px 12px;border-radius:12px;background:var(--surface-elevated);border:2px dashed var(--border);">
+                               No unapproved courses in the testing queue right now. When a Professor submits a course from Course Studio, Testers can preview, rate, and verify it right here before final Admin approval.
+                             </div>`
+                      }
+                    </div>
+                  `
+                  : ''
+              }
+              ${state.roleNotice ? `<div class="grammar-box" style="margin:8px 0 0;">${escapeHtml(state.roleNotice)}</div>` : ''}
+            </div>
+          `
+        );
+      })()}
 
       ${accordion(
         'data',
@@ -3601,6 +3737,7 @@ function renderSettingsView(course) {
                   : ''
               }
               <a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('github', 14)} GitHub</a>
+              <button type="button" class="btn btn-sm" data-open-feedback="true">${uiIcon('bug', 14)} Report Bug / Idea</button>
               <a class="btn btn-sm" href="${escapeHtml(APP_CONFIG.discordUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('discord', 14)} Discord</a>
               <a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}/releases" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('download', 14)} Releases</a>
               <a class="btn btn-sm" href="./privacy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Privacy Policy</a>
@@ -4186,6 +4323,141 @@ function attachEvents(course) {
     modalRefreshCatalogBtn.addEventListener('click', () => autoRefreshLiveCatalog({ force: true, silent: false }));
   }
 
+  // Global Report Bug / Suggestion Modal bindings
+  document.querySelectorAll('[data-open-feedback]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.showFeedbackModal = true;
+      render();
+    });
+  });
+  const feedbackBackdrop = document.getElementById('feedback-modal-backdrop');
+  if (feedbackBackdrop) {
+    feedbackBackdrop.addEventListener('click', (e) => {
+      if (e.target === feedbackBackdrop || e.target.closest('[data-close-feedback]')) {
+        state.showFeedbackModal = false;
+        render();
+      }
+    });
+  }
+  document.querySelectorAll('[data-feedback-kind]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.feedbackDraft = { ...state.feedbackDraft, kind: btn.dataset.feedbackKind };
+      render();
+    });
+  });
+  const fbTitle = document.getElementById('feedback-title-input');
+  if (fbTitle) fbTitle.addEventListener('input', () => { state.feedbackDraft.title = fbTitle.value; });
+  const fbDesc = document.getElementById('feedback-desc-input');
+  if (fbDesc) fbDesc.addEventListener('input', () => { state.feedbackDraft.description = fbDesc.value; });
+  const fbForm = document.getElementById('feedback-modal-form');
+  if (fbForm) {
+    fbForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const activeCourse = getActiveCourse();
+      const diagnostics = {
+        AppVersion: `v${APP_CONFIG.appVersion}`,
+        Platform: getPlatformLabel(),
+        Screen: state.view,
+        Course: activeCourse ? `${activeCourse.id} (${activeCourse.title})` : 'none',
+        Theme: state.theme
+      };
+      if (state.drawSession?.items?.[state.drawSession.index]) {
+        diagnostics.ActiveCharacter = state.drawSession.items[state.drawSession.index].glyph;
+      }
+      const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
+        kind: state.feedbackDraft.kind || 'bug',
+        title: state.feedbackDraft.title,
+        description: state.feedbackDraft.description,
+        diagnostics
+      });
+      openExternalLink(url);
+      state.showFeedbackModal = false;
+      state.feedbackDraft = { kind: 'bug', title: '', description: '' };
+      showAudioToast('Opening GitHub Issue form with diagnostics attached!');
+      render();
+    });
+  }
+
+  // Roles & Course Review Queue bindings
+  const saveHandleBtn = document.getElementById('settings-save-handle-btn');
+  if (saveHandleBtn) {
+    saveHandleBtn.addEventListener('click', () => {
+      const val = document.getElementById('settings-creator-handle-input')?.value || '';
+      setSavedCreatorHandle(val);
+      state.roleNotice = val ? `Identity saved as "${val}".` : 'Creator handle cleared.';
+      render();
+    });
+  }
+  document.querySelectorAll('[data-request-role]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const desiredRole = btn.dataset.requestRole;
+      const gUser = getGoogleSession()?.user || getRememberedGoogleUser() || null;
+      const url = buildRoleRequestIssueUrl(state.syncSettings.githubRepo, {
+        desiredRole,
+        email: gUser?.email || '',
+        handle: getSavedCreatorHandle()
+      });
+      openExternalLink(url);
+    });
+  });
+  document.querySelectorAll('[data-test-preview-course]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const cid = btn.dataset.testPreviewCourse;
+      const entry = getReviewQueue().find((q) => q.id === cid);
+      if (!entry) return;
+      try {
+        const srcUrl =
+          entry.jsonUrl ||
+          `https://raw.githubusercontent.com/${state.syncSettings.githubRepo}/${state.syncSettings.githubBranch}/${entry.path}`;
+        const res = await fetch(srcUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const courseObj = await res.json();
+        courseObj._testing = true;
+        const idx = state.courses.findIndex((c) => c.id === courseObj.id);
+        if (idx >= 0) state.courses[idx] = courseObj;
+        else state.courses.push(courseObj);
+        if (!state.enrolledCourseIds.includes(courseObj.id)) {
+          state.enrolledCourseIds = [...state.enrolledCourseIds, courseObj.id];
+        }
+        state.activeCourseId = courseObj.id;
+        state.view = 'syllabus';
+        saveLocalState();
+        showAudioToast(`Loaded "${courseObj.title || courseObj.id}" in Tester Preview Mode!`);
+        render();
+      } catch (err) {
+        state.roleNotice = `Could not load preview course: ${err.message}`;
+        render();
+      }
+    });
+  });
+  document.querySelectorAll('[data-submit-test-verdict]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [cid, status] = btn.dataset.submitTestVerdict.split('|');
+      const entry = getReviewQueue().find((q) => q.id === cid);
+      if (!entry) return;
+      const rating = Number(document.querySelector(`[data-test-rating="${cid}"]`)?.value || 5);
+      const notes = String(document.querySelector(`[data-test-notes="${cid}"]`)?.value || '').trim();
+      const gUser = getGoogleSession()?.user || getRememberedGoogleUser() || null;
+      const tester = getSavedCreatorHandle() || gUser?.email || getDisplayName();
+      saveLocalTestReport(cid, { tester, status, rating, notes });
+      const url = buildTesterReportIssueUrl(state.syncSettings.githubRepo, entry, { status, rating, notes, tester });
+      openExternalLink(url);
+      state.roleNotice = `Saved ${rating}★ test report (${status}) and opened GitHub review submission!`;
+      render();
+    });
+  });
+  document.querySelectorAll('[data-admin-approve-course]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cid = btn.dataset.adminApproveCourse;
+      const entry = getReviewQueue().find((q) => q.id === cid);
+      if (!entry) return;
+      const gUser = getGoogleSession()?.user || getRememberedGoogleUser() || null;
+      const admin = getSavedCreatorHandle() || gUser?.email || 'Admin';
+      openExternalLink(buildAdminApprovalIssueUrl(state.syncSettings.githubRepo, entry, { admin }));
+    });
+  });
+
   const openAddCourseBtns = [
     document.getElementById('toggle-add-course-btn'),
     document.getElementById('open-add-course-modal-btn'),
@@ -4528,8 +4800,8 @@ function attachEvents(course) {
       if (canvasWrap) {
         state.drawController = mountDrawBoard(canvasWrap, {
           glyph: ch.glyph,
-          width: isWordMode ? 520 : 280,
-          height: isWordMode ? 170 : 280,
+          width: isWordMode ? 520 : 340,
+          height: isWordMode ? 170 : 340,
           ruled: isWordMode,
           rtl: course.targetLang?.dir === 'rtl',
           guideMode: ds.guideMode,
@@ -4957,8 +5229,8 @@ function attachEvents(course) {
       const wGuide = session.lessonDrawGuideMode || ex.guideMode || 'arrows';
       session.lessonDrawController = mountDrawBoard(lessonDrawWrap, {
         glyph: ex.glyph,
-        width: ex.ruled ? 480 : 260,
-        height: ex.ruled ? 160 : 260,
+        width: ex.ruled ? 500 : 320,
+        height: ex.ruled ? 170 : 320,
         ruled: ex.ruled,
         rtl: course.targetLang?.dir === 'rtl',
         guideMode: wGuide,
@@ -5636,6 +5908,55 @@ async function runUpdateCheck(manual = false) {
   }
 }
 
+function renderFeedbackModal() {
+  if (!state.showFeedbackModal) return '';
+  const fd = state.feedbackDraft || { kind: 'bug', title: '', description: '' };
+  const activeCourse = getActiveCourse();
+  const isBug = (fd.kind || 'bug') === 'bug';
+  return `
+    <div class="modal-backdrop" id="feedback-modal-backdrop" role="dialog" aria-modal="true" aria-label="Report bug or suggestion">
+      <div class="modal-card" style="max-width:520px;">
+        <div class="modal-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="accordion-icon-badge">${uiIcon('bug', 18)}</span>
+            <div>
+              <h2 style="margin:0;font-size:18px;">Report Bug or Suggestion</h2>
+              <div style="font-size:12px;color:var(--text-muted);">Opens a pre-filled GitHub Issue with app diagnostics attached.</div>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" data-close-feedback="true" aria-label="Close">${uiIcon('x', 18)}</button>
+        </div>
+
+        <form id="feedback-modal-form" style="display:grid;gap:12px;margin-top:12px;">
+          <div class="segmented-control" role="group" aria-label="Feedback type" style="width:100%;">
+            <button type="button" class="seg-btn ${isBug ? 'active' : ''}" data-feedback-kind="bug" style="flex:1;">Bug Report</button>
+            <button type="button" class="seg-btn ${!isBug ? 'active' : ''}" data-feedback-kind="suggestion" style="flex:1;">Feature Suggestion</button>
+          </div>
+
+          <div>
+            <label class="field-label">Short Title</label>
+            <input class="input" id="feedback-title-input" value="${escapeHtml(fd.title || '')}" placeholder="${isBug ? 'e.g. Character stroke misaligned on Tamil அ' : 'e.g. Add Malayalam audio drills'}" required />
+          </div>
+
+          <div>
+            <label class="field-label">Details</label>
+            <textarea class="input" id="feedback-desc-input" rows="4" placeholder="${isBug ? 'What happened and what did you expect?' : 'Describe your idea and how it helps learners...'}" required>${escapeHtml(fd.description || '')}</textarea>
+          </div>
+
+          <div style="font-size:11px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
+            Auto-attached: <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · ${escapeHtml(getPlatformLabel())} · Screen: <code>${escapeHtml(state.view)}</code> · Course: <code>${escapeHtml(activeCourse?.id || 'none')}</code>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" data-close-feedback="true">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">${uiIcon('github', 15)} Submit on GitHub ↗</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
 function renderAddCourseModal() {
   if (!state.showAddCourseModal) return '';
   const langs = getMatrixLanguages();
@@ -6167,6 +6488,7 @@ function render() {
     ${renderLessonSheet(course)}
     ${renderAddCourseModal()}
     ${renderCourseInfoModal()}
+    ${renderFeedbackModal()}
     ${isActiveDrill ? '' : renderUpdateModal()}
     <div id="audio-toast" class="app-toast" role="status" aria-live="polite" style="display:${state.audioToast ? 'inline-flex' : 'none'};" title="Tap to dismiss">
       <span class="toast-text">${escapeHtml(state.audioToast)}</span>
@@ -6317,9 +6639,12 @@ async function init() {
   // Sync device notification schedules (Android AlarmManager/JobScheduler or Web reminder loop)
   syncDeviceNotifications();
 
-  // Immediately check GitHub Releases for a newer version, auto-sync live course catalog, & prefetch public course ratings
+  // Immediately check GitHub Releases for a newer version, auto-sync live course catalog, roles & public course ratings
   runUpdateCheck(false);
   autoRefreshLiveCatalog({ force: false, silent: true });
+  loadRolesAndQueue(state.syncSettings.githubRepo, state.syncSettings.githubBranch).then(() => {
+    if (state.view === 'settings' || state.view === 'profile') render();
+  });
   fetchPublicCourseReviews(state.syncSettings.githubRepo, false).then(() => {
     if (state.showAddCourseModal || state.courseInfoModalId || state.view === 'syllabus' || state.view === 'settings') {
       render();

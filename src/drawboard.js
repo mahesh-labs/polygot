@@ -23,8 +23,8 @@ function computeFittedFont(ctx, text, maxWidth, maxHeight) {
 
 export function mountDrawBoard(container, {
   glyph,
-  width = 280,
-  height = 280,
+  width = 340,
+  height = 340,
   ruled = false,
   rtl = false,
   guideMode = 'arrows',
@@ -40,7 +40,7 @@ export function mountDrawBoard(container, {
   canvas.width = width * dpr;
   canvas.height = height * dpr;
   canvas.style.width = '100%';
-  canvas.style.maxWidth = `${width}px`;
+  canvas.style.maxWidth = '100%';
   canvas.style.aspectRatio = `${width} / ${height}`;
 
   const ctx = canvas.getContext('2d');
