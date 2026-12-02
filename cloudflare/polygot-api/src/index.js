@@ -1,15 +1,24 @@
 /**
  * Polygot API — Shared Cloudflare Worker Backend
  * Powers Base Polygot, Polygot Premium, and Web Course Studio:
- *  - GET  /api/health  -> Health & capability check
- *  - POST /api/report  -> Auto-create GitHub Bug/Feature Issue (no user GitHub account required)
- *  - Ready for future Polygot Premium endpoints (/api/ai/explain, /api/ai/chat, /api/friends/*)
+ *  - GET  /api/health      -> Health & capability status
+ *  - POST /api/report      -> Auto-create GitHub Bug/Feature Issue (no user GitHub account required)
+ *  - POST /api/ai/explain  -> Polygot Premium AI "Explain This" Tutor (Gemini Flash-Lite + KV cache)
  */
 
-const MAX_BODY_BYTES = 16 * 1024; // 16 KB cap to prevent unbounded buffering
-const RATE_LIMIT_MAX_PER_HOUR = 5;
-const RATE_LIMIT_WINDOW_SECONDS = 3600;
+const MAX_BODY_BYTES = 16 * 1024;
+const REPORT_LIMIT_PER_HOUR = 5;
+const REPORT_WINDOW_SECONDS = 3600;
+const AI_EXPLAIN_LIMIT_PER_DAY = 60;
+const AI_WINDOW_SECONDS = 86400;
+const AI_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const ALLOWED_GITHUB_REPO = 'mahesh-labs/polygot';
+
+const GEMINI_FALLBACK_MODELS = [
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash-lite'
+];
 
 function resolveCorsOrigin(origin) {
   if (!origin || origin === 'null') return '*';
@@ -95,23 +104,32 @@ function sanitizeMultiline(val, maxLen = 4000) {
     .slice(0, maxLen);
 }
 
-async function checkRateLimit(env, ip) {
-  if (!env.POLYGOT_RATE_LIMIT) return { allowed: true, remaining: RATE_LIMIT_MAX_PER_HOUR };
-  const key = `rl:report:${ip || 'unknown'}`;
+async function checkRateLimit(env, bucket, ip, maxCount, ttlSeconds) {
+  if (!env.POLYGOT_RATE_LIMIT) return { allowed: true, remaining: maxCount };
+  const key = `rl:${bucket}:${ip || 'unknown'}`;
   try {
     const raw = await env.POLYGOT_RATE_LIMIT.get(key);
     const count = Math.max(0, parseInt(raw || '0', 10) || 0);
-    if (count >= RATE_LIMIT_MAX_PER_HOUR) {
+    if (count >= maxCount) {
       return { allowed: false, remaining: 0 };
     }
     await env.POLYGOT_RATE_LIMIT.put(key, String(count + 1), {
-      expirationTtl: RATE_LIMIT_WINDOW_SECONDS
+      expirationTtl: ttlSeconds
     });
-    return { allowed: true, remaining: RATE_LIMIT_MAX_PER_HOUR - (count + 1) };
+    return { allowed: true, remaining: maxCount - (count + 1) };
   } catch (err) {
-    console.log(JSON.stringify({ event: 'rate_limit_kv_error', message: String(err?.message || err) }));
-    return { allowed: true, remaining: RATE_LIMIT_MAX_PER_HOUR };
+    console.log(JSON.stringify({ event: 'rate_limit_kv_error', bucket, message: String(err?.message || err) }));
+    return { allowed: true, remaining: maxCount };
   }
+}
+
+async function sha256Hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 32);
 }
 
 async function handleReport(request, env) {
@@ -119,10 +137,8 @@ async function handleReport(request, env) {
   if (parsed.error) {
     return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
   }
-
   const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
 
-  // Honeypot field: silently pretend success to bots
   if (String(body.website || '').trim()) {
     return jsonResponse(request, { ok: true, issueNumber: 0, ignored: true }, 200);
   }
@@ -141,11 +157,11 @@ async function handleReport(request, env) {
   }
 
   const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const rl = await checkRateLimit(env, clientIp);
+  const rl = await checkRateLimit(env, 'report', clientIp, REPORT_LIMIT_PER_HOUR, REPORT_WINDOW_SECONDS);
   if (!rl.allowed) {
     return jsonResponse(
       request,
-      { ok: false, code: 'RATE_LIMITED', error: 'Too many reports sent from this device recently. Please try again in an hour.' },
+      { ok: false, code: 'RATE_LIMITED', error: 'Too many reports sent recently. Please try again in an hour.' },
       429
     );
   }
@@ -198,39 +214,209 @@ async function handleReport(request, env) {
       'User-Agent': 'Polygot-API-Worker/1.0',
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({
-      title: issueTitle,
-      body: issueBody,
-      labels
-    })
+    body: JSON.stringify({ title: issueTitle, body: issueBody, labels })
   });
 
   if (!ghRes.ok) {
     const errText = (await ghRes.text()).slice(0, 300);
     console.log(JSON.stringify({ event: 'github_issue_error', status: ghRes.status, detail: errText }));
-    return jsonResponse(
-      request,
-      { ok: false, code: 'UPSTREAM_ERROR', error: 'Could not create GitHub issue right now.' },
-      502
-    );
+    return jsonResponse(request, { ok: false, code: 'UPSTREAM_ERROR', error: 'Could not create GitHub issue right now.' }, 502);
   }
 
   const created = await ghRes.json();
   console.log(JSON.stringify({ event: 'github_issue_created', number: created.number, kind, edition: edition || 'base' }));
 
+  return jsonResponse(request, { ok: true, issueNumber: created.number, issueUrl: created.html_url }, 201);
+}
+
+async function callGeminiJson(apiKey, preferredModel, systemInstruction, userPrompt) {
+  const models = [preferredModel, ...GEMINI_FALLBACK_MODELS].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+  let lastError = 'Gemini request failed.';
+
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.35,
+          maxOutputTokens: 700,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+
+    if (res.status === 404 || res.status === 410) {
+      lastError = `Model ${model} unavailable (${res.status})`;
+      continue;
+    }
+
+    if (!res.ok) {
+      const errText = (await res.text()).slice(0, 260);
+      console.log(JSON.stringify({ event: 'gemini_http_error', model, status: res.status, detail: errText }));
+      return { error: `AI service error (${res.status}).`, status: res.status === 429 ? 429 : 502 };
+    }
+
+    const payload = await res.json();
+    const rawText = payload?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+    if (!rawText.trim()) {
+      return { error: 'AI returned an empty explanation.', status: 502 };
+    }
+
+    try {
+      const cleaned = rawText.trim().replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      return { data: parsed, model };
+    } catch {
+      return {
+        data: {
+          summary: rawText.trim().slice(0, 800),
+          breakdown: [],
+          grammarTip: '',
+          pronunciationTip: '',
+          memoryTrick: '',
+          examples: []
+        },
+        model
+      };
+    }
+  }
+
+  return { error: lastError, status: 502 };
+}
+
+async function handleAiExplain(request, env, ctx) {
+  const parsed = await readBoundedJson(request);
+  if (parsed.error) {
+    return jsonResponse(request, { ok: false, error: parsed.error }, parsed.status);
+  }
+  const body = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
+
+  const courseId = sanitizeLine(body.courseId || 'general', 60);
+  const sourceLang = sanitizeLine(body.sourceLang || 'English', 50);
+  const targetLang = sanitizeLine(body.targetLang || 'the target language', 50);
+  const screenType = sanitizeLine(body.screenType || 'lesson', 30);
+  const prompt = sanitizeLine(body.prompt, 240);
+  const term = sanitizeLine(body.term, 200);
+  const transliteration = sanitizeLine(body.transliteration, 200);
+  const translation = sanitizeLine(body.translation, 240);
+  const userAnswer = sanitizeLine(body.userAnswer, 200);
+  const correctAnswer = sanitizeLine(body.correctAnswer, 200);
+  const unitTitle = sanitizeLine(body.unitTitle, 120);
+  const notes = sanitizeMultiline(body.notes, 600);
+  const followUp = sanitizeLine(body.followUpQuestion, 300);
+
+  if (!term && !prompt && !notes && !followUp) {
+    return jsonResponse(request, { ok: false, error: 'Nothing to explain on this screen.' }, 400);
+  }
+
+  // Deterministic KV cache for standard item explanations (95%+ free instant reads!)
+  const isCacheable = !followUp && !userAnswer;
+  let cacheKey = '';
+  if (isCacheable && env.POLYGOT_AI_CACHE) {
+    const hash = await sha256Hex(`${courseId}|${screenType}|${term}|${prompt}|${translation}|${notes.slice(0, 120)}`);
+    cacheKey = `explain:v1:${hash}`;
+    try {
+      const cached = await env.POLYGOT_AI_CACHE.get(cacheKey, 'json');
+      if (cached && cached.summary) {
+        return jsonResponse(request, { ok: true, cached: true, model: cached.model || 'cache', explanation: cached }, 200);
+      }
+    } catch {
+      // Cache miss / proceed to Gemini
+    }
+  }
+
+  const apiKey = String(env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) {
+    return jsonResponse(
+      request,
+      {
+        ok: false,
+        code: 'AI_NOT_CONFIGURED',
+        error: 'Polygot AI Assistant is almost ready — add GEMINI_API_KEY in Cloudflare Worker secrets to activate.'
+      },
+      503
+    );
+  }
+
+  const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rl = await checkRateLimit(env, 'ai-explain', clientIp, AI_EXPLAIN_LIMIT_PER_DAY, AI_WINDOW_SECONDS);
+  if (!rl.allowed) {
+    return jsonResponse(
+      request,
+      { ok: false, code: 'RATE_LIMITED', error: 'Daily AI explanation limit reached (60/day). Cached explanations remain unlimited!' },
+      429
+    );
+  }
+
+  const systemInstruction = [
+    `You are Polygot AI, a warm, crystal-clear language tutor teaching ${targetLang} to a ${sourceLang} speaker.`,
+    `Explain everything concisely in ${sourceLang}, keeping native ${targetLang} script + accurate romanization/transliteration.`,
+    `Stay strictly focused on the current learning item and language.`,
+    `Return ONLY valid JSON matching this exact shape:`,
+    `{"summary":"1-2 clear sentences explaining the meaning or why the answer works","breakdown":[{"part":"word/character","reading":"romanization","meaning":"literal meaning"}],"grammarTip":"1-2 sentence grammar, script, or stroke rule","pronunciationTip":"short practical pronunciation tip","memoryTrick":"short catchy mnemonic","examples":[{"target":"native sentence","reading":"romanization","translation":"translation in ${sourceLang}"}]}`
+  ].join('\n');
+
+  const contextLines = [
+    `Screen: ${screenType}`,
+    unitTitle ? `Unit: ${unitTitle}` : '',
+    prompt ? `Exercise prompt: ${prompt}` : '',
+    term ? `Target item: ${term}` : '',
+    transliteration ? `Reading / Transliteration: ${transliteration}` : '',
+    translation ? `Meaning: ${translation}` : '',
+    correctAnswer ? `Correct answer: ${correctAnswer}` : '',
+    userAnswer ? `Learner answered: ${userAnswer} (explain kindly why it differs from the correct answer if wrong)` : '',
+    notes ? `Course notes: ${notes}` : '',
+    followUp ? `Learner's specific follow-up question: ${followUp}` : 'Give a helpful, beginner-friendly explanation with breakdown, tips, and 2 short examples.'
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const preferredModel = String(env.GEMINI_MODEL || 'gemini-2.5-flash-lite').trim();
+  const aiRes = await callGeminiJson(apiKey, preferredModel, systemInstruction, contextLines);
+  if (aiRes.error) {
+    return jsonResponse(request, { ok: false, error: aiRes.error }, aiRes.status || 502);
+  }
+
+  const d = aiRes.data || {};
+  const normalized = {
+    summary: String(d.summary || '').trim(),
+    breakdown: Array.isArray(d.breakdown) ? d.breakdown.slice(0, 6) : [],
+    grammarTip: String(d.grammarTip || '').trim(),
+    pronunciationTip: String(d.pronunciationTip || '').trim(),
+    memoryTrick: String(d.memoryTrick || '').trim(),
+    examples: Array.isArray(d.examples) ? d.examples.slice(0, 2) : [],
+    model: aiRes.model
+  };
+
+  if (isCacheable && cacheKey && env.POLYGOT_AI_CACHE && normalized.summary) {
+    ctx.waitUntil(
+      env.POLYGOT_AI_CACHE.put(cacheKey, JSON.stringify(normalized), {
+        expirationTtl: AI_CACHE_TTL_SECONDS
+      }).catch(() => {})
+    );
+  }
+
+  console.log(JSON.stringify({ event: 'ai_explain_served', courseId, screenType, model: aiRes.model, hasFollowUp: Boolean(followUp) }));
+
   return jsonResponse(
     request,
     {
       ok: true,
-      issueNumber: created.number,
-      issueUrl: created.html_url
+      cached: false,
+      model: aiRes.model,
+      remainingToday: rl.remaining,
+      explanation: normalized
     },
-    201
+    200
   );
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: buildCorsHeaders(request) });
     }
@@ -242,14 +428,19 @@ export default {
       return jsonResponse(request, {
         ok: true,
         service: 'polygot-api',
-        version: '1.0.0',
+        version: '1.1.0',
         reportReady: Boolean(String(env.GITHUB_ISSUES_TOKEN || '').trim()),
-        endpoints: ['/api/health', '/api/report']
+        aiReady: Boolean(String(env.GEMINI_API_KEY || '').trim()),
+        endpoints: ['/api/health', '/api/report', '/api/ai/explain']
       });
     }
 
     if (request.method === 'POST' && path === '/api/report') {
       return handleReport(request, env);
+    }
+
+    if (request.method === 'POST' && path === '/api/ai/explain') {
+      return handleAiExplain(request, env, ctx);
     }
 
     return jsonResponse(request, { ok: false, error: 'Not found.' }, 404);

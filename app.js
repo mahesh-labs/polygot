@@ -4206,6 +4206,123 @@ function attachActiveLessonTracker(course) {
   };
 }
 
+function publishLearningContext(course) {
+  if (typeof window === 'undefined') return;
+  window.POLYGOT_API_BASE = APP_CONFIG.apiBaseUrl || '';
+  window.POLYGOT_SPEAK = (text, locale) => speakText(text, locale || course?.targetLang?.speechLocale || 'en-US');
+
+  let ctx = null;
+  if (course) {
+    const base = {
+      courseId: course.id,
+      courseTitle: course.title || '',
+      sourceLang: course.sourceLang?.name || 'English',
+      targetLang: course.targetLang?.name || 'Target Language',
+      speechLocale: course.targetLang?.speechLocale || 'en-US'
+    };
+
+    if (state.view === 'lesson' && state.lessonSession) {
+      const s = state.lessonSession;
+      if (s.showIntro) {
+        const first = s.lesson?.items?.[0];
+        ctx = {
+          ...base,
+          screenType: 'lesson-intro',
+          unitTitle: s.unit?.title || '',
+          prompt: `Lesson overview: ${s.lesson?.title || ''}`,
+          term: (s.lesson?.items || []).slice(0, 5).map((i) => i.term).join(', '),
+          transliteration: first?.transliteration || '',
+          translation: (s.lesson?.items || []).slice(0, 5).map((i) => i.translation).join(', '),
+          notes: s.lesson?.grammarNote || ''
+        };
+      } else if (s.index < (s.exercises || []).length) {
+        const ex = s.exercises[s.index];
+        const it = ex.item || {};
+        ctx = {
+          ...base,
+          screenType: 'lesson',
+          unitTitle: s.unit?.title || '',
+          prompt: ex.prompt || ex.tipTitle || '',
+          term: it.term || ex.glyph || ex.speakValue || ex.tipExample || '',
+          transliteration: it.transliteration || ex.romaji || '',
+          translation: it.translation || '',
+          correctAnswer: ex.answer || it.translation || '',
+          userAnswer: s.answered && !s.wasCorrect ? (s.selectedOption || s.typedAnswer || '') : '',
+          notes: ex.tipBody || s.lesson?.grammarNote || ''
+        };
+      }
+    } else if (state.view === 'characters') {
+      if (state.drawSession && state.drawSession.items?.[state.drawSession.index]) {
+        const ch = state.drawSession.items[state.drawSession.index];
+        ctx = {
+          ...base,
+          screenType: 'script-writing',
+          prompt: `Writing character "${ch.glyph}" (${ch.romaji || ''})`,
+          term: ch.glyph || '',
+          transliteration: ch.romaji || '',
+          translation: ch.translation || ch.sound || '',
+          notes: `Script tab: ${state.drawSession.tabLabel || 'Characters'}`
+        };
+      } else if (state.scriptDrill && state.scriptDrill.questions?.[state.scriptDrill.index]) {
+        const q = state.scriptDrill.questions[state.scriptDrill.index];
+        ctx = {
+          ...base,
+          screenType: 'script-drill',
+          prompt: `Script quiz: ${q.ch?.glyph || ''}`,
+          term: q.ch?.glyph || '',
+          transliteration: q.ch?.romaji || '',
+          translation: q.ch?.sound || q.ch?.romaji || ''
+        };
+      } else {
+        ctx = {
+          ...base,
+          screenType: 'script-chart',
+          prompt: `${course.targetLang?.name || ''} script & writing system overview`,
+          term: course.targetLang?.nativeName || course.targetLang?.name || '',
+          notes: 'Learner is exploring the character chart and alphabet/script sounds.'
+        };
+      }
+    } else if (state.view === 'flashcards' && state.flashcardSession?.queue?.[state.flashcardSession.index]) {
+      const card = state.flashcardSession.queue[state.flashcardSession.index];
+      ctx = {
+        ...base,
+        screenType: 'flashcards',
+        prompt: `Flashcard review: ${card.term || ''}`,
+        term: card.term || '',
+        transliteration: card.transliteration || '',
+        translation: card.translation || '',
+        notes: card.note || card.example || ''
+      };
+    } else if (state.view === 'guidebook' && state.guidebookUnit) {
+      const u = state.guidebookUnit;
+      const notesAll = (u.lessons || []).map((l) => l.grammarNote).filter(Boolean).slice(0, 3).join(' | ');
+      ctx = {
+        ...base,
+        screenType: 'guidebook',
+        unitTitle: u.title || '',
+        prompt: `Unit guidebook: ${u.title || ''}`,
+        term: (u.lessons?.[0]?.items || []).slice(0, 4).map((i) => i.term).join(', '),
+        notes: notesAll || u.subtitle || ''
+      };
+    } else if (state.view === 'placement' && state.placementSession && !state.placementSession.showIntro) {
+      const q = state.placementSession.questions?.[state.placementSession.index];
+      if (q) {
+        ctx = {
+          ...base,
+          screenType: 'placement',
+          prompt: q.prompt || '',
+          term: q.item?.term || '',
+          transliteration: q.item?.transliteration || '',
+          translation: q.item?.translation || ''
+        };
+      }
+    }
+  }
+
+  window.POLYGOT_LEARNING_CONTEXT = ctx;
+  window.dispatchEvent(new CustomEvent('polygot:context-change', { detail: ctx }));
+}
+
 function attachEvents(course) {
   document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
     btn.addEventListener('click', toggleTheme);
@@ -6999,6 +7116,7 @@ function render() {
     </div>
   `;
   attachEvents(course);
+  publishLearningContext(course);
   if (preserveScrollY !== null && (state.view === 'settings' || state.view === 'profile')) {
     window.scrollTo(0, preserveScrollY);
   }

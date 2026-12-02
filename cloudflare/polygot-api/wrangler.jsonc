@@ -13,12 +13,17 @@
     }
   },
   "vars": {
-    "GITHUB_REPO": "mahesh-labs/polygot"
+    "GITHUB_REPO": "mahesh-labs/polygot",
+    "GEMINI_MODEL": "gemini-2.5-flash-lite"
   },
   "kv_namespaces": [
     {
       "binding": "POLYGOT_RATE_LIMIT",
       "id": "0bd9e019d6224e489dc5f019a3934fa9"
+    },
+    {
+      "binding": "POLYGOT_AI_CACHE",
+      "id": "21a01434b2f94626a0e49ce2f79ff7a0"
     }
   ]
 }
