@@ -14,7 +14,8 @@
   },
   "vars": {
     "GITHUB_REPO": "mahesh-labs/polygot",
-    "GEMINI_MODEL": "gemini-2.5-flash-lite"
+    "GEMINI_MODEL": "gemini-2.5-flash-lite",
+    "PREMIUM_OWNER_EMAIL": "mahesh.makes.it@gmail.com"
   },
   "ai": {
     "binding": "AI"

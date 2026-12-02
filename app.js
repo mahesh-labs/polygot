@@ -4426,6 +4426,17 @@ function publishLearningContext(course) {
   if (typeof window === 'undefined') return;
   window.POLYGOT_API_BASE = APP_CONFIG.apiBaseUrl || '';
   window.POLYGOT_SPEAK = (text, locale) => speakText(text, locale || course?.targetLang?.speechLocale || 'en-US');
+  window.POLYGOT_GET_AUTH_HEADERS = async () => {
+    const sess = getGoogleSession();
+    let tok = sess?.accessToken || '';
+    if (!tok && sess?.user) {
+      try {
+        const refreshed = await refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId);
+        if (refreshed) tok = refreshed;
+      } catch {}
+    }
+    return tok ? { Authorization: `Bearer ${tok}` } : {};
+  };
 
   let ctx = null;
   if (course) {
@@ -4633,7 +4644,7 @@ function publishLearningContext(course) {
           xp: Number(state.progress.xp) || 0,
           streak: Number(state.progress.streak) || 1,
           completedLessons: Object.keys(state.progress.completedLessons || {}).length,
-          publicWebUrl: APP_CONFIG.publicWebUrl || 'https://mahesh-labs.github.io/polygot-premium/'
+          publicWebUrl: APP_CONFIG.publicWebUrl || 'https://polygot-premium.pages.dev/'
         };
       },
       generateDuelQuestions: (count = 5) => {
@@ -6799,7 +6810,7 @@ function initPremiumPromoScheduler() {
 function renderPremiumPromoModal() {
   if (isPremiumEdition() || !state.showPremiumPromoModal) return '';
   const variant = PREMIUM_PROMO_VARIANTS[state.premiumPromoVariant % PREMIUM_PROMO_VARIANTS.length] || PREMIUM_PROMO_VARIANTS[0];
-  const premiumUrl = APP_CONFIG.premiumWebUrl || 'https://mahesh-labs.github.io/polygot-premium/';
+  const premiumUrl = APP_CONFIG.premiumWebUrl || 'https://polygot-premium.pages.dev/';
 
   return `
     <div id="premium-promo-backdrop" class="ol-select-overlay premium-promo-overlay" role="dialog" aria-modal="true" aria-label="Discover Polygot Premium">
