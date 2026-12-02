@@ -77,7 +77,13 @@ import {
   buildRoleRequestIssueUrl,
   buildBugOrSuggestionIssueUrl
 } from './src/roles.js';
-import { getLocalIsoDate, formatStudyDuration, buildXpCalendarData, computeAchievements } from './src/achievements.js';
+import {
+  getLocalIsoDate,
+  formatStudyDuration,
+  buildXpCalendarData,
+  buildMonthCalendarData,
+  computeAchievements
+} from './src/achievements.js';
 
 const STORAGE_KEYS = {
   COURSES: 'polygot_custom_courses_v2',
@@ -184,7 +190,11 @@ const state = {
   feedbackDraft: { kind: 'bug', title: '', description: '', contact: '' },
   feedbackBusy: false,
   feedbackResult: null, // { ok, issueNumber, issueUrl, error, fallbackUrl }
-  roleNotice: ''
+  roleNotice: '',
+  xpCalMode: 'month', // 'month' | 'heatmap'
+  xpCalYear: null,
+  xpCalMonth: null,
+  xpCalSelectedIso: null
 };
 
 function tCourse(course, key, vars = {}) {
@@ -1705,10 +1715,12 @@ function renderSidebar(course) {
     <aside class="sidebar">
       <div class="brand-row">
         <div class="brand">
-          <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:38px;height:38px;border-radius:50%;display:block;" />
-          <div>
+          <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:44px;height:44px;border-radius:50%;display:block;" />
+          <div class="brand-meta">
             <div class="brand-name">Polygot</div>
-            <div class="brand-tag">v${escapeHtml(APP_CONFIG.appVersion)}</div>
+            <div class="brand-subrow">
+              <span class="brand-tag">v${escapeHtml(APP_CONFIG.appVersion)}</span>
+            </div>
           </div>
         </div>
         <button class="icon-btn" data-toggle-theme title="Cycle theme (${escapeHtml(state.theme)})">${getThemeIcon()}</button>
@@ -3111,7 +3123,25 @@ function renderProfileView(course) {
           ? 'role-pill-tester'
           : '';
 
-  const cal = buildXpCalendarData(state.progress.xpHistory || {}, goalXp, 12);
+  const cal = buildXpCalendarData(state.progress.xpHistory || {}, goalXp, 20);
+  const monthCal = buildMonthCalendarData(
+    state.progress.xpHistory || {},
+    goalXp,
+    state.xpCalYear,
+    state.xpCalMonth
+  );
+  const selectedIso = state.xpCalSelectedIso || cal.todayIso;
+  const selectedDayInfo = (() => {
+    const fromMonth = monthCal.days.find((d) => d.iso === selectedIso);
+    if (fromMonth) return { label: fromMonth.fullLabel, xp: fromMonth.xp, goalMet: fromMonth.goalMet, isToday: fromMonth.isToday };
+    for (const col of cal.columns) {
+      const hit = col.days.find((d) => d.iso === selectedIso);
+      if (hit) return { label: hit.label, xp: hit.xp, goalMet: hit.goalMet, isToday: hit.isToday };
+    }
+    const rawXp = Math.max(0, Number((state.progress.xpHistory || {})[selectedIso]) || 0);
+    return { label: selectedIso, xp: rawXp, goalMet: rawXp >= goalXp, isToday: selectedIso === cal.todayIso };
+  })();
+  const calMode = state.xpCalMode === 'heatmap' ? 'heatmap' : 'month';
   const todayGoalPct = Math.min(100, Math.round((cal.todayXp / Math.max(1, goalXp)) * 100));
   const bestStreak = Math.max(Number(state.progress.bestStreak) || 1, Number(state.progress.streak) || 1);
   const studySeconds = Math.max(0, Number(state.progress.studySeconds) || 0);
@@ -3205,55 +3235,177 @@ function renderProfileView(course) {
           </div>
 
           <section class="card xp-cal-card" id="profile-xp-calendar">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div class="xp-cal-header">
               <div>
-                <h3 style="margin:0;">${uiIcon('flame', 18)} XP Activity Calendar</h3>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-                  <strong>${cal.activeDays}</strong> active day${cal.activeDays === 1 ? '' : 's'} in the last 12 weeks · Best day: <strong>${cal.maxDayXp} XP</strong>
+                <h3 style="margin:0;display:flex;align-items:center;gap:7px;">${uiIcon('flame', 19)} XP Activity Calendar</h3>
+                <div class="xp-cal-subtitle">
+                  Track your daily study rhythm, monthly XP milestones &amp; consistency
                 </div>
               </div>
-              <span class="pill" id="xp-cal-selected-label" style="font-size:11px;padding:3px 9px;">Today: ${cal.todayXp} XP</span>
+              <div class="xp-cal-mode-switch" role="tablist" aria-label="Calendar view mode">
+                <button type="button" role="tab" aria-selected="${calMode === 'month'}" class="xp-cal-mode-btn ${calMode === 'month' ? 'active' : ''}" data-cal-mode="month">Calendar</button>
+                <button type="button" role="tab" aria-selected="${calMode === 'heatmap'}" class="xp-cal-mode-btn ${calMode === 'heatmap' ? 'active' : ''}" data-cal-mode="heatmap">Heatmap</button>
+              </div>
             </div>
 
-            <div class="xp-cal-scroll">
-              <div class="xp-cal-grid">
-                <div class="xp-cal-dow-col" aria-hidden="true">
-                  <span></span><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span>
+            <div class="xp-cal-kpis">
+              <div class="xp-cal-kpi">
+                <div class="xp-cal-kpi-top">
+                  <span class="xp-cal-kpi-label">Today</span>
+                  <span class="xp-cal-kpi-badge ${cal.todayXp >= goalXp ? 'is-done' : ''}">${todayGoalPct}%</span>
                 </div>
-                ${cal.columns
-                  .map(
-                    (col) => `
-                      <div class="xp-cal-week">
-                        <div class="xp-cal-month">${escapeHtml(col.monthLabel)}</div>
-                        ${col.days
+                <div class="xp-cal-kpi-val">${cal.todayXp} <small>/ ${goalXp} XP</small></div>
+                <div class="xp-cal-kpi-bar"><span style="width:${todayGoalPct}%;"></span></div>
+              </div>
+
+              <div class="xp-cal-kpi">
+                <div class="xp-cal-kpi-top">
+                  <span class="xp-cal-kpi-label">${escapeHtml(monthCal.shortMonthLabel)} XP</span>
+                  <span class="xp-cal-kpi-badge">${monthCal.monthActiveDays}d active</span>
+                </div>
+                <div class="xp-cal-kpi-val">${monthCal.monthXp} <small>XP</small></div>
+                <div class="xp-cal-kpi-sub">${monthCal.monthGoalDays} goal day${monthCal.monthGoalDays === 1 ? '' : 's'} reached</div>
+              </div>
+
+              <div class="xp-cal-kpi">
+                <div class="xp-cal-kpi-top">
+                  <span class="xp-cal-kpi-label">Best Day</span>
+                  <span class="xp-cal-kpi-badge">Record</span>
+                </div>
+                <div class="xp-cal-kpi-val">${cal.maxDayXp} <small>XP</small></div>
+                <div class="xp-cal-kpi-sub">${cal.activeDays} active day${cal.activeDays === 1 ? '' : 's'} (20w)</div>
+              </div>
+
+              <div class="xp-cal-kpi xp-cal-kpi-rhythm">
+                <div class="xp-cal-kpi-top">
+                  <span class="xp-cal-kpi-label">7-Day Rhythm</span>
+                  <span class="xp-cal-kpi-badge">+${cal.last7Xp} XP</span>
+                </div>
+                <div class="xp-cal-rhythm-bars" aria-label="Last 7 days XP rhythm">
+                  ${cal.last7Days
+                    .map(
+                      (d) => `
+                        <button
+                          type="button"
+                          class="xp-cal-rhythm-col ${d.isToday ? 'is-today' : ''} ${d.iso === selectedIso ? 'is-selected' : ''}"
+                          data-cal-select="${escapeHtml(d.iso)}"
+                          title="${escapeHtml(d.dowLabel)}: ${d.xp} XP"
+                        >
+                          <span class="xp-cal-rhythm-track">
+                            <span class="xp-cal-rhythm-fill lvl-${d.level}" style="height:${d.xp > 0 ? Math.max(18, d.pct) : 8}%;"></span>
+                          </span>
+                          <span class="xp-cal-rhythm-dow">${escapeHtml(d.shortDow)}</span>
+                        </button>
+                      `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+
+            ${
+              calMode === 'month'
+                ? `
+                  <div class="xp-cal-month-shell">
+                    <div class="xp-cal-month-toolbar">
+                      <button type="button" class="xp-cal-nav-btn" data-cal-nav="prev" aria-label="Previous month">‹</button>
+                      <div class="xp-cal-month-heading">
+                        <span class="xp-cal-month-title">${escapeHtml(monthCal.monthLabel)}</span>
+                        ${!monthCal.isCurrentMonth ? `<button type="button" class="xp-cal-today-btn" data-cal-nav="today">Today</button>` : `<span class="xp-cal-current-pill">Current Month</span>`}
+                      </div>
+                      <button type="button" class="xp-cal-nav-btn" data-cal-nav="next" aria-label="Next month" ${monthCal.canGoNext ? '' : 'disabled'}>›</button>
+                    </div>
+
+                    <div class="xp-cal-weekdays" aria-hidden="true">
+                      <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    </div>
+
+                    <div class="xp-cal-month-grid">
+                      ${monthCal.days
+                        .map(
+                          (day) => `
+                            <button
+                              type="button"
+                              class="xp-cal-day-tile lvl-${day.inMonth ? day.level : 0} ${day.inMonth ? '' : 'is-outside'} ${day.isToday ? 'is-today' : ''} ${day.isFuture ? 'is-future' : ''} ${day.iso === selectedIso ? 'is-selected' : ''}"
+                              data-cal-select="${escapeHtml(day.iso)}"
+                              title="${escapeHtml(day.fullLabel)}: ${day.xp} XP"
+                              aria-label="${escapeHtml(day.fullLabel)}: ${day.xp} XP"
+                              ${day.isFuture || !day.inMonth ? 'disabled' : ''}
+                            >
+                              <span class="xp-cal-day-num">${day.dayNum}</span>
+                              ${
+                                day.inMonth && day.xp > 0
+                                  ? `<span class="xp-cal-day-xp">${day.goalMet ? '★ ' : ''}+${day.xp}</span>`
+                                  : day.isToday
+                                    ? `<span class="xp-cal-day-dot" aria-label="Today">Today</span>`
+                                    : `<span class="xp-cal-day-empty" aria-hidden="true"></span>`
+                              }
+                            </button>
+                          `
+                        )
+                        .join('')}
+                    </div>
+                  </div>
+                `
+                : `
+                  <div class="xp-cal-heatmap-tray">
+                    <div class="xp-cal-scroll">
+                      <div class="xp-cal-grid">
+                        <div class="xp-cal-dow-col" aria-hidden="true">
+                          <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+                        </div>
+                        ${cal.columns
                           .map(
-                            (day) => `
-                              <button
-                                type="button"
-                                class="xp-cal-cell lvl-${day.level} ${day.isToday ? 'is-today' : ''} ${day.isFuture ? 'is-future' : ''}"
-                                data-cal-day="${escapeHtml(day.label)} · ${day.xp} XP"
-                                title="${escapeHtml(day.label)}: ${day.xp} XP"
-                                aria-label="${escapeHtml(day.label)}: ${day.xp} XP"
-                                ${day.isFuture ? 'disabled' : ''}
-                              ></button>
+                            (col) => `
+                              <div class="xp-cal-week">
+                                <div class="xp-cal-month">${escapeHtml(col.monthLabel)}</div>
+                                ${col.days
+                                  .map(
+                                    (day) => `
+                                      <button
+                                        type="button"
+                                        class="xp-cal-cell lvl-${day.level} ${day.isToday ? 'is-today' : ''} ${day.isFuture ? 'is-future' : ''} ${day.iso === selectedIso ? 'is-selected' : ''}"
+                                        data-cal-select="${escapeHtml(day.iso)}"
+                                        title="${escapeHtml(day.label)}: ${day.xp} XP"
+                                        aria-label="${escapeHtml(day.label)}: ${day.xp} XP"
+                                        ${day.isFuture ? 'disabled' : ''}
+                                      ></button>
+                                    `
+                                  )
+                                  .join('')}
+                              </div>
                             `
                           )
                           .join('')}
                       </div>
-                    `
-                  )
-                  .join('')}
-              </div>
-            </div>
+                    </div>
+                  </div>
+                `
+            }
 
-            <div class="xp-cal-legend">
-              <span>Less</span>
-              <span class="xp-cal-swatch lvl-0"></span>
-              <span class="xp-cal-swatch lvl-1"></span>
-              <span class="xp-cal-swatch lvl-2"></span>
-              <span class="xp-cal-swatch lvl-3"></span>
-              <span class="xp-cal-swatch lvl-4"></span>
-              <span>More</span>
+            <div class="xp-cal-footer">
+              <div class="xp-cal-inspector" id="xp-cal-selected-label">
+                <span class="xp-cal-inspector-dot ${selectedDayInfo.xp > 0 ? 'is-active' : ''}"></span>
+                <span>
+                  <strong>${escapeHtml(selectedDayInfo.label)}</strong> ·
+                  ${
+                    selectedDayInfo.xp > 0
+                      ? `<strong>${selectedDayInfo.xp} XP</strong> earned${selectedDayInfo.goalMet ? ' · ★ Daily Goal Reached' : ''}`
+                      : selectedDayInfo.isToday
+                        ? `0 / ${goalXp} XP today — complete a quick lesson to light up your day!`
+                        : `0 XP recorded`
+                  }
+                </span>
+              </div>
+              <div class="xp-cal-legend">
+                <span>Less</span>
+                <span class="xp-cal-swatch lvl-0"></span>
+                <span class="xp-cal-swatch lvl-1"></span>
+                <span class="xp-cal-swatch lvl-2"></span>
+                <span class="xp-cal-swatch lvl-3"></span>
+                <span class="xp-cal-swatch lvl-4"></span>
+                <span>More</span>
+              </div>
             </div>
           </section>
 
@@ -4582,10 +4734,45 @@ function attachEvents(course) {
     });
   });
 
-  document.querySelectorAll('[data-cal-day]').forEach((cell) => {
+  document.querySelectorAll('[data-cal-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.xpCalMode = btn.dataset.calMode === 'heatmap' ? 'heatmap' : 'month';
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-cal-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.calNav;
+      const now = new Date();
+      let y = Number.isInteger(state.xpCalYear) ? state.xpCalYear : now.getFullYear();
+      let m = Number.isInteger(state.xpCalMonth) ? state.xpCalMonth : now.getMonth();
+      if (action === 'today') {
+        state.xpCalYear = null;
+        state.xpCalMonth = null;
+        state.xpCalSelectedIso = getLocalIsoDate(now);
+      } else {
+        m += action === 'prev' ? -1 : 1;
+        if (m < 0) {
+          m = 11;
+          y -= 1;
+        } else if (m > 11) {
+          m = 0;
+          y += 1;
+        }
+        state.xpCalYear = y;
+        state.xpCalMonth = m;
+      }
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-cal-select]').forEach((cell) => {
     cell.addEventListener('click', () => {
-      const lbl = document.getElementById('xp-cal-selected-label');
-      if (lbl) lbl.textContent = cell.dataset.calDay;
+      const iso = cell.dataset.calSelect;
+      if (!iso) return;
+      state.xpCalSelectedIso = iso;
+      render();
     });
   });
 

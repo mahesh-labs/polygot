@@ -24,10 +24,26 @@ function formatNumber(n) {
   return Number(n || 0).toLocaleString('en-US');
 }
 
-export function buildXpCalendarData(xpHistory = {}, goalXp = 50, weeks = 12) {
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const FULL_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function computeXpLevel(xp, goalXp) {
+  if (xp <= 0) return 0;
+  if (xp >= goalXp * 1.5) return 4;
+  if (xp >= goalXp) return 3;
+  if (xp >= Math.max(15, Math.round(goalXp * 0.4))) return 2;
+  return 1;
+}
+
+export function buildXpCalendarData(xpHistory = {}, goalXp = 50, weeks = 20) {
   const hist = xpHistory && typeof xpHistory === 'object' ? xpHistory : {};
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const todayIso = getLocalIsoDate(today);
 
   const endDow = today.getDay(); // 0=Sun..6=Sat
   const sundayThisWeek = new Date(today);
@@ -35,7 +51,6 @@ export function buildXpCalendarData(xpHistory = {}, goalXp = 50, weeks = 12) {
   const gridStart = new Date(sundayThisWeek);
   gridStart.setDate(sundayThisWeek.getDate() - (weeks - 1) * 7);
 
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const columns = [];
   let activeDays = 0;
   let last7Xp = 0;
@@ -43,6 +58,7 @@ export function buildXpCalendarData(xpHistory = {}, goalXp = 50, weeks = 12) {
   const sevenDaysAgo = new Date(today);
   sevenDaysAgo.setDate(today.getDate() - 6);
 
+  let prevMonthIdx = -1;
   for (let w = 0; w < weeks; w++) {
     const days = [];
     let monthLabel = '';
@@ -56,36 +72,129 @@ export function buildXpCalendarData(xpHistory = {}, goalXp = 50, weeks = 12) {
       if (xp > maxDayXp) maxDayXp = xp;
       if (!isFuture && cur >= sevenDaysAgo) last7Xp += xp;
 
-      let level = 0;
-      if (xp > 0) {
-        if (xp >= goalXp * 1.5) level = 4;
-        else if (xp >= goalXp) level = 3;
-        else if (xp >= Math.max(15, Math.round(goalXp * 0.4))) level = 2;
-        else level = 1;
-      }
-
-      if (d === 0 && (w === 0 || cur.getDate() <= 7)) {
-        monthLabel = monthNames[cur.getMonth()];
+      const level = computeXpLevel(xp, goalXp);
+      if (d === 0 && cur.getMonth() !== prevMonthIdx) {
+        monthLabel = SHORT_MONTHS[cur.getMonth()];
+        prevMonthIdx = cur.getMonth();
       }
 
       days.push({
         iso,
         xp,
         level,
-        isToday: iso === getLocalIsoDate(today),
+        isToday: iso === todayIso,
         isFuture,
-        label: `${monthNames[cur.getMonth()]} ${cur.getDate()}`
+        goalMet: xp >= goalXp,
+        label: `${SHORT_DAYS[cur.getDay()]}, ${SHORT_MONTHS[cur.getMonth()]} ${cur.getDate()}, ${cur.getFullYear()}`
       });
     }
     columns.push({ monthLabel, days });
+  }
+
+  // Trailing 7 days for Weekly Rhythm mini-chart
+  const last7Days = [];
+  for (let i = 6; i >= 0; i--) {
+    const cur = new Date(today);
+    cur.setDate(today.getDate() - i);
+    const iso = getLocalIsoDate(cur);
+    const xp = Math.max(0, Number(hist[iso]) || 0);
+    last7Days.push({
+      iso,
+      shortDow: SHORT_DAYS[cur.getDay()].slice(0, 1),
+      dowLabel: SHORT_DAYS[cur.getDay()],
+      xp,
+      pct: Math.min(100, Math.round((xp / Math.max(1, goalXp)) * 100)),
+      level: computeXpLevel(xp, goalXp),
+      isToday: iso === todayIso,
+      goalMet: xp >= goalXp
+    });
+  }
+
+  // All-time max day & active days across entire history
+  let allTimeMaxDayXp = maxDayXp;
+  for (const val of Object.values(hist)) {
+    const n = Math.max(0, Number(val) || 0);
+    if (n > allTimeMaxDayXp) allTimeMaxDayXp = n;
   }
 
   return {
     columns,
     activeDays,
     last7Xp,
-    maxDayXp,
-    todayXp: Math.max(0, Number(hist[getLocalIsoDate(today)]) || 0)
+    last7Days,
+    maxDayXp: allTimeMaxDayXp,
+    todayIso,
+    todayXp: Math.max(0, Number(hist[todayIso]) || 0)
+  };
+}
+
+export function buildMonthCalendarData(xpHistory = {}, goalXp = 50, year = null, monthIndex = null) {
+  const hist = xpHistory && typeof xpHistory === 'object' ? xpHistory : {};
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayIso = getLocalIsoDate(today);
+
+  const targetYear = Number.isInteger(year) ? year : today.getFullYear();
+  const targetMonth = Number.isInteger(monthIndex) ? monthIndex : today.getMonth();
+  const firstOfMonth = new Date(targetYear, targetMonth, 1);
+  const lastOfMonth = new Date(targetYear, targetMonth + 1, 0);
+
+  // Monday-first grid: Mon=0 .. Sun=6
+  const startOffset = (firstOfMonth.getDay() + 6) % 7;
+  const gridStart = new Date(firstOfMonth);
+  gridStart.setDate(firstOfMonth.getDate() - startOffset);
+
+  const totalDaysInMonth = lastOfMonth.getDate();
+  const totalSlots = Math.ceil((startOffset + totalDaysInMonth) / 7) * 7;
+
+  const days = [];
+  let monthXp = 0;
+  let monthActiveDays = 0;
+  let monthGoalDays = 0;
+
+  for (let i = 0; i < totalSlots; i++) {
+    const cur = new Date(gridStart);
+    cur.setDate(gridStart.getDate() + i);
+    const iso = getLocalIsoDate(cur);
+    const inMonth = cur.getMonth() === targetMonth && cur.getFullYear() === targetYear;
+    const isFuture = cur > today;
+    const xp = isFuture ? 0 : Math.max(0, Number(hist[iso]) || 0);
+    const level = computeXpLevel(xp, goalXp);
+    const goalMet = xp >= goalXp;
+
+    if (inMonth && !isFuture) {
+      monthXp += xp;
+      if (xp > 0) monthActiveDays += 1;
+      if (goalMet) monthGoalDays += 1;
+    }
+
+    days.push({
+      iso,
+      dayNum: cur.getDate(),
+      inMonth,
+      xp,
+      level,
+      goalMet,
+      isToday: iso === todayIso,
+      isFuture,
+      fullLabel: `${SHORT_DAYS[cur.getDay()]}, ${SHORT_MONTHS[cur.getMonth()]} ${cur.getDate()}, ${cur.getFullYear()}`
+    });
+  }
+
+  const isCurrentMonth = targetYear === today.getFullYear() && targetMonth === today.getMonth();
+  const canGoNext = targetYear < today.getFullYear() || (targetYear === today.getFullYear() && targetMonth < today.getMonth());
+
+  return {
+    year: targetYear,
+    monthIndex: targetMonth,
+    monthLabel: `${FULL_MONTHS[targetMonth]} ${targetYear}`,
+    shortMonthLabel: SHORT_MONTHS[targetMonth],
+    isCurrentMonth,
+    canGoNext,
+    monthXp,
+    monthActiveDays,
+    monthGoalDays,
+    days
   };
 }
 
