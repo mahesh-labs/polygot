@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.polygot.app</id>
+  <name>Polygot</name>
+  <summary>Free, open-source language learning app for 13 languages and 156 pairs</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.mahesh-labs">
+    <name>Mahesh Labs</name>
+  </developer>
+  <description>
+    <p>
+      Polygot is a free, open-source, offline-first language learning application supporting 13 world
+      languages connected into 156 bidirectional learning pairs.
+    </p>
+    <ul>
+      <li>13 languages: English, Malayalam, Tamil, Kannada, Telugu, Hindi, Japanese, Mandarin Chinese, Korean, Arabic, Spanish, French, and Russian</li>
+      <li>Interactive lessons with multiple choice, word-pick sentences, audio drills, and typing recall</li>
+      <li>Guided native script writing drawboard with numbered stroke-order arrows</li>
+      <li>375+ SM-2 spaced-repetition flashcards per language pair</li>
+      <li>Interactive XP Activity Calendar, 20-week heatmap, and optional private Google Drive AppData sync</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">org.polygot.app.desktop</launchable>
+  <url type="homepage">https://polygot-app.pages.dev/</url>
+  <url type="bugtracker">https://github.com/mahesh-labs/polygot/issues</url>
+  <url type="vcs-browser">https://github.com/mahesh-labs/polygot</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Structured learning path across 13 languages and 156 pairs</caption>
+      <image>https://raw.githubusercontent.com/mahesh-labs/polygot/main/store-assets/playstore/tablet-desktop/01-desktop-learning-path-1920x1080.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Built-in Web Course Studio for designing custom courses and stroke guides</caption>
+      <image>https://raw.githubusercontent.com/mahesh-labs/polygot/main/store-assets/playstore/tablet-desktop/02-desktop-course-studio-1920x1080.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Education</category>
+    <category>Languages</category>
+  </categories>
+  <keywords>
+    <keyword>language</keyword>
+    <keyword>learning</keyword>
+    <keyword>flashcards</keyword>
+    <keyword>writing</keyword>
+    <keyword>offline</keyword>
+  </keywords>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.2.4-beta" date="2026-12-03">
+      <description>
+        <ul>
+          <li>Redesigned interactive XP Activity Calendar with Monthly view, 20-week heatmap, and 7-day rhythm</li>
+          <li>Royal Indigo visual refresh across units, buttons, and navigation</li>
+          <li>Migrated Web App and login-gated Course Studio to Cloudflare Pages</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
