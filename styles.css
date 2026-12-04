@@ -2011,6 +2011,68 @@ select.input {
   background: #ffffff;
 }
 
+/* Sound Volume Slider + Quick Preview Control */
+.sfx-volume-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sfx-volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 132px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  outline: none;
+  cursor: pointer;
+}
+
+.sfx-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2.5px solid var(--surface);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.sfx-volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.sfx-volume-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2.5px solid var(--surface);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.sfx-volume-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sfx-volume-pct {
+  min-width: 38px;
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Onboarding Course Picker & Add Course Panel */
 .onboarding-card {
   width: 100%;

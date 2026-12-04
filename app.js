@@ -4,6 +4,7 @@ import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides } from './src/drawboard.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
+import { playSfx, configureSoundEffects } from './src/soundEffects.js';
 import {
   APP_ICON_PRESETS,
   DEFAULT_APP_ICON_ID,
@@ -156,6 +157,9 @@ const state = {
   srs: {},
   showRomaji: true,
   audioRate: 0.9,
+  soundEffects: true,
+  soundVolume: 0.6,
+  haptics: true,
   autoSync: true,
   guidebookUnit: null,
   lessonSheet: null,
@@ -804,6 +808,11 @@ function loadLocalState() {
     if (savedPrefs && typeof savedPrefs === 'object') {
       if (typeof savedPrefs.showRomaji === 'boolean') state.showRomaji = savedPrefs.showRomaji;
       if (typeof savedPrefs.audioRate === 'number') state.audioRate = savedPrefs.audioRate;
+      if (typeof savedPrefs.soundEffects === 'boolean') state.soundEffects = savedPrefs.soundEffects;
+      if (typeof savedPrefs.soundVolume === 'number' && Number.isFinite(savedPrefs.soundVolume)) {
+        state.soundVolume = Math.max(0.15, Math.min(1, savedPrefs.soundVolume));
+      }
+      if (typeof savedPrefs.haptics === 'boolean') state.haptics = savedPrefs.haptics;
       if (typeof savedPrefs.autoSync === 'boolean') state.autoSync = savedPrefs.autoSync;
     }
     const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
@@ -844,6 +853,11 @@ function loadLocalState() {
   }
   applyTheme();
   applyAppIcon({ syncNative: false });
+  configureSoundEffects({
+    enabled: state.soundEffects,
+    volume: state.soundVolume,
+    haptics: state.haptics
+  });
 }
 
 function saveLocalState() {
@@ -856,6 +870,9 @@ function saveLocalState() {
     JSON.stringify({
       showRomaji: state.showRomaji,
       audioRate: state.audioRate,
+      soundEffects: state.soundEffects,
+      soundVolume: state.soundVolume,
+      haptics: state.haptics,
       autoSync: state.autoSync
     })
   );
@@ -1300,6 +1317,7 @@ function rateCurrentFlashcard(rating) {
   state.flashcardSession.flipped = false;
   if (rating === RATINGS.AGAIN) queue.push(item);
   state.flashcardSession.index += 1;
+  playSfx(state.flashcardSession.index >= queue.length ? 'complete' : 'rate');
   render();
 }
 
@@ -1315,6 +1333,9 @@ function buildBackupPayload() {
     theme: state.theme,
     showRomaji: state.showRomaji,
     audioRate: state.audioRate,
+    soundEffects: state.soundEffects,
+    soundVolume: state.soundVolume,
+    haptics: state.haptics,
     autoSync: state.autoSync,
     notifications: state.notifications,
     profile: state.profile,
@@ -1408,6 +1429,16 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
   }
   if (typeof data.showRomaji === 'boolean') state.showRomaji = data.showRomaji;
   if (typeof data.audioRate === 'number') state.audioRate = data.audioRate;
+  if (typeof data.soundEffects === 'boolean') state.soundEffects = data.soundEffects;
+  if (typeof data.soundVolume === 'number' && Number.isFinite(data.soundVolume)) {
+    state.soundVolume = Math.max(0.15, Math.min(1, data.soundVolume));
+  }
+  if (typeof data.haptics === 'boolean') state.haptics = data.haptics;
+  configureSoundEffects({
+    enabled: state.soundEffects,
+    volume: state.soundVolume,
+    haptics: state.haptics
+  });
   if (typeof data.autoSync === 'boolean') state.autoSync = data.autoSync;
   if (Array.isArray(data.enrolledCourseIds)) {
     state.enrolledCourseIds = data.enrolledCourseIds.filter(
@@ -3904,7 +3935,7 @@ function renderSettingsView(course) {
         'preferences',
         'sliders',
         'Appearance &amp; Learning',
-        'Theme, pronunciation hints, hearts mode &amp; audio speed',
+        'Theme, sound effects, pronunciation hints, hearts &amp; audio speed',
         `
           <div class="settings-list">
             <div class="settings-row">
@@ -3951,6 +3982,56 @@ function renderSettingsView(course) {
                 <button type="button" class="seg-btn ${state.audioRate === 0.9 ? 'active' : ''}" data-set-audio-rate="0.9">0.9×</button>
                 <button type="button" class="seg-btn ${state.audioRate === 1.1 ? 'active' : ''}" data-set-audio-rate="1.1">1.1×</button>
               </div>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Sound Effects</div>
+                <div class="settings-row-desc">Minimal soft audio cues for selections, answers &amp; completions.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="settings-toggle-sfx" ${state.soundEffects ? 'checked' : ''} />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-row ${state.soundEffects ? '' : 'is-dimmed'}">
+              <div>
+                <div class="settings-row-title">Sound Effects Volume</div>
+                <div class="settings-row-desc">Balanced to complement voice pronunciation without overpowering it.</div>
+              </div>
+              <div class="sfx-volume-control">
+                <input
+                  type="range"
+                  id="settings-sfx-volume"
+                  class="sfx-volume-slider"
+                  min="15"
+                  max="100"
+                  step="5"
+                  value="${Math.round(state.soundVolume * 100)}"
+                  aria-label="Sound effects volume"
+                  ${state.soundEffects ? '' : 'disabled'}
+                />
+                <span id="settings-sfx-volume-pct" class="sfx-volume-pct">${Math.round(state.soundVolume * 100)}%</span>
+                <button
+                  type="button"
+                  id="settings-sfx-preview-btn"
+                  class="btn btn-sm"
+                  title="Preview sound effect"
+                  ${state.soundEffects ? '' : 'disabled'}
+                >${uiIcon('volume', 14)} Preview</button>
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Haptic Feedback (Mobile)</div>
+                <div class="settings-row-desc">Subtle tactile vibration paired with taps &amp; answers on supported phones.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="settings-toggle-haptics" ${state.haptics ? 'checked' : ''} />
+                <span class="toggle-slider"></span>
+              </label>
             </div>
           </div>
         `
@@ -4893,6 +4974,7 @@ function attachEvents(course) {
   if (romajiToggle) {
     romajiToggle.addEventListener('change', (e) => {
       state.showRomaji = e.target.checked;
+      playSfx('select');
       saveLocalState();
       autoBackupToGoogleDrive(false);
       render();
@@ -4903,6 +4985,7 @@ function attachEvents(course) {
   if (chillToggle) {
     chillToggle.addEventListener('change', (e) => {
       state.progress.chillMode = e.target.checked;
+      playSfx('select');
       saveLocalState();
       autoBackupToGoogleDrive(false);
       render();
@@ -4913,23 +4996,79 @@ function attachEvents(course) {
   if (autoSyncToggle) {
     autoSyncToggle.addEventListener('change', (e) => {
       state.autoSync = e.target.checked;
+      playSfx('select');
       saveLocalState();
       render();
     });
   }
 
   document.querySelectorAll('[data-set-theme]').forEach((btn) => {
-    btn.addEventListener('click', () => setTheme(btn.dataset.setTheme));
+    btn.addEventListener('click', () => {
+      playSfx('select');
+      setTheme(btn.dataset.setTheme);
+    });
   });
 
   document.querySelectorAll('[data-set-audio-rate]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.audioRate = Number(btn.dataset.setAudioRate) || 0.9;
+      playSfx('select');
       saveLocalState();
       autoBackupToGoogleDrive(false);
       render();
     });
   });
+
+  const sfxToggle = document.getElementById('settings-toggle-sfx');
+  if (sfxToggle) {
+    sfxToggle.addEventListener('change', (e) => {
+      state.soundEffects = e.target.checked;
+      configureSoundEffects({
+        enabled: state.soundEffects,
+        volume: state.soundVolume,
+        haptics: state.haptics
+      });
+      if (state.soundEffects) playSfx('select');
+      saveLocalState();
+      autoBackupToGoogleDrive(false);
+      render();
+    });
+  }
+
+  const sfxVolumeSlider = document.getElementById('settings-sfx-volume');
+  const sfxVolumePct = document.getElementById('settings-sfx-volume-pct');
+  if (sfxVolumeSlider) {
+    sfxVolumeSlider.addEventListener('input', (e) => {
+      const pct = Math.max(15, Math.min(100, Number(e.target.value) || 60));
+      state.soundVolume = Math.round(pct) / 100;
+      configureSoundEffects({ volume: state.soundVolume });
+      if (sfxVolumePct) sfxVolumePct.textContent = `${pct}%`;
+    });
+    sfxVolumeSlider.addEventListener('change', () => {
+      playSfx('select');
+      saveLocalState();
+      autoBackupToGoogleDrive(false);
+    });
+  }
+
+  const sfxPreviewBtn = document.getElementById('settings-sfx-preview-btn');
+  if (sfxPreviewBtn) {
+    sfxPreviewBtn.addEventListener('click', () => {
+      playSfx('correct');
+    });
+  }
+
+  const hapticsToggle = document.getElementById('settings-toggle-haptics');
+  if (hapticsToggle) {
+    hapticsToggle.addEventListener('change', (e) => {
+      state.haptics = e.target.checked;
+      configureSoundEffects({ haptics: state.haptics });
+      playSfx('select');
+      saveLocalState();
+      autoBackupToGoogleDrive(false);
+      render();
+    });
+  }
 
   /* Profile Events */
   const avatarInput = document.getElementById('profile-avatar-input');
@@ -5704,6 +5843,7 @@ function attachEvents(course) {
           ds.guideMode = WRITE_STEPS[sIdx].mode;
           ds.strokes = [];
           ds.result = null;
+          playSfx('select');
           render();
         });
       });
@@ -5713,6 +5853,7 @@ function attachEvents(course) {
         undoBtn.addEventListener('click', () => {
           ds.result = null;
           state.drawController?.undo();
+          playSfx('tileRemove');
           render();
         });
       }
@@ -5723,6 +5864,7 @@ function attachEvents(course) {
           ds.strokes = [];
           ds.result = null;
           state.drawController?.clear();
+          playSfx('tileRemove');
           render();
         });
       }
@@ -5736,6 +5878,7 @@ function attachEvents(course) {
           const matchIdx = WRITE_STEPS.findIndex((s) => s.mode === nextMode);
           if (matchIdx >= 0 && !isTestMode && !isWordMode) ds.stepIndex = matchIdx;
           state.drawController?.setGuide(ds.guideMode);
+          playSfx('select');
           render();
         });
       }
@@ -5746,6 +5889,7 @@ function attachEvents(course) {
           if (!state.drawController) return;
           const res = state.drawController.evaluate();
           ds.result = res;
+          playSfx(res.passed ? 'correct' : 'wrong');
           if (res.passed) {
             ds.passedCount += 1;
             if (!isWordMode && !isTestMode) {
@@ -5800,6 +5944,7 @@ function attachEvents(course) {
             awardXp(30);
             recordStudyActivity();
             saveLocalState();
+            playSfx('complete');
             render();
           }
           return;
@@ -5859,6 +6004,7 @@ function attachEvents(course) {
       d.answered = true;
       d.selectedGlyph = btn.dataset.scriptOpt;
       d.wasCorrect = d.selectedGlyph === q.correctGlyph;
+      playSfx(d.wasCorrect ? 'correct' : 'wrong');
       if (d.wasCorrect) {
         d.correctCount += 1;
         state.progress.charMastery[q.ch.glyph] = Math.min(3, (state.progress.charMastery[q.ch.glyph] || 0) + 1);
@@ -5880,6 +6026,9 @@ function attachEvents(course) {
         awardXp(20);
         recordStudyActivity();
         saveLocalState();
+        playSfx('complete');
+      } else {
+        playSfx('select');
       }
       render();
     });
@@ -5890,6 +6039,7 @@ function attachEvents(course) {
   if (startPlaceBtn) {
     startPlaceBtn.addEventListener('click', () => {
       state.placementSession.showIntro = false;
+      playSfx('select');
       render();
     });
   }
@@ -5897,6 +6047,7 @@ function attachEvents(course) {
   const skipPlaceBtn = document.getElementById('skip-placement-btn');
   if (skipPlaceBtn) {
     skipPlaceBtn.addEventListener('click', () => {
+      playSfx('select');
       unlockUnitDirectly(course, state.placementSession.unit.id);
     });
   }
@@ -5904,6 +6055,7 @@ function attachEvents(course) {
   const retryPlaceBtn = document.getElementById('retry-placement-btn');
   if (retryPlaceBtn) {
     retryPlaceBtn.addEventListener('click', () => {
+      playSfx('select');
       openPlacementQuiz(course, state.placementSession.unit.id);
     });
   }
@@ -5915,6 +6067,7 @@ function attachEvents(course) {
       p.answered = true;
       p.selectedId = btn.dataset.placeOpt;
       p.wasCorrect = p.selectedId === q.correctId;
+      playSfx(p.wasCorrect ? 'correct' : 'wrong');
       if (p.wasCorrect) p.correctCount += 1;
       render();
     });
@@ -5935,7 +6088,12 @@ function attachEvents(course) {
           recordStudyActivity();
           saveLocalState();
           autoBackupToGoogleDrive(true);
+          playSfx('complete');
+        } else {
+          playSfx('wrong');
         }
+      } else {
+        playSfx('select');
       }
       render();
     });
@@ -5946,6 +6104,7 @@ function attachEvents(course) {
   if (beginDrills) {
     beginDrills.addEventListener('click', () => {
       state.lessonSession.showIntro = false;
+      playSfx('select');
       render();
     });
   }
@@ -5957,6 +6116,7 @@ function attachEvents(course) {
       session.answered = true;
       session.selectedId = btn.dataset.optionId;
       session.wasCorrect = session.selectedId === ex.correctId;
+      playSfx(session.wasCorrect ? 'correct' : 'wrong');
       if (session.wasCorrect) {
         session.correctCount += 1;
       } else if (!state.progress.chillMode) {
@@ -5976,6 +6136,7 @@ function attachEvents(course) {
       session.typedValue = input.value;
       session.answered = true;
       session.wasCorrect = ex.acceptedAnswers.includes(normalizeAnswer(input.value));
+      playSfx(session.wasCorrect ? 'correct' : 'wrong');
       if (session.wasCorrect) {
         session.correctCount += 1;
       } else if (!state.progress.chillMode) {
@@ -6024,6 +6185,9 @@ function attachEvents(course) {
       });
       saveLocalState();
       autoBackupToGoogleDrive(true);
+      playSfx('complete');
+    } else {
+      playSfx('select');
     }
     render();
   };
@@ -6036,6 +6200,7 @@ function attachEvents(course) {
       const uid = btn.dataset.wbPick;
       if (!session.wordBankSelected.includes(uid)) {
         session.wordBankSelected = [...session.wordBankSelected, uid];
+        playSfx('tileAdd');
         render();
       }
     });
@@ -6047,6 +6212,7 @@ function attachEvents(course) {
       if (!session || session.answered) return;
       const uid = btn.dataset.wbRemove;
       session.wordBankSelected = session.wordBankSelected.filter((id) => id !== uid);
+      playSfx('tileRemove');
       render();
     });
   });
@@ -6056,6 +6222,7 @@ function attachEvents(course) {
     wbClearBtn.addEventListener('click', () => {
       if (!state.lessonSession || state.lessonSession.answered) return;
       state.lessonSession.wordBankSelected = [];
+      playSfx('tileRemove');
       render();
     });
   }
@@ -6070,6 +6237,7 @@ function attachEvents(course) {
       const builtSentence = (session.wordBankSelected || []).map((uid) => tileByUid.get(uid) || '').join(' ');
       session.answered = true;
       session.wasCorrect = normalizeAnswer(builtSentence) === ex.expectedNorm;
+      playSfx(session.wasCorrect ? 'correct' : 'wrong');
       if (session.wasCorrect) {
         session.correctCount += 1;
         awardXp(10);
@@ -6119,24 +6287,28 @@ function attachEvents(course) {
       document.getElementById('lesson-draw-undo')?.addEventListener('click', () => {
         session.lessonDrawResult = null;
         session.lessonDrawController?.undo();
+        playSfx('tileRemove');
         render();
       });
       document.getElementById('lesson-draw-clear')?.addEventListener('click', () => {
         session.lessonDrawStrokes = [];
         session.lessonDrawResult = null;
         session.lessonDrawController?.clear();
+        playSfx('tileRemove');
         render();
       });
       document.getElementById('lesson-draw-guide')?.addEventListener('click', () => {
         const order = ['arrows', 'full', 'faint', 'off'];
         const cur = session.lessonDrawGuideMode || ex.guideMode || 'arrows';
         session.lessonDrawGuideMode = order[(order.indexOf(cur) + 1) % order.length];
+        playSfx('select');
         render();
       });
       document.getElementById('lesson-draw-check')?.addEventListener('click', () => {
         if (!session.lessonDrawController) return;
         const res = session.lessonDrawController.evaluate();
         session.lessonDrawResult = res;
+        playSfx(res.passed ? 'correct' : 'wrong');
         if (res.passed) {
           session.answered = true;
           session.wasCorrect = true;
@@ -6176,6 +6348,7 @@ function attachEvents(course) {
       if (swipingOut) return;
       state.flashcardSession.flipped = !state.flashcardSession.flipped;
       flashcardBox.classList.toggle('is-flipped', state.flashcardSession.flipped);
+      playSfx('flip');
     };
 
     // Natural carousel direction: Swipe LEFT -> Next card, Swipe RIGHT -> Previous card
@@ -6187,6 +6360,7 @@ function attachEvents(course) {
         return;
       }
       swipingOut = true;
+      playSfx('flip');
       swipeWrap.classList.remove('is-dragging');
       if (badgeLeft) badgeLeft.style.opacity = dir === 'left' ? '1' : '0';
       if (badgeRight) badgeRight.style.opacity = dir === 'right' ? '1' : '0';

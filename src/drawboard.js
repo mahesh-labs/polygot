@@ -5,6 +5,7 @@
  */
 
 import { buildAccurateStrokeGuides, preloadStrokeGuides, getLoadedStrokeCount } from './strokeGuides.js';
+import { playSfx } from './soundEffects.js';
 
 export { preloadStrokeGuides };
 
@@ -287,8 +288,12 @@ export function mountDrawBoard(container, {
   function finishStroke(e) {
     if (!activeStroke) return;
     if (e) e.preventDefault();
-    currentStrokes.push(activeStroke);
+    const completed = activeStroke;
+    currentStrokes.push(completed);
     activeStroke = null;
+    if (completed.length >= 2) {
+      playSfx('stroke');
+    }
     if (onStrokesChange) onStrokesChange(currentStrokes);
     redraw();
   }

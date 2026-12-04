@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v71';
+const CACHE_NAME = 'polygot-v72';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './assets/icons/polygot-512.png',
   './src/icons.js',
   './src/appIcons.js',
+  './src/soundEffects.js',
   './src/updater.js',
   './src/notifications.js',
   './src/roles.js',
