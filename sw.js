@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v68';
+const CACHE_NAME = 'polygot-v69';
 const ASSETS = [
   './',
   './index.html',
@@ -96,14 +96,44 @@ self.addEventListener('fetch', (event) => {
   ) {
     return; // Let API, desktop OAuth bridge, GitHub catalog & Google requests pass straight through
   }
+
+  const isHtmlNav =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname === '/studio';
+
+  if (isHtmlNav) {
+    // Fast network-first with 2.5s timeout so flaky mobile data never stalls page open
+    event.respondWith(
+      Promise.race([
+        fetch(event.request).then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          }
+          return res;
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('nav-timeout')), 2500))
+      ]).catch(() => caches.match(event.request).then((hit) => hit || fetch(event.request)))
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for JS/CSS/JSON/images: instant <10ms mobile load from cache + silent background update
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
-        return res;
-      })
-      .catch(() => caches.match(event.request))
+    caches.match(event.request).then((cached) => {
+      const networkPromise = fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkPromise;
+    })
   );
 });
 

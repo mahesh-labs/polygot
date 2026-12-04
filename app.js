@@ -1564,19 +1564,93 @@ async function restoreWithTimeout(ms = 8000) {
   ]);
 }
 
+function hasLocalLearningState() {
+  return Boolean(
+    (Array.isArray(state.enrolledCourseIds) && state.enrolledCourseIds.length > 0) ||
+    (state.progress && Number(state.progress.xp) > 0) ||
+    (state.progress?.completedLessons && Object.keys(state.progress.completedLessons).length > 0)
+  );
+}
+
+function shouldApplyRemoteBackup(rawText, remoteTime) {
+  try {
+    const remote = JSON.parse(rawText);
+    if (!remote || typeof remote !== 'object') return false;
+    const remoteXp = Number(remote.progress?.xp) || 0;
+    const localXp = Number(state.progress?.xp) || 0;
+    const remoteLessons = Object.keys(remote.progress?.completedLessons || {}).length;
+    const localLessons = Object.keys(state.progress?.completedLessons || {}).length;
+    const remoteEnrolled = Array.isArray(remote.enrolledCourseIds) ? remote.enrolledCourseIds.length : 0;
+    const localEnrolled = Array.isArray(state.enrolledCourseIds) ? state.enrolledCourseIds.length : 0;
+    // Always restore if device is empty or remote has strictly more progress/courses
+    if (localEnrolled === 0 && localXp === 0 && localLessons === 0) return true;
+    if (remoteXp > localXp || remoteLessons > localLessons || remoteEnrolled > localEnrolled) return true;
+    // Otherwise only apply if remote timestamp is strictly newer than our last local sync
+    const remoteTs = Date.parse(remoteTime || remote.exportedAt || '') || 0;
+    const localTs = Date.parse(state.syncMeta?.lastSyncedAt || '') || 0;
+    return remoteTs > localTs + 2000;
+  } catch {
+    return false;
+  }
+}
+
+async function syncFromCloudInBackground() {
+  if (!getGoogleSession()) return;
+  const setSyncStrip = (html) => {
+    const syncEl = document.getElementById('sync-status-label');
+    if (syncEl) syncEl.innerHTML = html;
+    const mobSyncEl = document.getElementById('mobile-sync-strip');
+    if (mobSyncEl) mobSyncEl.innerHTML = html;
+  };
+  setSyncStrip(`${uiIcon('cloud', 14)} Syncing with Google Drive...`);
+  try {
+    const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(8000);
+    if (!state.lessonSession && !state.drawSession && shouldApplyRemoteBackup(text, modifiedTime)) {
+      restoreBackupPayload(text, 'Google Drive', modifiedTime);
+      const actId = state.activeCourseId || state.enrolledCourseIds[0];
+      if (actId) await ensureCourseLoaded(actId).catch(() => null);
+      render();
+    } else {
+      recordSyncTimestamp('Google Drive', modifiedTime || state.syncMeta?.lastSyncedAt || new Date().toISOString());
+      setSyncStrip(`${uiIcon('cloud', 14)} Last synced: ${escapeHtml(formatLastSynced(false))}`);
+    }
+    if (fromLegacyFile) {
+      autoBackupToGoogleDrive(true);
+    }
+  } catch {
+    setSyncStrip(`${uiIcon('cloud', 14)} Last synced: ${escapeHtml(formatLastSynced(false))}`);
+  }
+}
+
 async function syncFromCloudBeforeUi() {
   if (!getGoogleSession()) return;
+  // Fast path: if this device already has local courses/progress, show the UI IMMEDIATELY
+  // and sync Google Drive silently in the background (eliminates 5-12s cold-start waits!).
+  if (hasLocalLearningState()) {
+    state.syncingCloud = false;
+    render();
+    syncFromCloudInBackground();
+    return;
+  }
+
+  // Fresh/empty device: wait briefly (capped at 5s) so existing cloud courses restore before onboarding
   state.syncingCloud = true;
   render();
   try {
-    const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(8000);
+    const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(5000);
     restoreBackupPayload(text, 'Google Drive', modifiedTime);
-    await Promise.race([
-      Promise.all(state.enrolledCourseIds.map((id) => ensureCourseLoaded(id).catch(() => null))),
-      new Promise((r) => setTimeout(r, 4000))
-    ]);
+    const firstId = state.activeCourseId || state.enrolledCourseIds[0];
+    if (firstId) {
+      await Promise.race([
+        ensureCourseLoaded(firstId).catch(() => null),
+        new Promise((r) => setTimeout(r, 2500))
+      ]);
+    }
+    // Load any remaining enrolled courses silently in the background
+    state.enrolledCourseIds
+      .filter((id) => id !== firstId)
+      .forEach((id) => ensureCourseLoaded(id).catch(() => null));
     if (fromLegacyFile) {
-      // Seamlessly migrate legacy openlingo-backup.json -> polygot-backup.json
       autoBackupToGoogleDrive(true);
     }
   } catch {
@@ -7771,7 +7845,6 @@ async function loadCourseManifest(manifestUrl) {
 
 async function init() {
   setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
-  preloadStrokeGuides().catch(() => {});
   loadLocalState();
 
   // Keep Android users logged in seamlessly: refresh short-lived OAuth tokens silently on resume
@@ -7781,28 +7854,30 @@ async function init() {
     }
   });
 
-  try {
-    await loadMatrixSyllabus();
-    syncLanguageAppIcons(getMatrixLanguages());
-  } catch (err) {
-    console.error('Matrix syllabus load failed:', err);
-  }
-
-  try {
-    const cachedLiveCat = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIVE_CATALOG) || 'null');
-    if (cachedLiveCat && Array.isArray(cachedLiveCat.entries) && cachedLiveCat.entries.length) {
-      state.catalogEntries = cachedLiveCat.entries;
-      state.liveCatalogLastSyncedAt = Number(cachedLiveCat.syncedAt) || 0;
-    }
-    const regRes = await fetch('./courses/registry.json');
-    if (regRes.ok) {
-      const reg = await regRes.json();
-      const normalized = normalizeRegistryEntries(reg);
-      if (normalized.length && !state.catalogEntries.length) state.catalogEntries = normalized;
-    }
-  } catch {
-    // Ignore optional catalog fetch errors
-  }
+  // Load syllabus and optional local catalog in parallel for faster startup
+  const [, regResult] = await Promise.all([
+    loadMatrixSyllabus()
+      .then(() => syncLanguageAppIcons(getMatrixLanguages()))
+      .catch((err) => console.error('Matrix syllabus load failed:', err)),
+    (async () => {
+      try {
+        const cachedLiveCat = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIVE_CATALOG) || 'null');
+        if (cachedLiveCat && Array.isArray(cachedLiveCat.entries) && cachedLiveCat.entries.length) {
+          state.catalogEntries = cachedLiveCat.entries;
+          state.liveCatalogLastSyncedAt = Number(cachedLiveCat.syncedAt) || 0;
+        }
+        const regRes = await fetch('./courses/registry.json');
+        if (regRes.ok) {
+          const reg = await regRes.json();
+          const normalized = normalizeRegistryEntries(reg);
+          if (normalized.length && !state.catalogEntries.length) state.catalogEntries = normalized;
+        }
+      } catch {
+        // Ignore optional catalog fetch errors
+      }
+    })()
+  ]);
+  void regResult;
 
   try {
     const ghCourses = JSON.parse(localStorage.getItem(STORAGE_KEYS.GITHUB_COURSES) || '[]');
@@ -7821,8 +7896,12 @@ async function init() {
     // Ignore storage errors
   }
 
-  // Synthesize any already-enrolled matrix courses before rendering
-  await Promise.all(state.enrolledCourseIds.map((id) => ensureCourseLoaded(id).catch(() => null)));
+  // Synthesize ONLY the active course before first paint; load remaining enrolled courses in background
+  const primaryCourseId = state.activeCourseId || state.enrolledCourseIds[0] || '';
+  if (primaryCourseId) {
+    await ensureCourseLoaded(primaryCourseId).catch(() => null);
+  }
+  const secondaryCourseIds = state.enrolledCourseIds.filter((id) => id !== primaryCourseId);
 
   // Handle shareable course deep-link (?course=<id> and optional &import=<https-url>)
   try {
@@ -7855,13 +7934,21 @@ async function init() {
 
   state.selectedSectionId = 'all';
 
+  const isLocalAndroidAssets = window.location.hostname === 'appassets.polygot.local';
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-    navigator.serviceWorker.addEventListener('message', (event) => {
-      if (event.data?.type === 'OPEN_VIEW' && typeof window.onPolygotNotificationOpen === 'function') {
-        window.onPolygotNotificationOpen(event.data.targetView);
-      }
-    });
+    if (isLocalAndroidAssets) {
+      // Android WebView serves all assets directly from local APK bundle; unregister any legacy SW to avoid extra I/O
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister().catch(() => {}));
+      }).catch(() => {});
+    } else {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data?.type === 'OPEN_VIEW' && typeof window.onPolygotNotificationOpen === 'function') {
+          window.onPolygotNotificationOpen(event.data.targetView);
+        }
+      });
+    }
   }
 
   window.onPolygotNotificationOpen = (targetView) => {
@@ -7901,17 +7988,26 @@ async function init() {
   initStudyTimer();
   initPremiumPromoScheduler();
 
-  // Immediately check GitHub Releases for a newer version, auto-sync live course catalog, roles & public course ratings
-  runUpdateCheck(false);
-  autoRefreshLiveCatalog({ force: false, silent: true });
-  loadRolesAndQueue(state.syncSettings.githubRepo, state.syncSettings.githubBranch).then(() => {
-    if (state.view === 'settings' || state.view === 'profile') render();
-  });
-  fetchPublicCourseReviews(state.syncSettings.githubRepo, false).then(() => {
-    if (state.showAddCourseModal || state.courseInfoModalId || state.view === 'syllabus' || state.view === 'settings') {
-      render();
-    }
-  });
+  // Defer secondary courses, 7 stroke-guide JSON packs, and remote catalog/update checks until after first paint
+  const runDeferredBootTasks = () => {
+    secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
+    preloadStrokeGuides().catch(() => {});
+    runUpdateCheck(false);
+    autoRefreshLiveCatalog({ force: false, silent: true });
+    loadRolesAndQueue(state.syncSettings.githubRepo, state.syncSettings.githubBranch).then(() => {
+      if (state.view === 'settings' || state.view === 'profile') render();
+    });
+    fetchPublicCourseReviews(state.syncSettings.githubRepo, false).then(() => {
+      if (state.showAddCourseModal || state.courseInfoModalId || state.view === 'syllabus' || state.view === 'settings') {
+        render();
+      }
+    });
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(() => setTimeout(runDeferredBootTasks, 400), { timeout: 1500 });
+  } else {
+    setTimeout(runDeferredBootTasks, 1000);
+  }
 }
 
 init();

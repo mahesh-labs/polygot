@@ -129,11 +129,28 @@ public class MainActivity extends Activity {
 
         setContentView(root);
 
-        initTts();
         configureWebView();
         handleNotificationIntent(getIntent());
         webView.loadUrl(START_URL);
         handleOAuthIntent(getIntent());
+
+        // Defer non-critical native initialization (TTS IPC + 17 PackageManager alias checks) off cold start
+        webView.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!isFinishing() && !isDestroyed()) {
+                    initTts();
+                }
+            }
+        }, 700);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                if (appIconBridge != null) {
+                    appIconBridge.reconcileAliases();
+                }
+            }
+        }, "polygot-icon-reconcile").start();
     }
 
     @Override
@@ -318,7 +335,8 @@ public class MainActivity extends Activity {
         return s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ").replace("\r", "");
     }
 
-    private void initTts() {
+    private synchronized void initTts() {
+        if (tts != null) return;
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int status) {
@@ -343,7 +361,6 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new NotificationBridge(), "AndroidNotifications");
         appIconBridge = new AppIconBridge();
         webView.addJavascriptInterface(appIconBridge, "AndroidAppIcon");
-        appIconBridge.reconcileAliases();
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -391,7 +408,7 @@ public class MainActivity extends Activity {
             InputStream stream = getAssets().open("www/" + path);
             Map<String, String> headers = new HashMap<>();
             headers.put("Access-Control-Allow-Origin", "https://" + VIRTUAL_HOST);
-            headers.put("Cache-Control", "no-cache");
+            headers.put("Cache-Control", "public, max-age=31536000, immutable");
             return new WebResourceResponse(guessMimeType(path), "UTF-8", 200, "OK", headers, stream);
         } catch (IOException e) {
             return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null, null);
@@ -606,6 +623,9 @@ public class MainActivity extends Activity {
     private final class TtsBridge {
         @JavascriptInterface
         public boolean speak(final String text, final String localeTag) {
+            if (tts == null) {
+                runOnUiThread(() -> initTts());
+            }
             if (!ttsReady || tts == null || text == null || text.isEmpty()) return false;
             final Locale loc = Locale.forLanguageTag(localeTag != null ? localeTag : "ja-JP");
             int avail = tts.isLanguageAvailable(loc);
