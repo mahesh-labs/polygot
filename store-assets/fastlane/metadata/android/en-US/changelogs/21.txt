@@ -1,0 +1,3 @@
+• Standalone native Tauri v2 desktop apps for Windows & Linux (no browser launcher or localhost window)
+• Native NSIS setup, MSI, portable EXE, DEB, RPM, AppImage & standalone binary builds
+• Instant local-first startup & Stale-While-Revalidate PWA caching
