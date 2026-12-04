@@ -53,12 +53,18 @@ export function detectRuntimePlatform() {
   }
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
   const host = typeof window !== 'undefined' ? window.location.hostname : '';
-  const isLocalhost = host === 'localhost' || host === '127.0.0.1';
+  const isTauri =
+    typeof window !== 'undefined' &&
+    (Boolean(window.__TAURI__) || window.location.protocol === 'tauri:' || host === 'tauri.localhost');
+  const isLocalhost = isTauri || host === 'localhost' || host === '127.0.0.1';
   if (isLocalhost && /Windows/i.test(ua)) {
     return 'windows';
   }
   if (isLocalhost && /Linux/i.test(ua) && !/Android/i.test(ua)) {
     return 'linux';
+  }
+  if (isTauri && /Mac/i.test(ua)) {
+    return 'macos';
   }
   return 'web';
 }
@@ -67,6 +73,12 @@ export function openExternalLink(url) {
   if (!url) return;
   if (typeof window !== 'undefined' && window.AndroidUpdater && typeof window.AndroidUpdater.openExternalUrl === 'function') {
     window.AndroidUpdater.openExternalUrl(url);
+    return;
+  }
+  if (typeof window !== 'undefined' && window.__TAURI__?.core?.invoke) {
+    window.__TAURI__.core.invoke('open_external_url', { url }).catch(() => {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
     return;
   }
   const platform = detectRuntimePlatform();

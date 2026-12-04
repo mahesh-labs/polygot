@@ -302,10 +302,14 @@ export async function signInWithGoogle(webClientId, androidClientId = '') {
     throw new Error('Google Web Client ID is not configured.');
   }
 
-  // Linux Desktop app path: delegate Sign in with Google to the system default browser
-  // so the user reuses their existing Google session without re-entering credentials!
+  // Standalone Tauri desktop app path: invoke native Rust on-demand OAuth handoff
   let tokenResp;
-  if (await detectDesktopBridge()) {
+  if (typeof window !== 'undefined' && window.__TAURI__?.core?.invoke) {
+    tokenResp = await window.__TAURI__.core.invoke('google_oauth_sign_in', {
+      clientId: cleanId,
+      appName: /premium/i.test(document.title || '') ? 'Polygot Premium' : 'Polygot'
+    });
+  } else if (await detectDesktopBridge()) {
     tokenResp = await signInViaDesktopDefaultBrowser(cleanId);
   } else {
     // Web PWA path: Google Identity Services OAuth2 Token Client directly in current browser

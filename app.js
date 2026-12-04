@@ -751,9 +751,14 @@ function compressAvatarFile(file) {
 function getPlatformLabel() {
   if (window.AndroidBackup || window.AndroidGoogleAuth) return 'Android App';
   const ua = navigator.userAgent || '';
-  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  const isTauri =
+    Boolean(window.__TAURI__) ||
+    window.location.protocol === 'tauri:' ||
+    window.location.hostname === 'tauri.localhost';
+  const isLocal = isTauri || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   if (isLocal && /Windows/i.test(ua)) return 'Windows Desktop';
   if (isLocal && /Linux/i.test(ua) && !/Android/i.test(ua)) return 'Linux Desktop';
+  if (isTauri && /Mac/i.test(ua)) return 'macOS Desktop';
   return 'Web PWA';
 }
 
@@ -3849,10 +3854,14 @@ function renderSettingsView(course) {
     `;
   };
 
+  const isTauriDesktop =
+    Boolean(window.__TAURI__) ||
+    window.location.protocol === 'tauri:' ||
+    window.location.hostname === 'tauri.localhost';
   const studioUrl =
-    window.location.protocol === 'http:' || window.location.protocol === 'https:'
+    !isTauriDesktop && (window.location.protocol === 'http:' || window.location.protocol === 'https:')
       ? `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}studio.html`
-      : `${APP_CONFIG.publicWebUrl}studio.html`;
+      : `${APP_CONFIG.publicWebUrl}studio`;
   const rememberedUser = getRememberedGoogleUser();
   const sessionExpired = isGoogleSessionExpired();
   const notif = state.notifications || DEFAULT_NOTIFICATION_PREFS;
@@ -7934,10 +7943,14 @@ async function init() {
 
   state.selectedSectionId = 'all';
 
-  const isLocalAndroidAssets = window.location.hostname === 'appassets.polygot.local';
+  const isEmbeddedNativeApp =
+    window.location.hostname === 'appassets.polygot.local' ||
+    Boolean(window.__TAURI__) ||
+    window.location.protocol === 'tauri:' ||
+    window.location.hostname === 'tauri.localhost';
   if ('serviceWorker' in navigator) {
-    if (isLocalAndroidAssets) {
-      // Android WebView serves all assets directly from local APK bundle; unregister any legacy SW to avoid extra I/O
+    if (isEmbeddedNativeApp) {
+      // Android WebView & Tauri desktop serve all assets locally from the native binary; skip SW overhead
       navigator.serviceWorker.getRegistrations().then((regs) => {
         regs.forEach((r) => r.unregister().catch(() => {}));
       }).catch(() => {});

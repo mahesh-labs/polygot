@@ -26,3 +26,5 @@ dist/
 Thumbs.db
 *.log
 dist-web/
+src-tauri/target/
+src-tauri/dist-www/

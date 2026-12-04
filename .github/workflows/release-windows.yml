@@ -1,4 +1,4 @@
-name: Build & Attach Windows Release Packages (EXE Setup, Portable EXE, MSI, Portable ZIP)
+name: Build & Attach Windows Release Packages (Tauri Standalone EXE, Setup, MSI)
 
 on:
   release:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach Windows packages to (e.g. v0.0.10-beta)'
+        description: 'Release tag to attach Windows packages to (e.g. v0.2.5-beta)'
         required: true
 
 jobs:
@@ -24,22 +24,54 @@ jobs:
           $tag = "${{ github.event.release.tag_name }}"
           if (-not $tag) { $tag = "${{ inputs.tag }}" }
           $ver = $tag -replace '^v', ''
+          $numVer = $ver -replace '-.*$', ''
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "num_version=$numVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-      - name: Install Inno Setup & WiX Toolset v5
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Tauri CLI v2
+        uses: taiki-e/install-action@tauri-cli
+
+      - name: Stage frontend assets & sync version
         shell: pwsh
         run: |
-          choco install innosetup -y --no-progress
-          dotnet tool install --global wix --version 5.0.2
-          "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Append
+          python scripts/prepare-tauri-dist.py
+          $confPath = "src-tauri/tauri.conf.json"
+          $conf = Get-Content $confPath -Raw | ConvertFrom-Json
+          $conf.version = "${{ steps.meta.outputs.num_version }}"
+          $conf | ConvertTo-Json -Depth 16 | Set-Content $confPath -Encoding UTF8
 
-      - name: Build Windows EXE Setup, MSI, and Portable ZIP
+      - name: Build Standalone Tauri Windows App (NSIS Setup, MSI, Portable EXE)
         shell: pwsh
-        env:
-          APP_VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          .\windows\build-windows.ps1 -Version "${{ steps.meta.outputs.version }}"
+          cargo tauri build --bundles nsis,msi
+
+      - name: Collect & Rename Release Artifacts
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          New-Item -ItemType Directory -Force -Path "release-out" | Out-Null
+
+          $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          if (-not $nsis) { throw "NSIS setup exe not found" }
+          Copy-Item $nsis.FullName "release-out/Polygot-v${ver}-windows-setup.exe"
+
+          $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
+          if (-not $msi) { throw "MSI installer not found" }
+          Copy-Item $msi.FullName "release-out/Polygot-v${ver}-windows.msi"
+
+          $exe = Get-Item "src-tauri/target/release/polygot.exe"
+          Copy-Item $exe.FullName "release-out/Polygot-v${ver}-windows-portable.exe"
+
+          Get-ChildItem "release-out"
 
       - name: Upload Windows packages to GitHub Release
         shell: pwsh
@@ -49,8 +81,7 @@ jobs:
           $ver = "${{ steps.meta.outputs.version }}"
           $tag = "${{ steps.meta.outputs.tag }}"
           gh release upload "$tag" `
-            "windows/dist/Polygot-v${ver}-windows-setup.exe" `
-            "windows/dist/Polygot-v${ver}-windows-portable.exe" `
-            "windows/dist/Polygot-v${ver}-windows.msi" `
-            "windows/dist/Polygot-v${ver}-windows-portable.zip" `
+            "release-out/Polygot-v${ver}-windows-setup.exe" `
+            "release-out/Polygot-v${ver}-windows-portable.exe" `
+            "release-out/Polygot-v${ver}-windows.msi" `
             --clobber

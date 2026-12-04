@@ -1,4 +1,4 @@
-name: Build & Attach Linux Release Packages (AppImage, Flatpak, Deb, Tar, Zip)
+name: Build & Attach Linux Release Packages (Tauri Standalone AppImage, Deb, RPM, Tar)
 
 on:
   release:
@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach Linux packages to (e.g. v0.0.4-beta)'
+        description: 'Release tag to attach Linux packages to (e.g. v0.2.5-beta)'
         required: true
 
 jobs:
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     permissions:
       contents: write
     steps:
@@ -22,88 +22,80 @@ jobs:
         run: |
           TAG="${{ github.event.release.tag_name || inputs.tag }}"
           VER="${TAG#v}"
+          NUM_VER="${VER%%-*}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "num_version=$NUM_VER" >> "$GITHUB_OUTPUT"
 
-      - name: Install appimagetool, rpm, & flatpak-builder
+      - name: Install WebKitGTK & Tauri Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder rpm wget
-          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
-          chmod +x /tmp/appimagetool
-          sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            rpm
 
-      - name: Build tar.gz, zip, deb, rpm, and AppImage
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Tauri CLI v2
+        uses: taiki-e/install-action@tauri-cli
+
+      - name: Stage frontend assets & sync version
+        run: |
+          python3 scripts/prepare-tauri-dist.py
+          python3 - <<'PY'
+          import json
+          p = "src-tauri/tauri.conf.json"
+          c = json.load(open(p, "r", encoding="utf-8"))
+          c["version"] = "${{ steps.meta.outputs.num_version }}"
+          json.dump(c, open(p, "w", encoding="utf-8"), indent=2)
+          PY
+
+      - name: Build Standalone Tauri Linux App (DEB, RPM, AppImage)
         env:
-          APP_VERSION: ${{ steps.meta.outputs.version }}
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
-          chmod +x linux/build-linux.sh
-          bash linux/build-linux.sh
+          cargo tauri build --bundles deb,rpm,appimage
 
-      - name: Build RPM package (.rpm)
-        env:
-          APP_VERSION: ${{ steps.meta.outputs.version }}
+      - name: Collect & Rename Release Artifacts
         run: |
-          RPM_VER="${APP_VERSION//-/_}"
-          TOPDIR="$PWD/rpmbuild"
-          mkdir -p "$TOPDIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-          cat > "$TOPDIR/SPECS/polygot.spec" <<EOF
-          Name:           polygot
-          Version:        ${RPM_VER}
-          Release:        1
-          Summary:        Free and open-source cross-platform language learning app
-          License:        MIT
-          URL:            https://mahesh-labs.github.io/polygot/
-          BuildArch:      noarch
-          Requires:       python3
+          VER="${{ steps.meta.outputs.version }}"
+          mkdir -p release-out
 
-          %description
-          Polygot offers structured Japanese (JLPT N5-N1), Spanish (CEFR A1-C1),
-          and Malayalam (Stage 1-5) courses with interactive handwriting tracing,
-          spaced-repetition flashcards, and private Google Drive sync.
+          DEB=$(ls src-tauri/target/release/bundle/deb/*.deb | head -n 1)
+          cp "$DEB" "release-out/Polygot-v${VER}-linux-amd64.deb"
 
-          %install
-          mkdir -p %{buildroot}/usr/share/polygot/www
-          mkdir -p %{buildroot}/usr/bin
-          mkdir -p %{buildroot}/usr/share/applications
-          mkdir -p %{buildroot}/usr/share/icons/hicolor/scalable/apps
-          mkdir -p %{buildroot}/usr/share/icons/hicolor/256x256/apps
-          cp "$PWD/index.html" "$PWD/privacy.html" "$PWD/styles.css" "$PWD/app.js" "$PWD/sw.js" "$PWD/manifest.webmanifest" "$PWD/LICENSE" %{buildroot}/usr/share/polygot/www/
-          cp -r "$PWD/src" "$PWD/courses" "$PWD/assets" %{buildroot}/usr/share/polygot/www/
-          install -m 755 "$PWD/linux/polygot-desktop.py" %{buildroot}/usr/share/polygot/polygot-desktop.py
-          printf '#!/bin/sh\nexec python3 /usr/share/polygot/polygot-desktop.py "\$@"\n' > %{buildroot}/usr/bin/polygot
-          chmod 755 %{buildroot}/usr/bin/polygot
-          install -m 644 "$PWD/linux/org.polygot.app.desktop" %{buildroot}/usr/share/applications/org.polygot.app.desktop
-          install -m 644 "$PWD/assets/icons/polygot-icon.svg" %{buildroot}/usr/share/icons/hicolor/scalable/apps/org.polygot.app.svg
-          install -m 644 "$PWD/assets/icons/polygot-256.png" %{buildroot}/usr/share/icons/hicolor/256x256/apps/org.polygot.app.png
+          RPM=$(ls src-tauri/target/release/bundle/rpm/*.rpm | head -n 1)
+          cp "$RPM" "release-out/Polygot-v${VER}-linux-x86_64.rpm"
 
-          %files
-          /usr/bin/polygot
-          /usr/share/polygot
-          /usr/share/applications/org.polygot.app.desktop
-          /usr/share/icons/hicolor/scalable/apps/org.polygot.app.svg
-          /usr/share/icons/hicolor/256x256/apps/org.polygot.app.png
-          EOF
-          rpmbuild --define "_topdir $TOPDIR" -bb "$TOPDIR/SPECS/polygot.spec"
-          cp "$TOPDIR"/RPMS/noarch/*.rpm "linux/dist/Polygot-v${APP_VERSION}-linux.noarch.rpm"
+          APPIMG=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -n 1)
+          cp "$APPIMG" "release-out/Polygot-v${VER}-x86_64.AppImage"
 
-      - name: Build Flatpak bundle (.flatpak)
-        run: |
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
-          flatpak-builder --user --force-clean --repo=flatpak-repo build-flatpak linux/flatpak/org.polygot.app.yml
-          flatpak build-bundle flatpak-repo "linux/dist/Polygot-v${{ steps.meta.outputs.version }}.flatpak" org.polygot.app
+          tar -C src-tauri/target/release -czf "release-out/Polygot-v${VER}-linux-x86_64.tar.gz" polygot
+          ls -lh release-out
 
       - name: Upload Linux packages to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          VER="${{ steps.meta.outputs.version }}"
           gh release upload "${{ steps.meta.outputs.tag }}" \
-            linux/dist/Polygot-v${{ steps.meta.outputs.version }}-linux.tar.gz \
-            linux/dist/Polygot-v${{ steps.meta.outputs.version }}-linux.zip \
-            linux/dist/Polygot-v${{ steps.meta.outputs.version }}-linux_all.deb \
-            linux/dist/Polygot-v${{ steps.meta.outputs.version }}-linux.noarch.rpm \
-            linux/dist/Polygot-v${{ steps.meta.outputs.version }}-x86_64.AppImage \
-            linux/dist/Polygot-v${{ steps.meta.outputs.version }}.flatpak \
+            "release-out/Polygot-v${VER}-linux-amd64.deb" \
+            "release-out/Polygot-v${VER}-linux-x86_64.rpm" \
+            "release-out/Polygot-v${VER}-x86_64.AppImage" \
+            "release-out/Polygot-v${VER}-linux-x86_64.tar.gz" \
             --clobber
