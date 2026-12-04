@@ -51,9 +51,6 @@ jobs:
         with:
           workspaces: src-tauri
 
-      - name: Install Tauri CLI v2
-        uses: taiki-e/install-action@tauri-cli
-
       - name: Stage frontend assets & sync version
         run: |
           python3 scripts/prepare-tauri-dist.py
@@ -69,7 +66,7 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
-          cargo tauri build --bundles deb,rpm,appimage
+          npx --yes @tauri-apps/cli@2 build --bundles deb,rpm,appimage
 
       - name: Collect & Rename Release Artifacts
         run: |

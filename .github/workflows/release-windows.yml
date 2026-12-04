@@ -37,9 +37,6 @@ jobs:
         with:
           workspaces: src-tauri
 
-      - name: Install Tauri CLI v2
-        uses: taiki-e/install-action@tauri-cli
-
       - name: Stage frontend assets & sync version
         shell: pwsh
         run: |
@@ -52,7 +49,7 @@ jobs:
       - name: Build Standalone Tauri Windows App (NSIS Setup, MSI, Portable EXE)
         shell: pwsh
         run: |
-          cargo tauri build --bundles nsis,msi
+          npx --yes @tauri-apps/cli@2 build --bundles nsis,msi
 
       - name: Collect & Rename Release Artifacts
         shell: pwsh
