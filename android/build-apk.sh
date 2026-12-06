@@ -33,7 +33,7 @@ PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 ANDROID_DIR="$PROJECT_DIR/android"
 BUILD_DIR="$ANDROID_DIR/build"
 LIBS_DIR="$ANDROID_DIR/libs"
-VERSION_NAME="${APP_VERSION:-0.2.6-beta}"
+VERSION_NAME="${APP_VERSION:-0.2.7-beta}"
 
 SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/home/mahesh/Android/Sdk}}"
 if [ ! -d "$SDK_DIR" ]; then

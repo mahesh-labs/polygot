@@ -1,0 +1,3 @@
+• Added Minimal Soft synthesized sound effects across lessons, flashcards, handwriting & drills (works 100% offline)
+• Added Sound Effects toggle, 60% default volume slider + preview button, and subtle mobile haptic feedback in Settings (synced with backups)
+• Added dedicated pure FOSS Android build (zero GMS, zero REQUEST_INSTALL_PACKAGES) ready for F-Droid, IzzyOnDroid, Obtainium & OpenAPK
