@@ -47,6 +47,19 @@ export function dismissUpdateVersion(version) {
   }
 }
 
+export function isFossDistribution() {
+  if (typeof window === 'undefined') return false;
+  if (window.__POLYGOT_DISTRIBUTION__ === 'fdroid') return true;
+  try {
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.getDistribution === 'function') {
+      return String(window.AndroidUpdater.getDistribution() || '').toLowerCase() === 'fdroid';
+    }
+  } catch {
+    // Ignore bridge errors
+  }
+  return false;
+}
+
 export function detectRuntimePlatform() {
   if (typeof window !== 'undefined' && (window.AndroidBackup || window.AndroidGoogleAuth || window.AndroidUpdater)) {
     return 'android';
@@ -96,6 +109,15 @@ export function openExternalLink(url) {
 }
 
 export async function checkForAppUpdate(repo = APP_CONFIG.githubRepo, currentVersion = APP_CONFIG.appVersion) {
+  if (isFossDistribution()) {
+    return {
+      hasUpdate: false,
+      managedExternally: true,
+      currentVersion,
+      latestVersion: currentVersion,
+      checkedAt: new Date().toISOString()
+    };
+  }
   const url = `https://api.github.com/repos/${repo}/releases?per_page=1`;
   const res = await fetch(url, {
     headers: { Accept: 'application/vnd.github+json' },

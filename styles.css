@@ -2073,6 +2073,51 @@ select.input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Base-Only Ko-fi Support Card */
+.kofi-tip-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+}
+
+.kofi-tip-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.kofi-tip-title {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.kofi-tip-desc {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.btn-kofi {
+  background: #ff5e5b;
+  color: #ffffff;
+  border-color: #d93f3c;
+  box-shadow: 0 3px 0 #b82e2b;
+}
+
+.btn-kofi:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
 /* Onboarding Course Picker & Add Course Panel */
 .onboarding-card {
   width: 100%;

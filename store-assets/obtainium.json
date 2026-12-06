@@ -1,0 +1,8 @@
+{
+  "id": "org.polygot.app",
+  "url": "https://github.com/mahesh-labs/polygot",
+  "author": "mahesh-labs",
+  "name": "Polygot",
+  "preferredApkIndex": 0,
+  "additionalSettings": "{\"includePrereleases\":true,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"Polygot-.*-fdroid\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":false,\"appName\":\"Polygot\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"Free, open-source, offline-first language learning app for 13 languages (156 pairs) with guided handwriting and spaced-repetition flashcards.\"}"
+}

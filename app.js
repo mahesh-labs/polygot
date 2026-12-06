@@ -34,6 +34,7 @@ import {
   restoreFromGoogleDrive
 } from './src/googleSync.js';
 import {
+  isFossDistribution,
   checkForAppUpdate,
   performAppUpdate,
   getDismissedUpdateVersion,
@@ -4124,8 +4125,8 @@ function renderSettingsView(course) {
 
             <div class="settings-row ${!notif.enabled ? 'is-dimmed' : ''}">
               <div>
-                <div class="settings-row-title">App Updates &amp; New Courses</div>
-                <div class="settings-row-desc">Alert when a new Polygot release or new live language course drops.</div>
+                <div class="settings-row-title">${isFossDistribution() ? 'New Courses' : 'App Updates &amp; New Courses'}</div>
+                <div class="settings-row-desc">${isFossDistribution() ? 'Alert when a new community language course is added.' : 'Alert when a new Polygot release or new live language course drops.'}</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="notif-toggle-updates" ${notif.appUpdates ? 'checked' : ''} ${!notif.enabled ? 'disabled' : ''} />
@@ -4336,17 +4337,22 @@ function renderSettingsView(course) {
                 <div class="settings-row-title">App Updates</div>
                 <div class="settings-row-desc">
                   ${
-                    state.updateChecking
-                      ? 'Checking GitHub Releases...'
-                      : state.updateError
-                        ? escapeHtml(state.updateError)
-                        : state.updateInfo?.hasUpdate
-                          ? `New version <strong>v${escapeHtml(state.updateInfo.latestVersion)}</strong> ready!`
-                          : `Up to date on <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong>`
+                    isFossDistribution()
+                      ? `Running FOSS build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by F-Droid / your app store.`
+                      : state.updateChecking
+                        ? 'Checking GitHub Releases...'
+                        : state.updateError
+                          ? escapeHtml(state.updateError)
+                          : state.updateInfo?.hasUpdate
+                            ? `New version <strong>v${escapeHtml(state.updateInfo.latestVersion)}</strong> ready!`
+                            : `Up to date on <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong>`
                   }
                 </div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${
+                isFossDistribution()
+                  ? ''
+                  : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
                 ${
                   state.updateInfo?.hasUpdate
                     ? `<button type="button" class="btn btn-primary btn-sm" id="settings-apply-update-btn" ${state.updateInstall?.active ? 'disabled' : ''}>${uiIcon('download', 14)} ${state.updateInstall?.active ? 'Installing...' : `Install v${escapeHtml(state.updateInfo.latestVersion)}`}</button>`
@@ -4355,9 +4361,10 @@ function renderSettingsView(course) {
                 <button type="button" class="btn btn-sm" id="settings-check-update-btn" ${state.updateChecking || state.updateInstall?.active ? 'disabled' : ''}>
                   ${uiIcon('refresh', 14)} ${state.updateChecking ? 'Checking...' : 'Check'}
                 </button>
-              </div>
+              </div>`
+              }
             </div>
-            ${renderUpdateProgressBlock('settings')}
+            ${isFossDistribution() ? '' : renderUpdateProgressBlock('settings')}
 
             <div class="settings-row">
               <div>
@@ -4402,20 +4409,37 @@ function renderSettingsView(course) {
             <div style="display:flex;align-items:center;gap:12px;">
               <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:42px;height:42px;border-radius:50%;display:block;" />
               <div>
-                <div style="font-weight:800;font-family:var(--font-display);font-size:15px;">Polygot · v${escapeHtml(APP_CONFIG.appVersion)}</div>
+                <div style="font-weight:800;font-family:var(--font-display);font-size:15px;">Polygot · v${escapeHtml(APP_CONFIG.appVersion)}${isFossDistribution() ? ' (FOSS)' : ''}</div>
                 <div style="font-size:12px;color:var(--text-muted);">100% free, zero ads, offline-first language learning.</div>
               </div>
             </div>
+            ${
+              !isPremiumEdition() && APP_CONFIG.donations?.kofi
+                ? `
+                  <div class="kofi-tip-card">
+                    <div class="kofi-tip-copy">
+                      <div class="kofi-tip-title">Enjoying Polygot? Support Free Development</div>
+                      <div class="kofi-tip-desc">Polygot is 100% free, open-source &amp; ad-free. Buy the creator a coffee on Ko-fi to help keep it growing!</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-kofi" id="settings-kofi-btn" data-open-external="${escapeHtml(APP_CONFIG.donations.kofi)}">${uiIcon('coffee', 14)} Buy Me a Coffee</button>
+                  </div>
+                `
+                : ''
+            }
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               ${
-                APP_CONFIG.donations?.githubSponsors
+                !isPremiumEdition() && APP_CONFIG.donations?.githubSponsors
                   ? `<button type="button" class="btn btn-primary btn-sm" data-open-external="${escapeHtml(APP_CONFIG.donations.githubSponsors)}">${uiIcon('heart', 14)} Sponsor</button>`
                   : ''
               }
               <a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('github', 14)} GitHub</a>
               <button type="button" class="btn btn-sm" data-open-feedback="true">${uiIcon('bug', 14)} Report Bug / Idea</button>
               <a class="btn btn-sm" href="${escapeHtml(APP_CONFIG.discordUrl)}" data-discord-link="true" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('discord', 14)} Discord</a>
-              <a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}/releases" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('download', 14)} Releases</a>
+              ${
+                isFossDistribution()
+                  ? ''
+                  : `<a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}/releases" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('download', 14)} Releases</a>`
+              }
               <a class="btn btn-sm" href="./privacy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Privacy Policy</a>
             </div>
           </div>
@@ -6945,7 +6969,7 @@ function renderLessonSheet(course) {
 }
 
 async function runUpdateCheck(manual = false) {
-  if (state.updateChecking) return;
+  if (isFossDistribution() || state.updateChecking) return;
   state.updateChecking = true;
   state.updateError = '';
   if (manual) render();
@@ -7007,7 +7031,7 @@ function savePremiumPromoMeta(meta) {
 }
 
 function canShowPremiumPromoNow() {
-  if (isPremiumEdition()) return false;
+  if (isPremiumEdition() || isFossDistribution()) return false;
   if (!getGoogleSession() && !state.guestMode) return false;
   if (getEnrolledCourses().length === 0) return false;
   if (
@@ -7027,7 +7051,7 @@ function canShowPremiumPromoNow() {
 }
 
 function openPremiumPromoModal(force = false) {
-  if (isPremiumEdition()) return false;
+  if (isPremiumEdition() || isFossDistribution()) return false;
   if (!force && !canShowPremiumPromoNow()) return false;
   const meta = loadPremiumPromoMeta();
   const count = Number(meta.showCount) || 0;
@@ -7041,7 +7065,7 @@ function openPremiumPromoModal(force = false) {
 }
 
 function maybeTriggerPremiumPromo(reason = 'timer') {
-  if (isPremiumEdition()) return false;
+  if (isPremiumEdition() || isFossDistribution()) return false;
   if (!canShowPremiumPromoNow()) return false;
   const meta = loadPremiumPromoMeta();
   const lastShownAt = Number(meta.lastShownAt) || 0;
@@ -7057,7 +7081,7 @@ function maybeTriggerPremiumPromo(reason = 'timer') {
 }
 
 function initPremiumPromoScheduler() {
-  if (isPremiumEdition() || premiumPromoTimerStarted) return;
+  if (isPremiumEdition() || isFossDistribution() || premiumPromoTimerStarted) return;
   premiumPromoTimerStarted = true;
 
   // Expose safe dev/preview trigger only on Base edition
@@ -7075,7 +7099,7 @@ function initPremiumPromoScheduler() {
 }
 
 function renderPremiumPromoModal() {
-  if (isPremiumEdition() || !state.showPremiumPromoModal) return '';
+  if (isPremiumEdition() || isFossDistribution() || !state.showPremiumPromoModal) return '';
   const variant = PREMIUM_PROMO_VARIANTS[state.premiumPromoVariant % PREMIUM_PROMO_VARIANTS.length] || PREMIUM_PROMO_VARIANTS[0];
   const premiumUrl = APP_CONFIG.premiumWebUrl || 'https://polygot-premium.pages.dev/';
 

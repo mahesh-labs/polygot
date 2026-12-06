@@ -32,15 +32,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
-import com.google.android.gms.auth.api.identity.AuthorizationRequest;
-import com.google.android.gms.auth.api.identity.AuthorizationResult;
-import com.google.android.gms.auth.api.identity.GetSignInIntentRequest;
-import com.google.android.gms.auth.api.identity.Identity;
-import com.google.android.gms.auth.api.identity.SignInCredential;
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
-import com.google.android.gms.common.api.Scope;
-
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -440,15 +431,11 @@ public class MainActivity extends Activity {
                 deliverOAuthResult(null, 0, "Google Sign-In was cancelled.");
                 return;
             }
-            try {
-                SignInCredential cred = Identity.getSignInClient(this).getSignInCredentialFromIntent(data);
-                String email = cred != null ? cred.getId() : null;
-                if (email != null && !email.isEmpty()) {
-                    pendingPickedAccountEmail = email;
-                    authorizePickedGoogleAccount(clientId, new Account(email, "com.google"));
-                    return;
-                }
-            } catch (Exception ignored) {
+            String email = FlavorHelper.extractSignInEmail(this, data);
+            if (email != null && !email.isEmpty()) {
+                pendingPickedAccountEmail = email;
+                authorizePickedGoogleAccount(clientId, new Account(email, "com.google"));
+                return;
             }
             launchLegacyAccountPicker(clientId);
             return;
@@ -475,15 +462,10 @@ public class MainActivity extends Activity {
             final String clientId = pendingOAuthClientId;
             final String emailHint = pendingPickedAccountEmail;
             if (resultCode == Activity.RESULT_OK && data != null) {
-                try {
-                    AuthorizationResult authResult = Identity.getAuthorizationClient(this)
-                            .getAuthorizationResultFromIntent(data);
-                    String token = authResult != null ? authResult.getAccessToken() : null;
-                    if (token != null && !token.isEmpty()) {
-                        deliverOAuthResult(token, 3500, null);
-                        return;
-                    }
-                } catch (Exception ignored) {
+                String token = FlavorHelper.extractAuthorizedToken(this, data);
+                if (token != null && !token.isEmpty()) {
+                    deliverOAuthResult(token, 3500, null);
+                    return;
                 }
                 launchBrowserOAuth(clientId, emailHint);
             } else {
@@ -766,46 +748,25 @@ public class MainActivity extends Activity {
                     .putString("android_client_id", androidClientId != null ? androidClientId : "")
                     .apply();
         }
-        try {
-            int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(MainActivity.this);
-            if (gmsStatus != ConnectionResult.SUCCESS) {
-                launchBrowserOAuth(androidClientId, chosenAccount.name);
-                return;
-            }
-            List<Scope> requestedScopes = Arrays.asList(
-                    new Scope("https://www.googleapis.com/auth/drive.appdata"),
-                    new Scope("openid"),
-                    new Scope("email"),
-                    new Scope("profile")
-            );
-            AuthorizationRequest authRequest = AuthorizationRequest.builder()
-                    .setRequestedScopes(requestedScopes)
-                    .setAccount(chosenAccount)
-                    .build();
+        final String hint = chosenAccount != null ? chosenAccount.name : null;
+        boolean handled = FlavorHelper.authorizeAccount(
+                MainActivity.this,
+                chosenAccount,
+                REQ_GMS_AUTHORIZE,
+                new FlavorHelper.AuthCallback() {
+                    @Override
+                    public void onToken(String accessToken) {
+                        deliverOAuthResult(accessToken, 3500, null);
+                    }
 
-            Identity.getAuthorizationClient(MainActivity.this)
-                    .authorize(authRequest)
-                    .addOnSuccessListener(MainActivity.this, result -> {
-                        if (result != null && result.hasResolution() && result.getPendingIntent() != null) {
-                            try {
-                                startIntentSenderForResult(
-                                        result.getPendingIntent().getIntentSender(),
-                                        REQ_GMS_AUTHORIZE,
-                                        null, 0, 0, 0);
-                            } catch (Exception e) {
-                                launchBrowserOAuth(androidClientId, chosenAccount.name);
-                            }
-                        } else if (result != null && result.getAccessToken() != null && !result.getAccessToken().isEmpty()) {
-                            deliverOAuthResult(result.getAccessToken(), 3500, null);
-                        } else {
-                            launchBrowserOAuth(androidClientId, chosenAccount.name);
-                        }
-                    })
-                    .addOnFailureListener(MainActivity.this, e -> {
-                        launchBrowserOAuth(androidClientId, chosenAccount.name);
-                    });
-        } catch (Throwable t) {
-            launchBrowserOAuth(androidClientId, chosenAccount.name);
+                    @Override
+                    public void onFallback() {
+                        launchBrowserOAuth(androidClientId, hint);
+                    }
+                }
+        );
+        if (!handled) {
+            launchBrowserOAuth(androidClientId, hint);
         }
     }
 
@@ -870,33 +831,22 @@ public class MainActivity extends Activity {
     private void startModernGoogleSignIn(final String androidClientId, final String webClientId) {
         pendingOAuthClientId = androidClientId;
         pendingPickedAccountEmail = null;
+        if (FlavorHelper.isFossFlavor()) {
+            launchBrowserOAuth(androidClientId, null);
+            return;
+        }
         final String serverClientId = (webClientId != null && !webClientId.trim().isEmpty())
                 ? webClientId.trim()
                 : DEFAULT_WEB_CLIENT_ID;
-        try {
-            int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(MainActivity.this);
-            if (gmsStatus == ConnectionResult.SUCCESS && !serverClientId.isEmpty()) {
-                GetSignInIntentRequest req = GetSignInIntentRequest.builder()
-                        .setServerClientId(serverClientId)
-                        .build();
-                Identity.getSignInClient(MainActivity.this)
-                        .getSignInIntent(req)
-                        .addOnSuccessListener(MainActivity.this, pendingIntent -> {
-                            try {
-                                startIntentSenderForResult(
-                                        pendingIntent.getIntentSender(),
-                                        REQ_GMS_SIGN_IN_SHEET,
-                                        null, 0, 0, 0);
-                            } catch (Exception e) {
-                                launchLegacyAccountPicker(androidClientId);
-                            }
-                        })
-                        .addOnFailureListener(MainActivity.this, e -> launchLegacyAccountPicker(androidClientId));
-                return;
-            }
-        } catch (Throwable ignored) {
+        boolean started = FlavorHelper.startSignInSheet(
+                MainActivity.this,
+                serverClientId,
+                REQ_GMS_SIGN_IN_SHEET,
+                () -> launchLegacyAccountPicker(androidClientId)
+        );
+        if (!started) {
+            launchLegacyAccountPicker(androidClientId);
         }
-        launchLegacyAccountPicker(androidClientId);
     }
 
     private final class GoogleAuthBridge {
@@ -920,10 +870,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void signOut() {
             getAuthPrefs().edit().clear().apply();
-            try {
-                Identity.getSignInClient(MainActivity.this).signOut();
-            } catch (Throwable ignored) {
-            }
+            FlavorHelper.signOut(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -934,41 +881,24 @@ public class MainActivity extends Activity {
                     String email = (accountEmail != null && !accountEmail.trim().isEmpty())
                             ? accountEmail.trim()
                             : getAuthPrefs().getString("account_email", "");
-                    if (email != null && !email.isEmpty()) {
-                        try {
-                            int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(MainActivity.this);
-                            if (gmsStatus == ConnectionResult.SUCCESS) {
-                                List<Scope> requestedScopes = Arrays.asList(
-                                        new Scope("https://www.googleapis.com/auth/drive.appdata"),
-                                        new Scope("openid"),
-                                        new Scope("email"),
-                                        new Scope("profile")
-                                );
-                                AuthorizationRequest authRequest = AuthorizationRequest.builder()
-                                        .setRequestedScopes(requestedScopes)
-                                        .setAccount(new Account(email, "com.google"))
-                                        .build();
+                    boolean handled = FlavorHelper.refreshTokenSilent(
+                            MainActivity.this,
+                            email,
+                            new FlavorHelper.AuthCallback() {
+                                @Override
+                                public void onToken(String accessToken) {
+                                    deliverSilentRefreshResult(accessToken, 3500, null);
+                                }
 
-                                Identity.getAuthorizationClient(MainActivity.this)
-                                        .authorize(authRequest)
-                                        .addOnSuccessListener(MainActivity.this, result -> {
-                                            if (result != null && !result.hasResolution()
-                                                    && result.getAccessToken() != null
-                                                    && !result.getAccessToken().isEmpty()) {
-                                                deliverSilentRefreshResult(result.getAccessToken(), 3500, null);
-                                            } else {
-                                                exchangeRefreshTokenSilent(androidClientId);
-                                            }
-                                        })
-                                        .addOnFailureListener(MainActivity.this, e -> {
-                                            exchangeRefreshTokenSilent(androidClientId);
-                                        });
-                                return;
+                                @Override
+                                public void onFallback() {
+                                    exchangeRefreshTokenSilent(androidClientId);
+                                }
                             }
-                        } catch (Throwable ignored) {
-                        }
+                    );
+                    if (!handled) {
+                        exchangeRefreshTokenSilent(androidClientId);
                     }
-                    exchangeRefreshTokenSilent(androidClientId);
                 }
             });
         }
@@ -1230,13 +1160,22 @@ public class MainActivity extends Activity {
 
     private final class UpdaterBridge {
         @JavascriptInterface
+        public String getDistribution() {
+            return FlavorHelper.getDistribution();
+        }
+
+        @JavascriptInterface
         public boolean supportsDirectInstall() {
-            return true;
+            return FlavorHelper.supportsDirectInstall();
         }
 
         @JavascriptInterface
         @SuppressWarnings("deprecation")
         public void installApkUpdate(final String apkUrl) {
+            if (!FlavorHelper.supportsDirectInstall()) {
+                deliverUpdateProgress("error", 0, "Updates are managed by your app store (F-Droid).");
+                return;
+            }
             if (!isTrustedUpdateUrl(apkUrl)) {
                 deliverUpdateProgress("error", 0, "Untrusted update download URL.");
                 return;

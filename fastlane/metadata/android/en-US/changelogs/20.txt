@@ -1,0 +1,5 @@
+• Dramatically faster mobile startup: instant local-first UI with silent background Google Drive sync
+• Non-blocking fonts and instant splash so weak mobile data never stalls app open
+• Faster Android cold start by deferring Text-to-Speech IPC, icon alias checks, and stroke pack parsing
+• Upgraded PWA Service Worker to Stale-While-Revalidate caching
+• Login-gated Web Course Studio live at polygot-app.pages.dev/studio

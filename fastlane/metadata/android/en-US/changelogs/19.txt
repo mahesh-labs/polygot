@@ -1,0 +1,4 @@
+• Redesigned interactive XP Activity Calendar (Monthly, 20-Week Heatmap & 7-Day Rhythm)
+• Royal Indigo visual refresh across units, buttons, and sidebar navigation
+• Improved Google Drive cloud sync reliability with instant offline fallback
+• Login-gated Web Course Studio at polygot-app.pages.dev/studio

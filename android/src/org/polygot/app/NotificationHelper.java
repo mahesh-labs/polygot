@@ -223,6 +223,10 @@ public final class NotificationHelper {
     }
 
     public static void scheduleUpdateJob(Context ctx) {
+        if (FlavorHelper.isFossFlavor()) {
+            cancelUpdateJob(ctx);
+            return;
+        }
         JobScheduler js = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js == null) return;
         try {
