@@ -1,0 +1,4 @@
+• New App Language setting (System Default + 13 languages) — keep menus, steps & grammar explanations in your preferred language while learning any course pair
+• Lesson-tied word-pick sentences + interactive Tap-a-Word Meaning Popup with pronunciation & hints (fixes #4)
+• Visible toast & inline status feedback for Google Sign-In and Drive backup across all screens
+• Hardened Android Play Store build & automatic notification when your reported GitHub issue is resolved

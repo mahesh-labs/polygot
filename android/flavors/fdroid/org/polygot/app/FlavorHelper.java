@@ -16,6 +16,11 @@ final class FlavorHelper {
         void onFallback();
     }
 
+    interface UpdateProgressCallback {
+        void onProgress(String stage, int percent, String message);
+        void onFinished();
+    }
+
     private FlavorHelper() {}
 
     static boolean isFossFlavor() {
@@ -30,6 +35,17 @@ final class FlavorHelper {
         return false;
     }
 
+    static void startDirectApkInstall(final Activity activity, final String apkUrl, final UpdateProgressCallback callback) {
+        if (callback != null) {
+            callback.onProgress("error", 0, "Updates are managed by your app store (F-Droid).");
+            callback.onFinished();
+        }
+    }
+
+    static void cleanupInstallReceiver(final Activity activity) {
+        // No direct APK installer in pure FOSS flavor.
+    }
+
     static boolean startSignInSheet(final Activity activity, final String serverClientId, final int reqCode, final Runnable onFallback) {
         return false;
     }
@@ -38,12 +54,20 @@ final class FlavorHelper {
         return null;
     }
 
+    static int extractSignInErrorCode(final Activity activity, final Intent data) {
+        return -1;
+    }
+
     static boolean authorizeAccount(final Activity activity, final Account chosenAccount, final int reqCode, final AuthCallback callback) {
         return false;
     }
 
     static String extractAuthorizedToken(final Activity activity, final Intent data) {
         return null;
+    }
+
+    static int extractAuthErrorCode(final Activity activity, final Intent data) {
+        return -1;
     }
 
     static boolean refreshTokenSilent(final Activity activity, final String email, final AuthCallback callback) {

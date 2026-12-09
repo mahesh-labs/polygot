@@ -4,14 +4,12 @@ import android.Manifest;
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.app.Activity;
-import android.app.PendingIntent;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -63,7 +61,6 @@ public class MainActivity extends Activity {
     private static final int REQ_POST_NOTIFICATIONS = 4107;
     private static final int REQ_GMS_SIGN_IN_SHEET = 4108;
     private static final String DEFAULT_WEB_CLIENT_ID = "864103807022-hujf3ribsg6hact7erk1c3csv8i9u13a.apps.googleusercontent.com";
-    private static final String ACTION_INSTALL_STATUS = "org.polygot.app.ACTION_INSTALL_STATUS";
 
     private WebView webView;
     private TextToSpeech tts;
@@ -77,6 +74,7 @@ public class MainActivity extends Activity {
     private String pendingOAuthRedirectUri = null;
     private String pendingCodeVerifier = null;
     private String pendingPickedAccountEmail = null;
+    private boolean browserOAuthLaunched = false;
 
     // Pending direct in-app APK update state
     private String pendingInstallApkUrl = null;
@@ -148,9 +146,6 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (handlePackageInstallStatus(intent)) {
-            return;
-        }
         handleNotificationIntent(intent);
         handleOAuthIntent(intent);
     }
@@ -183,40 +178,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    @SuppressWarnings("deprecation")
-    private boolean handlePackageInstallStatus(Intent intent) {
-        if (intent == null || !ACTION_INSTALL_STATUS.equals(intent.getAction())) {
-            return false;
-        }
-        int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            Intent confirmIntent = intent.getParcelableExtra(Intent.EXTRA_INTENT);
-            if (confirmIntent != null) {
-                confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    startActivity(confirmIntent);
-                    deliverUpdateProgress("confirm", 100, "Tap Update in the Android prompt to finish installing.");
-                } catch (Exception e) {
-                    isInstallingUpdate = false;
-                    pendingInstallApkUrl = null;
-                    deliverUpdateProgress("error", 0, "Could not launch Android installer: " + e.getMessage());
-                }
-            }
-            return true;
-        }
-        isInstallingUpdate = false;
-        pendingInstallApkUrl = null;
-        if (status == PackageInstaller.STATUS_SUCCESS) {
-            deliverUpdateProgress("done", 100, "Update installed!");
-        } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
-            deliverUpdateProgress("cancelled", 0, "Update cancelled.");
-        } else {
-            String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-            deliverUpdateProgress("error", 0, (msg != null && !msg.isEmpty()) ? msg : "Install failed (code " + status + ").");
-        }
-        return true;
-    }
-
     private void deliverUpdateProgress(final String stage, final int percent, final String message) {
         final String jsStage = escapeJs(stage == null ? "" : stage);
         final String jsMsg = escapeJs(message == null ? "" : message);
@@ -237,6 +198,7 @@ public class MainActivity extends Activity {
         Uri data = intent.getData();
         String scheme = data.getScheme();
         if (scheme == null || !scheme.startsWith("com.googleusercontent.apps.")) return;
+        browserOAuthLaunched = false;
 
         String error = data.getQueryParameter("error");
         if (error != null) {
@@ -428,7 +390,19 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_GMS_SIGN_IN_SHEET) {
             final String clientId = pendingOAuthClientId;
             if (resultCode != Activity.RESULT_OK || data == null) {
-                deliverOAuthResult(null, 0, "Google Sign-In was cancelled.");
+                int errCode = FlavorHelper.extractSignInErrorCode(this, data);
+                if (errCode == 7) {
+                    deliverOAuthResult(null, 0, "Google Sign-In failed: No internet connection. Please check your network and try again.");
+                } else if (errCode == 16) {
+                    deliverOAuthResult(null, 0, "Google Sign-In was cancelled.");
+                } else if (errCode == 10 || errCode == 8 || errCode == 13 || errCode == 12500) {
+                    // GMS sign-in sheet config/service error: gracefully fall back to system account picker / browser OAuth
+                    launchLegacyAccountPicker(clientId);
+                } else {
+                    deliverOAuthResult(null, 0, errCode > 0
+                            ? "Google Sign-In failed (code " + errCode + "). Please try again."
+                            : "Google Sign-In was cancelled.");
+                }
                 return;
             }
             String email = FlavorHelper.extractSignInEmail(this, data);
@@ -469,7 +443,18 @@ public class MainActivity extends Activity {
                 }
                 launchBrowserOAuth(clientId, emailHint);
             } else {
-                deliverOAuthResult(null, 0, "Google Sign-In was cancelled.");
+                int errCode = FlavorHelper.extractAuthErrorCode(this, data);
+                if (errCode == 7) {
+                    deliverOAuthResult(null, 0, "Google Sign-In failed: Network error. Please check your connection and try again.");
+                } else if (errCode == 16) {
+                    deliverOAuthResult(null, 0, "Google Sign-In was cancelled.");
+                } else if (errCode == 10 || errCode == 8 || errCode == 13 || errCode == 12500) {
+                    launchBrowserOAuth(clientId, emailHint);
+                } else {
+                    deliverOAuthResult(null, 0, errCode > 0
+                            ? "Google Sign-In authorization failed (code " + errCode + ")."
+                            : "Google Sign-In was cancelled.");
+                }
             }
             return;
         }
@@ -575,6 +560,21 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (browserOAuthLaunched && pendingCodeVerifier != null) {
+            browserOAuthLaunched = false;
+            final String verifierSnapshot = pendingCodeVerifier;
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                if (pendingCodeVerifier != null && pendingCodeVerifier.equals(verifierSnapshot)) {
+                    pendingCodeVerifier = null;
+                    deliverOAuthResult(null, 0, "Google Sign-In was cancelled.");
+                }
+            }, 650);
+        }
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         if (appIconBridge != null
@@ -589,6 +589,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        FlavorHelper.cleanupInstallReceiver(this);
         if (appIconBridge != null && !isChangingConfigurations()) {
             appIconBridge.applyPendingAppIcon();
         }
@@ -804,8 +805,10 @@ public class MainActivity extends Activity {
             }
 
             Intent browserIntent = new Intent(Intent.ACTION_VIEW, uriBuilder.build());
+            browserOAuthLaunched = true;
             startActivity(browserIntent);
         } catch (Exception e) {
+            browserOAuthLaunched = false;
             deliverOAuthResult(null, 0, "Could not launch sign-in: " + e.getMessage());
         }
     }
@@ -1056,106 +1059,18 @@ public class MainActivity extends Activity {
     private void startDirectApkInstall(final String apkUrl) {
         if (isInstallingUpdate) return;
         isInstallingUpdate = true;
-        deliverUpdateProgress("downloading", 0, "Connecting to GitHub Releases...");
-
-        new Thread(new Runnable() {
+        FlavorHelper.startDirectApkInstall(MainActivity.this, apkUrl, new FlavorHelper.UpdateProgressCallback() {
             @Override
-            public void run() {
-                PackageInstaller.Session session = null;
-                HttpURLConnection conn = null;
-                try {
-                    String currentUrl = apkUrl;
-                    int redirects = 0;
-                    while (redirects < 6) {
-                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
-                        conn.setInstanceFollowRedirects(false);
-                        conn.setConnectTimeout(15000);
-                        conn.setReadTimeout(30000);
-                        conn.setRequestProperty("User-Agent", "Polygot-Android");
-                        int code = conn.getResponseCode();
-                        if (code == HttpURLConnection.HTTP_MOVED_TEMP
-                                || code == HttpURLConnection.HTTP_MOVED_PERM
-                                || code == HttpURLConnection.HTTP_SEE_OTHER
-                                || code == 307 || code == 308) {
-                            String next = conn.getHeaderField("Location");
-                            conn.disconnect();
-                            if (next == null || !next.startsWith("https://")) {
-                                throw new IOException("Invalid redirect during update download.");
-                            }
-                            currentUrl = next;
-                            redirects++;
-                            continue;
-                        }
-                        if (code < 200 || code >= 300) {
-                            throw new IOException("Download failed (HTTP " + code + ").");
-                        }
-                        break;
-                    }
-                    if (conn == null) throw new IOException("Could not open update connection.");
-
-                    long totalBytes = conn.getContentLengthLong();
-                    PackageInstaller installer = getPackageManager().getPackageInstaller();
-                    PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
-                            PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                    params.setAppPackageName(getPackageName());
-                    if (Build.VERSION.SDK_INT >= 31) {
-                        params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-                    }
-                    int sessionId = installer.createSession(params);
-                    session = installer.openSession(sessionId);
-
-                    try (InputStream in = conn.getInputStream();
-                         OutputStream out = session.openWrite("polygot-update.apk", 0, totalBytes > 0 ? totalBytes : -1)) {
-                        byte[] buf = new byte[16384];
-                        long downloaded = 0;
-                        int lastReportedPct = -1;
-                        int n;
-                        while ((n = in.read(buf)) != -1) {
-                            out.write(buf, 0, n);
-                            downloaded += n;
-                            if (totalBytes > 0) {
-                                int pct = (int) Math.min(99, (downloaded * 100L) / totalBytes);
-                                if (pct >= lastReportedPct + 2 || pct == 99) {
-                                    lastReportedPct = pct;
-                                    deliverUpdateProgress("downloading", pct, "Downloading update... " + pct + "%");
-                                }
-                            } else if (lastReportedPct < 0) {
-                                lastReportedPct = 10;
-                                deliverUpdateProgress("downloading", 10, "Downloading update...");
-                            }
-                        }
-                        session.fsync(out);
-                    }
-
-                    deliverUpdateProgress("installing", 100, "Opening Android installer...");
-
-                    Intent callbackIntent = new Intent(MainActivity.this, MainActivity.class);
-                    callbackIntent.setAction(ACTION_INSTALL_STATUS);
-                    int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
-                    if (Build.VERSION.SDK_INT >= 31) {
-                        piFlags |= PendingIntent.FLAG_MUTABLE;
-                    }
-                    PendingIntent pi = PendingIntent.getActivity(MainActivity.this, sessionId, callbackIntent, piFlags);
-                    session.commit(pi.getIntentSender());
-                    session.close();
-                    session = null;
-                } catch (Exception e) {
-                    if (session != null) {
-                        try {
-                            session.abandon();
-                        } catch (Exception ignored) {
-                        }
-                    }
-                    isInstallingUpdate = false;
-                    pendingInstallApkUrl = null;
-                    deliverUpdateProgress("error", 0, "Update failed: " + e.getMessage());
-                } finally {
-                    if (conn != null) {
-                        conn.disconnect();
-                    }
-                }
+            public void onProgress(String stage, int percent, String message) {
+                deliverUpdateProgress(stage, percent, message);
             }
-        }).start();
+
+            @Override
+            public void onFinished() {
+                isInstallingUpdate = false;
+                pendingInstallApkUrl = null;
+            }
+        });
     }
 
     private final class UpdaterBridge {
@@ -1173,7 +1088,7 @@ public class MainActivity extends Activity {
         @SuppressWarnings("deprecation")
         public void installApkUpdate(final String apkUrl) {
             if (!FlavorHelper.supportsDirectInstall()) {
-                deliverUpdateProgress("error", 0, "Updates are managed by your app store (F-Droid).");
+                deliverUpdateProgress("error", 0, "Updates are managed by your app store.");
                 return;
             }
             if (!isTrustedUpdateUrl(apkUrl)) {

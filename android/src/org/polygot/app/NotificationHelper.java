@@ -223,7 +223,7 @@ public final class NotificationHelper {
     }
 
     public static void scheduleUpdateJob(Context ctx) {
-        if (FlavorHelper.isFossFlavor()) {
+        if (!FlavorHelper.supportsDirectInstall()) {
             cancelUpdateJob(ctx);
             return;
         }

@@ -49,50 +49,204 @@ export function tokenizeSentence(text) {
   return spaceParts;
 }
 
-function buildAutoWordBankExercise(item, pool, sourceLangName, ui) {
-  const exTerm = item.example?.term || '';
-  const exTrans = item.example?.translation || '';
-  const termTokens = tokenizeSentence(exTerm || item.term);
-  const transTokens = tokenizeSentence(exTrans || item.translation);
+export function buildWordGlossary(lessonItems = [], allCourseItems = []) {
+  const targetExact = new Map();
+  const targetPartial = new Map();
+  const sourceExact = new Map();
+  const sourcePartial = new Map();
 
-  // Prefer building the sentence in the target language when it has >= 2 natural tokens;
-  // otherwise build the source-language sentence from the target prompt (great for CJK single words).
-  const useTargetTokens = termTokens.length >= 2 && termTokens.length <= 9;
-  const answerTokens = useTargetTokens ? termTokens : transTokens;
-  if (answerTokens.length < 2) return null;
-
-  const promptMain = useTargetTokens ? (exTrans || item.translation) : (exTerm || item.term);
-  const promptSub = !useTargetTokens && item.reading && item.reading !== item.term ? item.reading : '';
-  const promptHint = !useTargetTokens ? (item.example?.transliteration || item.transliteration || '') : '';
-  const speakTextValue = exTerm || item.term;
-
-  // Gather 2-3 clean distractor tokens from other items in the unit/lesson
-  const usedNorm = new Set(answerTokens.map((t) => normalizeAnswer(t)));
-  const distractorPool = [];
-  for (const other of shuffle(pool)) {
-    if (other.id === item.id) continue;
-    const rawText = useTargetTokens
-      ? (other.example?.term || other.term || '')
-      : (other.example?.translation || other.translation || '');
-    for (const tok of tokenizeSentence(rawText)) {
-      const n = normalizeAnswer(tok);
-      if (n && !usedNorm.has(n)) {
-        usedNorm.add(n);
-        distractorPool.push(tok);
-        if (distractorPool.length >= 3) break;
+  const registerItems = (items, fromLesson) => {
+    for (const it of items || []) {
+      if (!it) continue;
+      const tNorm = normalizeAnswer(it.term);
+      const sNorm = normalizeAnswer(it.translation);
+      if (tNorm && !targetExact.has(tNorm)) {
+        targetExact.set(tNorm, {
+          word: it.term,
+          meaning: it.translation,
+          transliteration: it.transliteration || '',
+          reading: it.reading && it.reading !== it.term ? it.reading : '',
+          fromLesson
+        });
+      }
+      if (sNorm && !sourceExact.has(sNorm)) {
+        sourceExact.set(sNorm, {
+          word: it.translation,
+          meaning: it.term,
+          transliteration: it.transliteration || '',
+          reading: it.reading && it.reading !== it.term ? it.reading : '',
+          fromLesson
+        });
+      }
+      const tToks = tokenizeSentence(it.term);
+      if (tToks.length >= 2) {
+        const translitToks = String(it.transliteration || '').trim().split(/\s+/);
+        tToks.forEach((tok, idx) => {
+          const tn = normalizeAnswer(tok);
+          if (tn && !targetPartial.has(tn)) {
+            targetPartial.set(tn, {
+              word: tok,
+              meaning: it.translation,
+              phrase: it.term,
+              transliteration: translitToks.length === tToks.length ? translitToks[idx] : (it.transliteration || ''),
+              phraseTransliteration: it.transliteration || '',
+              fromLesson
+            });
+          }
+        });
+      }
+      const sToks = tokenizeSentence(it.translation);
+      if (sToks.length >= 2) {
+        sToks.forEach((tok) => {
+          const sn = normalizeAnswer(tok);
+          if (sn && !sourcePartial.has(sn)) {
+            sourcePartial.set(sn, {
+              word: tok,
+              meaning: it.term,
+              phrase: it.translation,
+              transliteration: it.transliteration || '',
+              fromLesson
+            });
+          }
+        });
       }
     }
-    if (distractorPool.length >= 3) break;
+  };
+
+  registerItems(lessonItems, true);
+  registerItems(allCourseItems, false);
+  return { targetExact, targetPartial, sourceExact, sourcePartial };
+}
+
+export function lookupWordMeaning(word, langRole, glossary, activeItem = null) {
+  const clean = String(word || '').replace(/^[.,!?¿¡'"—–:;()،؟。、「」！？]+|[.,!?¿¡'"—–:;()،؟。、「」！？]+$/g, '').trim();
+  const norm = normalizeAnswer(clean);
+  if (!norm) return null;
+
+  const exactMap = langRole === 'source' ? glossary?.sourceExact : glossary?.targetExact;
+  const partialMap = langRole === 'source' ? glossary?.sourcePartial : glossary?.targetPartial;
+
+  const exact = exactMap?.get(norm);
+  if (exact) return { ...exact, matched: 'exact', word: clean };
+
+  const partial = partialMap?.get(norm);
+  if (partial) return { ...partial, matched: 'phrase', word: clean };
+
+  // Prefix/stem match for inflected Dravidian/agglutinative words (e.g., Tamil/Malayalam/Japanese/Korean)
+  if (norm.length >= 3 && exactMap) {
+    for (const [k, val] of exactMap.entries()) {
+      if (k.length >= 3 && (norm.startsWith(k) || k.startsWith(norm))) {
+        return { ...val, matched: 'stem', word: clean, phrase: val.word };
+      }
+    }
   }
 
-  const bankTiles = shuffle([...answerTokens, ...distractorPool]).map((word, idx) => ({
-    uid: `wb-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-    text: word
-  }));
+  // Fallback to active lesson item context so the user ALWAYS gets helpful guidance
+  if (activeItem) {
+    const isTarget = langRole !== 'source';
+    return {
+      word: clean,
+      matched: 'context',
+      meaning: isTarget ? (activeItem.example?.translation || activeItem.translation) : (activeItem.example?.term || activeItem.term),
+      transliteration: activeItem.example?.transliteration || activeItem.transliteration || '',
+      focusTerm: activeItem.term || '',
+      focusMeaning: activeItem.translation || '',
+      focusTransliteration: activeItem.transliteration || '',
+      fromLesson: true
+    };
+  }
+  return null;
+}
+
+function buildAutoWordBankExercise(item, lessonItems, pool, sourceLangName, ui, glossary) {
+  const directTermTokens = tokenizeSentence(item.term);
+  const directTransTokens = tokenizeSentence(item.translation);
+  const exTerm = item.example?.term || '';
+  const exTrans = item.example?.translation || '';
+  const exTermTokens = tokenizeSentence(exTerm);
+  const exTransTokens = tokenizeSentence(exTrans);
+
+  // Prefer building directly from the TAUGHT multi-word phrase (so beginners only assemble words they just studied!);
+  // only fall back to the example sentence when the taught term is a single word.
+  const useTaughtTerm = directTermTokens.length >= 2 && directTermTokens.length <= 9;
+  const useExTarget = !useTaughtTerm && exTermTokens.length >= 2 && exTermTokens.length <= 9;
+  const useTaughtTrans = !useTaughtTerm && !useExTarget && directTransTokens.length >= 2 && directTransTokens.length <= 9;
+  const useExTrans = !useTaughtTerm && !useExTarget && !useTaughtTrans && exTransTokens.length >= 2 && exTransTokens.length <= 9;
+
+  const useTargetTokens = useTaughtTerm || useExTarget;
+  const isExampleSentence = useExTarget || useExTrans;
+  const answerTokens = useTaughtTerm
+    ? directTermTokens
+    : useExTarget
+      ? exTermTokens
+      : useTaughtTrans
+        ? directTransTokens
+        : useExTrans
+          ? exTransTokens
+          : [];
+  if (answerTokens.length < 2) return null;
+
+  const promptMain = useTaughtTerm
+    ? item.translation
+    : useExTarget
+      ? (exTrans || item.translation)
+      : useTaughtTrans
+        ? item.term
+        : (exTerm || item.term);
+  const promptSub = !useTargetTokens && item.reading && item.reading !== item.term ? item.reading : '';
+  const promptHint = !useTargetTokens
+    ? (isExampleSentence ? (item.example?.transliteration || item.transliteration || '') : (item.transliteration || ''))
+    : '';
+  const speakTextValue = isExampleSentence ? (exTerm || item.term) : item.term;
+  const expectedDisplay = useTargetTokens
+    ? (isExampleSentence ? (exTerm || item.term) : item.term)
+    : (isExampleSentence ? (exTrans || item.translation) : item.translation);
+  const expectedTranslit = isExampleSentence
+    ? (item.example?.transliteration || item.transliteration || '')
+    : (item.transliteration || '');
+
+  // Gather 2-3 clean distractor tokens: prioritize OTHER ITEMS FROM THIS SAME LESSON first!
+  const usedNorm = new Set(answerTokens.map((t) => normalizeAnswer(t)));
+  const distractorPool = [];
+  const collectDistractors = (candidates, preferDirectTerm) => {
+    for (const other of shuffle(candidates)) {
+      if (other.id === item.id) continue;
+      const rawText = useTargetTokens
+        ? (preferDirectTerm ? (other.term || '') : (other.example?.term || other.term || ''))
+        : (preferDirectTerm ? (other.translation || '') : (other.example?.translation || other.translation || ''));
+      for (const tok of tokenizeSentence(rawText)) {
+        const n = normalizeAnswer(tok);
+        if (n && !usedNorm.has(n)) {
+          usedNorm.add(n);
+          distractorPool.push(tok);
+          if (distractorPool.length >= 3) return;
+        }
+      }
+      if (distractorPool.length >= 3) return;
+    }
+  };
+  collectDistractors(lessonItems || [], true);
+  if (distractorPool.length < 2) {
+    collectDistractors(lessonItems || [], false);
+  }
+  if (distractorPool.length < 2) {
+    collectDistractors(pool || [], true);
+  }
+
+  const tileLangRole = useTargetTokens ? 'target' : 'source';
+  const bankTiles = shuffle([...answerTokens, ...distractorPool]).map((word, idx) => {
+    const hint = lookupWordMeaning(word, tileLangRole, glossary, item);
+    return {
+      uid: `wb-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      text: word,
+      hint: hint || null
+    };
+  });
 
   return {
     type: 'word-bank',
     item,
+    isExampleSentence,
     direction: useTargetTokens ? 'to-target' : 'to-source',
     promptLabel: ui.buildSentence || (useTargetTokens ? 'Pick words to build the sentence' : `Build the ${sourceLangName} sentence`),
     promptMain,
@@ -101,7 +255,8 @@ function buildAutoWordBankExercise(item, pool, sourceLangName, ui) {
     speakValue: speakTextValue,
     answerTokens,
     expectedNorm: normalizeAnswer(answerTokens.join(' ')),
-    expectedDisplay: useTargetTokens ? (exTerm || item.term) : (exTrans || item.translation),
+    expectedDisplay,
+    expectedTranslit,
     bankTiles
   };
 }
@@ -304,11 +459,17 @@ export function generateLessonExercises(lesson, allCourseItems, sourceLangName =
     });
   });
 
-  // Pick Words to Complete Sentence (up to 2 per lesson from example sentences or multi-word expressions)
+  // Pick Words to Complete Sentence (up to 2 per lesson: prioritize taught multi-word phrases, lesson-scoped distractors!)
+  const lessonItems = lesson.items || [];
+  const glossary = buildWordGlossary(lessonItems, pool);
+  const orderedForWb = [
+    ...shuffle(lessonItems.filter((it) => tokenizeSentence(it.term).length >= 2)),
+    ...shuffle(lessonItems.filter((it) => tokenizeSentence(it.term).length < 2))
+  ];
   let wbCount = 0;
-  for (const item of shuffle(lesson.items || [])) {
+  for (const item of orderedForWb) {
     if (wbCount >= 2) break;
-    const wb = buildAutoWordBankExercise(item, pool, sourceLangName, ui);
+    const wb = buildAutoWordBankExercise(item, lessonItems, pool, sourceLangName, ui, glossary);
     if (wb) {
       exercises.push(wb);
       wbCount += 1;

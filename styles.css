@@ -2662,6 +2662,22 @@ select.input {
   flex-shrink: 0;
 }
 
+.app-toast--error {
+  border-color: var(--danger, #ef4444);
+  background: var(--danger-soft, #3f151b);
+  color: #fecaca;
+  box-shadow: 0 5px 0 rgba(185, 28, 28, 0.55), 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.app-toast--error .toast-dismiss {
+  color: #fca5a5;
+}
+
+.app-toast--success {
+  border-color: var(--success, #22c55e);
+  box-shadow: 0 5px 0 rgba(21, 128, 61, 0.5), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
 /* ==========================================================================
    Compact, Unclipped Exercise & Placement Drill Runner
    ========================================================================== */
@@ -3677,6 +3693,173 @@ select.input {
   gap: 10px;
   margin-top: 16px;
   flex-wrap: wrap;
+}
+
+.word-chip-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  position: relative;
+}
+
+.word-chip-wrap .word-chip {
+  padding-right: 13px;
+}
+
+.word-chip-wrap .word-chip + .word-chip-info {
+  margin-left: -6px;
+  padding: 0 8px;
+  border-radius: 0 12px 12px 0;
+  border: 2px solid var(--border);
+  border-left: none;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 var(--card-lip);
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.word-chip-wrap .word-chip + .word-chip-info:hover {
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+  background: var(--accent-soft, rgba(234, 179, 8, 0.12));
+}
+
+.word-chip-wrap.used .word-chip-info {
+  opacity: 0.45;
+}
+
+.word-chip.peek-active {
+  border-style: dashed;
+  border-color: var(--accent-border);
+}
+
+.peek-word-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px dotted var(--accent-border);
+  color: inherit;
+  font: inherit;
+  padding: 0 2px 1px;
+  margin: 0 1px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.peek-word-btn:hover,
+.peek-word-btn:active {
+  background: var(--accent-soft, rgba(234, 179, 8, 0.16));
+  color: var(--accent-text);
+}
+
+.wb-context-pill {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wb-context-pill strong {
+  color: var(--text);
+}
+
+.wb-peek-hint-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.word-peek-popover {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--accent-border);
+  background: var(--surface-elevated);
+  box-shadow: 0 6px 0 var(--accent-lip), 0 12px 24px rgba(0, 0, 0, 0.24);
+  text-align: left;
+  animation: wordPeekIn 0.16s ease-out;
+}
+
+@keyframes wordPeekIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.word-peek-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.word-peek-word-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.word-peek-word {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--accent-text);
+}
+
+.word-peek-translit {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.word-peek-audio,
+.word-peek-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.word-peek-meaning {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.word-peek-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.word-peek-sub {
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.word-peek-sub strong {
+  color: var(--text);
 }
 
 .write-step-bar {

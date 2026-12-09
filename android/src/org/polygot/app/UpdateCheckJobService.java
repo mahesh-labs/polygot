@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 public class UpdateCheckJobService extends JobService {
     @Override
     public boolean onStartJob(final JobParameters params) {
-        if (FlavorHelper.isFossFlavor()) {
+        if (!FlavorHelper.supportsDirectInstall()) {
             return false;
         }
         final SharedPreferences p = NotificationHelper.prefs(this);

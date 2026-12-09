@@ -9,6 +9,9 @@ for arg in "$@"; do
     --fdroid|--foss)
       FLAVOR="fdroid"
       ;;
+    --playstore|--play|--aab)
+      FLAVOR="playstore"
+      ;;
     --standard)
       FLAVOR="standard"
       ;;
@@ -16,10 +19,11 @@ for arg in "$@"; do
       UNSIGNED="1"
       ;;
     -h|--help)
-      echo "Usage: $0 [--standard | --fdroid] [--unsigned]"
-      echo "  --standard   Default GitHub/Play build (with GMS Sign-In & direct in-app updater)"
-      echo "  --fdroid     Pure FOSS offline build (zero GMS, zero REQUEST_INSTALL_PACKAGES, no external JARs)"
-      echo "  --unsigned   Skip apksigner (for F-Droid buildserver signing)"
+      echo "Usage: $0 [--standard | --fdroid | --playstore] [--unsigned]"
+      echo "  --standard   Default GitHub build (with GMS Sign-In & direct in-app updater -> .apk)"
+      echo "  --playstore  Google Play Store build (GMS Sign-In, zero REQUEST_INSTALL_PACKAGES -> signed .aab)"
+      echo "  --fdroid     Pure FOSS offline build (zero GMS, zero REQUEST_INSTALL_PACKAGES -> .apk)"
+      echo "  --unsigned   Skip signing (for F-Droid buildserver signing)"
       exit 0
       ;;
     *)
@@ -33,7 +37,7 @@ PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 ANDROID_DIR="$PROJECT_DIR/android"
 BUILD_DIR="$ANDROID_DIR/build"
 LIBS_DIR="$ANDROID_DIR/libs"
-VERSION_NAME="${APP_VERSION:-0.2.7-beta}"
+VERSION_NAME="${APP_VERSION:-0.2.9-beta}"
 
 SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/home/mahesh/Android/Sdk}}"
 if [ ! -d "$SDK_DIR" ]; then
@@ -64,14 +68,20 @@ fi
 
 if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
   JAVAC_BIN="$JAVA_HOME/bin/javac"
+  JAVA_BIN="$JAVA_HOME/bin/java"
   KEYTOOL_BIN="$JAVA_HOME/bin/keytool"
+  JARSIGNER_BIN="$JAVA_HOME/bin/jarsigner"
 elif command -v javac >/dev/null 2>&1; then
   JAVAC_BIN="$(command -v javac)"
+  JAVA_BIN="$(command -v java || true)"
   KEYTOOL_BIN="$(command -v keytool || true)"
+  JARSIGNER_BIN="$(command -v jarsigner || true)"
 elif [ -x "/home/mahesh/Applications/android-studio/jbr/bin/javac" ]; then
   export JAVA_HOME="/home/mahesh/Applications/android-studio/jbr"
   JAVAC_BIN="$JAVA_HOME/bin/javac"
+  JAVA_BIN="$JAVA_HOME/bin/java"
   KEYTOOL_BIN="$JAVA_HOME/bin/keytool"
+  JARSIGNER_BIN="$JAVA_HOME/bin/jarsigner"
 else
   echo "javac not found. Install JDK 17+ or set JAVA_HOME." >&2
   exit 1
@@ -132,7 +142,32 @@ open(index_html, 'w', encoding='utf-8').write(h)
 print("Prepared pure FOSS manifest & index.html for F-Droid flavor.")
 PY
 else
-  # Standard flavor: ensure Google Play Services Auth libraries are present (cached in android/libs/)
+  # Standard or Play Store flavor: ensure Google Play Services Auth libraries are present (cached in android/libs/)
+  if [ "$FLAVOR" = "playstore" ]; then
+    # Google Play Store policy compliance:
+    # - Keep GMS Sign-In & Drive backup
+    # - Strip REQUEST_INSTALL_PACKAGES and background GitHub APK UpdateCheckJobService
+    # - Mark runtime distribution as 'playstore'
+    MANIFEST_PATH="$BUILD_DIR/AndroidManifest.xml"
+    python3 - "$ANDROID_DIR/AndroidManifest.xml" "$MANIFEST_PATH" "$BUILD_DIR/assets/www/index.html" <<'PY'
+import re, sys
+
+src_manifest, dst_manifest, index_html = sys.argv[1], sys.argv[2], sys.argv[3]
+
+m = open(src_manifest, encoding='utf-8').read()
+m = re.sub(r'\s*<uses-permission\s+android:name="android\.permission\.REQUEST_INSTALL_PACKAGES"\s*/>\s*', '\n', m)
+m = re.sub(r'\s*<service\s+android:name="\.UpdateCheckJobService"[^>]*/>\s*', '\n', m, flags=re.S)
+open(dst_manifest, 'w', encoding='utf-8').write(m)
+
+h = open(index_html, encoding='utf-8').read()
+marker = '  <script>window.__POLYGOT_DISTRIBUTION__ = "playstore";</script>\n</head>'
+if '__POLYGOT_DISTRIBUTION__' not in h and '</head>' in h:
+    h = h.replace('</head>', marker, 1)
+open(index_html, 'w', encoding='utf-8').write(h)
+print("Prepared Google Play compliant manifest (0 REQUEST_INSTALL_PACKAGES) & index.html.")
+PY
+  fi
+
   if [ ! -d "$LIBS_DIR/jars" ] || [ -z "$(ls -A "$LIBS_DIR/jars" 2>/dev/null)" ]; then
     python3 "$ANDROID_DIR/fetch-gms-deps.py" "$LIBS_DIR"
   fi
@@ -167,11 +202,17 @@ fi
 "$BUILD_TOOLS/aapt2" compile --dir "$ANDROID_DIR/res" -o "$BUILD_DIR/res_flat/app_resources.zip"
 RES_ZIPS+=("$BUILD_DIR/res_flat/app_resources.zip")
 
-# 3. Link resources & package assets into base APK + generate R.java
+# 3. Link resources & package assets + generate R.java
+LINK_FMT_ARGS=()
+if [ "$FLAVOR" = "playstore" ]; then
+  LINK_FMT_ARGS=(--proto-format)
+fi
+
 "$BUILD_TOOLS/aapt2" link \
   -I "$PLATFORM_JAR" \
   --manifest "$MANIFEST_PATH" \
   --auto-add-overlay \
+  "${LINK_FMT_ARGS[@]}" \
   "${EXTRA_PKGS_ARGS[@]}" \
   --java "$BUILD_DIR/gen" \
   -A "$BUILD_DIR/assets" \
@@ -201,7 +242,81 @@ CLASS_FILES=()
 while IFS= read -r -d '' f; do CLASS_FILES+=("$f"); done < <(find "$BUILD_DIR/classes" -name "*.class" -print0)
 "$BUILD_TOOLS/d8" --release --min-api 24 --lib "$PLATFORM_JAR" --output "$BUILD_DIR/dex" "${CLASS_FILES[@]}" "${LIB_JARS[@]}"
 
-# 6. Inject all generated classes*.dex files into APK (deterministic timestamp for reproducible builds)
+# 6. Package output (.aab for Google Play Store, .apk for Standard & F-Droid)
+KEYSTORE="${RELEASE_KEYSTORE:-$ANDROID_DIR/release.keystore}"
+KEY_ALIAS="${RELEASE_KEY_ALIAS:-openlingo-release}"
+KEY_PASS="${RELEASE_STORE_PASS:-openlingo-release-key}"
+
+if [ "$FLAVOR" = "playstore" ]; then
+  BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$LIBS_DIR/bundletool-all.jar}"
+  if [ ! -f "$BUNDLETOOL_JAR" ]; then
+    echo "→ Downloading official Google bundletool-all-1.17.2.jar into $BUNDLETOOL_JAR..."
+    mkdir -p "$LIBS_DIR"
+    curl -fSL "https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar" -o "$BUNDLETOOL_JAR"
+  fi
+
+  # Repack proto-format linked APK + classes*.dex into bundletool base.zip module structure
+  python3 - "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/dex" "$BUILD_DIR/base.zip" <<'PY'
+import glob, os, sys, zipfile
+
+proto_apk, dex_dir, out_zip = sys.argv[1], sys.argv[2], sys.argv[3]
+dex_files = sorted(glob.glob(os.path.join(dex_dir, 'classes*.dex')))
+if not dex_files:
+    raise SystemExit("No classes*.dex produced by d8!")
+
+with zipfile.ZipFile(proto_apk, 'r') as zin, zipfile.ZipFile(out_zip, 'w', compression=zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        data = zin.read(item.filename)
+        if item.filename == 'AndroidManifest.xml':
+            dest = 'manifest/AndroidManifest.xml'
+        else:
+            dest = item.filename
+        info = zipfile.ZipInfo(dest, date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        zout.writestr(info, data)
+    for df in dex_files:
+        info = zipfile.ZipInfo('dex/' + os.path.basename(df), date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        with open(df, 'rb') as f:
+            zout.writestr(info, f.read())
+
+print(f"Prepared base.zip module with {len(dex_files)} DEX file(s).")
+PY
+
+  UNSIGNED_AAB="$BUILD_DIR/out/Polygot-v${VERSION_NAME}-playstore-unsigned.aab"
+  "$JAVA_BIN" -jar "$BUNDLETOOL_JAR" build-bundle --modules="$BUILD_DIR/base.zip" --output="$UNSIGNED_AAB"
+  "$JAVA_BIN" -jar "$BUNDLETOOL_JAR" validate --bundle="$UNSIGNED_AAB"
+
+  if [ "$UNSIGNED" = "1" ]; then
+    echo "✓ Built unsigned AAB: $UNSIGNED_AAB"
+    ls -lh "$UNSIGNED_AAB"
+    exit 0
+  fi
+
+  if [ ! -f "$KEYSTORE" ]; then
+    "$KEYTOOL_BIN" -genkeypair -v \
+      -keystore "$KEYSTORE" \
+      -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
+      -alias "$KEY_ALIAS" \
+      -keyalg RSA -keysize 4096 -validity 10000 \
+      -dname "CN=Polygot Release,O=Polygot,C=IN" >/dev/null 2>&1
+  fi
+
+  FINAL_AAB="$BUILD_DIR/out/Polygot-v${VERSION_NAME}-playstore.aab"
+  cp "$UNSIGNED_AAB" "$FINAL_AAB"
+  "$JARSIGNER_BIN" -sigalg SHA256withRSA -digestalg SHA-256 \
+    -keystore "$KEYSTORE" \
+    -storepass "$KEY_PASS" \
+    -keypass "$KEY_PASS" \
+    "$FINAL_AAB" "$KEY_ALIAS"
+  "$JARSIGNER_BIN" -verify "$FINAL_AAB"
+  rm -f "$UNSIGNED_AAB"
+  echo "✓ Built & validated signed Google Play App Bundle: $FINAL_AAB"
+  ls -lh "$FINAL_AAB"
+  exit 0
+fi
+
+# Inject all generated classes*.dex files into APK (deterministic timestamp for reproducible builds)
 python3 - "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/dex" <<'PY'
 import glob, os, sys, zipfile
 apk_path, dex_dir = sys.argv[1], sys.argv[2]
@@ -234,10 +349,6 @@ if [ "$UNSIGNED" = "1" ]; then
 fi
 
 # 8. Sign release APK with local private release keystore (gitignored; back up safely!)
-KEYSTORE="${RELEASE_KEYSTORE:-$ANDROID_DIR/release.keystore}"
-KEY_ALIAS="${RELEASE_KEY_ALIAS:-openlingo-release}"
-KEY_PASS="${RELEASE_STORE_PASS:-openlingo-release-key}"
-
 if [ ! -f "$KEYSTORE" ]; then
   "$KEYTOOL_BIN" -genkeypair -v \
     -keystore "$KEYSTORE" \

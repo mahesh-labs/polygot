@@ -207,7 +207,7 @@ export async function loadLanguageI18n(code) {
   return null;
 }
 
-export async function buildMatrixCourse(sourceCode, targetCode) {
+export async function buildMatrixCourse(sourceCode, targetCode, appLangCode = 'en') {
   const syllabus = await loadMatrixSyllabus();
   const srcMeta = syllabus.languages.find((l) => l.code === sourceCode);
   const tgtMeta = syllabus.languages.find((l) => l.code === targetCode);
@@ -215,22 +215,25 @@ export async function buildMatrixCourse(sourceCode, targetCode) {
     throw new Error(`Invalid course pair: ${sourceCode}-${targetCode}`);
   }
 
-  const [srcPack, tgtPack, srcI18n] = await Promise.all([
+  const uiCode = syllabus.languages.some((l) => l.code === appLangCode) ? appLangCode : 'en';
+  const uiMeta = syllabus.languages.find((l) => l.code === uiCode) || srcMeta;
+
+  const [srcPack, tgtPack, uiI18n] = await Promise.all([
     loadLanguagePack(sourceCode),
     loadLanguagePack(targetCode),
-    loadLanguageI18n(sourceCode)
+    loadLanguageI18n(uiCode)
   ]);
 
   const labels = Array.isArray(tgtMeta.levelLabels) && tgtMeta.levelLabels.length === 5
     ? tgtMeta.levelLabels
     : ['Stage 1', 'Stage 2', 'Stage 3', 'Stage 4', 'Stage 5'];
 
-  const localizedSrcName = srcI18n?.langNames?.[sourceCode] || srcMeta.nativeName || srcMeta.name;
-  const localizedTgtName = srcI18n?.langNames?.[targetCode] || tgtMeta.nativeName || tgtMeta.name;
+  const localizedSrcName = uiI18n?.langNames?.[sourceCode] || srcMeta.name;
+  const localizedTgtName = uiI18n?.langNames?.[targetCode] || tgtMeta.name;
 
   const sections = syllabus.tiers.map((tier, tIdx) => {
     const levelTag = labels[tIdx] || `Tier ${tIdx + 1}`;
-    const localizedTier = srcI18n?.tiers?.[tier.id] || tier.tier;
+    const localizedTier = uiI18n?.tiers?.[tier.id] || tier.tier;
     return {
       id: `sec-${tier.id}`,
       jlptLevel: levelTag,
@@ -239,11 +242,11 @@ export async function buildMatrixCourse(sourceCode, targetCode) {
       description: tier.description,
       color: '#eab308',
       units: tier.units.map((unit) => {
-        const locUnit = srcI18n?.units?.[unit.id];
+        const locUnit = uiI18n?.units?.[unit.id];
         const unitTitle = locUnit?.title || unit.title;
         const unitSubtitle = locUnit?.subtitle || unit.subtitle;
         const unitGrammar =
-          (sourceCode !== 'en' && srcI18n?.grammarNotes?.[unit.id]) ||
+          (uiCode !== 'en' && uiI18n?.grammarNotes?.[unit.id]) ||
           tgtPack.grammarNotes?.[unit.id] ||
           `${unitTitle}: ${unitSubtitle}`;
         return {
@@ -254,7 +257,7 @@ export async function buildMatrixCourse(sourceCode, targetCode) {
           color: '#eab308',
           lessons: unit.lessons.map((lesson) => ({
             id: lesson.id,
-            title: srcI18n?.lessons?.[lesson.id] || lesson.title,
+            title: uiI18n?.lessons?.[lesson.id] || lesson.title,
             objective: unitSubtitle,
             grammarNote: unitGrammar,
             items: lesson.concepts
@@ -287,7 +290,7 @@ export async function buildMatrixCourse(sourceCode, targetCode) {
 
   const firstLvl = labels[0];
   const lastLvl = labels[labels.length - 1];
-  const courseTitleTpl = srcI18n?.ui?.courseTitle || '{target} for {source} Speakers ({first} → {last})';
+  const courseTitleTpl = uiI18n?.ui?.courseTitle || '{target} for {source} Speakers ({first} → {last})';
   const courseTitle = courseTitleTpl
     .replace('{target}', localizedTgtName)
     .replace('{source}', localizedSrcName)
@@ -298,7 +301,9 @@ export async function buildMatrixCourse(sourceCode, targetCode) {
     id: `${sourceCode}-${targetCode}`,
     version: syllabus.version || '3.0.0',
     _matrix: true,
-    i18n: srcI18n || null,
+    appLangCode: uiCode,
+    uiDir: uiMeta?.dir || 'ltr',
+    i18n: uiI18n || null,
     standardName: tgtMeta.standardName || 'Level',
     title: courseTitle,
     description: `${localizedSrcName} → ${localizedTgtName} (${firstLvl} → ${lastLvl})`,

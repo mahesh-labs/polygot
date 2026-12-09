@@ -60,6 +60,23 @@ export function isFossDistribution() {
   return false;
 }
 
+export function isPlayStoreDistribution() {
+  if (typeof window === 'undefined') return false;
+  if (window.__POLYGOT_DISTRIBUTION__ === 'playstore') return true;
+  try {
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.getDistribution === 'function') {
+      return String(window.AndroidUpdater.getDistribution() || '').toLowerCase() === 'playstore';
+    }
+  } catch {
+    // Ignore bridge errors
+  }
+  return false;
+}
+
+export function isStoreManagedDistribution() {
+  return isFossDistribution() || isPlayStoreDistribution();
+}
+
 export function detectRuntimePlatform() {
   if (typeof window !== 'undefined' && (window.AndroidBackup || window.AndroidGoogleAuth || window.AndroidUpdater)) {
     return 'android';
@@ -109,7 +126,7 @@ export function openExternalLink(url) {
 }
 
 export async function checkForAppUpdate(repo = APP_CONFIG.githubRepo, currentVersion = APP_CONFIG.appVersion) {
-  if (isFossDistribution()) {
+  if (isStoreManagedDistribution()) {
     return {
       hasUpdate: false,
       managedExternally: true,

@@ -1,5 +1,5 @@
 import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } from './src/srs.js';
-import { generateLessonExercises, normalizeAnswer } from './src/exercises.js';
+import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides } from './src/drawboard.js';
 import { APP_CONFIG } from './src/config.js';
@@ -19,7 +19,8 @@ import {
   syncMatrixFromGitHub,
   getMatrixLanguages,
   parseMatrixCourseId,
-  buildMatrixCourse
+  buildMatrixCourse,
+  loadLanguageI18n
 } from './src/courseMatrix.js';
 import { normalizeRegistryEntries, fetchGitHubCatalog, fetchCourseFromGitHub } from './src/catalog.js';
 import {
@@ -35,6 +36,8 @@ import {
 } from './src/googleSync.js';
 import {
   isFossDistribution,
+  isPlayStoreDistribution,
+  isStoreManagedDistribution,
   checkForAppUpdate,
   performAppUpdate,
   getDismissedUpdateVersion,
@@ -65,6 +68,7 @@ import {
   syncNotificationsSchedule,
   notifyAppUpdateAvailable,
   notifyNewCoursesAvailable,
+  notifyReportResolved,
   notifyPremiumSpotlight,
   sendTestNotification
 } from './src/notifications.js';
@@ -101,7 +105,8 @@ const STORAGE_KEYS = {
   PREFS: 'polygot_prefs_v1',
   ENROLLED: 'polygot_enrolled_courses_v1',
   LIVE_CATALOG: 'polygot_live_catalog_v1',
-  PREMIUM_PROMO: 'polygot_premium_promo_v1'
+  PREMIUM_PROMO: 'polygot_premium_promo_v1',
+  SUBMITTED_REPORTS: 'polygot_submitted_reports_v1'
 };
 
 const state = {
@@ -156,6 +161,8 @@ const state = {
     dailyGoalXp: 50
   },
   srs: {},
+  appLanguage: 'system',
+  appI18n: null,
   showRomaji: true,
   audioRate: 0.9,
   soundEffects: true,
@@ -185,6 +192,7 @@ const state = {
   guestMode: false,
   syncMeta: { lastSyncedAt: null, source: '' },
   audioToast: '',
+  toastTone: 'info',
   shouldScrollToActiveLesson: true,
   updateInfo: null,
   updateChecking: false,
@@ -214,8 +222,81 @@ function isGuestModeAllowed() {
   return APP_CONFIG.allowGuestMode !== false && !isPremiumEdition();
 }
 
+const SUPPORTED_APP_LANGS = [
+  { code: 'en', label: 'English', native: 'English' },
+  { code: 'ml', label: 'Malayalam', native: 'മലയാളം' },
+  { code: 'ta', label: 'Tamil', native: 'தமிழ்' },
+  { code: 'kn', label: 'Kannada', native: 'ಕನ್ನಡ' },
+  { code: 'te', label: 'Telugu', native: 'తెలుగు' },
+  { code: 'hi', label: 'Hindi', native: 'हिन्दी' },
+  { code: 'ja', label: 'Japanese', native: '日本語' },
+  { code: 'zh', label: 'Chinese (Mandarin)', native: '中文' },
+  { code: 'ko', label: 'Korean', native: '한국어' },
+  { code: 'ar', label: 'Arabic', native: 'العربية' },
+  { code: 'es', label: 'Spanish', native: 'Español' },
+  { code: 'fr', label: 'French', native: 'Français' },
+  { code: 'ru', label: 'Russian', native: 'Русский' }
+];
+
+function detectSystemLanguageCode() {
+  try {
+    const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || 'en'];
+    for (const raw of candidates) {
+      const base = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
+      if (SUPPORTED_APP_LANGS.some((l) => l.code === base)) return base;
+    }
+  } catch {}
+  return 'en';
+}
+
+function resolveAppLanguageCode() {
+  if (state.appLanguage && state.appLanguage !== 'system') {
+    if (SUPPORTED_APP_LANGS.some((l) => l.code === state.appLanguage)) return state.appLanguage;
+  }
+  return detectSystemLanguageCode();
+}
+
+function getAppLanguageMeta(code) {
+  return SUPPORTED_APP_LANGS.find((l) => l.code === code) || SUPPORTED_APP_LANGS[0];
+}
+
+async function loadActiveAppI18n() {
+  const code = resolveAppLanguageCode();
+  try {
+    state.appI18n = await loadLanguageI18n(code);
+  } catch {
+    state.appI18n = null;
+  }
+  return state.appI18n;
+}
+
+async function setAppLanguage(nextLang) {
+  const clean = nextLang === 'system' || SUPPORTED_APP_LANGS.some((l) => l.code === nextLang) ? nextLang : 'system';
+  state.appLanguage = clean;
+  saveLocalState();
+  autoBackupToGoogleDrive(false);
+  await loadActiveAppI18n();
+
+  // Rebuild already-loaded matrix courses so titles, units, lessons, and grammar explanations switch to the new App Language
+  const resolved = resolveAppLanguageCode();
+  const matrixIds = state.courses.filter((c) => c._matrix).map((c) => c.id);
+  for (const cid of matrixIds) {
+    await ensureCourseLoaded(cid, true).catch(() => null);
+  }
+  const meta = getAppLanguageMeta(resolved);
+  showToast(
+    clean === 'system'
+      ? `App language: System Default (${meta.label})`
+      : `App language: ${meta.label}`,
+    'success'
+  );
+  render();
+}
+
 function tCourse(course, key, vars = {}) {
-  let str = course?.i18n?.ui?.[key];
+  let str = state.appI18n?.ui?.[key] || course?.i18n?.ui?.[key];
   if (!str) {
     const fallback = {
       start: 'START',
@@ -398,17 +479,22 @@ function getCourseFlag(course) {
   return `${src}→${tgt}`;
 }
 
-async function ensureCourseLoaded(courseId) {
-  const existing = state.courses.find((c) => c.id === courseId);
-  if (existing) return existing;
+async function ensureCourseLoaded(courseId, forceRebuild = false) {
+  const appLang = resolveAppLanguageCode();
+  const existingIdx = state.courses.findIndex((c) => c.id === courseId);
+  const existing = existingIdx >= 0 ? state.courses[existingIdx] : null;
+  if (existing && !forceRebuild && (!existing._matrix || existing.appLangCode === appLang)) {
+    return existing;
+  }
   const pair = parseMatrixCourseId(courseId);
   if (pair) {
-    const built = await buildMatrixCourse(pair.sourceCode, pair.targetCode);
-    if (!state.courses.some((c) => c.id === built.id)) {
-      state.courses.push(built);
-    }
+    const built = await buildMatrixCourse(pair.sourceCode, pair.targetCode, appLang);
+    const idx = state.courses.findIndex((c) => c.id === built.id);
+    if (idx >= 0) state.courses[idx] = built;
+    else state.courses.push(built);
     return built;
   }
+  if (existing) return existing;
   // Auto-download standalone community courses listed in live registry without app updates
   const remoteEntry = (state.catalogEntries || []).find((e) => e.id === courseId);
   if (remoteEntry) {
@@ -807,6 +893,9 @@ function loadLocalState() {
     }
     const savedPrefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || 'null');
     if (savedPrefs && typeof savedPrefs === 'object') {
+      if (typeof savedPrefs.appLanguage === 'string' && savedPrefs.appLanguage.trim()) {
+        state.appLanguage = savedPrefs.appLanguage.trim();
+      }
       if (typeof savedPrefs.showRomaji === 'boolean') state.showRomaji = savedPrefs.showRomaji;
       if (typeof savedPrefs.audioRate === 'number') state.audioRate = savedPrefs.audioRate;
       if (typeof savedPrefs.soundEffects === 'boolean') state.soundEffects = savedPrefs.soundEffects;
@@ -869,6 +958,7 @@ function saveLocalState() {
   localStorage.setItem(
     STORAGE_KEYS.PREFS,
     JSON.stringify({
+      appLanguage: state.appLanguage,
       showRomaji: state.showRomaji,
       audioRate: state.audioRate,
       soundEffects: state.soundEffects,
@@ -966,25 +1056,55 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = refreshVoices;
 }
 
-function showAudioToast(msg) {
-  state.audioToast = msg;
+function showAudioToast(msg, tone = 'info', durationMs = 0) {
+  const cleanMsg = String(msg || '').trim();
+  if (!cleanMsg) return;
+  const resolvedTone = tone === 'error' || tone === 'success' ? tone : 'info';
+  const ttl = durationMs > 0 ? durationMs : resolvedTone === 'error' ? 5500 : resolvedTone === 'success' ? 3500 : 2600;
+  state.audioToast = cleanMsg;
+  state.toastTone = resolvedTone;
   clearTimeout(toastTimer);
   const existing = document.getElementById('audio-toast');
   if (existing) {
     const txt = existing.querySelector('.toast-text');
-    if (txt) txt.textContent = msg;
-    else existing.textContent = msg;
+    if (txt) txt.textContent = cleanMsg;
+    else existing.textContent = cleanMsg;
+    existing.classList.remove('app-toast--info', 'app-toast--error', 'app-toast--success');
+    existing.classList.add(`app-toast--${resolvedTone}`);
     existing.style.display = 'inline-flex';
   } else {
     render();
   }
   toastTimer = setTimeout(() => {
     state.audioToast = '';
+    state.toastTone = 'info';
     const el = document.getElementById('audio-toast');
     if (el) el.style.display = 'none';
-  }, 2600);
+  }, ttl);
 }
 const showToast = showAudioToast;
+
+function renderToastMarkup() {
+  const tone = state.toastTone || 'info';
+  return `
+    <div id="audio-toast" class="app-toast app-toast--${escapeHtml(tone)}" role="${tone === 'error' ? 'alert' : 'status'}" aria-live="${tone === 'error' ? 'assertive' : 'polite'}" style="display:${state.audioToast ? 'inline-flex' : 'none'};" title="Tap to dismiss">
+      <span class="toast-text">${escapeHtml(state.audioToast)}</span>
+      <span class="toast-dismiss" aria-hidden="true">${uiIcon('x', 14)}</span>
+    </div>
+  `;
+}
+
+function bindToastDismiss() {
+  const audioToastEl = document.getElementById('audio-toast');
+  if (audioToastEl) {
+    audioToastEl.addEventListener('click', () => {
+      state.audioToast = '';
+      state.toastTone = 'info';
+      clearTimeout(toastTimer);
+      audioToastEl.style.display = 'none';
+    });
+  }
+}
 
 function cleanSpeechText(text) {
   return String(text || '')
@@ -1225,16 +1345,19 @@ function startLesson(unitId, lessonId) {
     ? unit._section.units.flatMap((u) => u.lessons.flatMap((l) => l.items))
     : getAllItems(course);
 
+  const uiStrings = state.appI18n?.ui || course.i18n?.ui || {};
   const exercises = generateLessonExercises(
     lesson,
     sameTierItems,
     course.sourceLang?.localizedName || course.sourceLang?.name || 'English',
-    course.i18n?.ui || {}
+    uiStrings
   );
+  const lessonGlossary = buildWordGlossary(lesson.items || [], sameTierItems);
   state.lessonSession = {
     unit,
     lesson,
     exercises,
+    lessonGlossary,
     index: 0,
     correctCount: 0,
     answered: false,
@@ -1242,6 +1365,8 @@ function startLesson(unitId, lessonId) {
     selectedId: null,
     typedValue: '',
     wordBankSelected: [],
+    wordPeek: null,
+    wbPeekMode: false,
     lessonDrawStrokes: [],
     lessonDrawResult: null,
     lessonDrawGuideMode: null,
@@ -1474,6 +1599,7 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
   const doneCount = Object.keys(state.progress.completedLessons || {}).length;
   const srsCount = Object.keys(state.srs || {}).length;
   state.backupMessage = `Restored backup (${sourceLabel}): ${doneCount} completed lessons, ${state.progress.xp} XP, ${srsCount} flashcard records.`;
+  showToast(`Restored ${sourceLabel} backup (${doneCount} lessons · ${state.progress.xp} XP)`, 'success');
   render();
 }
 
@@ -1734,9 +1860,13 @@ async function handleGoogleSignInAndSync() {
       }
       state.backupMessage = `Signed in as ${session.user?.email || session.user?.name || 'Google user'}. Auto-sync to Google Drive is active!`;
     }
+    showToast(`Signed in as ${session.user?.email || session.user?.name || 'Google user'}`, 'success');
   } catch (err) {
-    state.authError = err.message || 'Sign in failed.';
-    state.backupMessage = `Google Sign-In: ${err.message}`;
+    const rawMsg = String(err?.message || 'Google Sign-In failed.').trim();
+    const displayMsg = /google sign-in/i.test(rawMsg) ? rawMsg : `Google Sign-In failed: ${rawMsg}`;
+    state.authError = displayMsg;
+    state.backupMessage = displayMsg;
+    showToast(displayMsg, 'error', 5500);
   } finally {
     state.googleBusy = false;
     state.syncingCloud = false;
@@ -1866,12 +1996,14 @@ function renderCourseOnboarding() {
             .join('')}
         </div>
 
+        ${state.authError ? `<div class="draw-feedback retry" style="max-width:none;margin-top:14px;">${escapeHtml(state.authError)}</div>` : ''}
+
         <div style="margin-top:18px;padding-top:14px;border-top:2px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--text-muted);">
           <span style="display:inline-flex;align-items:center;gap:6px;">${googleSession ? `${uiIcon('cloud', 16)} Signed in as ${escapeHtml(googleSession.user?.email || googleSession.user?.name || 'Google')}` : 'Offline Guest Mode'}</span>
           ${
             googleSession
               ? `<button type="button" class="btn btn-sm" id="onboarding-logout-btn">${uiIcon('logout', 16)} Log Out</button>`
-              : `<button type="button" class="btn btn-sm" id="onboarding-signin-btn">${uiIcon('shield', 16)} Sign in with Google</button>`
+              : `<button type="button" class="btn btn-sm" id="onboarding-signin-btn" ${state.googleBusy ? 'disabled' : ''}>${uiIcon('shield', 16)} ${state.googleBusy ? 'Signing in...' : 'Sign in with Google'}</button>`
           }
         </div>
       </div>
@@ -1948,7 +2080,7 @@ function renderSidebar(course) {
         </button>
         ${
           !googleSession
-            ? `<button class="btn btn-primary btn-sm" id="sidebar-signin-btn" style="width:100%;">${uiIcon('shield', 16)} Sign in with Google</button>`
+            ? `<button class="btn btn-primary btn-sm" id="sidebar-signin-btn" style="width:100%;" ${state.googleBusy ? 'disabled' : ''}>${uiIcon('shield', 16)} ${state.googleBusy ? 'Signing in...' : 'Sign in with Google'}</button>`
             : ''
         }
         <div id="sync-status-label" style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;gap:5px;">${uiIcon('cloud', 14)} Last synced: ${escapeHtml(formatLastSynced(true))}</div>
@@ -2775,13 +2907,69 @@ function renderLessonView(course) {
 
   const ex = session.exercises[session.index];
   const pct = Math.round((session.index / session.exercises.length) * 100);
+  const uiDir = course.uiDir || 'ltr';
   const promptDir = ex.type === 'mc-to-source' || (ex.type === 'word-bank' && ex.direction === 'to-source') || ex.type === 'writing' ? tDir : sDir;
   const optionDir = ex.type === 'mc-to-source' || ex.type === 'audio-pick' || (ex.type === 'word-bank' && ex.direction === 'to-source') ? sDir : tDir;
+  const promptLangRole = ex.type === 'mc-to-source' || (ex.type === 'word-bank' && ex.direction === 'to-source') || ex.type === 'writing' ? 'target' : 'source';
+  const optionLangRole = ex.type === 'word-bank' && ex.direction === 'to-source' ? 'source' : 'target';
+
+  const renderTappableSentence = (text, role) => {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    const parts = raw.split(/\s+/);
+    if (parts.length < 2 && ex.type !== 'word-bank') {
+      return escapeHtml(raw);
+    }
+    return parts
+      .map((tok) => `<button type="button" class="peek-word-btn" data-peek-word="${escapeHtml(tok)}" data-peek-role="${escapeHtml(role)}">${escapeHtml(tok)}</button>`)
+      .join(' ');
+  };
+
+  const peek = session.wordPeek;
+  const wordPeekHtml = peek
+    ? `
+      <div class="word-peek-popover" role="dialog" aria-label="Word meaning" dir="${uiDir}">
+        <div class="word-peek-head">
+          <div class="word-peek-word-row">
+            <strong class="word-peek-word" dir="${peek.wordDir || tDir}">${escapeHtml(peek.word)}</strong>
+            ${peek.transliteration ? `<span class="word-peek-translit">(${escapeHtml(peek.transliteration)})</span>` : ''}
+            ${
+              peek.speakText
+                ? `<button type="button" class="icon-btn word-peek-audio" data-speak="${escapeHtml(peek.speakText)}" data-speak-locale="${escapeHtml(peek.speakLocale || '')}" title="Pronounce" aria-label="Pronounce">${uiIcon('volume', 15)}</button>`
+                : ''
+            }
+          </div>
+          <button type="button" class="icon-btn word-peek-close" id="word-peek-close-btn" aria-label="Close meaning">${uiIcon('x', 15)}</button>
+        </div>
+        ${
+          peek.matched === 'context'
+            ? `
+              <div class="word-peek-meaning" dir="${peek.meaningDir || sDir}">
+                <span class="word-peek-label">Sentence meaning:</span> ${escapeHtml(peek.meaning || '')}
+              </div>
+              ${
+                peek.focusTerm
+                  ? `<div class="word-peek-sub">Lesson word: <strong dir="${tDir}">${escapeHtml(peek.focusTerm)}</strong>${peek.focusTransliteration ? ` (${escapeHtml(peek.focusTransliteration)})` : ''} = <strong dir="${sDir}">${escapeHtml(peek.focusMeaning || '')}</strong></div>`
+                  : ''
+              }
+            `
+            : `
+              <div class="word-peek-meaning" dir="${peek.meaningDir || sDir}">${escapeHtml(peek.meaning || '')}</div>
+              ${
+                peek.phrase && peek.phrase !== peek.word
+                  ? `<div class="word-peek-sub">From phrase: <strong dir="${peek.wordDir || tDir}">${escapeHtml(peek.phrase)}</strong>${peek.phraseTransliteration ? ` (${escapeHtml(peek.phraseTransliteration)})` : ''}</div>`
+                  : ''
+              }
+            `
+        }
+      </div>
+    `
+    : '';
 
   let bodyHtml = '';
   if (ex.type === 'tip') {
     bodyHtml = `
-      <div class="grammar-box" style="margin-top:16px;text-align:left;" dir="${sDir}">
+      <div class="grammar-box" style="margin-top:16px;text-align:left;" dir="${uiDir}">
         <div style="font-size:15px;line-height:1.55;">${escapeHtml(ex.tipBody || '')}</div>
         ${ex.tipExample ? `<div style="margin-top:10px;padding-top:10px;border-top:2px solid var(--border);font-weight:800;color:var(--accent-text);">${escapeHtml(ex.tipExample)}</div>` : ''}
       </div>
@@ -2793,7 +2981,30 @@ function renderLessonView(course) {
     const selectedUids = session.wordBankSelected || [];
     const selectedSet = new Set(selectedUids);
     const tileByUid = new Map((ex.bankTiles || []).map((t) => [t.uid, t]));
+    const peekOn = Boolean(session.wbPeekMode);
     bodyHtml = `
+      ${
+        ex.isExampleSentence && ex.item?.term
+          ? `
+            <div class="wb-context-pill" dir="${uiDir}">
+              <span>Key word:</span>
+              <strong dir="${tDir}">${escapeHtml(ex.item.term)}</strong>
+              ${ex.item.transliteration ? `<span style="opacity:0.8;">(${escapeHtml(ex.item.transliteration)})</span>` : ''}
+              <span>=</span>
+              <strong dir="${sDir}">${escapeHtml(ex.item.translation)}</strong>
+            </div>
+          `
+          : ''
+      }
+      <div class="wb-peek-hint-bar" dir="${uiDir}">
+        <span>${peekOn ? 'Tap any word below to view its meaning popup' : 'Tap any underlined word or ? to view its meaning'}</span>
+        <button type="button" class="btn btn-sm ${peekOn ? 'btn-primary' : ''}" id="wb-peek-toggle-btn">
+          ${peekOn ? '✓ Meanings: ON' : '💡 Word Meanings'}
+        </button>
+      </div>
+
+      ${wordPeekHtml}
+
       <div class="word-bank-tray ${selectedUids.length ? 'has-words' : ''}" dir="${optionDir}">
         ${
           selectedUids.length
@@ -2808,13 +3019,20 @@ function renderLessonView(course) {
         }
       </div>
 
-      <div class="word-bank-pool" dir="${optionDir}">
+      <div class="word-bank-pool ${peekOn ? 'is-peek-mode' : ''}" dir="${optionDir}">
         ${(ex.bankTiles || [])
           .map(
             (tile) => `
-              <button type="button" class="word-chip ${selectedSet.has(tile.uid) ? 'used' : ''}" data-wb-pick="${escapeHtml(tile.uid)}" ${session.answered || selectedSet.has(tile.uid) ? 'disabled' : ''}>
-                ${escapeHtml(tile.text)}
-              </button>
+              <span class="word-chip-wrap ${selectedSet.has(tile.uid) ? 'used' : ''}">
+                <button type="button" class="word-chip ${selectedSet.has(tile.uid) ? 'used' : ''} ${peekOn ? 'peek-active' : ''}" data-wb-pick="${escapeHtml(tile.uid)}" ${!peekOn && (session.answered || selectedSet.has(tile.uid)) ? 'disabled' : ''}>
+                  ${escapeHtml(tile.text)}
+                </button>
+                ${
+                  !peekOn
+                    ? `<button type="button" class="word-chip-info" data-wb-peek-tile="${escapeHtml(tile.uid)}" title="View meaning of ${escapeHtml(tile.text)}" aria-label="View meaning of ${escapeHtml(tile.text)}">?</button>`
+                    : ''
+                }
+              </span>
             `
           )
           .join('')}
@@ -2894,7 +3112,7 @@ function renderLessonView(course) {
       <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
       <span class="hud-chip" style="color:#f43f5e;">${uiIcon('heart', 16)} ${state.progress.chillMode ? '∞' : `${state.progress.hearts}/5`}</span>
     </div>
-    <div class="drill-meta-line" dir="${sDir}">
+    <div class="drill-meta-line" dir="${uiDir}">
       <span>${escapeHtml(session.lesson.title)}</span>
       <span>${escapeHtml(tCourse(course, 'exerciseOf', { i: session.index + 1, n: session.exercises.length }))}</span>
     </div>
@@ -2902,7 +3120,7 @@ function renderLessonView(course) {
     <section class="card drill-card">
       <div class="drill-prompt-head">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <span class="pill" dir="${sDir}">${escapeHtml(ex.promptLabel)}</span>
+          <span class="pill" dir="${uiDir}">${escapeHtml(ex.promptLabel)}</span>
           ${ex.repTotal > 1 ? `<span class="pill accent">Rep ${ex.repIndex}/${ex.repTotal}</span>` : ''}
         </div>
         ${
@@ -2921,18 +3139,19 @@ function renderLessonView(course) {
             </div>
           `
           : `
-            <div class="prompt-main" dir="${promptDir}">${escapeHtml(ex.promptMain)}</div>
+            <div class="prompt-main" dir="${promptDir}">${ex.type === 'word-bank' ? renderTappableSentence(ex.promptMain, promptLangRole) : escapeHtml(ex.promptMain)}</div>
             ${ex.promptSub ? `<div class="prompt-sub" dir="${promptDir}">${escapeHtml(ex.promptSub)}</div>` : ''}
             ${state.showRomaji && (ex.type === 'mc-to-source' || ex.type === 'word-bank' || ex.type === 'writing') && ex.promptHint ? `<div class="prompt-hint">${escapeHtml(ex.promptHint)}</div>` : ''}
           `
       }
 
+      ${ex.type !== 'word-bank' ? wordPeekHtml : ''}
       ${bodyHtml}
 
       ${
         session.answered
           ? `
-        <div id="drill-feedback-box" class="drill-feedback ${session.wasCorrect ? 'is-correct' : 'is-wrong'}" dir="${sDir}">
+        <div id="drill-feedback-box" class="drill-feedback ${session.wasCorrect ? 'is-correct' : 'is-wrong'}" dir="${uiDir}">
           <div class="drill-feedback-row">
             <span class="drill-feedback-badge" aria-hidden="true">${uiIcon(session.wasCorrect ? 'check' : 'x', 16)}</span>
             <div class="drill-feedback-text">
@@ -3953,6 +4172,29 @@ function renderSettingsView(course) {
 
             <div class="settings-row">
               <div>
+                <div class="settings-row-title">App Language</div>
+                <div class="settings-row-desc">Language for menus, steps &amp; grammar explanations. Course vocabulary always stays in your chosen learning pair.</div>
+              </div>
+              ${renderCustomSelect({
+                id: 'settings-app-lang',
+                ariaLabel: 'App Language',
+                style: 'min-width:190px;',
+                value: state.appLanguage || 'system',
+                options: [
+                  {
+                    value: 'system',
+                    label: `System Default (${getAppLanguageMeta(detectSystemLanguageCode()).label})`
+                  },
+                  ...SUPPORTED_APP_LANGS.map((l) => ({
+                    value: l.code,
+                    label: l.native !== l.label ? `${l.label} (${l.native})` : l.label
+                  }))
+                ]
+              })}
+            </div>
+
+            <div class="settings-row">
+              <div>
                 <div class="settings-row-title">${escapeHtml(hintLabel)}</div>
                 <div class="settings-row-desc">Show reading/romanization hints beneath foreign scripts.</div>
               </div>
@@ -4125,8 +4367,8 @@ function renderSettingsView(course) {
 
             <div class="settings-row ${!notif.enabled ? 'is-dimmed' : ''}">
               <div>
-                <div class="settings-row-title">${isFossDistribution() ? 'New Courses' : 'App Updates &amp; New Courses'}</div>
-                <div class="settings-row-desc">${isFossDistribution() ? 'Alert when a new community language course is added.' : 'Alert when a new Polygot release or new live language course drops.'}</div>
+                <div class="settings-row-title">${isStoreManagedDistribution() ? 'New Courses' : 'App Updates &amp; New Courses'}</div>
+                <div class="settings-row-desc">${isStoreManagedDistribution() ? 'Alert when a new community language course is added.' : 'Alert when a new Polygot release or new live language course drops.'}</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="notif-toggle-updates" ${notif.appUpdates ? 'checked' : ''} ${!notif.enabled ? 'disabled' : ''} />
@@ -4337,20 +4579,22 @@ function renderSettingsView(course) {
                 <div class="settings-row-title">App Updates</div>
                 <div class="settings-row-desc">
                   ${
-                    isFossDistribution()
-                      ? `Running FOSS build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by F-Droid / your app store.`
-                      : state.updateChecking
-                        ? 'Checking GitHub Releases...'
-                        : state.updateError
-                          ? escapeHtml(state.updateError)
-                          : state.updateInfo?.hasUpdate
-                            ? `New version <strong>v${escapeHtml(state.updateInfo.latestVersion)}</strong> ready!`
-                            : `Up to date on <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong>`
+                    isPlayStoreDistribution()
+                      ? `Running Google Play build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by Google Play.`
+                      : isFossDistribution()
+                        ? `Running FOSS build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by F-Droid / your app store.`
+                        : state.updateChecking
+                          ? 'Checking GitHub Releases...'
+                          : state.updateError
+                            ? escapeHtml(state.updateError)
+                            : state.updateInfo?.hasUpdate
+                              ? `New version <strong>v${escapeHtml(state.updateInfo.latestVersion)}</strong> ready!`
+                              : `Up to date on <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong>`
                   }
                 </div>
               </div>
               ${
-                isFossDistribution()
+                isStoreManagedDistribution()
                   ? ''
                   : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
                 ${
@@ -4364,7 +4608,7 @@ function renderSettingsView(course) {
               </div>`
               }
             </div>
-            ${isFossDistribution() ? '' : renderUpdateProgressBlock('settings')}
+            ${isStoreManagedDistribution() ? '' : renderUpdateProgressBlock('settings')}
 
             <div class="settings-row">
               <div>
@@ -4414,7 +4658,7 @@ function renderSettingsView(course) {
               </div>
             </div>
             ${
-              !isPremiumEdition() && APP_CONFIG.donations?.kofi
+              !isPremiumEdition() && !isPlayStoreDistribution() && APP_CONFIG.donations?.kofi
                 ? `
                   <div class="kofi-tip-card">
                     <div class="kofi-tip-copy">
@@ -4428,7 +4672,7 @@ function renderSettingsView(course) {
             }
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               ${
-                !isPremiumEdition() && APP_CONFIG.donations?.githubSponsors
+                !isPremiumEdition() && !isPlayStoreDistribution() && APP_CONFIG.donations?.githubSponsors
                   ? `<button type="button" class="btn btn-primary btn-sm" data-open-external="${escapeHtml(APP_CONFIG.donations.githubSponsors)}">${uiIcon('heart', 14)} Sponsor</button>`
                   : ''
               }
@@ -4436,7 +4680,7 @@ function renderSettingsView(course) {
               <button type="button" class="btn btn-sm" data-open-feedback="true">${uiIcon('bug', 14)} Report Bug / Idea</button>
               <a class="btn btn-sm" href="${escapeHtml(APP_CONFIG.discordUrl)}" data-discord-link="true" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('discord', 14)} Discord</a>
               ${
-                isFossDistribution()
+                isStoreManagedDistribution()
                   ? ''
                   : `<a class="btn btn-sm" href="https://github.com/${escapeHtml(APP_CONFIG.githubRepo)}/releases" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${uiIcon('download', 14)} Releases</a>`
               }
@@ -4478,6 +4722,14 @@ function renderSettingsView(course) {
           }
         </div>
       </div>
+
+      ${
+        state.authError
+          ? `<div class="draw-feedback retry" style="max-width:none;margin:0 0 12px;">${escapeHtml(state.authError)}</div>`
+          : state.backupMessage
+            ? `<div style="margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-soft);font-size:12.5px;color:var(--text);">${escapeHtml(state.backupMessage)}</div>`
+            : ''
+      }
 
       ${
         googleSession
@@ -4923,15 +5175,12 @@ function attachEvents(course) {
   bindCustomSelect('course-select', (val) => switchCourse(val));
   bindCustomSelect('mobile-course-select', (val) => switchCourse(val));
   bindCustomSelect('studio-lesson-ref');
+  bindCustomSelect('settings-app-lang', (val) => {
+    playSfx('select');
+    setAppLanguage(val);
+  });
 
-  const audioToastEl = document.getElementById('audio-toast');
-  if (audioToastEl) {
-    audioToastEl.addEventListener('click', () => {
-      state.audioToast = '';
-      clearTimeout(toastTimer);
-      audioToastEl.style.display = 'none';
-    });
-  }
+  bindToastDismiss();
 
   const drillFeedback = document.getElementById('drill-feedback-box');
   if (drillFeedback) {
@@ -6178,6 +6427,8 @@ function attachEvents(course) {
     session.selectedId = null;
     session.typedValue = '';
     session.wordBankSelected = [];
+    session.wordPeek = null;
+    session.wbPeekMode = false;
     session.lessonDrawStrokes = [];
     session.lessonDrawResult = null;
     session.lessonDrawGuideMode = null;
@@ -6216,14 +6467,92 @@ function attachEvents(course) {
     render();
   };
 
-  // Word-Bank (Pick Words to Complete Sentence) events
+  // Word-Peek (Tap-a-Word Meaning Popup) & Word-Bank events
+  const openWordPeekFor = (word, role, precomputedHint = null) => {
+    const session = state.lessonSession;
+    if (!session) return;
+    const ex = session.exercises[session.index];
+    const hint = precomputedHint || lookupWordMeaning(word, role, session.lessonGlossary, ex?.item);
+    if (!hint) return;
+    const isTarget = role !== 'source';
+    const speakTextVal = isTarget ? hint.word : (hint.matched === 'context' ? (hint.focusTerm || ex?.item?.term || '') : (hint.meaning || ''));
+    const speakLocale = course.targetLang?.speechLocale || '';
+    session.wordPeek = {
+      ...hint,
+      wordDir: isTarget ? (course.targetLang?.dir || 'ltr') : (course.sourceLang?.dir || 'ltr'),
+      meaningDir: isTarget ? (course.sourceLang?.dir || 'ltr') : (course.targetLang?.dir || 'ltr'),
+      speakText: speakTextVal,
+      speakLocale
+    };
+    playSfx('select');
+    if (isTarget && speakTextVal) {
+      speakText(speakTextVal, speakLocale);
+    }
+    render();
+  };
+
+  document.querySelectorAll('[data-peek-word]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openWordPeekFor(btn.dataset.peekWord, btn.dataset.peekRole || 'target');
+    });
+  });
+
+  const wbPeekToggleBtn = document.getElementById('wb-peek-toggle-btn');
+  if (wbPeekToggleBtn) {
+    wbPeekToggleBtn.addEventListener('click', () => {
+      const session = state.lessonSession;
+      if (!session) return;
+      session.wbPeekMode = !session.wbPeekMode;
+      if (!session.wbPeekMode) session.wordPeek = null;
+      playSfx('select');
+      render();
+    });
+  }
+
+  document.querySelectorAll('[data-wb-peek-tile]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const session = state.lessonSession;
+      if (!session) return;
+      const ex = session.exercises[session.index];
+      const tile = (ex?.bankTiles || []).find((t) => t.uid === btn.dataset.wbPeekTile);
+      if (!tile) return;
+      const tileRole = ex.direction === 'to-source' ? 'source' : 'target';
+      openWordPeekFor(tile.text, tileRole, tile.hint || null);
+    });
+  });
+
+  const wordPeekCloseBtn = document.getElementById('word-peek-close-btn');
+  if (wordPeekCloseBtn) {
+    wordPeekCloseBtn.addEventListener('click', () => {
+      if (state.lessonSession) {
+        state.lessonSession.wordPeek = null;
+        render();
+      }
+    });
+  }
+
   document.querySelectorAll('[data-wb-pick]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const session = state.lessonSession;
-      if (!session || session.answered) return;
+      if (!session) return;
+      const ex = session.exercises[session.index];
       const uid = btn.dataset.wbPick;
+      if (session.wbPeekMode) {
+        const tile = (ex?.bankTiles || []).find((t) => t.uid === uid);
+        if (tile) {
+          const tileRole = ex.direction === 'to-source' ? 'source' : 'target';
+          openWordPeekFor(tile.text, tileRole, tile.hint || null);
+        }
+        return;
+      }
+      if (session.answered) return;
       if (!session.wordBankSelected.includes(uid)) {
         session.wordBankSelected = [...session.wordBankSelected, uid];
+        const tile = (ex?.bankTiles || []).find((t) => t.uid === uid);
+        if (tile && ex?.direction === 'to-target') {
+          speakText(tile.text, course.targetLang?.speechLocale);
+        }
         playSfx('tileAdd');
         render();
       }
@@ -6654,8 +6983,10 @@ function attachEvents(course) {
   const doSignOut = () => {
     signOutGoogle();
     state.guestMode = false;
+    state.authError = '';
     localStorage.removeItem(STORAGE_KEYS.GUEST);
     state.backupMessage = 'Signed out of Google. Your local device progress remains intact.';
+    showToast('Signed out of Google.', 'info');
     render();
   };
 
@@ -6672,14 +7003,17 @@ function attachEvents(course) {
   if (googleBackupBtn) {
     googleBackupBtn.addEventListener('click', async () => {
       state.googleBusy = true;
+      state.authError = '';
       state.backupMessage = 'Uploading progress to your private Google Drive AppData...';
       render();
       try {
         const res = await backupToGoogleDrive(buildBackupPayload());
         recordSyncTimestamp('Google Drive', res.savedAt);
         state.backupMessage = `Backed up to your Google Drive (${formatLastSynced(false)}).`;
+        showToast('Backed up to Google Drive!', 'success');
       } catch (err) {
         state.backupMessage = `Google Drive backup failed: ${err.message}`;
+        showToast(`Backup failed: ${err.message}`, 'error', 5500);
       } finally {
         state.googleBusy = false;
         render();
@@ -6691,6 +7025,7 @@ function attachEvents(course) {
   if (googleRestoreBtn) {
     googleRestoreBtn.addEventListener('click', async () => {
       state.googleBusy = true;
+      state.authError = '';
       state.backupMessage = 'Downloading backup from your Google Drive...';
       render();
       try {
@@ -6700,6 +7035,7 @@ function attachEvents(course) {
       } catch (err) {
         state.googleBusy = false;
         state.backupMessage = `Google Drive restore failed: ${err.message}`;
+        showToast(`Restore failed: ${err.message}`, 'error', 5500);
         render();
       }
     });
@@ -6968,8 +7304,91 @@ function renderLessonSheet(course) {
   `;
 }
 
+function loadSubmittedReports() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUBMITTED_REPORTS) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSubmittedReports(list) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.SUBMITTED_REPORTS, JSON.stringify((list || []).slice(-20)));
+  } catch {}
+}
+
+function recordSubmittedReport({ number, title, url }) {
+  const num = Number(number);
+  if (!num) return;
+  const list = loadSubmittedReports().filter((r) => Number(r.number) !== num);
+  list.push({
+    number: num,
+    title: String(title || '').slice(0, 120),
+    url: String(url || ''),
+    status: 'open',
+    notified: false,
+    submittedAt: Date.now(),
+    lastCheckedAt: 0
+  });
+  saveSubmittedReports(list);
+}
+
+async function checkSubmittedReportsStatus() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const list = loadSubmittedReports();
+  const pending = list.filter((r) => r && r.number && !r.notified && r.status !== 'closed');
+  if (!pending.length) return;
+  const repo = (state.syncSettings?.githubRepo || APP_CONFIG.githubRepo || 'mahesh-labs/polygot').trim();
+  const now = Date.now();
+  let changed = false;
+
+  for (const rep of pending) {
+    if (rep.lastCheckedAt && now - rep.lastCheckedAt < 20 * 60 * 1000) continue;
+    rep.lastCheckedAt = now;
+    changed = true;
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/issues/${encodeURIComponent(rep.number)}`, {
+        headers: { Accept: 'application/vnd.github+json' }
+      });
+      if (!res.ok) continue;
+      const issue = await res.json();
+      if (issue && issue.state === 'closed') {
+        let closingNote = '';
+        if (Number(issue.comments || 0) > 0 && issue.comments_url) {
+          try {
+            const cRes = await fetch(`${issue.comments_url}?per_page=10`, {
+              headers: { Accept: 'application/vnd.github+json' }
+            });
+            if (cRes.ok) {
+              const cmts = await cRes.json();
+              if (Array.isArray(cmts) && cmts.length) {
+                closingNote = String(cmts[cmts.length - 1]?.body || '').trim();
+              }
+            }
+          } catch {}
+        }
+        rep.status = 'closed';
+        rep.notified = true;
+        rep.closedAt = issue.closed_at || new Date().toISOString();
+        rep.closingNote = closingNote.slice(0, 240);
+        const cleanTitle = String(rep.title || issue.title || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim();
+        const toastMsg = closingNote
+          ? `Report #${rep.number} ("${cleanTitle}") resolved! ${closingNote.replace(/\s+/g, ' ').slice(0, 110)} — coming in the next update!`
+          : `Report #${rep.number} ("${cleanTitle}") resolved! It will be fixed in the next update.`;
+        showToast(toastMsg, 'success', 7500);
+        notifyReportResolved(rep.number, cleanTitle, closingNote).catch(() => {});
+      }
+    } catch {
+      // Offline or rate limited — retry later
+    }
+  }
+  if (changed) saveSubmittedReports(list);
+}
+
 async function runUpdateCheck(manual = false) {
-  if (isFossDistribution() || state.updateChecking) return;
+  if (isStoreManagedDistribution() || state.updateChecking) return;
   state.updateChecking = true;
   state.updateError = '';
   if (manual) render();
@@ -7031,7 +7450,7 @@ function savePremiumPromoMeta(meta) {
 }
 
 function canShowPremiumPromoNow() {
-  if (isPremiumEdition() || isFossDistribution()) return false;
+  if (isPremiumEdition() || isStoreManagedDistribution()) return false;
   if (!getGoogleSession() && !state.guestMode) return false;
   if (getEnrolledCourses().length === 0) return false;
   if (
@@ -7051,7 +7470,7 @@ function canShowPremiumPromoNow() {
 }
 
 function openPremiumPromoModal(force = false) {
-  if (isPremiumEdition() || isFossDistribution()) return false;
+  if (isPremiumEdition() || isStoreManagedDistribution()) return false;
   if (!force && !canShowPremiumPromoNow()) return false;
   const meta = loadPremiumPromoMeta();
   const count = Number(meta.showCount) || 0;
@@ -7065,7 +7484,7 @@ function openPremiumPromoModal(force = false) {
 }
 
 function maybeTriggerPremiumPromo(reason = 'timer') {
-  if (isPremiumEdition() || isFossDistribution()) return false;
+  if (isPremiumEdition() || isStoreManagedDistribution()) return false;
   if (!canShowPremiumPromoNow()) return false;
   const meta = loadPremiumPromoMeta();
   const lastShownAt = Number(meta.lastShownAt) || 0;
@@ -7081,7 +7500,7 @@ function maybeTriggerPremiumPromo(reason = 'timer') {
 }
 
 function initPremiumPromoScheduler() {
-  if (isPremiumEdition() || isFossDistribution() || premiumPromoTimerStarted) return;
+  if (isPremiumEdition() || isStoreManagedDistribution() || premiumPromoTimerStarted) return;
   premiumPromoTimerStarted = true;
 
   // Expose safe dev/preview trigger only on Base edition
@@ -7099,7 +7518,7 @@ function initPremiumPromoScheduler() {
 }
 
 function renderPremiumPromoModal() {
-  if (isPremiumEdition() || isFossDistribution() || !state.showPremiumPromoModal) return '';
+  if (isPremiumEdition() || isStoreManagedDistribution() || !state.showPremiumPromoModal) return '';
   const variant = PREMIUM_PROMO_VARIANTS[state.premiumPromoVariant % PREMIUM_PROMO_VARIANTS.length] || PREMIUM_PROMO_VARIANTS[0];
   const premiumUrl = APP_CONFIG.premiumWebUrl || 'https://polygot-premium.pages.dev/';
 
@@ -7337,6 +7756,13 @@ function attachFeedbackModalEvents() {
             state.progress.reportedFeedback = true;
             saveLocalState();
             autoBackupToGoogleDrive(false);
+          }
+          if (data.issueNumber) {
+            recordSubmittedReport({
+              number: data.issueNumber,
+              title: payload.title,
+              url: data.issueUrl || ''
+            });
           }
           state.feedbackBusy = false;
           state.feedbackDraft = { kind: 'bug', title: '', description: '', contact: '' };
@@ -7913,13 +8339,16 @@ function render() {
     document.getElementById('app').innerHTML = `
       ${renderAuthGate()}
       ${renderFeedbackModal()}
+      ${renderToastMarkup()}
     `;
+    bindToastDismiss();
     const gateSignIn = document.getElementById('gate-google-signin-btn');
     if (gateSignIn) gateSignIn.addEventListener('click', handleGoogleSignInAndSync);
     const gateSkip = document.getElementById('gate-continue-offline-btn');
     if (gateSkip && isGuestModeAllowed()) {
       gateSkip.addEventListener('click', () => {
         state.guestMode = true;
+        state.authError = '';
         localStorage.setItem(STORAGE_KEYS.GUEST, 'true');
         render();
       });
@@ -7934,11 +8363,9 @@ function render() {
       ${renderCourseOnboarding()}
       ${renderCourseInfoModal()}
       ${renderFeedbackModal()}
-      <div id="audio-toast" class="app-toast" role="status" aria-live="polite" style="display:${state.audioToast ? 'inline-flex' : 'none'};" title="Tap to dismiss">
-        <span class="toast-text">${escapeHtml(state.audioToast)}</span>
-        <span class="toast-dismiss" aria-hidden="true">${uiIcon('x', 14)}</span>
-      </div>
+      ${renderToastMarkup()}
     `;
+    bindToastDismiss();
     bindCustomSelect('onboarding-source-lang', (val) => {
       state.pickerSourceLang = val;
       render();
@@ -8026,10 +8453,7 @@ function render() {
     ${renderFeedbackModal()}
     ${renderPremiumPromoModal()}
     ${isActiveDrill ? '' : renderUpdateModal()}
-    <div id="audio-toast" class="app-toast" role="status" aria-live="polite" style="display:${state.audioToast ? 'inline-flex' : 'none'};" title="Tap to dismiss">
-      <span class="toast-text">${escapeHtml(state.audioToast)}</span>
-      <span class="toast-dismiss" aria-hidden="true">${uiIcon('x', 14)}</span>
-    </div>
+    ${renderToastMarkup()}
   `;
   attachEvents(course);
   publishLearningContext(course);
@@ -8061,8 +8485,9 @@ async function init() {
     }
   });
 
-  // Load syllabus and optional local catalog in parallel for faster startup
-  const [, regResult] = await Promise.all([
+  // Load active App Language i18n, syllabus, and optional local catalog in parallel for faster startup
+  const [, , regResult] = await Promise.all([
+    loadActiveAppI18n(),
     loadMatrixSyllabus()
       .then(() => syncLanguageAppIcons(getMatrixLanguages()))
       .catch((err) => console.error('Matrix syllabus load failed:', err)),
@@ -8204,6 +8629,7 @@ async function init() {
     secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
     preloadStrokeGuides().catch(() => {});
     runUpdateCheck(false);
+    checkSubmittedReportsStatus().catch(() => {});
     autoRefreshLiveCatalog({ force: false, silent: true });
     loadRolesAndQueue(state.syncSettings.githubRepo, state.syncSettings.githubBranch).then(() => {
       if (state.view === 'settings' || state.view === 'profile') render();

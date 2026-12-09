@@ -360,6 +360,27 @@ export async function notifyNewCoursesAvailable(newCount) {
   return sent;
 }
 
+export async function notifyReportResolved(issueNumber, issueTitle = '', closingNote = '') {
+  const num = Number(issueNumber) || 0;
+  if (!num) return false;
+  const cleanTitle = String(issueTitle || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim();
+  const title = `Your Polygot report (#${num}) was resolved!`;
+  const noteText = String(closingNote || '').replace(/\s+/g, ' ').trim();
+  const body = noteText
+    ? `${cleanTitle ? `"${cleanTitle}" — ` : ''}${noteText.slice(0, 150)} (Coming in the next update!)`
+    : `${cleanTitle ? `"${cleanTitle}" ` : 'Your report '}has been addressed and will be fixed in the next update. Thank you!`;
+
+  let sent = false;
+  if (hasAndroidBridge() && typeof window.AndroidNotifications.notifyNow === 'function') {
+    try {
+      sent = Boolean(window.AndroidNotifications.notifyNow('updates', title, body, 'syllabus'));
+    } catch {}
+  } else {
+    sent = await showWebNotification(title, body, { tag: `polygot-issue-${num}`, targetView: 'syllabus' });
+  }
+  return sent;
+}
+
 const PREMIUM_SPOTLIGHT_MESSAGES = [
   {
     title: '★ Unlock ✦ AI Explain with Polygot Premium',

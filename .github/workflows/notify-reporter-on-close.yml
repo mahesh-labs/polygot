@@ -1,0 +1,102 @@
+name: Notify Reporter on Issue Close
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: read
+
+jobs:
+  notify-reporter:
+    if: contains(github.event.issue.labels.*.name, 'in-app-report') || contains(github.event.issue.body, '**Contact:**')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract reporter details & send update email
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          REPO_FULL: ${{ github.repository }}
+          SMTP_USER: ${{ secrets.NOTIFY_SMTP_USER }}
+          SMTP_PASS: ${{ secrets.NOTIFY_SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.NOTIFY_SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.NOTIFY_SMTP_PORT }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, smtplib, urllib.request
+          from email.message import EmailMessage
+
+          body = os.environ.get("ISSUE_BODY", "")
+          issue_num = os.environ.get("ISSUE_NUMBER", "")
+          issue_title = re.sub(r'^\[(Bug|Suggestion)\]\s*', '', os.environ.get("ISSUE_TITLE", "")).strip()
+          issue_url = os.environ.get("ISSUE_URL", "")
+          repo = os.environ.get("REPO_FULL", "")
+
+          name_m = re.search(r'\*\*Name:\*\*\s*(.+)', body)
+          contact_m = re.search(r'\*\*Contact:\*\*\s*([^\s<>]+@[^\s<>]+)', body)
+          reporter_name = name_m.group(1).strip() if name_m else "there"
+          reporter_email = contact_m.group(1).strip() if contact_m else ""
+
+          if not reporter_email:
+              print(f"Issue #{issue_num} has no reporter email in Contact field; skipping email notification.")
+              raise SystemExit(0)
+
+          smtp_user = os.environ.get("SMTP_USER", "").strip()
+          smtp_pass = os.environ.get("SMTP_PASS", "").strip()
+          smtp_host = os.environ.get("SMTP_HOST", "").strip() or "smtp.gmail.com"
+          smtp_port = int(os.environ.get("SMTP_PORT", "").strip() or "465")
+
+          if not smtp_user or not smtp_pass:
+              print(f"NOTIFY_SMTP_USER / NOTIFY_SMTP_PASS secrets are not configured yet; skipping email to {reporter_email}.")
+              raise SystemExit(0)
+
+          # Fetch latest closing comment if present
+          closing_note = ""
+          try:
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/issues/{issue_num}/comments?per_page=10",
+                  headers={
+                      "Authorization": f"Bearer {os.environ.get('GH_TOKEN', '')}",
+                      "Accept": "application/vnd.github+json",
+                      "User-Agent": "Polygot-Issue-Notifier/1.0",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  comments = json.loads(resp.read().decode())
+              if isinstance(comments, list) and comments:
+                  closing_note = (comments[-1].get("body") or "").strip()
+          except Exception as exc:
+              print("Could not fetch closing comment:", exc)
+
+          note_block = f"\nWhat changed:\n{closing_note}\n" if closing_note else ""
+          email_body = (
+              f"Hi {reporter_name},\n\n"
+              f"Good news! Your Polygot report (#{issue_num}: {issue_title}) has been addressed and closed.\n"
+              f"{note_block}\n"
+              f"This fix/change will be included in the next Polygot update.\n\n"
+              f"You can view the issue details here:\n{issue_url}\n\n"
+              f"Thank you for helping make Polygot better!\n"
+              f"— Mahesh Labs (Polygot)\n"
+          )
+
+          msg = EmailMessage()
+          msg["Subject"] = f"Polygot Update: Your report (#{issue_num}) has been resolved!"
+          msg["From"] = f"Polygot Support <{smtp_user}>"
+          msg["To"] = reporter_email
+          msg.set_content(email_body)
+
+          if smtp_port == 587:
+              with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as s:
+                  s.starttls()
+                  s.login(smtp_user, smtp_pass)
+                  s.send_message(msg)
+          else:
+              with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as s:
+                  s.login(smtp_user, smtp_pass)
+                  s.send_message(msg)
+
+          print(f"Sent resolution email for issue #{issue_num} to {reporter_email}.")
+          PY
