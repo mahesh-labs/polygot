@@ -1,3 +1,5 @@
+mod updater;
+
 use serde::Serialize;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -5,11 +7,13 @@ use std::process::Command;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct DesktopInfo {
     desktop: bool,
     tauri: bool,
     platform: String,
     arch: String,
+    install_mode: String,
 }
 
 #[derive(Serialize)]
@@ -53,7 +57,21 @@ fn get_desktop_info() -> DesktopInfo {
         tauri: true,
         platform: std::env::consts::OS.to_string(),
         arch: std::env::consts::ARCH.to_string(),
+        install_mode: updater::detect_install_mode().to_string(),
     }
+}
+
+#[tauri::command]
+fn get_desktop_update_status() -> updater::DesktopUpdateStatus {
+    updater::get_status()
+}
+
+#[tauri::command]
+fn start_desktop_update(
+    app: tauri::AppHandle,
+    payload: updater::DesktopUpdatePayload,
+) -> updater::StartDesktopUpdateResult {
+    updater::start_update(app, payload)
 }
 
 #[tauri::command]
@@ -350,7 +368,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_desktop_info,
             open_external_url,
-            google_oauth_sign_in
+            google_oauth_sign_in,
+            get_desktop_update_status,
+            start_desktop_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running Polygot desktop application");

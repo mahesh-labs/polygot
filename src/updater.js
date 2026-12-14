@@ -264,34 +264,33 @@ export async function performAppUpdate(updateInfo, onProgress = null) {
     return;
   }
 
-  // Linux / Windows Desktop: trigger direct in-app download + package install when running as an installed desktop app
+  // Linux / Windows Desktop: trigger direct in-app download + package install
   if (platform === 'linux' || platform === 'windows') {
-    try {
-      emit({ active: true, stage: 'downloading', percent: 0, message: 'Preparing direct update...' });
-      const res = await fetch('/__desktop/update/install', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          appImageUrl: updateInfo?.appImageUrl || '',
-          debUrl: updateInfo?.debUrl || '',
-          rpmUrl: updateInfo?.rpmUrl || '',
-          archPkgUrl: updateInfo?.archPkgUrl || '',
-          flatpakUrl: updateInfo?.flatpakUrl || '',
-          tarGzUrl: updateInfo?.tarGzUrl || '',
-          winExeUrl: updateInfo?.winExeUrl || '',
-          winPortableExeUrl: updateInfo?.winPortableExeUrl || '',
-          winMsiUrl: updateInfo?.winMsiUrl || '',
-          winPortableUrl: updateInfo?.winPortableUrl || ''
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.ok) {
-          const poll = async () => {
+    const desktopPayload = {
+      appImageUrl: updateInfo?.appImageUrl || '',
+      debUrl: updateInfo?.debUrl || '',
+      rpmUrl: updateInfo?.rpmUrl || '',
+      archPkgUrl: updateInfo?.archPkgUrl || '',
+      flatpakUrl: updateInfo?.flatpakUrl || '',
+      tarGzUrl: updateInfo?.tarGzUrl || '',
+      winExeUrl: updateInfo?.winExeUrl || '',
+      winPortableExeUrl: updateInfo?.winPortableExeUrl || '',
+      winMsiUrl: updateInfo?.winMsiUrl || '',
+      winPortableUrl: updateInfo?.winPortableUrl || ''
+    };
+
+    // 1. Native Tauri v2 Desktop Updater (Windows NSIS/MSI/Portable EXE & Linux AppImage/DEB/RPM/Tar)
+    if (typeof window !== 'undefined' && window.__TAURI__?.core?.invoke) {
+      try {
+        emit({ active: true, stage: 'downloading', percent: 0, message: 'Preparing direct update...' });
+        const startRes = await window.__TAURI__.core.invoke('start_desktop_update', {
+          payload: desktopPayload
+        });
+        if (startRes && startRes.ok) {
+          const pollTauri = async () => {
             try {
-              const sRes = await fetch('/__desktop/update/status', { cache: 'no-store' });
-              if (!sRes.ok) return;
-              const st = await sRes.json();
+              const st = await window.__TAURI__.core.invoke('get_desktop_update_status');
+              if (!st) return;
               emit({
                 active: Boolean(st.active),
                 stage: String(st.stage || ''),
@@ -299,21 +298,59 @@ export async function performAppUpdate(updateInfo, onProgress = null) {
                 message: String(st.message || '')
               });
               if (st.active) {
-                setTimeout(poll, 350);
+                setTimeout(pollTauri, 250);
               }
             } catch {
-              // Desktop launcher likely restarting into the updated version
               emit({ active: false, stage: 'done', percent: 100, message: 'Restarting Polygot...' });
             }
           };
-          setTimeout(poll, 250);
+          setTimeout(pollTauri, 200);
           return;
         }
+      } catch {
+        // Fall through to legacy/browser fallback below
       }
-    } catch {
-      // Fallback to release page below if desktop helper is not active
+      emit({ active: false, stage: 'idle', percent: 0, message: '' });
+    } else {
+      // 2. Legacy local-server desktop helper (if running outside Tauri)
+      try {
+        emit({ active: true, stage: 'downloading', percent: 0, message: 'Preparing direct update...' });
+        const res = await fetch('/__desktop/update/install', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(desktopPayload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) {
+            const poll = async () => {
+              try {
+                const sRes = await fetch('/__desktop/update/status', { cache: 'no-store' });
+                if (!sRes.ok) return;
+                const st = await sRes.json();
+                emit({
+                  active: Boolean(st.active),
+                  stage: String(st.stage || ''),
+                  percent: Number(st.percent) || 0,
+                  message: String(st.message || '')
+                });
+                if (st.active) {
+                  setTimeout(poll, 350);
+                }
+              } catch {
+                // Desktop launcher likely restarting into the updated version
+                emit({ active: false, stage: 'done', percent: 100, message: 'Restarting Polygot...' });
+              }
+            };
+            setTimeout(poll, 250);
+            return;
+          }
+        }
+      } catch {
+        // Fallback to release page below if desktop helper is not active
+      }
+      emit({ active: false, stage: 'idle', percent: 0, message: '' });
     }
-    emit({ active: false, stage: 'idle', percent: 0, message: '' });
   }
 
   const targetUrl = updateInfo?.releaseUrl || updateInfo?.downloadUrl;
