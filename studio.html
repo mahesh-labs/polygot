@@ -71,6 +71,7 @@
 
     <div id="studio-status" class="grammar-box" style="display:none;margin-bottom:14px;"></div>
     <div id="studio-lock-banner" class="grammar-box" style="display:none;margin-bottom:14px;border-color:var(--danger);"></div>
+    <div id="studio-admin-bar" style="display:none;margin-bottom:14px;"></div>
 
     <div class="section-tabs" id="studio-tabs" role="tablist" style="display:none;">
       <button type="button" class="section-tab-btn active" data-tab="meta">1. Course Info</button>
@@ -86,7 +87,15 @@
 
   <script type="module">
     import { APP_CONFIG } from './src/config.js';
-    import { buildAccurateStrokeGuides, preloadStrokeGuides } from './src/strokeGuides.js';
+    import {
+      buildAccurateStrokeGuides,
+      preloadStrokeGuides,
+      getRawStrokeDb,
+      loadAdminStrokeOverrides,
+      saveAdminStrokeOverrides
+    } from './src/strokeGuides.js';
+    import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
+    import { SCRIPT_SETS } from './src/scripts.js';
     import {
       getGoogleSession,
       getRememberedGoogleUser,
@@ -246,6 +255,28 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let premiumAccessError = '';
     let studioDataLoaded = false;
 
+    // Admin-only official course & stroke pack workbench state
+    const STROKE_PACK_MAP = [
+      { id: 'malayalam.json', label: 'Malayalam (malayalam.json)', langs: ['ml'] },
+      { id: 'tamil.json', label: 'Tamil (tamil.json)', langs: ['ta'] },
+      { id: 'hindi.json', label: 'Hindi / Devanagari (hindi.json)', langs: ['hi'] },
+      { id: 'kannada_telugu.json', label: 'Kannada & Telugu (kannada_telugu.json)', langs: ['kn', 'te'] },
+      { id: 'arabic.json', label: 'Arabic (arabic.json)', langs: ['ar'] },
+      { id: 'alpha_ko_ru_latin.json', label: 'Korean · Russian · Latin (alpha_ko_ru_latin.json)', langs: ['ko', 'ru', 'en', 'es', 'fr'] },
+      { id: 'cjk.json', label: 'Japanese & Chinese (cjk.json)', langs: ['ja', 'zh'] }
+    ];
+    let adminCourseSrc = 'en';
+    let adminCourseTgt = 'ml';
+    let adminRegistryCourses = [];
+    let adminLoadingCourse = false;
+    let adminStrokeLang = '';
+    let adminStrokeTabId = 'all';
+    let adminStrokeSearch = '';
+    let adminLoadedPackFile = '';
+    let adminLoadedPackRaw = null;
+    let adminEditedChars = new Set(Object.keys(loadAdminStrokeOverrides()));
+    let replacingStrokeIdx = null;
+
     function getCurrentGoogleUser() {
       const session = getGoogleSession();
       if (session?.user?.email) return session.user;
@@ -327,10 +358,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!getCurrentGoogleUser()) return;
       studioDataLoaded = true;
       try {
-        const res = await fetch('./courses/matrix/syllabus.json');
-        if (res.ok) {
-          const syl = await res.json();
-          const matrixLangs = (syl.languages || []).map((l) => ({
+        await loadMatrixSyllabus();
+        const matrixList = getMatrixLanguages();
+        if (matrixList && matrixList.length) {
+          const matrixLangs = matrixList.map((l) => ({
             code: l.code,
             name: l.name,
             nativeName: l.nativeName || l.name,
@@ -342,8 +373,224 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           languagePool = [...matrixLangs, ...EXTRA_LANGUAGES.filter((l) => !seen.has(l.code))];
         }
       } catch {}
-      await loadRolesAndQueue(APP_CONFIG.githubRepo, APP_CONFIG.githubBranch).catch(() => {});
+      try {
+        const regRes = await fetch('./courses/registry.json');
+        if (regRes.ok) {
+          const reg = await regRes.json();
+          adminRegistryCourses = Array.isArray(reg?.courses) ? reg.courses : [];
+        }
+      } catch {}
+      await Promise.all([
+        loadRolesAndQueue(APP_CONFIG.githubRepo, APP_CONFIG.githubBranch).catch(() => {}),
+        preloadStrokeGuides().catch(() => {})
+      ]);
       render();
+    }
+
+    function getAdminPackForLang(langCode) {
+      const hit = STROKE_PACK_MAP.find((p) => p.langs.includes(langCode));
+      return hit ? hit.id : '';
+    }
+
+    function getScriptGlyphsForLang(langCode, tabId = 'all') {
+      const sc = SCRIPT_SETS[langCode];
+      if (!sc) return [];
+      const seen = new Set();
+      const out = [];
+      (sc.tabs || []).forEach((tab) => {
+        if (tabId !== 'all' && tab.id !== tabId) return;
+        (tab.rows || []).forEach((row) => {
+          (row.chars || []).forEach((ch) => {
+            const g = String(ch.glyph || '').trim();
+            if (g && !seen.has(g)) {
+              seen.add(g);
+              out.push({ glyph: g, romaji: ch.romaji || '', tabId: tab.id });
+            }
+          });
+        });
+      });
+      return out;
+    }
+
+    async function loadAdminBuiltinCourse(srcCode, tgtCode) {
+      const gUser = getCurrentGoogleUser();
+      const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
+      if (!roleInfo.isAdmin) {
+        showStatus('Admin access required to edit official built-in courses.');
+        return;
+      }
+      if (srcCode === tgtCode) {
+        showStatus('Choose two different languages for Source and Target.');
+        return;
+      }
+      adminLoadingCourse = true;
+      render();
+      try {
+        await Promise.all([loadMatrixSyllabus(), preloadStrokeGuides()]);
+        const built = await buildMatrixCourse(srcCode, tgtCode, 'en');
+        if (!built) throw new Error(`Could not build ${srcCode} → ${tgtCode} course.`);
+        // Deep-clone into Studio draft & attach existing target language strokes
+        const clone = JSON.parse(JSON.stringify(built));
+        clone.ownerId = 'mahesh-labs';
+        clone.author = clone.author || 'Mahesh Labs (Official)';
+        clone.isOfficialBuiltin = true;
+        clone.characterStrokes = clone.characterStrokes && typeof clone.characterStrokes === 'object' ? clone.characterStrokes : {};
+
+        // Pre-populate target language official pack + any live admin overrides
+        const packId = getAdminPackForLang(tgtCode);
+        const overrides = loadAdminStrokeOverrides();
+        if (packId) {
+          const packRes = await fetch(`./courses/strokes/${packId}`);
+          if (packRes.ok) {
+            const packJson = await packRes.json();
+            adminLoadedPackFile = packId;
+            adminLoadedPackRaw = packJson;
+            Object.entries(packJson).forEach(([g, sts]) => {
+              clone.characterStrokes[g] = overrides[g] || sts;
+            });
+          }
+        }
+        adminStrokeLang = SCRIPT_SETS[tgtCode] ? tgtCode : '';
+        adminStrokeTabId = 'all';
+        adminStrokeSearch = '';
+        draft = clone;
+        selectedUnitIdx = 0;
+        selectedLessonIdx = 0;
+        const scriptGlyphs = getScriptGlyphsForLang(tgtCode);
+        selectedStrokeChar = scriptGlyphs[0]?.glyph || Object.keys(draft.characterStrokes)[0] || '';
+        replacingStrokeIdx = null;
+        pendingWaypoints = [];
+        saveDraft();
+        showStatus(`Loaded official course "${draft.title}" (${draft.sections.length} section(s), ${Object.keys(draft.characterStrokes).length} strokes ready to edit)!`);
+      } catch (err) {
+        showStatus(`Failed to load built-in course: ${err.message}`);
+      } finally {
+        adminLoadingCourse = false;
+        render();
+      }
+    }
+
+    async function loadAdminCommunityCourse(courseId) {
+      const gUser = getCurrentGoogleUser();
+      const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
+      if (!roleInfo.isAdmin) {
+        showStatus('Admin access required.');
+        return;
+      }
+      const entry = adminRegistryCourses.find((c) => c.id === courseId);
+      if (!entry) return;
+      adminLoadingCourse = true;
+      render();
+      try {
+        const res = await fetch(`./${String(entry.file || '').replace(/^\.?\//, '')}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = await res.json();
+        draft = parsed;
+        selectedUnitIdx = 0;
+        selectedLessonIdx = 0;
+        selectedStrokeChar = Object.keys(draft.characterStrokes || {})[0] || '';
+        replacingStrokeIdx = null;
+        saveDraft();
+        showStatus(`Loaded registry course "${draft.title || draft.id}"!`);
+      } catch (err) {
+        showStatus(`Failed to load community course: ${err.message}`);
+      } finally {
+        adminLoadingCourse = false;
+        render();
+      }
+    }
+
+    async function loadAdminStrokePackFile(packFile, langHint = '') {
+      const gUser = getCurrentGoogleUser();
+      const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
+      if (!roleInfo.isAdmin) return;
+      try {
+        await preloadStrokeGuides();
+        const res = await fetch(`./courses/strokes/${packFile}`);
+        if (!res.ok) throw new Error(`Could not load ${packFile}`);
+        const packData = await res.json();
+        const overrides = loadAdminStrokeOverrides();
+        adminLoadedPackFile = packFile;
+        adminLoadedPackRaw = packData;
+        if (!draft.characterStrokes || typeof draft.characterStrokes !== 'object') draft.characterStrokes = {};
+        Object.entries(packData).forEach(([g, sts]) => {
+          draft.characterStrokes[g] = overrides[g] ? JSON.parse(JSON.stringify(overrides[g])) : JSON.parse(JSON.stringify(sts));
+        });
+        const meta = STROKE_PACK_MAP.find((p) => p.id === packFile);
+        adminStrokeLang = langHint || meta?.langs?.[0] || '';
+        adminStrokeTabId = 'all';
+        adminStrokeSearch = '';
+        const glyphs = adminStrokeLang ? getScriptGlyphsForLang(adminStrokeLang) : [];
+        selectedStrokeChar = glyphs[0]?.glyph || Object.keys(packData)[0] || selectedStrokeChar;
+        replacingStrokeIdx = null;
+        pendingWaypoints = [];
+        saveDraft();
+        showStatus(`Loaded ${Object.keys(packData).length} official strokes from ${packFile} — draw, reorder, or reverse any character!`);
+        render();
+      } catch (err) {
+        showStatus(`Stroke pack load failed: ${err.message}`);
+      }
+    }
+
+    function applyAdminStrokesLive() {
+      const overrides = loadAdminStrokeOverrides();
+      let count = 0;
+      adminEditedChars.forEach((g) => {
+        if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
+          overrides[g] = draft.characterStrokes[g];
+          count++;
+        }
+      });
+      saveAdminStrokeOverrides(overrides);
+      showStatus(`Saved ${Object.keys(overrides).length} custom stroke override(s) live to Polygot! Open the App to test them immediately.`);
+      render();
+    }
+
+    function exportAdminStrokePack() {
+      const fileName = adminLoadedPackFile || getAdminPackForLang(adminStrokeLang || draft.targetLang?.code) || 'custom-strokes.json';
+      const merged = adminLoadedPackRaw ? JSON.parse(JSON.stringify(adminLoadedPackRaw)) : {};
+      const overrides = loadAdminStrokeOverrides();
+      Object.keys(merged).forEach((g) => {
+        if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
+          merged[g] = draft.characterStrokes[g];
+        } else if (overrides[g]) {
+          merged[g] = overrides[g];
+        }
+      });
+      // Also include any newly added characters edited in this session
+      adminEditedChars.forEach((g) => {
+        if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
+          merged[g] = draft.characterStrokes[g];
+        }
+      });
+      const blob = new Blob([JSON.stringify(merged)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus(`Exported ${fileName} (${Object.keys(merged).length} glyphs) — ready for courses/strokes/${fileName}!`);
+    }
+
+    async function copyAdminEditedStrokes() {
+      const editedObj = {};
+      adminEditedChars.forEach((g) => {
+        if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
+          editedObj[g] = draft.characterStrokes[g];
+        }
+      });
+      if (!Object.keys(editedObj).length) {
+        showStatus('No characters edited yet in this session — draw or edit a stroke first.');
+        return;
+      }
+      const txt = JSON.stringify(editedObj, null, 2);
+      try {
+        await navigator.clipboard.writeText(txt);
+        showStatus(`Copied ${Object.keys(editedObj).length} edited character stroke map(s) to clipboard!`);
+      } catch {
+        showStatus('Could not access clipboard — use Export Pack JSON instead.');
+      }
     }
 
     const ACTIVITY_TYPES = [
@@ -605,6 +852,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const authControls = document.getElementById('studio-auth-controls');
       const studioTabs = document.getElementById('studio-tabs');
       const lockBanner = document.getElementById('studio-lock-banner');
+      const adminBar = document.getElementById('studio-admin-bar');
       const statusEl = document.getElementById('studio-status');
       const modalRoot = document.getElementById('studio-modal-root');
       const gUser = getCurrentGoogleUser();
@@ -614,6 +862,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (authControls) authControls.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         if (lockBanner) { lockBanner.style.display = 'none'; lockBanner.innerHTML = ''; }
+        if (adminBar) { adminBar.style.display = 'none'; adminBar.innerHTML = ''; }
         if (statusEl) statusEl.style.display = 'none';
         if (modalRoot) modalRoot.innerHTML = '';
         root.innerHTML = `
@@ -650,6 +899,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (authControls) authControls.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         if (lockBanner) { lockBanner.style.display = 'none'; lockBanner.innerHTML = ''; }
+        if (adminBar) { adminBar.style.display = 'none'; adminBar.innerHTML = ''; }
         if (modalRoot) modalRoot.innerHTML = '';
         root.innerHTML = `
           <section class="card studio-auth-gate">
@@ -696,6 +946,50 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         } else {
           lockBanner.style.display = 'none';
           lockBanner.innerHTML = '';
+        }
+      }
+
+      if (adminBar) {
+        if (roleInfo.isAdmin) {
+          const coreLangs = languagePool.filter((l) => l.builtIn);
+          adminBar.style.display = 'block';
+          adminBar.innerHTML = `
+            <div class="card" style="padding:12px 14px;margin-bottom:0;border-color:var(--accent-border);background:var(--surface-elevated);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="pill accent">👑 Owner Admin · All 156 Official Courses</span>
+                  <select class="input" id="admin-src-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
+                    ${coreLangs.map((l) => `<option value="${esc(l.code)}" ${l.code === adminCourseSrc ? 'selected' : ''}>From: ${esc(l.name)}</option>`).join('')}
+                  </select>
+                  <span style="font-weight:800;color:var(--text-muted);">→</span>
+                  <select class="input" id="admin-tgt-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
+                    ${coreLangs.map((l) => `<option value="${esc(l.code)}" ${l.code === adminCourseTgt ? 'selected' : ''}>Learn: ${esc(l.name)} (${esc(l.nativeName || l.code)})</option>`).join('')}
+                  </select>
+                  <button type="button" class="btn btn-primary btn-sm" id="admin-open-builtin-btn" ${adminLoadingCourse || adminCourseSrc === adminCourseTgt ? 'disabled' : ''}>
+                    ${adminLoadingCourse ? 'Loading...' : 'Open Official Course'}
+                  </button>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${
+                    adminRegistryCourses.length
+                      ? `
+                        <select class="input" id="admin-registry-select" style="width:auto;padding:6px 10px;font-size:13px;">
+                          <option value="">Community Courses (${adminRegistryCourses.length})</option>
+                          ${adminRegistryCourses.map((c) => `<option value="${esc(c.id)}">${esc(c.title || c.id)}</option>`).join('')}
+                        </select>
+                        <button type="button" class="btn btn-sm" id="admin-open-reg-btn" ${adminLoadingCourse ? 'disabled' : ''}>Open</button>
+                      `
+                      : ''
+                  }
+                  <button type="button" class="btn btn-sm" id="admin-edit-strokes-shortcut-btn">✎ Edit Official Strokes</button>
+                  <button type="button" class="btn btn-sm" id="admin-new-blank-btn">+ New Blank</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          adminBar.style.display = 'none';
+          adminBar.innerHTML = '';
         }
       }
 
@@ -1101,14 +1395,35 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         `;
       } else if (activeTab === 'strokes') {
         if (!draft.characterStrokes || typeof draft.characterStrokes !== 'object') draft.characterStrokes = {};
-        const mappedKeys = Object.keys(draft.characterStrokes);
-        if (!selectedStrokeChar && mappedKeys.length) selectedStrokeChar = mappedKeys[0];
+        const isAdmin = Boolean(roleInfo?.isAdmin);
+        const scriptLangObj = adminStrokeLang && SCRIPT_SETS[adminStrokeLang] ? SCRIPT_SETS[adminStrokeLang] : null;
+        const scriptGlyphObjs = scriptLangObj ? getScriptGlyphsForLang(adminStrokeLang, adminStrokeTabId) : [];
+        const allCandidateKeys = scriptGlyphObjs.length
+          ? [...new Set([...scriptGlyphObjs.map((x) => x.glyph), ...Object.keys(draft.characterStrokes)])]
+          : Object.keys(draft.characterStrokes);
+        const q = adminStrokeSearch.trim().toLowerCase();
+        const filteredKeys = q
+          ? allCandidateKeys.filter((g) => {
+              const meta = scriptGlyphObjs.find((x) => x.glyph === g);
+              return g.toLowerCase().includes(q) || (meta?.romaji || '').toLowerCase().includes(q);
+            })
+          : allCandidateKeys;
+
+        if (!selectedStrokeChar && filteredKeys.length) selectedStrokeChar = filteredKeys[0];
+        if (!selectedStrokeChar && allCandidateKeys.length) selectedStrokeChar = allCandidateKeys[0];
         if (!selectedStrokeChar) selectedStrokeChar = 'Ä';
         if (!Array.isArray(draft.characterStrokes[selectedStrokeChar])) {
-          draft.characterStrokes[selectedStrokeChar] = [];
+          const rawDb = getRawStrokeDb();
+          const overrides = loadAdminStrokeOverrides();
+          const seed = overrides[selectedStrokeChar] || rawDb[selectedStrokeChar];
+          draft.characterStrokes[selectedStrokeChar] = Array.isArray(seed) ? JSON.parse(JSON.stringify(seed)) : [];
         }
         const curStrokes = draft.characterStrokes[selectedStrokeChar];
+        if (replacingStrokeIdx !== null && (replacingStrokeIdx < 0 || replacingStrokeIdx >= curStrokes.length)) {
+          replacingStrokeIdx = null;
+        }
         const pal = getStrokePalette();
+        const curIdxInList = filteredKeys.indexOf(selectedStrokeChar);
 
         // Collect characters used in any writing activity for one-click access
         const writingChars = new Set();
@@ -1117,22 +1432,68 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         })));
 
         root.innerHTML = `
+          ${
+            isAdmin
+              ? `
+                <section class="card" style="padding:14px 16px;margin-bottom:16px;border-color:var(--accent-border);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <strong style="font-size:13px;">👑 Official Stroke Pack Workbench</strong>
+                      <select class="input" id="admin-stroke-pack-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
+                        <option value="">Load Official Pack...</option>
+                        ${STROKE_PACK_MAP.map((p) => `<option value="${esc(p.id)}" ${p.id === adminLoadedPackFile ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}
+                      </select>
+                      <button type="button" class="btn btn-primary btn-sm" id="admin-load-pack-btn">Load Pack</button>
+                      <select class="input" id="admin-script-lang-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
+                        <option value="">Browse Script by Language...</option>
+                        ${Object.keys(SCRIPT_SETS).map((lc) => `<option value="${esc(lc)}" ${lc === adminStrokeLang ? 'selected' : ''}>${esc(SCRIPT_SETS[lc].title || lc)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <span class="pill accent" style="font-size:11px;">${adminEditedChars.size} edited</span>
+                      <button type="button" class="btn btn-primary btn-sm" id="admin-apply-live-strokes-btn">💾 Apply Live to App</button>
+                      <button type="button" class="btn btn-sm" id="admin-export-pack-btn">⬇ Export Pack JSON</button>
+                      <button type="button" class="btn btn-sm" id="admin-copy-edited-btn">📋 Copy Edited JSON</button>
+                    </div>
+                  </div>
+                </section>
+              `
+              : ''
+          }
           <div class="studio-layout">
             <aside class="studio-sidebar">
               <section class="card" style="padding:14px;">
-                <strong style="display:block;margin-bottom:8px;">Mapped Characters (${Object.keys(draft.characterStrokes).length})</strong>
-                <div style="display:flex;gap:6px;margin-bottom:10px;">
-                  <input class="input" id="new-stroke-char-input" placeholder="e.g. அ, അ, あ, Ä" style="min-width:0;" />
+                <strong style="display:block;margin-bottom:8px;">Characters (${filteredKeys.length})</strong>
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                  <input class="input" id="new-stroke-char-input" placeholder="Add char e.g. അ, அ, あ" style="min-width:0;" />
                   <button type="button" class="btn btn-primary btn-sm" id="add-stroke-char-btn">+ Add</button>
                 </div>
-                <div style="display:grid;gap:6px;max-height:340px;overflow-y:auto;">
-                  ${Object.keys(draft.characterStrokes)
+                <input class="input" id="stroke-char-search-input" value="${esc(adminStrokeSearch)}" placeholder="Filter by char or romaji..." style="margin-bottom:8px;padding:7px 10px;font-size:13px;" />
+                ${
+                  scriptLangObj && (scriptLangObj.tabs || []).length > 1
+                    ? `
+                      <select class="input" id="admin-stroke-tab-select" style="margin-bottom:8px;padding:6px 10px;font-size:12px;">
+                        <option value="all" ${adminStrokeTabId === 'all' ? 'selected' : ''}>All Script Tabs</option>
+                        ${scriptLangObj.tabs.map((tb) => `<option value="${esc(tb.id)}" ${tb.id === adminStrokeTabId ? 'selected' : ''}>${esc(tb.label)}</option>`).join('')}
+                      </select>
+                    `
+                    : ''
+                }
+                <div style="display:grid;gap:6px;max-height:390px;overflow-y:auto;">
+                  ${filteredKeys
+                    .slice(0, 260)
                     .map((g) => {
-                      const cnt = (draft.characterStrokes[g] || []).length;
+                      const rawDb = getRawStrokeDb();
+                      const cnt = Array.isArray(draft.characterStrokes[g]) ? draft.characterStrokes[g].length : (rawDb[g]?.length || 0);
+                      const meta = scriptGlyphObjs.find((x) => x.glyph === g);
+                      const isEdited = adminEditedChars.has(g);
                       return `
                         <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}">
-                          <span style="font-size:18px;font-weight:800;">${esc(g)}</span>
-                          <span style="font-size:11px;opacity:0.85;">${cnt} stroke${cnt === 1 ? '' : 's'}</span>
+                          <span style="display:inline-flex;align-items:center;gap:6px;">
+                            <span style="font-size:18px;font-weight:800;">${esc(g)}</span>
+                            ${meta?.romaji ? `<span style="font-size:11px;opacity:0.7;">${esc(meta.romaji)}</span>` : ''}
+                          </span>
+                          <span style="font-size:11px;opacity:0.88;">${isEdited ? '✓ ' : ''}${cnt}s</span>
                         </button>
                       `;
                     })
@@ -1156,12 +1517,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             <section class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
                 <div>
-                  <h2 style="margin:0;">Custom Stroke Mapper — "${esc(selectedStrokeChar)}"</h2>
+                  <h2 style="margin:0;">Stroke Editor — "${esc(selectedStrokeChar)}" ${adminEditedChars.has(selectedStrokeChar) ? '<span class="pill accent" style="font-size:11px;vertical-align:middle;">Edited</span>' : ''}</h2>
                   <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-                    Draw each stroke in authentic writing order. Saved into <code>characterStrokes</code> and used automatically in Step 1 (Arrows) &amp; Writing lessons!
+                    Draw each stroke in authentic writing order. High-detail capture (2.5px tolerance) preserves spirals, loops &amp; flow chevrons!
                   </div>
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="btn btn-sm" id="prev-stroke-char-btn" ${curIdxInList <= 0 ? 'disabled' : ''}>← Prev</button>
+                  <button type="button" class="btn btn-sm" id="next-stroke-char-btn" ${curIdxInList < 0 || curIdxInList >= filteredKeys.length - 1 ? 'disabled' : ''}>Next →</button>
                   <button type="button" class="btn btn-sm ${strokeInputMode === 'draw' ? 'btn-primary' : ''}" data-stroke-mode="draw">Freehand Draw</button>
                   <button type="button" class="btn btn-sm ${strokeInputMode === 'points' ? 'btn-primary' : ''}" data-stroke-mode="points">Click Waypoints</button>
                 </div>
@@ -1172,9 +1535,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   <canvas id="studio-stroke-canvas" width="292" height="292"></canvas>
                   <div style="font-size:12px;color:var(--text-muted);text-align:center;">
                     ${
-                      strokeInputMode === 'draw'
-                        ? 'Drag directly on the canvas to record Stroke #' + (curStrokes.length + 1)
-                        : 'Click waypoints along Stroke #' + (curStrokes.length + 1) + ', then tap Finish Stroke'
+                      replacingStrokeIdx !== null
+                        ? `<strong style="color:var(--accent-text);">Replacing Stroke #${replacingStrokeIdx + 1}</strong> — ${strokeInputMode === 'draw' ? 'drag on canvas' : 'click waypoints & tap Finish'} <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
+                        : strokeInputMode === 'draw'
+                          ? 'Drag directly on the canvas to record Stroke #' + (curStrokes.length + 1)
+                          : 'Click waypoints along Stroke #' + (curStrokes.length + 1) + ', then tap Finish Stroke'
                     }
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
@@ -1200,16 +1565,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       ? curStrokes
                           .map((st, idx) => {
                             const col = pal[idx % pal.length];
+                            const isRep = replacingStrokeIdx === idx;
                             return `
-                              <div class="stroke-row">
+                              <div class="stroke-row" style="${isRep ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
                                 <div style="display:flex;align-items:center;gap:10px;">
                                   <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
                                   <div>
-                                    <div style="font-weight:800;font-size:13px;">Stroke ${idx + 1}</div>
-                                    <div style="font-size:11px;color:var(--text-muted);">${st.length} waypoints · (${st[0][0].toFixed(2)}, ${st[0][1].toFixed(2)}) → (${st[st.length - 1][0].toFixed(2)}, ${st[st.length - 1][1].toFixed(2)})</div>
+                                    <div style="font-weight:800;font-size:13px;">Stroke ${idx + 1}${isRep ? ' (Redrawing...)' : ''}</div>
+                                    <div style="font-size:11px;color:var(--text-muted);">${st.length} pts · (${st[0][0].toFixed(2)}, ${st[0][1].toFixed(2)}) → (${st[st.length - 1][0].toFixed(2)}, ${st[st.length - 1][1].toFixed(2)})</div>
                                   </div>
                                 </div>
                                 <div style="display:flex;gap:5px;">
+                                  <button type="button" class="btn btn-sm ${isRep ? 'btn-primary' : ''}" data-stroke-replace="${idx}" title="Redraw this stroke in place">✎</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
                                   <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse stroke direction">⇄</button>
@@ -1388,6 +1755,45 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
 
     function bindDynamicEvents() {
+      // Admin-only Official Courses Bar handlers
+      document.getElementById('admin-src-select')?.addEventListener('change', (e) => {
+        adminCourseSrc = e.target.value;
+        render();
+      });
+      document.getElementById('admin-tgt-select')?.addEventListener('change', (e) => {
+        adminCourseTgt = e.target.value;
+        render();
+      });
+      document.getElementById('admin-open-builtin-btn')?.addEventListener('click', () => {
+        loadAdminBuiltinCourse(adminCourseSrc, adminCourseTgt);
+      });
+      document.getElementById('admin-open-reg-btn')?.addEventListener('click', () => {
+        const cid = document.getElementById('admin-registry-select')?.value;
+        if (cid) loadAdminCommunityCourse(cid);
+      });
+      document.getElementById('admin-edit-strokes-shortcut-btn')?.addEventListener('click', async () => {
+        activeTab = 'strokes';
+        const packFile = getAdminPackForLang(adminCourseTgt);
+        if (packFile && adminLoadedPackFile !== packFile) {
+          await loadAdminStrokePackFile(packFile, adminCourseTgt);
+        } else {
+          render();
+        }
+      });
+      document.getElementById('admin-new-blank-btn')?.addEventListener('click', () => {
+        draft = createDefaultDraft();
+        selectedUnitIdx = 0;
+        selectedLessonIdx = 0;
+        adminStrokeLang = '';
+        adminLoadedPackFile = '';
+        adminLoadedPackRaw = null;
+        selectedStrokeChar = 'Ä';
+        replacingStrokeIdx = null;
+        saveDraft();
+        showStatus('Started a fresh custom course draft.');
+        render();
+      });
+
       document.getElementById('fork-course-btn')?.addEventListener('click', () => {
         const handle = getSavedCreatorHandle() || getCurrentGoogleUser()?.email || '';
         draft.id = `${draft.id || 'course'}-fork-${Date.now().toString(36).slice(-4)}`;
@@ -1816,14 +2222,58 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const sub = pxPts.slice(0, drawCount);
             ctx.save();
             ctx.strokeStyle = col;
-            ctx.lineWidth = 3;
+            ctx.lineWidth = replacingStrokeIdx === idx ? 4 : 3;
             ctx.setLineDash([6, 4]);
             ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
             ctx.beginPath();
             ctx.moveTo(sub[0][0], sub[0][1]);
-            for (let i = 1; i < sub.length; i++) ctx.lineTo(sub[i][0], sub[i][1]);
+            if (sub.length === 2) {
+              ctx.lineTo(sub[1][0], sub[1][1]);
+            } else {
+              for (let i = 1; i < sub.length - 1; i++) {
+                const mx = (sub[i][0] + sub[i + 1][0]) / 2;
+                const my = (sub[i][1] + sub[i + 1][1]) / 2;
+                ctx.quadraticCurveTo(sub[i][0], sub[i][1], mx, my);
+              }
+              ctx.lineTo(sub[sub.length - 1][0], sub[sub.length - 1][1]);
+            }
             ctx.stroke();
             ctx.setLineDash([]);
+
+            // Mid-stroke directional chevrons every ~62px so loop & spiral flow is crystal clear
+            let totalLen = 0;
+            const segLens = [];
+            for (let i = 1; i < sub.length; i++) {
+              const sl = Math.hypot(sub[i][0] - sub[i - 1][0], sub[i][1] - sub[i - 1][1]);
+              segLens.push(sl);
+              totalLen += sl;
+            }
+            if (totalLen > 76 && sub.length >= 3) {
+              const usable = totalLen - 48;
+              const count = Math.max(1, Math.min(8, Math.floor(usable / 62) + 1));
+              ctx.fillStyle = col;
+              for (let k = 0; k < count; k++) {
+                const targetD = 24 + (usable * (k + 0.5)) / count;
+                let acc = 0;
+                for (let i = 0; i < segLens.length; i++) {
+                  if (acc + segLens[i] >= targetD && segLens[i] > 0.8) {
+                    const t = (targetD - acc) / segLens[i];
+                    const mx = sub[i][0] + (sub[i + 1][0] - sub[i][0]) * t;
+                    const my = sub[i][1] + (sub[i + 1][1] - sub[i][1]) * t;
+                    const mang = Math.atan2(sub[i + 1][1] - sub[i][1], sub[i + 1][0] - sub[i][0]);
+                    ctx.beginPath();
+                    ctx.moveTo(mx, my);
+                    ctx.lineTo(mx - 7 * Math.cos(mang - 0.52), my - 7 * Math.sin(mang - 0.52));
+                    ctx.lineTo(mx - 7 * Math.cos(mang + 0.52), my - 7 * Math.sin(mang + 0.52));
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                  }
+                  acc += segLens[i];
+                }
+              }
+            }
 
             // End arrow
             const pEnd = sub[sub.length - 1];
@@ -1907,9 +2357,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const raw = activeDrawPts;
             activeDrawPts = null;
             if (raw.length >= 2) {
-              const simplified = simplifyCanvasStroke(raw, 7);
+              const simplified = simplifyCanvasStroke(raw, 2.5);
               const norm = simplified.map(pxToNorm);
-              draft.characterStrokes[glyph].push(norm);
+              if (replacingStrokeIdx !== null && replacingStrokeIdx >= 0 && replacingStrokeIdx < draft.characterStrokes[glyph].length) {
+                draft.characterStrokes[glyph][replacingStrokeIdx] = norm;
+                replacingStrokeIdx = null;
+              } else {
+                draft.characterStrokes[glyph].push(norm);
+              }
+              adminEditedChars.add(glyph);
               saveDraft();
               render();
             } else {
@@ -1920,18 +2376,88 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           canvas.addEventListener('pointercancel', finishFreehand);
         }
 
+        // Admin Official Stroke Pack Workbench events
+        document.getElementById('admin-load-pack-btn')?.addEventListener('click', () => {
+          const packId = document.getElementById('admin-stroke-pack-select')?.value;
+          if (packId) loadAdminStrokePackFile(packId);
+        });
+        document.getElementById('admin-script-lang-select')?.addEventListener('change', async (e) => {
+          const lc = e.target.value;
+          adminStrokeLang = lc;
+          adminStrokeTabId = 'all';
+          adminStrokeSearch = '';
+          const packId = getAdminPackForLang(lc);
+          if (packId) {
+            await loadAdminStrokePackFile(packId, lc);
+          } else {
+            render();
+          }
+        });
+        document.getElementById('admin-stroke-tab-select')?.addEventListener('change', (e) => {
+          adminStrokeTabId = e.target.value;
+          const list = getScriptGlyphsForLang(adminStrokeLang, adminStrokeTabId);
+          if (list.length) selectedStrokeChar = list[0].glyph;
+          replacingStrokeIdx = null;
+          pendingWaypoints = [];
+          render();
+        });
+        document.getElementById('stroke-char-search-input')?.addEventListener('input', (e) => {
+          adminStrokeSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const el = document.getElementById('stroke-char-search-input');
+          if (el) {
+            el.focus();
+            try { el.setSelectionRange(pos, pos); } catch {}
+          }
+        });
+        document.getElementById('admin-apply-live-strokes-btn')?.addEventListener('click', applyAdminStrokesLive);
+        document.getElementById('admin-export-pack-btn')?.addEventListener('click', exportAdminStrokePack);
+        document.getElementById('admin-copy-edited-btn')?.addEventListener('click', copyAdminEditedStrokes);
+        document.getElementById('cancel-replace-stroke-btn')?.addEventListener('click', () => {
+          replacingStrokeIdx = null;
+          pendingWaypoints = [];
+          render();
+        });
+
+        const stepStrokeChar = (delta) => {
+          const scObj = adminStrokeLang && SCRIPT_SETS[adminStrokeLang] ? SCRIPT_SETS[adminStrokeLang] : null;
+          const scList = scObj ? getScriptGlyphsForLang(adminStrokeLang, adminStrokeTabId) : [];
+          const allK = scList.length
+            ? [...new Set([...scList.map((x) => x.glyph), ...Object.keys(draft.characterStrokes)])]
+            : Object.keys(draft.characterStrokes);
+          const q = adminStrokeSearch.trim().toLowerCase();
+          const list = q ? allK.filter((g) => g.toLowerCase().includes(q) || (scList.find((x) => x.glyph === g)?.romaji || '').toLowerCase().includes(q)) : allK;
+          const idx = list.indexOf(selectedStrokeChar);
+          if (idx + delta >= 0 && idx + delta < list.length) {
+            selectedStrokeChar = list[idx + delta];
+            replacingStrokeIdx = null;
+            pendingWaypoints = [];
+            render();
+          }
+        };
+        document.getElementById('prev-stroke-char-btn')?.addEventListener('click', () => stepStrokeChar(-1));
+        document.getElementById('next-stroke-char-btn')?.addEventListener('click', () => stepStrokeChar(1));
+
         document.getElementById('add-stroke-char-btn')?.addEventListener('click', () => {
           const val = String(document.getElementById('new-stroke-char-input')?.value || '').trim();
           if (!val) return;
           if (!draft.characterStrokes[val]) draft.characterStrokes[val] = [];
           selectedStrokeChar = val;
+          replacingStrokeIdx = null;
           pendingWaypoints = [];
           render();
         });
         document.querySelectorAll('[data-pick-stroke-char]').forEach((b) => {
           b.addEventListener('click', () => {
             selectedStrokeChar = b.dataset.pickStrokeChar;
-            if (!draft.characterStrokes[selectedStrokeChar]) draft.characterStrokes[selectedStrokeChar] = [];
+            if (!draft.characterStrokes[selectedStrokeChar]) {
+              const rawDb = getRawStrokeDb();
+              const ov = loadAdminStrokeOverrides();
+              const seed = ov[selectedStrokeChar] || rawDb[selectedStrokeChar];
+              draft.characterStrokes[selectedStrokeChar] = Array.isArray(seed) ? JSON.parse(JSON.stringify(seed)) : [];
+            }
+            replacingStrokeIdx = null;
             pendingWaypoints = [];
             render();
           });
@@ -1945,7 +2471,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.getElementById('finish-waypoints-btn')?.addEventListener('click', () => {
           if (pendingWaypoints.length < 2) return;
-          draft.characterStrokes[glyph].push(pendingWaypoints.map(pxToNorm));
+          const norm = pendingWaypoints.map(pxToNorm);
+          if (replacingStrokeIdx !== null && replacingStrokeIdx >= 0 && replacingStrokeIdx < draft.characterStrokes[glyph].length) {
+            draft.characterStrokes[glyph][replacingStrokeIdx] = norm;
+            replacingStrokeIdx = null;
+          } else {
+            draft.characterStrokes[glyph].push(norm);
+          }
+          adminEditedChars.add(glyph);
           pendingWaypoints = [];
           saveDraft();
           render();
@@ -1953,18 +2486,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('undo-stroke-btn')?.addEventListener('click', () => {
           if (pendingWaypoints.length) pendingWaypoints.pop();
           else draft.characterStrokes[glyph].pop();
+          adminEditedChars.add(glyph);
           saveDraft();
           render();
         });
         document.getElementById('clear-strokes-btn')?.addEventListener('click', () => {
           draft.characterStrokes[glyph] = [];
+          replacingStrokeIdx = null;
           pendingWaypoints = [];
+          adminEditedChars.add(glyph);
           saveDraft();
           render();
         });
         document.getElementById('delete-stroke-char-btn')?.addEventListener('click', () => {
           delete draft.characterStrokes[glyph];
+          adminEditedChars.delete(glyph);
           selectedStrokeChar = Object.keys(draft.characterStrokes)[0] || '';
+          replacingStrokeIdx = null;
           pendingWaypoints = [];
           saveDraft();
           render();
@@ -1974,11 +2512,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const built = buildAccurateStrokeGuides(glyph, size, size, STUDIO_FONT, draft.targetLang?.dir === 'rtl');
           if (built && built.length) {
             draft.characterStrokes[glyph] = built.map((st) => st.map((p) => pxToNorm([p.x, p.y])));
+            replacingStrokeIdx = null;
             pendingWaypoints = [];
             saveDraft();
             showStatus(`Loaded ${built.length} built-in stroke(s) for "${glyph}" — you can now tweak, reorder, or redraw them!`);
             render();
           }
+        });
+        document.querySelectorAll('[data-stroke-replace]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const i = Number(b.dataset.strokeReplace);
+            replacingStrokeIdx = replacingStrokeIdx === i ? null : i;
+            pendingWaypoints = [];
+            render();
+          });
         });
         document.getElementById('animate-strokes-btn')?.addEventListener('click', () => {
           const total = (draft.characterStrokes[glyph] || []).length;
@@ -2004,6 +2551,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const arr = draft.characterStrokes[glyph];
             if (i + d < 0 || i + d >= arr.length) return;
             [arr[i], arr[i + d]] = [arr[i + d], arr[i]];
+            adminEditedChars.add(glyph);
             saveDraft();
             render();
           });
@@ -2012,6 +2560,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           b.addEventListener('click', () => {
             const i = Number(b.dataset.strokeRev);
             draft.characterStrokes[glyph][i].reverse();
+            adminEditedChars.add(glyph);
             saveDraft();
             render();
           });
@@ -2019,6 +2568,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-stroke-del]').forEach((b) => {
           b.addEventListener('click', () => {
             draft.characterStrokes[glyph].splice(Number(b.dataset.strokeDel), 1);
+            if (replacingStrokeIdx !== null) replacingStrokeIdx = null;
+            adminEditedChars.add(glyph);
             saveDraft();
             render();
           });

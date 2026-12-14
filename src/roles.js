@@ -13,7 +13,7 @@ const HANDLE_STORAGE_KEY = 'polygot_creator_handle_v1';
 
 let rolesRegistry = {
   version: 1,
-  roles: { admins: ['mahesh-labs', 'maheshmv666@gmail.com', 'mahesh.makes.it@gmail.com'], professors: [], testers: [] }
+  roles: { admins: ['mahesh-labs', 'maheshmv666@gmail.com', 'mahesh.makes.it@gmail.com', 'maheshlabs.dev@gmail.com'], professors: [], testers: [] }
 };
 let reviewQueue = [];
 let localTestReports = {};
@@ -101,10 +101,12 @@ export function getUserIdentities(googleUser = null, creatorHandle = '') {
   return { ids: [...ids], email, handle };
 }
 
+const BUILTIN_OWNER_ADMINS = ['mahesh-labs', 'maheshmv666@gmail.com', 'mahesh.makes.it@gmail.com', 'maheshlabs.dev@gmail.com'];
+
 export function resolveUserRoles(googleUser = null, creatorHandle = '') {
   const { ids, email, handle } = getUserIdentities(googleUser, creatorHandle);
   const r = rolesRegistry?.roles || {};
-  const admins = new Set((r.admins || []).map(normId));
+  const admins = new Set([...BUILTIN_OWNER_ADMINS, ...(r.admins || []).map(normId)]);
   const professors = new Set((r.professors || []).map(normId));
   const testers = new Set((r.testers || []).map(normId));
 

@@ -106,7 +106,8 @@ const STORAGE_KEYS = {
   ENROLLED: 'polygot_enrolled_courses_v1',
   LIVE_CATALOG: 'polygot_live_catalog_v1',
   PREMIUM_PROMO: 'polygot_premium_promo_v1',
-  SUBMITTED_REPORTS: 'polygot_submitted_reports_v1'
+  SUBMITTED_REPORTS: 'polygot_submitted_reports_v1',
+  APP_GUIDE_SEEN: 'polygot_guide_seen_v1'
 };
 
 const state = {
@@ -118,6 +119,8 @@ const state = {
   loadingCourse: false,
   showAddCoursePicker: false,
   showAddCourseModal: false,
+  showAppGuide: false,
+  appGuideStep: 0,
   addCourseSearch: '',
   addCourseSort: 'default', // 'default' | 'rating' | 'popular'
   courseInfoModalId: null,
@@ -663,6 +666,10 @@ async function enrollCourse(courseId, openPath = false) {
   saveLocalState();
   autoBackupToGoogleDrive(false);
   if (openPath) state.view = 'syllabus';
+  if (!localStorage.getItem(STORAGE_KEYS.APP_GUIDE_SEEN)) {
+    state.showAppGuide = true;
+    state.appGuideStep = 0;
+  }
   render();
 }
 
@@ -973,6 +980,53 @@ function saveLocalState() {
   localStorage.setItem(STORAGE_KEYS.GITHUB_COURSES, JSON.stringify(ghSynced));
   localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.syncSettings));
   syncDeviceNotifications();
+  syncAndroidWidget();
+}
+
+function getWidgetStatsSnapshot() {
+  const course = getActiveCourse();
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayXp = Math.max(0, Number((state.progress.xpHistory || {})[todayIso]) || 0);
+  const dailyGoalXp = Math.max(10, Number(state.profile.dailyGoalXp) || 50);
+  const ordered = course ? getOrderedLessons(course) : [];
+  const lessonsDone = ordered.filter((e) => state.progress.completedLessons[e.key]).length;
+  return {
+    courseCode: course ? getCourseFlag(course) : 'Polygot',
+    courseName: course ? `${course.sourceLang?.name || ''} → ${course.targetLang?.name || ''}` : 'Choose a course',
+    streak: Math.max(0, Number(state.progress.streak) || 0),
+    todayXp,
+    dailyGoalXp,
+    totalXp: Math.max(0, Number(state.progress.xp) || 0),
+    dueCards: course ? getDueCount(course) : getTotalDueFlashcardsCount(),
+    lessonsDone,
+    totalLessons: ordered.length
+  };
+}
+
+function syncAndroidWidget() {
+  try {
+    if (window.AndroidWidget && typeof window.AndroidWidget.syncWidgetStats === 'function') {
+      window.AndroidWidget.syncWidgetStats(JSON.stringify(getWidgetStatsSnapshot()));
+    }
+  } catch {}
+}
+
+function requestAddHomeWidget() {
+  try {
+    if (window.AndroidWidget && typeof window.AndroidWidget.requestPinWidget === 'function') {
+      syncAndroidWidget();
+      const result = String(window.AndroidWidget.requestPinWidget() || '');
+      if (result === 'requested') {
+        showToast('Confirm "Add" in the Android Home Screen popup!', 'success', 4500);
+        return;
+      }
+      if (result === 'unsupported') {
+        showToast('Long-press your Home Screen → Widgets → Polygot to add it!', 'info', 5500);
+        return;
+      }
+    }
+  } catch {}
+  showToast('On Android: long-press your Home Screen → Widgets → Polygot.', 'info', 5500);
 }
 
 function getTotalDueFlashcardsCount() {
@@ -2096,8 +2150,8 @@ function renderSidebar(course) {
 function renderMobileTopbar(course) {
   return `
     <header class="mobile-topbar">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:28px;height:28px;border-radius:50%;display:block;" />
+      <div class="mobile-topbar-left">
+        <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" />
         ${renderCustomSelect({
           id: 'mobile-course-select',
           className: 'course-picker mobile-course-picker',
@@ -2112,40 +2166,33 @@ function renderMobileTopbar(course) {
           ]
         })}
       </div>
-      <div class="mobile-hud-inline">
-        <span style="color:#f97316;">${uiIcon('flame', 16)} ${state.progress.streak}</span>
-        <span style="color:#eab308;">${uiIcon('zap', 16)} ${state.progress.xp}</span>
-        <span style="color:#f43f5e;">${uiIcon('heart', 16)} ${state.progress.chillMode ? '∞' : state.progress.hearts}</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 18)}</button>
-        <button class="mobile-avatar-btn" data-nav="profile" title="Profile" aria-label="Profile">
-          ${renderAvatarMarkup('xs')}
+      <div class="mobile-topbar-right">
+        <button type="button" class="mobile-hud-pill" data-nav="profile" aria-label="Streak and XP">
+          <span style="color:#f97316;">${uiIcon('flame', 15)} ${state.progress.streak}</span>
+          <span style="color:#eab308;">${uiIcon('zap', 15)} ${state.progress.xp}</span>
         </button>
-        <button class="icon-btn" data-nav="settings" title="Settings" aria-label="Settings">${uiIcon('settings', 19)}</button>
+        <button class="icon-btn ${state.view === 'settings' ? 'active' : ''}" data-nav="settings" title="Settings" aria-label="Settings">${uiIcon('settings', 19)}</button>
       </div>
     </header>
-    <button id="mobile-sync-strip" class="mobile-sync-strip" data-nav="settings">
-      ${uiIcon('cloud', 14)} Last synced: ${escapeHtml(formatLastSynced(false))}
-    </button>
   `;
 }
 
 function renderMobileNav(course) {
   const dueCount = getDueCount(course);
   return `
-    <nav class="mobile-nav">
+    <nav class="mobile-nav" aria-label="Primary navigation">
       <button class="nav-btn ${['syllabus', 'lesson', 'placement', 'guidebook'].includes(state.view) ? 'active' : ''}" data-nav="syllabus">
-        ${uiIcon('map', 22)}<span>Path</span>
+        ${uiIcon('map', 21)}<span>Path</span>
       </button>
       <button class="nav-btn ${state.view === 'characters' ? 'active' : ''}" data-nav="characters">
-        ${uiIcon('type', 22)}<span>Script</span>
+        ${uiIcon('type', 21)}<span>Script</span>
       </button>
       <button class="nav-btn ${state.view === 'flashcards' ? 'active' : ''}" data-nav="flashcards">
-        ${uiIcon('layers', 22)}<span>Cards (${dueCount})</span>
+        ${uiIcon('layers', 21)}<span>Cards</span>
+        ${dueCount > 0 ? `<span class="nav-badge-count">${dueCount > 99 ? '99+' : dueCount}</span>` : ''}
       </button>
       <button class="nav-btn ${state.view === 'profile' ? 'active' : ''}" data-nav="profile">
-        ${uiIcon('user', 22)}<span>Profile</span>
+        ${uiIcon('user', 21)}<span>Profile</span>
       </button>
     </nav>
   `;
@@ -2430,34 +2477,16 @@ function renderCharactersView(course) {
     const stepCounts = Array.isArray(ds.stepCounts) ? ds.stepCounts : [0, 0, 0, 0];
     const completedSteps = stepCounts.filter((n) => n > 0).length;
 
+    const drawPct = Math.round(((ds.index + 1) / Math.max(1, ds.items.length)) * 100);
     return `
-      ${renderHudBar(course)}
-      <div class="header-bar" style="margin-bottom:14px;">
-        <div>
-          <span class="pill accent">${escapeHtml(ds.tabLabel)} · ${ds.index + 1}/${ds.items.length}</span>
-          <h1 class="page-title" style="margin-top:6px;">
-            ${
-              isTestMode
-                ? `Write the character for "${escapeHtml(ch.romaji)}"`
-                : isWordMode
-                  ? `Write this ${escapeHtml(ch.kind || 'Word')}`
-                  : `Write "${escapeHtml(ch.glyph)}" (${escapeHtml(ch.romaji)})`
-            }
-          </h1>
-          <p class="page-sub">
-            ${
-              isTestMode
-                ? 'Memory test — listen and draw from memory (tap Guide to peek if stuck).'
-                : isWordMode
-                  ? `${escapeHtml(ch.translation)}${ch.romaji ? ` · ${escapeHtml(ch.romaji)}` : ''}`
-                  : `${escapeHtml(activeStep.desc)} · Tap any step or repeat as many times as you like.`
-            }
-          </p>
-        </div>
-        <button class="btn btn-sm" id="close-draw-btn">← Chart</button>
+      <div class="drill-topbar">
+        <button type="button" class="icon-btn drill-exit-btn" id="close-draw-btn" title="Back to Chart" aria-label="Back to Chart">${uiIcon('x', 18)}</button>
+        <div class="progress-track drill-progress"><div class="progress-fill" style="width:${drawPct}%"></div></div>
+        <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
+        <span class="hud-chip" style="color:var(--accent-text);font-size:12px;">${ds.index + 1}/${ds.items.length}</span>
       </div>
 
-      <section class="card draw-studio">
+      <section class="card draw-studio draw-studio-compact">
         ${
           !isTestMode && !isWordMode
             ? `
@@ -2477,32 +2506,32 @@ function renderCharactersView(course) {
             : ''
         }
 
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:${isWordMode ? '540px' : '420px'};gap:10px;">
-          <div style="display:flex;align-items:center;gap:12px;">
+        <div class="draw-char-head" style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:${isWordMode ? '540px' : '420px'};gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             ${
               (isTestMode || (!isWordMode && activeStepIdx === 3)) && !(ds.result && ds.result.passed) && ds.guideMode === 'off'
-                ? `<div style="font-size:24px;font-weight:800;color:var(--accent-text);">"${escapeHtml(ch.romaji)}"</div>`
-                : `<div style="font-size:${isWordMode ? '22px' : '38px'};font-weight:800;line-height:1.15;">${escapeHtml(ch.glyph)}</div>`
+                ? `<div style="font-size:22px;font-weight:800;color:var(--accent-text);">"${escapeHtml(ch.romaji)}"</div>`
+                : `<div style="font-size:${isWordMode ? '20px' : '34px'};font-weight:800;line-height:1.1;">${escapeHtml(ch.glyph)}</div>`
             }
-            <div>
-              ${!isTestMode ? `<div style="font-size:14px;font-weight:800;color:var(--accent-text);">${escapeHtml(isWordMode ? ch.translation : ch.romaji)}</div>` : ''}
+            <div style="min-width:0;">
+              ${!isTestMode ? `<div style="font-size:13.5px;font-weight:800;color:var(--accent-text);">${escapeHtml(isWordMode ? ch.translation : ch.romaji)}</div>` : ''}
               ${
                 !isWordMode && !isTestMode
-                  ? `<div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
+                  ? `<div style="display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap;">
                       <div class="mastery-dots">
                         <span class="mastery-dot ${completedSteps >= 1 || mastery >= 1 ? 'filled' : ''}"></span>
                         <span class="mastery-dot ${completedSteps >= 2 || mastery >= 2 ? 'filled' : ''}"></span>
                         <span class="mastery-dot ${completedSteps >= 3 || mastery >= 3 ? 'filled' : ''}"></span>
                         <span class="mastery-dot ${completedSteps >= 4 || mastery >= 4 ? 'filled' : ''}"></span>
                       </div>
-                      <span style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${completedSteps >= 4 || mastery >= 4 ? 'Mastered!' : `${Math.max(completedSteps, Math.min(3, mastery))}/4 steps`}</span>
-                      <span class="pill" id="draw-stroke-count-pill" style="font-size:11px;padding:2px 8px;display:none;white-space:nowrap;"></span>
+                      <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${completedSteps >= 4 || mastery >= 4 ? 'Mastered!' : `${Math.max(completedSteps, Math.min(3, mastery))}/4`}</span>
+                      <span class="pill" id="draw-stroke-count-pill" style="font-size:10.5px;padding:1px 7px;display:none;white-space:nowrap;"></span>
                     </div>`
                   : ''
               }
             </div>
           </div>
-          <button class="btn btn-sm" data-speak="${escapeHtml(ch.glyph)}" data-speak-locale="${escapeHtml(ds.speechLocale)}">🔊 Hear</button>
+          <button class="btn btn-sm" style="white-space:nowrap;flex-shrink:0;" data-speak="${escapeHtml(ch.glyph)}" data-speak-locale="${escapeHtml(ds.speechLocale)}">${uiIcon('volume', 15)} Hear</button>
         </div>
 
         <div class="draw-canvas-wrap ${isWordMode ? 'wide' : ''}">
@@ -2512,7 +2541,7 @@ function renderCharactersView(course) {
         ${
           ds.result
             ? `<div class="draw-feedback ${ds.result.passed ? 'pass' : (ds.result.score >= 45 ? 'warn' : 'retry')}">${escapeHtml(ds.result.feedback)}</div>`
-            : `<div style="font-size:12px;color:var(--text-muted);">${isWordMode ? 'Write across the ruled lines with your finger or mouse' : escapeHtml(activeStep.desc)}</div>`
+            : `<div class="draw-hint-line" style="font-size:12px;color:var(--text-muted);text-align:center;">${isWordMode ? 'Write across the ruled lines with your finger or mouse' : escapeHtml(activeStep.desc)}</div>`
         }
 
         <div class="draw-toolbar">
@@ -2521,23 +2550,23 @@ function renderCharactersView(course) {
           <button class="btn btn-sm" id="draw-guide-btn">👁 ${escapeHtml(guideLabels[ds.guideMode] || 'Guide')}</button>
         </div>
 
-        <div style="display:flex;gap:8px;width:100%;max-width:${isWordMode ? '540px' : '420px'};flex-wrap:wrap;justify-content:center;">
-          <button class="btn btn-sm" id="draw-prev-btn" ${ds.index <= 0 ? 'disabled' : ''}>← Prev</button>
+        <div class="draw-nav-row" style="display:flex;gap:8px;width:100%;max-width:${isWordMode ? '540px' : '420px'};justify-content:center;align-items:center;">
+          <button class="btn btn-sm" id="draw-prev-btn" style="white-space:nowrap;" ${ds.index <= 0 ? 'disabled' : ''}>← Prev</button>
           ${
             ds.result && ds.result.passed && !isTestMode && !isWordMode
               ? `
-                <button class="btn btn-sm" id="draw-repeat-btn">↻ Repeat Step</button>
+                <button class="btn btn-sm" id="draw-repeat-btn" style="white-space:nowrap;">↻ Repeat</button>
                 ${
                   activeStepIdx < 3
-                    ? `<button class="btn btn-primary" id="draw-next-step-btn" style="flex:1;min-width:140px;">Next: ${escapeHtml(WRITE_STEPS[activeStepIdx + 1].label)} →</button>`
-                    : `<button class="btn btn-primary" id="draw-next-btn" style="flex:1;min-width:140px;">${ds.index >= ds.items.length - 1 ? 'Finish ✓' : 'Next Letter →'}</button>`
+                    ? `<button class="btn btn-primary btn-sm" id="draw-next-step-btn" style="flex:1;white-space:nowrap;">Next: ${escapeHtml(WRITE_STEPS[activeStepIdx + 1].label)} →</button>`
+                    : `<button class="btn btn-primary btn-sm" id="draw-next-btn" style="flex:1;white-space:nowrap;">${ds.index >= ds.items.length - 1 ? 'Finish ✓' : 'Next Letter →'}</button>`
                 }
               `
               : ds.result && ds.result.passed
-                ? `<button class="btn btn-primary" id="draw-next-btn" style="flex:1;min-width:140px;">${ds.index >= ds.items.length - 1 ? 'Finish ✓' : 'Next →'}</button>`
-                : `<button class="btn btn-primary" id="draw-check-btn" style="flex:1;min-width:150px;">✓ Check Writing</button>`
+                ? `<button class="btn btn-primary btn-sm" id="draw-next-btn" style="flex:1;white-space:nowrap;">${ds.index >= ds.items.length - 1 ? 'Finish ✓' : 'Next →'}</button>`
+                : `<button class="btn btn-primary btn-sm" id="draw-check-btn" style="flex:1;white-space:nowrap;">✓ Check Writing</button>`
           }
-          <button class="btn btn-sm" id="draw-next-btn-side" ${!isTestMode && !isWordMode && ds.index >= ds.items.length - 1 ? 'disabled' : ''}>${ds.index >= ds.items.length - 1 ? 'Done' : 'Skip →'}</button>
+          <button class="btn btn-sm" id="draw-next-btn-side" style="white-space:nowrap;" ${!isTestMode && !isWordMode && ds.index >= ds.items.length - 1 ? 'disabled' : ''}>${ds.index >= ds.items.length - 1 ? 'Done' : 'Skip →'}</button>
         </div>
       </section>
     `;
@@ -4177,8 +4206,9 @@ function renderSettingsView(course) {
               </div>
               ${renderCustomSelect({
                 id: 'settings-app-lang',
+                className: 'level-select',
                 ariaLabel: 'App Language',
-                style: 'min-width:190px;',
+                style: 'min-width:210px;width:100%;max-width:280px;',
                 value: state.appLanguage || 'system',
                 options: [
                   {
@@ -4191,6 +4221,26 @@ function renderSettingsView(course) {
                   }))
                 ]
               })}
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Home Screen Widget</div>
+                <div class="settings-row-desc">Pin a compact Streak, Today's XP &amp; Flashcards widget directly to your Android home screen.</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="settings-add-widget-btn">
+                ${uiIcon('sparkles', 14)} Add to Home Screen
+              </button>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Newcomer App Guide</div>
+                <div class="settings-row-desc">Quick 5-step tour of tabs, learning methods, tap-a-word meanings &amp; bug reporting.</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="settings-open-guide-btn">
+                ${uiIcon('book', 14)} Open Guide
+              </button>
             </div>
 
             <div class="settings-row">
@@ -5240,6 +5290,24 @@ function attachEvents(course) {
       } catch {
         showAudioToast(`UPI ID: ${upi}`);
       }
+    });
+  }
+
+  const settingsAddWidgetBtn = document.getElementById('settings-add-widget-btn');
+  if (settingsAddWidgetBtn) {
+    settingsAddWidgetBtn.addEventListener('click', () => {
+      playSfx('select');
+      requestAddHomeWidget();
+    });
+  }
+
+  const settingsOpenGuideBtn = document.getElementById('settings-open-guide-btn');
+  if (settingsOpenGuideBtn) {
+    settingsOpenGuideBtn.addEventListener('click', () => {
+      playSfx('select');
+      state.showAppGuide = true;
+      state.appGuideStep = 0;
+      render();
     });
   }
 
@@ -8261,6 +8329,219 @@ function startAppUpdate() {
   });
 }
 
+function renderAppGuideModal(course) {
+  if (!state.showAppGuide) return '';
+  const snap = getWidgetStatsSnapshot();
+  const step = Math.max(0, Math.min(4, Number(state.appGuideStep) || 0));
+  const steps = [
+    {
+      badge: 'Step 1 of 5 · Welcome',
+      icon: uiIcon('map', 26),
+      title: 'Welcome to Polygot!',
+      desc: 'Everything is organized into 4 clean tabs at the bottom so you can learn distraction-free on mobile or desktop:',
+      items: [
+        { ico: uiIcon('map', 16), title: 'Path', text: 'Your main guided curriculum — units, lessons, interactive drills, and unit guidebooks.' },
+        { ico: uiIcon('type', 16), title: 'Script', text: 'Master native alphabets & characters with guided directional stroke-order drawing.' },
+        { ico: uiIcon('layers', 16), title: 'Cards', text: 'Smart SM-2 spaced-repetition flashcards that automatically schedule reviews right before you forget.' },
+        { ico: uiIcon('user', 16), title: 'Profile & Top Bar', text: 'Track streaks, XP calendar & badges in Profile. Switch courses or open Settings anytime from the top bar.' }
+      ]
+    },
+    {
+      badge: 'Step 2 of 5 · How to Learn',
+      icon: uiIcon('sparkles', 26),
+      title: 'How to Learn Effectively',
+      desc: 'Follow this quick 10-minute daily loop for fastest retention:',
+      items: [
+        { ico: uiIcon('book', 16), title: '1. Start a Lesson on Path', text: 'Read the 5-word intro with audio first, then practice multiple-choice, word-pick sentences, and typing.' },
+        { ico: uiIcon('eye', 16), title: '2. Tap Any Word for Its Meaning', text: 'Stuck on a sentence drill? Tap any dotted-underline word, the ? tile icon, or 💡 Word Meanings for an instant meaning & audio popup.' },
+        { ico: uiIcon('type', 16), title: '3. Practice Writing & Daily Cards', text: 'Trace new characters in Script, then clear your due Cards each day to lock vocabulary into long-term memory.' }
+      ]
+    },
+    {
+      badge: 'Step 3 of 5 · Personalize',
+      icon: uiIcon('settings', 26),
+      title: 'Make Polygot Fit Your Style',
+      desc: 'Open Settings (⚙️ top-right) anytime to tune how Polygot looks and teaches:',
+      items: [
+        { ico: uiIcon('globe', 16), title: 'App Language vs. Course Pair', text: 'Menus, steps & grammar notes follow your device System Language (or any language you choose), while vocabulary stays strictly in your course pair.' },
+        { ico: uiIcon('heart', 16), title: 'Chill Mode & Audio Speed', text: 'Turn on Unlimited Hearts for stress-free practice, switch Light/Dark themes, or slow audio down to 0.75×.' },
+        { ico: uiIcon('cloud', 16), title: '100% Offline + Optional Drive Sync', text: 'Works completely offline. Sign in with Google anytime to privately back up your progress to your own Google Drive.' }
+      ]
+    },
+    {
+      badge: 'Step 4 of 5 · Feedback',
+      icon: uiIcon('bug', 26),
+      title: 'Spot a Bug or Have an Idea?',
+      desc: 'Your feedback directly shapes Polygot! Here is how to report any typo, translation issue, or feature suggestion:',
+      items: [
+        { ico: uiIcon('bug', 16), title: 'Inside Every Lesson (🐛 Icon)', text: 'See a bug during a drill? Tap the bug icon in the top bar of the lesson — your current course & screen diagnostics attach automatically.' },
+        { ico: uiIcon('settings', 16), title: 'In Settings → Support & About', text: 'Tap "Report Bug / Idea" anytime to send suggestions or issues without leaving the app.' },
+        { ico: uiIcon('bell', 16), title: 'Automatic Fix Notifications', text: 'Every report creates a tracked GitHub issue, and Polygot notifies you automatically once your fix is ready for the next update!' }
+      ],
+      showBugBtn: true
+    },
+    {
+      badge: 'Step 5 of 5 · Home Screen Widget',
+      icon: uiIcon('flame', 26),
+      title: 'Keep Your Streak on Your Home Screen',
+      desc: 'Add the compact Polygot widget to your Android home screen to see your streak, today\'s XP, and due cards at a glance:',
+      showWidgetPreview: true
+    }
+  ];
+
+  const cur = steps[step];
+  const isLast = step === steps.length - 1;
+  return `
+    <div id="app-guide-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Polygot App Guide">
+      <div class="guide-modal">
+        <div class="guide-modal-head">
+          <span class="guide-step-badge">${escapeHtml(cur.badge)}</span>
+          <button type="button" class="ol-select-close" id="guide-close-btn" aria-label="Close guide">${uiIcon('x', 18)}</button>
+        </div>
+
+        <div class="guide-modal-body">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="guide-hero-icon">${cur.icon}</div>
+            <div>
+              <h2 class="guide-title">${escapeHtml(cur.title)}</h2>
+            </div>
+          </div>
+          <p class="guide-desc">${escapeHtml(cur.desc)}</p>
+
+          ${
+            cur.items
+              ? `
+                <div class="guide-feature-list">
+                  ${cur.items
+                    .map(
+                      (it) => `
+                        <div class="guide-feature-item">
+                          <span class="guide-feature-ico">${it.ico}</span>
+                          <div>
+                            <strong>${escapeHtml(it.title)}</strong>
+                            <span>${escapeHtml(it.text)}</span>
+                          </div>
+                        </div>
+                      `
+                    )
+                    .join('')}
+                </div>
+              `
+              : ''
+          }
+
+          ${
+            cur.showBugBtn
+              ? `
+                <div style="display:flex;justify-content:flex-start;">
+                  <button type="button" class="btn btn-sm" id="guide-open-bug-btn">${uiIcon('bug', 15)} Try Report Bug Screen</button>
+                </div>
+              `
+              : ''
+          }
+
+          ${
+            cur.showWidgetPreview
+              ? `
+                <div class="widget-preview-card">
+                  <div class="widget-preview-top">
+                    <span class="widget-preview-brand">
+                      <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:22px;height:22px;border-radius:50%;" />
+                      Polygot
+                    </span>
+                    <span class="widget-preview-course">${escapeHtml(snap.courseCode)}</span>
+                  </div>
+                  <div class="widget-preview-stats">
+                    <div class="widget-preview-stat">
+                      <strong>🔥 ${snap.streak}d</strong>
+                      <span>Streak</span>
+                    </div>
+                    <div class="widget-preview-stat">
+                      <strong>⚡ ${snap.todayXp}/${snap.dailyGoalXp}</strong>
+                      <span>Today XP</span>
+                    </div>
+                    <div class="widget-preview-stat">
+                      <strong>📚 ${snap.dueCards}</strong>
+                      <span>Cards Due</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="btn btn-primary btn-sm" id="guide-add-widget-btn">${uiIcon('sparkles', 15)} Add Widget to Home Screen</button>
+                  <span style="font-size:12px;color:var(--text-muted);">You can also add this later in Settings.</span>
+                </div>
+              `
+              : ''
+          }
+        </div>
+
+        <div class="guide-modal-foot">
+          <div class="guide-dots" aria-hidden="true">
+            ${steps.map((_, i) => `<span class="guide-dot ${i === step ? 'active' : ''}"></span>`).join('')}
+          </div>
+          <div class="guide-foot-actions">
+            ${
+              step > 0
+                ? `<button type="button" class="btn btn-sm" id="guide-prev-btn">Back</button>`
+                : `<button type="button" class="btn btn-sm" id="guide-skip-btn">Skip</button>`
+            }
+            <button type="button" class="btn btn-primary btn-sm" id="guide-next-btn">
+              ${isLast ? `Start Learning ${uiIcon('arrowRight', 15)}` : `Next ${uiIcon('arrowRight', 15)}`}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function attachAppGuideEvents() {
+  const closeGuide = () => {
+    state.showAppGuide = false;
+    try {
+      localStorage.setItem(STORAGE_KEYS.APP_GUIDE_SEEN, '1');
+    } catch {}
+    render();
+  };
+
+  const backdrop = document.getElementById('app-guide-backdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeGuide();
+    });
+  }
+  document.getElementById('guide-close-btn')?.addEventListener('click', closeGuide);
+  document.getElementById('guide-skip-btn')?.addEventListener('click', closeGuide);
+  document.getElementById('guide-prev-btn')?.addEventListener('click', () => {
+    playSfx('select');
+    state.appGuideStep = Math.max(0, (state.appGuideStep || 0) - 1);
+    render();
+  });
+  document.getElementById('guide-next-btn')?.addEventListener('click', () => {
+    playSfx('select');
+    if ((state.appGuideStep || 0) >= 4) {
+      closeGuide();
+    } else {
+      state.appGuideStep = (state.appGuideStep || 0) + 1;
+      render();
+    }
+  });
+  document.getElementById('guide-add-widget-btn')?.addEventListener('click', () => {
+    playSfx('select');
+    requestAddHomeWidget();
+  });
+  document.getElementById('guide-open-bug-btn')?.addEventListener('click', () => {
+    playSfx('select');
+    state.showAppGuide = false;
+    try {
+      localStorage.setItem(STORAGE_KEYS.APP_GUIDE_SEEN, '1');
+    } catch {}
+    state.showFeedbackModal = true;
+    state.feedbackResult = null;
+    render();
+  });
+}
+
 function renderUpdateModal() {
   if (!state.updateInfo?.hasUpdate || state.updateBannerDismissed) return '';
   const isUpdating = Boolean(state.updateInstall?.active);
@@ -8430,7 +8711,13 @@ function render() {
     (state.view === 'placement' &&
       state.placementSession &&
       !state.placementSession.showIntro &&
-      state.placementSession.index < state.placementSession.questions.length);
+      state.placementSession.index < state.placementSession.questions.length) ||
+    (state.view === 'characters' &&
+      state.drawSession &&
+      state.drawSession.index < state.drawSession.items.length) ||
+    (state.view === 'characters' &&
+      state.scriptDrill &&
+      state.scriptDrill.index < state.scriptDrill.questions.length);
 
   let mainContent = '';
   if (state.view === 'syllabus') mainContent = renderSyllabusView(course);
@@ -8444,18 +8731,20 @@ function render() {
 
   document.getElementById('app').innerHTML = `
     ${renderSidebar(course)}
-    ${renderMobileTopbar(course)}
-    <main class="main ${isActiveDrill ? 'in-drill' : ''}">${isActiveDrill ? '' : renderUpdateBanner()}${mainContent}</main>
+    ${isActiveDrill ? '' : renderMobileTopbar(course)}
+    <main class="main ${isActiveDrill ? 'in-drill' : ''}${state.drawSession ? ' in-draw' : ''}">${isActiveDrill ? '' : renderUpdateBanner()}${mainContent}</main>
     ${isActiveDrill ? '' : renderMobileNav(course)}
     ${renderLessonSheet(course)}
     ${renderAddCourseModal()}
     ${renderCourseInfoModal()}
     ${renderFeedbackModal()}
+    ${renderAppGuideModal(course)}
     ${renderPremiumPromoModal()}
     ${isActiveDrill ? '' : renderUpdateModal()}
     ${renderToastMarkup()}
   `;
   attachEvents(course);
+  attachAppGuideEvents();
   publishLearningContext(course);
   if (preserveScrollY !== null && (state.view === 'settings' || state.view === 'profile')) {
     window.scrollTo(0, preserveScrollY);
@@ -8619,8 +8908,9 @@ async function init() {
     render();
   }
 
-  // Sync device notification schedules (Android AlarmManager/JobScheduler or Web reminder loop)
+  // Sync device notification schedules & Android Home Screen widget
   syncDeviceNotifications();
+  syncAndroidWidget();
   initStudyTimer();
   initPremiumPromoScheduler();
 

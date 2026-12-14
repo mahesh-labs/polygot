@@ -118,7 +118,7 @@ export function mountDrawBoard(container, {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 2. Mid-stroke directional chevron(s) on longer curved strokes so loop direction is crystal clear
+      // 2. Evenly-spaced mid-stroke directional chevrons along curved strokes so flow around every loop & arch is crystal clear
       let totalLen = 0;
       const segLens = [];
       for (let i = 1; i < pts.length; i++) {
@@ -126,25 +126,28 @@ export function mountDrawBoard(container, {
         segLens.push(sl);
         totalLen += sl;
       }
-      if (totalLen > 90 && pts.length >= 4) {
-        const fractions = totalLen > 220 ? [0.36, 0.68] : [0.52];
-        fractions.forEach((frac) => {
-          const targetD = totalLen * frac;
+      const chevronSpacing = ruled ? 52 : 68;
+      const margin = ruled ? 20 : 28;
+      if (totalLen > margin * 2 + 24 && pts.length >= 3) {
+        const usable = totalLen - margin * 2;
+        const count = Math.max(1, Math.min(8, Math.floor(usable / chevronSpacing) + 1));
+        for (let k = 0; k < count; k++) {
+          const targetD = margin + (usable * (k + 0.5)) / count;
           let acc = 0;
           for (let i = 0; i < segLens.length; i++) {
-            if (acc + segLens[i] >= targetD && segLens[i] > 1) {
+            if (acc + segLens[i] >= targetD && segLens[i] > 0.8) {
               const t = (targetD - acc) / segLens[i];
               const p0 = pts[i];
               const p1 = pts[i + 1];
               const mx = p0.x + (p1.x - p0.x) * t;
               const my = p0.y + (p1.y - p0.y) * t;
               const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
-              drawArrowHead(mx, my, ang, ruled ? 6 : 7.5, color);
+              drawArrowHead(mx, my, ang, ruled ? 5.5 : 7, color);
               break;
             }
             acc += segLens[i];
           }
-        });
+        }
       }
 
       // 3. End arrowhead

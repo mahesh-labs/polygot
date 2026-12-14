@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -298,6 +299,22 @@ public class MainActivity extends Activity {
         });
     }
 
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (newConfig != null) {
+            applySafeTextZoom(newConfig.fontScale);
+        }
+    }
+
+    private void applySafeTextZoom(float fontScale) {
+        if (webView == null) return;
+        // Clamp WebView textZoom to 100%–112% so large/huge system font sizes on older or OEM
+        // Android devices never shatter the UI layout while still honoring mild accessibility scale.
+        int clamped = Math.max(100, Math.min(112, Math.round(fontScale * 100f)));
+        webView.getSettings().setTextZoom(clamped);
+    }
+
     private void configureWebView() {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -306,6 +323,9 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setBuiltInZoomControls(false);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+        applySafeTextZoom(getResources().getConfiguration().fontScale);
 
         webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
@@ -314,6 +334,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new NotificationBridge(), "AndroidNotifications");
         appIconBridge = new AppIconBridge();
         webView.addJavascriptInterface(appIconBridge, "AndroidAppIcon");
+        webView.addJavascriptInterface(new WidgetBridge(), "AndroidWidget");
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -1241,6 +1262,18 @@ public class MainActivity extends Activity {
                 id = NotificationHelper.NOTIF_STREAK;
             }
             return NotificationHelper.showNotification(MainActivity.this, channel, id, title, body, targetView);
+        }
+    }
+
+    private final class WidgetBridge {
+        @JavascriptInterface
+        public void syncWidgetStats(final String jsonStr) {
+            PolygotWidgetProvider.saveStatsAndRefresh(MainActivity.this, jsonStr);
+        }
+
+        @JavascriptInterface
+        public String requestPinWidget() {
+            return PolygotWidgetProvider.requestPin(MainActivity.this);
         }
     }
 }

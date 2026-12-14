@@ -24,8 +24,38 @@ const PACK_FILES = [
 ];
 
 const STROKE_DB = {};
+const ADMIN_STROKE_OVERRIDE_KEY = 'polygot_admin_stroke_overrides_v1';
+let ADMIN_STROKE_OVERRIDES = {};
 let preloadPromise = null;
 let loadedCount = 0;
+
+export function loadAdminStrokeOverrides() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ADMIN_STROKE_OVERRIDE_KEY) || 'null');
+    ADMIN_STROKE_OVERRIDES = raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    ADMIN_STROKE_OVERRIDES = {};
+  }
+  return ADMIN_STROKE_OVERRIDES;
+}
+
+export function saveAdminStrokeOverrides(overrides) {
+  ADMIN_STROKE_OVERRIDES = overrides && typeof overrides === 'object' ? { ...overrides } : {};
+  try {
+    if (Object.keys(ADMIN_STROKE_OVERRIDES).length) {
+      localStorage.setItem(ADMIN_STROKE_OVERRIDE_KEY, JSON.stringify(ADMIN_STROKE_OVERRIDES));
+    } else {
+      localStorage.removeItem(ADMIN_STROKE_OVERRIDE_KEY);
+    }
+  } catch {}
+  return ADMIN_STROKE_OVERRIDES;
+}
+
+export function getRawStrokeDb() {
+  return STROKE_DB;
+}
+
+loadAdminStrokeOverrides();
 
 export function preloadStrokeGuides() {
   if (preloadPromise) return preloadPromise;
@@ -80,22 +110,22 @@ function composeHangulSyllable(ch) {
   let out = [];
   if (KO_HORIZ_V.has(vChar)) {
     out = [
-      ...transformStrokes(L, 0.14, 0.86, 0.0, topBottom * 0.56),
-      ...transformStrokes(V, 0.04, 0.96, topBottom * 0.56, topBottom)
+      ...transformStrokes(L, 0.16, 0.84, 0.02, topBottom * 0.52),
+      ...transformStrokes(V, 0.04, 0.96, topBottom * 0.58, topBottom)
     ];
   } else if (KO_COMP_V.has(vChar)) {
     out = [
-      ...transformStrokes(L, 0.06, 0.56, 0.0, topBottom * 0.54),
+      ...transformStrokes(L, 0.08, 0.54, 0.02, topBottom * 0.50),
       ...transformStrokes(V, 0.04, 0.98, 0.04, topBottom)
     ];
   } else {
     out = [
-      ...transformStrokes(L, 0.04, 0.56, 0.04, topBottom * 0.94),
-      ...transformStrokes(V, 0.58, 0.96, 0.0, topBottom)
+      ...transformStrokes(L, 0.04, 0.54, 0.10, topBottom * 0.86),
+      ...transformStrokes(V, 0.60, 0.96, 0.0, topBottom)
     ];
   }
   if (T) {
-    out.push(...transformStrokes(T, 0.14, 0.86, 0.66, 0.98));
+    out.push(...transformStrokes(T, 0.18, 0.84, 0.66, 0.98));
   }
   return out;
 }
@@ -108,85 +138,140 @@ function composeIndicAbugida(glyph) {
   const baseStrokes = STROKE_DB[base];
   if (!baseStrokes) return null;
 
-  // Tamil Uyirmei
+  // Tamil Uyirmei (authentic Tamil Nadu school shapes)
   if (base >= '\u0B80' && base <= '\u0BFF') {
-    if (sign === '\u0BCD') return [...transformStrokes(baseStrokes, 0, 1, 0.24, 1), [[0.48, 0.06], [0.52, 0.12]]];
-    if (sign === '\u0BBE') return [...transformStrokes(baseStrokes, 0, 0.56, 0, 1), [[0.64, 0.54], [0.64, 0.10], [0.94, 0.10]], [[0.90, 0.10], [0.90, 0.92]]];
-    if (sign === '\u0BBF') return [...transformStrokes(baseStrokes, 0, 0.78, 0.14, 1), [[0.72, 0.14], [0.92, 0.08], [0.92, 0.54], [0.86, 0.92]]];
-    if (sign === '\u0BC0') return [...transformStrokes(baseStrokes, 0, 1, 0.34, 1), [[0.62, 0.30], [0.62, 0.08], [0.34, 0.08], [0.28, 0.22], [0.46, 0.26]]];
-    if (sign === '\u0BC1') return [...transformStrokes(baseStrokes, 0, 0.84, 0, 0.82), [[0.82, 0.58], [0.92, 0.82], [0.62, 0.94]]];
-    if (sign === '\u0BC2') return [...transformStrokes(baseStrokes, 0, 0.78, 0, 0.86), [[0.78, 0.44], [0.94, 0.54], [0.90, 0.86], [0.64, 0.92]]];
-    if (sign === '\u0BC6' || sign === '\u0BC7') {
+    if (sign === '\u0BCD') return [...transformStrokes(baseStrokes, 0.04, 0.96, 0.28, 1.0), [[0.48, 0.04], [0.54, 0.12]]];
+    if (sign === '\u0BBE') return [...transformStrokes(baseStrokes, 0.0, 0.55, 0.02, 0.98), [[0.62, 0.44], [0.62, 0.08], [0.94, 0.08], [0.94, 0.94]]];
+    if (sign === '\u0BBF') {
+      if (base === 'ட') return [[[0.18, 0.12], [0.18, 0.92], [0.88, 0.92]], [[0.18, 0.12], [0.46, 0.04], [0.56, 0.24], [0.36, 0.34]]];
+      return [...transformStrokes(baseStrokes, 0.0, 0.78, 0.14, 0.98), [[0.72, 0.16], [0.88, 0.06], [0.94, 0.36], [0.88, 0.94]]];
+    }
+    if (sign === '\u0BC0') {
+      if (base === 'ட') return [[[0.18, 0.30], [0.18, 0.94], [0.88, 0.94]], [[0.20, 0.28], [0.32, 0.08], [0.56, 0.10], [0.56, 0.28], [0.36, 0.28]]];
+      return [...transformStrokes(baseStrokes, 0.02, 0.98, 0.36, 1.0), [[0.62, 0.34], [0.62, 0.10], [0.38, 0.06], [0.30, 0.20], [0.46, 0.26]]];
+    }
+    if (sign === '\u0BC1') {
+      if (base === 'ட') return [[[0.16, 0.06], [0.16, 0.62], [0.74, 0.62]], [[0.74, 0.34], [0.74, 0.88], [0.34, 0.94]]];
+      if ('பமயவலளழ'.includes(base)) return [...transformStrokes(baseStrokes, 0.0, 0.88, 0.0, 0.72), [[0.86, 0.68], [0.86, 0.96]]];
+      if ('கசதநரறனணஞங'.includes(base)) return [...transformStrokes(baseStrokes, 0.0, 0.80, 0.0, 0.82), [[0.78, 0.56], [0.94, 0.68], [0.88, 0.92], [0.58, 0.94]]];
+      return [...transformStrokes(baseStrokes, 0.0, 0.82, 0.0, 0.80), [[0.80, 0.56], [0.94, 0.78], [0.62, 0.94]]];
+    }
+    if (sign === '\u0BC2') {
+      if (base === 'ட') return [[[0.16, 0.06], [0.16, 0.62], [0.72, 0.62]], [[0.72, 0.26], [0.72, 0.92]], [[0.72, 0.58], [0.94, 0.64], [0.88, 0.92], [0.58, 0.94]]];
+      if ('பமயவலளழ'.includes(base)) return [...transformStrokes(baseStrokes, 0.0, 0.78, 0.0, 0.72), [[0.76, 0.68], [0.76, 0.94], [0.94, 0.84], [0.90, 0.54]]];
+      return [...transformStrokes(baseStrokes, 0.0, 0.72, 0.02, 0.86), [[0.72, 0.50], [0.94, 0.54], [0.90, 0.88], [0.58, 0.94]]];
+    }
+    if (sign === '\u0BC6') {
       return [
-        [[0.20, 0.44], [0.10, 0.30], [0.24, 0.10], [0.38, 0.28], [0.34, 0.88], [0.12, 0.84]],
-        ...transformStrokes(baseStrokes, 0.44, 1.0, 0.06, 0.96)
+        [[0.22, 0.54], [0.14, 0.42], [0.18, 0.22], [0.30, 0.14], [0.40, 0.30], [0.34, 0.86], [0.10, 0.84]],
+        ...transformStrokes(baseStrokes, 0.44, 0.98, 0.06, 0.94)
+      ];
+    }
+    if (sign === '\u0BC7') {
+      return [
+        [[0.22, 0.74], [0.14, 0.66], [0.22, 0.56], [0.34, 0.64], [0.38, 0.26], [0.26, 0.10], [0.10, 0.28], [0.10, 0.86], [0.34, 0.86]],
+        ...transformStrokes(baseStrokes, 0.44, 0.98, 0.06, 0.94)
       ];
     }
     if (sign === '\u0BC8') {
       return [
-        [[0.16, 0.36], [0.08, 0.20], [0.22, 0.12], [0.24, 0.62], [0.38, 0.16], [0.46, 0.44], [0.38, 0.88], [0.14, 0.86]],
-        ...transformStrokes(baseStrokes, 0.50, 1.0, 0.08, 0.94)
+        [[0.16, 0.34], [0.08, 0.20], [0.22, 0.12], [0.24, 0.62], [0.38, 0.16], [0.46, 0.46], [0.36, 0.88], [0.12, 0.86]],
+        ...transformStrokes(baseStrokes, 0.50, 0.98, 0.08, 0.94)
       ];
     }
     if (sign === '\u0BCA' || sign === '\u0BCB') {
       return [
-        [[0.12, 0.40], [0.06, 0.22], [0.20, 0.10], [0.24, 0.86], [0.08, 0.84]],
-        ...transformStrokes(baseStrokes, 0.28, 0.68, 0.06, 0.96),
-        [[0.74, 0.54], [0.74, 0.12], [0.96, 0.12]],
-        [[0.94, 0.12], [0.94, 0.92]]
+        [[0.14, 0.48], [0.08, 0.26], [0.20, 0.12], [0.26, 0.34], [0.22, 0.86], [0.06, 0.84]],
+        ...transformStrokes(baseStrokes, 0.30, 0.68, 0.06, 0.94),
+        [[0.74, 0.44], [0.74, 0.12], [0.96, 0.12], [0.96, 0.92]]
       ];
     }
     if (sign === '\u0BCC') {
       return [
-        [[0.10, 0.40], [0.06, 0.20], [0.18, 0.10], [0.20, 0.86]],
-        ...transformStrokes(baseStrokes, 0.24, 0.62, 0.08, 0.94),
-        [[0.70, 0.30], [0.78, 0.12], [0.80, 0.86], [0.96, 0.86], [0.96, 0.12]]
+        [[0.12, 0.48], [0.06, 0.24], [0.18, 0.12], [0.22, 0.86], [0.06, 0.84]],
+        ...transformStrokes(baseStrokes, 0.25, 0.60, 0.08, 0.94),
+        [[0.66, 0.32], [0.74, 0.14], [0.78, 0.86], [0.96, 0.86], [0.96, 0.14]]
       ];
     }
   }
 
-  // Malayalam Kagunitham
+  // Malayalam Kagunitham (aligned to Noto Sans Malayalam shapes)
   if (base >= '\u0D00' && base <= '\u0D7F') {
-    if (sign === '\u0D3E') return [...transformStrokes(baseStrokes, 0, 0.66, 0.04, 0.96), [[0.72, 0.44], [0.74, 0.12], [0.92, 0.22], [0.92, 0.86], [0.72, 0.88]]];
-    if (sign === '\u0D3F' || sign === '\u0D40') return [...transformStrokes(baseStrokes, 0, 0.74, 0.10, 0.94), [[0.76, 0.14], [0.92, 0.26], [0.90, 0.88], [0.74, 0.90]]];
-    if (sign === '\u0D41' || sign === '\u0D42') return [...transformStrokes(baseStrokes, 0, 0.86, 0.0, 0.74), [[0.84, 0.58], [0.92, 0.82], [0.64, 0.94], [0.46, 0.84]]];
-    if (sign === '\u0D43') return [...transformStrokes(baseStrokes, 0, 0.86, 0.0, 0.74), [[0.78, 0.62], [0.90, 0.80], [0.62, 0.92], [0.36, 0.84]]];
-    if (sign === '\u0D46' || sign === '\u0D47') return [[[0.18, 0.88], [0.08, 0.62], [0.10, 0.20], [0.26, 0.10], [0.38, 0.28], [0.38, 0.88]], ...transformStrokes(baseStrokes, 0.44, 1.0, 0.04, 0.96)];
-    if (sign === '\u0D48') return [[[0.12, 0.88], [0.06, 0.22], [0.22, 0.12], [0.24, 0.88]], [[0.32, 0.88], [0.28, 0.22], [0.44, 0.12], [0.46, 0.88]], ...transformStrokes(baseStrokes, 0.50, 1.0, 0.06, 0.94)];
-    if (sign === '\u0D4A' || sign === '\u0D4B') return [[[0.12, 0.88], [0.06, 0.22], [0.22, 0.10], [0.24, 0.88]], ...transformStrokes(baseStrokes, 0.28, 0.72, 0.06, 0.94), [[0.76, 0.34], [0.80, 0.12], [0.94, 0.28], [0.90, 0.88], [0.76, 0.88]]];
-    if (sign === '\u0D57') return [...transformStrokes(baseStrokes, 0, 0.56, 0.06, 0.94), [[0.64, 0.36], [0.62, 0.16], [0.78, 0.12], [0.80, 0.52], [0.94, 0.22], [0.92, 0.74], [0.70, 0.92]]];
-    if (sign === '\u0D02') return [...transformStrokes(baseStrokes, 0, 0.66, 0.06, 0.94), [[0.84, 0.24], [0.72, 0.50], [0.84, 0.78], [0.94, 0.50], [0.84, 0.24]]];
-    if (sign === '\u0D03') return [...transformStrokes(baseStrokes, 0, 0.72, 0.06, 0.94), [[0.86, 0.26], [0.86, 0.34]], [[0.86, 0.68], [0.86, 0.76]]];
-    if (sign === '\u0D4D') return [...transformStrokes(baseStrokes, 0, 0.88, 0.18, 1.0), [[0.70, 0.16], [0.82, 0.06], [0.94, 0.16]]];
+    if (sign === '\u0D3E') return [...transformStrokes(baseStrokes, 0.0, 0.66, 0.04, 0.96), [[0.72, 0.46], [0.74, 0.14], [0.90, 0.14], [0.94, 0.54], [0.88, 0.88], [0.72, 0.88]]];
+    if (sign === '\u0D3F') return [...transformStrokes(baseStrokes, 0.0, 0.72, 0.14, 0.96), [[0.76, 0.12], [0.90, 0.12], [0.92, 0.56], [0.88, 0.92], [0.76, 0.92]]];
+    if (sign === '\u0D40') return [...transformStrokes(baseStrokes, 0.0, 0.72, 0.18, 0.96), [[0.78, 0.18], [0.86, 0.06], [0.94, 0.16], [0.92, 0.58], [0.88, 0.92], [0.74, 0.92]]];
+    if (sign === '\u0D41') return [...transformStrokes(baseStrokes, 0.0, 0.74, 0.04, 0.84), [[0.78, 0.18], [0.90, 0.20], [0.92, 0.72], [0.78, 0.92], [0.58, 0.92]]];
+    if (sign === '\u0D42') return [...transformStrokes(baseStrokes, 0.0, 0.72, 0.04, 0.82), [[0.78, 0.18], [0.90, 0.20], [0.92, 0.72], [0.74, 0.92], [0.56, 0.88], [0.64, 0.76], [0.84, 0.82]]];
+    if (sign === '\u0D43') return [...transformStrokes(baseStrokes, 0.0, 0.76, 0.04, 0.78), [[0.84, 0.18], [0.88, 0.56], [0.84, 0.86], [0.60, 0.92], [0.42, 0.82]]];
+    if (sign === '\u0D46') return [[[0.18, 0.88], [0.06, 0.56], [0.10, 0.18], [0.24, 0.10], [0.36, 0.30], [0.36, 0.88]], ...transformStrokes(baseStrokes, 0.42, 0.98, 0.04, 0.96)];
+    if (sign === '\u0D47') return [[[0.22, 0.86], [0.08, 0.66], [0.08, 0.24], [0.24, 0.10], [0.38, 0.28], [0.38, 0.74], [0.24, 0.88], [0.14, 0.72]], ...transformStrokes(baseStrokes, 0.44, 0.98, 0.04, 0.96)];
+    if (sign === '\u0D48') return [[[0.10, 0.86], [0.06, 0.22], [0.20, 0.12], [0.22, 0.86]], [[0.30, 0.86], [0.26, 0.22], [0.40, 0.12], [0.42, 0.86]], ...transformStrokes(baseStrokes, 0.48, 0.98, 0.06, 0.94)];
+    if (sign === '\u0D4A' || sign === '\u0D4B') return [[[0.10, 0.86], [0.06, 0.22], [0.20, 0.12], [0.22, 0.86]], ...transformStrokes(baseStrokes, 0.26, 0.70, 0.06, 0.94), [[0.76, 0.36], [0.78, 0.14], [0.92, 0.20], [0.92, 0.86], [0.76, 0.88]]];
+    if (sign === '\u0D57') return [...transformStrokes(baseStrokes, 0.0, 0.56, 0.06, 0.94), [[0.62, 0.38], [0.62, 0.16], [0.76, 0.12], [0.78, 0.54], [0.92, 0.22], [0.92, 0.74], [0.68, 0.92]]];
+    if (sign === '\u0D02') return [...transformStrokes(baseStrokes, 0.0, 0.66, 0.06, 0.94), [[0.84, 0.24], [0.72, 0.50], [0.84, 0.78], [0.94, 0.50], [0.84, 0.24]]];
+    if (sign === '\u0D03') return [...transformStrokes(baseStrokes, 0.0, 0.72, 0.06, 0.94), [[0.86, 0.26], [0.86, 0.34]], [[0.86, 0.68], [0.86, 0.76]]];
+    if (sign === '\u0D4D') return [...transformStrokes(baseStrokes, 0.0, 0.88, 0.20, 0.98), [[0.68, 0.16], [0.80, 0.06], [0.92, 0.16]]];
   }
 
-  // Hindi / Devanagari Barakhadi & Nukta
+  // Hindi / Devanagari Barakhadi & Nukta (shirorekha ALWAYS last!)
   if (base >= '\u0900' && base <= '\u097F') {
-    const body = baseStrokes.slice(0, -1); // Keep shirorekha top bar LAST!
-    if (sign === '\u093E') return [...transformStrokes(body, 0, 0.74, 0, 1), [[0.86, 0.14], [0.86, 0.92]], [[0.08, 0.14], [0.94, 0.14]]];
-    if (sign === '\u093F') return [[[0.18, 0.26], [0.18, 0.92]], [[0.18, 0.26], [0.46, 0.06], [0.78, 0.24]], ...transformStrokes(body, 0.28, 0.96, 0.18, 1.0), [[0.10, 0.26], [0.94, 0.26]]];
-    if (sign === '\u0940') return [...transformStrokes(body, 0, 0.72, 0.18, 1.0), [[0.84, 0.26], [0.84, 0.92]], [[0.84, 0.26], [0.58, 0.06], [0.34, 0.22]], [[0.08, 0.26], [0.94, 0.26]]];
-    if (sign === '\u0941') return [...transformStrokes(body, 0, 1, 0, 0.78), [[0.56, 0.78], [0.40, 0.92], [0.22, 0.84]], [[0.08, 0.12], [0.92, 0.12]]];
-    if (sign === '\u0942') return [...transformStrokes(body, 0, 1, 0, 0.78), [[0.46, 0.78], [0.68, 0.86], [0.82, 0.94]], [[0.08, 0.12], [0.92, 0.12]]];
-    if (sign === '\u0943') return [...transformStrokes(body, 0, 1, 0, 0.78), [[0.62, 0.78], [0.42, 0.88], [0.62, 0.96]], [[0.08, 0.12], [0.92, 0.12]]];
-    if (sign === '\u0947') return [...transformStrokes(body, 0, 1, 0.22, 1.0), [[0.72, 0.30], [0.42, 0.06]], [[0.08, 0.30], [0.92, 0.30]]];
-    if (sign === '\u0948') return [...transformStrokes(body, 0, 1, 0.22, 1.0), [[0.72, 0.30], [0.38, 0.06]], [[0.72, 0.30], [0.60, 0.06]], [[0.08, 0.30], [0.92, 0.30]]];
-    if (sign === '\u094B') return [...transformStrokes(body, 0, 0.74, 0.22, 1.0), [[0.86, 0.30], [0.86, 0.94]], [[0.84, 0.30], [0.54, 0.06]], [[0.08, 0.30], [0.94, 0.30]]];
-    if (sign === '\u094C') return [...transformStrokes(body, 0, 0.74, 0.22, 1.0), [[0.86, 0.30], [0.86, 0.94]], [[0.84, 0.30], [0.48, 0.06]], [[0.84, 0.30], [0.72, 0.06]], [[0.08, 0.30], [0.94, 0.30]]];
-    if (sign === '\u0902') return [...transformStrokes(body, 0, 1, 0.20, 1.0), [[0.08, 0.28], [0.92, 0.28]], [[0.52, 0.08], [0.56, 0.14]]];
-    if (sign === '\u0903') return [...transformStrokes(body, 0, 0.76, 0, 1), [[0.08, 0.14], [0.76, 0.14]], [[0.88, 0.34], [0.88, 0.42]], [[0.88, 0.68], [0.88, 0.76]]];
-    if (sign === '\u094D') return [...transformStrokes(body, 0, 1, 0, 0.84), [[0.08, 0.12], [0.92, 0.12]], [[0.64, 0.84], [0.82, 0.96]]];
-    if (sign === '\u093C') return [...transformStrokes(baseStrokes, 0, 1, 0, 0.88), [[0.46, 0.92], [0.50, 0.96]]];
+    const body = baseStrokes.slice(0, -1);
+    if (base === 'र' && sign === '\u0941') return [...transformStrokes(body, 0.06, 0.88, 0.14, 0.96), [[0.56, 0.48], [0.82, 0.54], [0.90, 0.72]], [[0.08, 0.12], [0.92, 0.12]]];
+    if (base === 'र' && sign === '\u0942') return [...transformStrokes(body, 0.06, 0.88, 0.14, 0.96), [[0.54, 0.48], [0.78, 0.42], [0.90, 0.58], [0.76, 0.74]], [[0.08, 0.12], [0.92, 0.12]]];
+    if (sign === '\u093E') return [...transformStrokes(body, 0.02, 0.72, 0.04, 0.98), [[0.86, 0.14], [0.86, 0.94]], [[0.06, 0.14], [0.94, 0.14]]];
+    if (sign === '\u093F') return [[[0.18, 0.28], [0.18, 0.94]], [[0.18, 0.28], [0.36, 0.06], [0.64, 0.08], [0.78, 0.26]], ...transformStrokes(body, 0.30, 0.96, 0.22, 0.98), [[0.08, 0.28], [0.94, 0.28]]];
+    if (sign === '\u0940') return [...transformStrokes(body, 0.02, 0.70, 0.22, 0.98), [[0.84, 0.28], [0.84, 0.94]], [[0.84, 0.28], [0.66, 0.06], [0.42, 0.10], [0.34, 0.24]], [[0.06, 0.28], [0.94, 0.28]]];
+    if (sign === '\u0941') return [...transformStrokes(body, 0.04, 0.96, 0.02, 0.76), [[0.58, 0.78], [0.46, 0.92], [0.24, 0.86]], [[0.08, 0.12], [0.92, 0.12]]];
+    if (sign === '\u0942') return [...transformStrokes(body, 0.04, 0.96, 0.02, 0.76), [[0.46, 0.78], [0.66, 0.84], [0.84, 0.94]], [[0.08, 0.12], [0.92, 0.12]]];
+    if (sign === '\u0943') return [...transformStrokes(body, 0.04, 0.96, 0.02, 0.76), [[0.64, 0.76], [0.44, 0.84], [0.58, 0.96]], [[0.08, 0.12], [0.92, 0.12]]];
+    if (sign === '\u0947') return [...transformStrokes(body, 0.04, 0.96, 0.24, 0.98), [[0.72, 0.32], [0.40, 0.06]], [[0.08, 0.32], [0.92, 0.32]]];
+    if (sign === '\u0948') return [...transformStrokes(body, 0.04, 0.96, 0.24, 0.98), [[0.72, 0.32], [0.36, 0.06]], [[0.72, 0.32], [0.60, 0.06]], [[0.08, 0.32], [0.92, 0.32]]];
+    if (sign === '\u094B') return [...transformStrokes(body, 0.02, 0.72, 0.24, 0.98), [[0.86, 0.32], [0.86, 0.94]], [[0.84, 0.32], [0.52, 0.06]], [[0.06, 0.32], [0.94, 0.32]]];
+    if (sign === '\u094C') return [...transformStrokes(body, 0.02, 0.72, 0.24, 0.98), [[0.86, 0.32], [0.86, 0.94]], [[0.84, 0.32], [0.46, 0.06]], [[0.84, 0.32], [0.72, 0.06]], [[0.06, 0.32], [0.94, 0.32]]];
+    if (sign === '\u0902') return [...transformStrokes(body, 0.04, 0.96, 0.22, 0.98), [[0.08, 0.30], [0.92, 0.30]], [[0.52, 0.08], [0.56, 0.14]]];
+    if (sign === '\u0903') return [...transformStrokes(body, 0.02, 0.76, 0.02, 0.98), [[0.06, 0.14], [0.76, 0.14]], [[0.88, 0.34], [0.88, 0.42]], [[0.88, 0.68], [0.88, 0.76]]];
+    if (sign === '\u094D') return [...transformStrokes(body, 0.04, 0.96, 0.02, 0.84), [[0.08, 0.12], [0.92, 0.12]], [[0.62, 0.84], [0.82, 0.96]]];
+    if (sign === '\u093C') return [...transformStrokes(baseStrokes, 0.04, 0.96, 0.02, 0.86), [[0.46, 0.92], [0.52, 0.96]]];
   }
 
-  // Kannada & Telugu Abugida Vowel Marks
-  if ((base >= '\u0C80' && base <= '\u0CFF') || (base >= '\u0C00' && base <= '\u0C7F')) {
-    const isAnusvara = sign === '\u0C82' || sign === '\u0C02';
-    const isVisarga = sign === '\u0C83' || sign === '\u0C03';
-    if (isAnusvara) return [...transformStrokes(baseStrokes, 0, 0.66, 0.06, 0.94), [[0.84, 0.28], [0.72, 0.54], [0.84, 0.80], [0.94, 0.54], [0.84, 0.28]]];
-    if (isVisarga) return [...transformStrokes(baseStrokes, 0, 0.72, 0.06, 0.94), [[0.86, 0.28], [0.86, 0.36]], [[0.86, 0.66], [0.86, 0.74]]];
-    // General right-side / upper vowel sign
-    return [...transformStrokes(baseStrokes, 0, 0.74, 0.12, 0.94), [[0.76, 0.16], [0.92, 0.26], [0.88, 0.76]]];
+  // Kannada Kagunita (all 15 authentic Kannada vowel signs)
+  if (base >= '\u0C80' && base <= '\u0CFF') {
+    const core = baseStrokes.length > 1 ? baseStrokes.slice(0, -1) : baseStrokes;
+    if (sign === '\u0CBE') return [...transformStrokes(core, 0.0, 0.72, 0.14, 0.96), [[0.34, 0.14], [0.84, 0.14], [0.92, 0.28], [0.84, 0.44], [0.72, 0.36]]]; // ಾ
+    if (sign === '\u0CBF') return [...transformStrokes(core, 0.02, 0.96, 0.26, 0.98), [[0.32, 0.28], [0.24, 0.10], [0.52, 0.06], [0.78, 0.16], [0.66, 0.30]]]; // ಿ
+    if (sign === '\u0CC0') return [...transformStrokes(core, 0.0, 0.68, 0.26, 0.98), [[0.24, 0.26], [0.20, 0.10], [0.46, 0.06], [0.64, 0.18]], [[0.76, 0.32], [0.92, 0.28], [0.88, 0.82], [0.72, 0.90]]]; // ೀ
+    if (sign === '\u0CC1') return [...transformStrokes(baseStrokes, 0.0, 0.66, 0.04, 0.96), [[0.66, 0.76], [0.86, 0.92], [0.94, 0.64], [0.80, 0.46], [0.74, 0.20]]]; // ು
+    if (sign === '\u0CC2') return [...transformStrokes(baseStrokes, 0.0, 0.60, 0.04, 0.96), [[0.60, 0.76], [0.78, 0.92], [0.84, 0.66], [0.74, 0.44]], [[0.84, 0.76], [0.96, 0.88], [0.96, 0.48], [0.84, 0.22]]]; // ೂ
+    if (sign === '\u0CC3') return [...transformStrokes(baseStrokes, 0.0, 0.66, 0.02, 0.80), [[0.68, 0.76], [0.92, 0.86], [0.88, 0.56], [0.76, 0.42]], [[0.50, 0.86], [0.74, 0.96], [0.94, 0.84]]]; // ೃ
+    if (sign === '\u0CC6') return [...transformStrokes(core, 0.02, 0.96, 0.28, 0.98), [[0.56, 0.28], [0.22, 0.16], [0.46, 0.06], [0.78, 0.12]]]; // ೆ
+    if (sign === '\u0CC7') return [...transformStrokes(core, 0.0, 0.68, 0.26, 0.98), [[0.46, 0.26], [0.18, 0.16], [0.44, 0.06], [0.66, 0.14]], [[0.76, 0.34], [0.92, 0.28], [0.88, 0.82], [0.72, 0.90]]]; // ೇ
+    if (sign === '\u0CC8') return [...transformStrokes(core, 0.0, 0.74, 0.24, 0.84), [[0.48, 0.24], [0.18, 0.14], [0.48, 0.06], [0.72, 0.12]], [[0.76, 0.72], [0.92, 0.86], [0.72, 0.96], [0.58, 0.86]]]; // ೈ
+    if (sign === '\u0CCA') return [...transformStrokes(core, 0.0, 0.68, 0.26, 0.98), [[0.44, 0.26], [0.18, 0.16], [0.46, 0.06], [0.78, 0.14], [0.92, 0.32], [0.78, 0.46]]]; // ೊ
+    if (sign === '\u0CCB') return [...transformStrokes(core, 0.0, 0.58, 0.24, 0.98), [[0.38, 0.24], [0.16, 0.14], [0.42, 0.06], [0.70, 0.16]], [[0.78, 0.34], [0.94, 0.28], [0.90, 0.82], [0.74, 0.90]]]; // ೋ
+    if (sign === '\u0CCC') return [...transformStrokes(core, 0.02, 0.96, 0.30, 0.98), [[0.24, 0.28], [0.68, 0.26], [0.82, 0.08], [0.52, 0.06], [0.44, 0.20]]]; // ೌ
+    if (sign === '\u0C82') return [...transformStrokes(baseStrokes, 0.0, 0.66, 0.06, 0.94), [[0.84, 0.28], [0.72, 0.54], [0.84, 0.80], [0.94, 0.54], [0.84, 0.28]]]; // ಂ
+    if (sign === '\u0C83') return [...transformStrokes(baseStrokes, 0.0, 0.72, 0.06, 0.94), [[0.86, 0.28], [0.86, 0.36]], [[0.86, 0.66], [0.86, 0.74]]]; // ಃ
+    if (sign === '\u0CCD') return [...transformStrokes(core, 0.02, 0.94, 0.26, 0.98), [[0.30, 0.26], [0.66, 0.24], [0.86, 0.08]]]; // ್
+  }
+
+  // Telugu Gunintalu (all 15 authentic Telugu vowel signs)
+  if (base >= '\u0C00' && base <= '\u0C7F') {
+    const core = baseStrokes.length > 1 ? baseStrokes.slice(0, -1) : baseStrokes;
+    if (sign === '\u0C3E') return [...transformStrokes(core, 0.0, 0.72, 0.18, 0.96), [[0.32, 0.18], [0.86, 0.16], [0.94, 0.28], [0.80, 0.38]]]; // ా
+    if (sign === '\u0C3F') return [...transformStrokes(core, 0.02, 0.96, 0.28, 0.98), [[0.36, 0.26], [0.30, 0.10], [0.54, 0.06], [0.74, 0.18], [0.58, 0.28]]]; // ి
+    if (sign === '\u0C40') return [...transformStrokes(core, 0.02, 0.96, 0.32, 0.98), [[0.36, 0.30], [0.28, 0.14], [0.54, 0.10], [0.76, 0.20], [0.68, 0.04]]]; // ీ
+    if (sign === '\u0C41') return [...transformStrokes(baseStrokes, 0.0, 0.62, 0.06, 0.96), [[0.64, 0.66], [0.82, 0.92], [0.94, 0.64], [0.82, 0.30], [0.70, 0.20]]]; // ు
+    if (sign === '\u0C42') return [...transformStrokes(baseStrokes, 0.0, 0.56, 0.06, 0.96), [[0.58, 0.66], [0.74, 0.92], [0.82, 0.62], [0.74, 0.32]], [[0.82, 0.66], [0.94, 0.90], [0.96, 0.52], [0.86, 0.24]]]; // ూ
+    if (sign === '\u0C43') return [...transformStrokes(baseStrokes, 0.0, 0.62, 0.04, 0.82), [[0.64, 0.72], [0.82, 0.94], [0.94, 0.68], [0.82, 0.36]], [[0.66, 0.48], [0.88, 0.44]]]; // ృ
+    if (sign === '\u0C46') return [...transformStrokes(core, 0.02, 0.96, 0.28, 0.98), [[0.58, 0.26], [0.24, 0.20], [0.46, 0.06], [0.76, 0.10]]]; // ె
+    if (sign === '\u0C47') return [...transformStrokes(core, 0.02, 0.96, 0.32, 0.98), [[0.56, 0.30], [0.22, 0.22], [0.44, 0.10], [0.72, 0.14], [0.66, 0.04]]]; // ే
+    if (sign === '\u0C48') return [...transformStrokes(core, 0.02, 0.96, 0.26, 0.80), [[0.56, 0.24], [0.24, 0.18], [0.46, 0.06], [0.74, 0.10]], [[0.34, 0.84], [0.58, 0.96], [0.82, 0.86]]]; // ై
+    if (sign === '\u0C4A') return [...transformStrokes(core, 0.0, 0.78, 0.28, 0.98), [[0.46, 0.26], [0.22, 0.18], [0.48, 0.06], [0.84, 0.14], [0.92, 0.32]]]; // ొ
+    if (sign === '\u0C4B') return [...transformStrokes(core, 0.0, 0.78, 0.30, 0.98), [[0.44, 0.28], [0.22, 0.18], [0.48, 0.08], [0.82, 0.14], [0.92, 0.06]]]; // ో
+    if (sign === '\u0C4C') return [...transformStrokes(core, 0.02, 0.96, 0.32, 0.98), [[0.26, 0.28], [0.66, 0.24], [0.82, 0.08], [0.52, 0.06], [0.48, 0.20]]]; // ౌ
+    if (sign === '\u0C02') return [...transformStrokes(baseStrokes, 0.0, 0.66, 0.06, 0.94), [[0.84, 0.28], [0.72, 0.54], [0.84, 0.80], [0.94, 0.54], [0.84, 0.28]]]; // ం
+    if (sign === '\u0C03') return [...transformStrokes(baseStrokes, 0.0, 0.72, 0.06, 0.94), [[0.86, 0.28], [0.86, 0.36]], [[0.86, 0.66], [0.86, 0.74]]]; // ః
+    if (sign === '\u0C4D') return [...transformStrokes(core, 0.02, 0.94, 0.28, 0.98), [[0.26, 0.26], [0.58, 0.26], [0.84, 0.08]]]; // ్
   }
 
   // Arabic Harakat (e.g. بَ, بِ, بُ, بْ, بّ, بً, بٍ, بٌ)
@@ -194,41 +279,79 @@ function composeIndicAbugida(glyph) {
     const code = sign.charCodeAt(0);
     if (code >= 0x064b && code <= 0x0652) {
       const below = code === 0x0650 || code === 0x064d;
-      const body = transformStrokes(baseStrokes, 0, 1, below ? 0.0 : 0.24, below ? 0.76 : 1.0);
-      if (code === 0x064e) return [...body, [[0.64, 0.08], [0.36, 0.18]]]; // fatha
-      if (code === 0x0650) return [...body, [[0.64, 0.82], [0.36, 0.94]]]; // kasra
-      if (code === 0x064f) return [...body, [[0.56, 0.08], [0.42, 0.14], [0.60, 0.18], [0.44, 0.22]]]; // damma
-      if (code === 0x0652) return [...body, [[0.50, 0.06], [0.40, 0.14], [0.50, 0.20], [0.60, 0.14], [0.50, 0.06]]]; // sukun
-      if (code === 0x0651) return [...body, [[0.62, 0.10], [0.54, 0.18], [0.48, 0.10], [0.40, 0.18]]]; // shadda
-      if (code === 0x064b) return [...body, [[0.64, 0.06], [0.36, 0.14]], [[0.64, 0.14], [0.36, 0.22]]]; // fathatan
-      if (code === 0x064d) return [...body, [[0.64, 0.80], [0.36, 0.88]], [[0.64, 0.88], [0.36, 0.96]]]; // kasratan
-      if (code === 0x064c) return [...body, [[0.58, 0.06], [0.42, 0.16]], [[0.64, 0.14], [0.46, 0.22]]]; // dammatan
+      const body = transformStrokes(baseStrokes, 0.0, 1.0, below ? 0.0 : 0.28, below ? 0.72 : 1.0);
+      if (code === 0x064e) return [...body, [[0.62, 0.06], [0.38, 0.18]]]; // fatha
+      if (code === 0x0650) return [...body, [[0.62, 0.80], [0.38, 0.94]]]; // kasra
+      if (code === 0x064f) return [...body, [[0.52, 0.06], [0.42, 0.12], [0.54, 0.16], [0.42, 0.22]]]; // damma
+      if (code === 0x0652) return [...body, [[0.50, 0.05], [0.40, 0.12], [0.50, 0.20], [0.60, 0.12], [0.50, 0.05]]]; // sukun
+      if (code === 0x0651) return [...body, [[0.60, 0.08], [0.53, 0.18], [0.47, 0.08], [0.40, 0.18]]]; // shadda
+      if (code === 0x064b) return [...body, [[0.62, 0.04], [0.38, 0.13]], [[0.62, 0.12], [0.38, 0.22]]]; // fathatan
+      if (code === 0x064d) return [...body, [[0.62, 0.78], [0.38, 0.87]], [[0.62, 0.86], [0.38, 0.96]]]; // kasratan
+      if (code === 0x064c) return [...body, [[0.56, 0.04], [0.42, 0.14]], [[0.60, 0.13], [0.44, 0.22]]]; // dammatan
     }
   }
 
   return null;
 }
 
-/* ---------- Multi-Character Composition (Russian Аа..Яя, Japanese Yoon きゃ, Latin/Pinyin digraphs) ---------- */
-function composeMultiChar(glyph) {
+/* ---------- True Per-Character Raster Multi-Char Composition (Аа..Яя, ch/oi/gn/eau, きゃ..ぴょ) ---------- */
+function composeMultiCharRaster(glyph, fontSpec, ras) {
   const chars = [...glyph];
   if (chars.length < 2 || chars.length > 4) return null;
   const parts = chars.map((ch) => STROKE_DB[ch] || composeHangulSyllable(ch) || composeIndicAbugida(ch));
   if (parts.some((p) => !p || !p.length)) return null;
 
-  const n = parts.length;
-  const gap = 0.05;
-  const slotW = (1.0 - gap * (n - 1)) / n;
+  const sampleW = ras.sampleW;
+  const sampleH = ras.sampleH;
+  const spanX = Math.max(1, ras.maxX - ras.minX);
+  const spanY = Math.max(1, ras.maxY - ras.minY);
+
+  const c = document.createElement('canvas');
+  c.width = sampleW;
+  c.height = sampleH;
+  const ctx = c.getContext('2d');
+  const fontStr = fontSpec(ctx, glyph, sampleW, sampleH);
+  ctx.font = fontStr;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const totalW = ctx.measureText(glyph).width;
+  const startX = sampleW / 2 - totalW / 2;
+  const baseY = sampleH / 2 + 1;
+
   const out = [];
-  parts.forEach((stList, idx) => {
-    const x0 = idx * (slotW + gap);
-    const x1 = x0 + slotW;
-    // Small kana (ゃゅょャュョ) sit cleanly in lower-right 68% height
-    const isSmallKana = 'ゃゅょャュョぁぃぅぇぉァィゥェォっッ'.includes(chars[idx]);
-    const y0 = isSmallKana ? 0.30 : 0.0;
-    const y1 = 1.0;
-    out.push(...transformStrokes(stList, x0, x1, y0, y1));
-  });
+  for (let idx = 0; idx < chars.length; idx++) {
+    const ch = chars[idx];
+    const prefix = chars.slice(0, idx).join('');
+    const cx = startX + ctx.measureText(prefix).width;
+
+    ctx.clearRect(0, 0, sampleW, sampleH);
+    ctx.fillStyle = '#000';
+    ctx.font = fontStr;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ch, cx, baseY);
+    const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+
+    let cMinX = sampleW, cMaxX = -1, cMinY = sampleH, cMaxY = -1;
+    for (let y = 0; y < sampleH; y++) {
+      for (let x = 0; x < sampleW; x++) {
+        if (data[(y * sampleW + x) * 4 + 3] > 60) {
+          if (x < cMinX) cMinX = x;
+          if (x > cMaxX) cMaxX = x;
+          if (y < cMinY) cMinY = y;
+          if (y > cMaxY) cMaxY = y;
+        }
+      }
+    }
+    if (cMaxX <= cMinX || cMaxY <= cMinY) return null;
+
+    // Normalize this character's exact pixel box into overall glyph ink-bbox [0..1]
+    const x0 = (cMinX - ras.minX) / spanX;
+    const x1 = (cMaxX - ras.minX) / spanX;
+    const y0 = (cMinY - ras.minY) / spanY;
+    const y1 = (cMaxY - ras.minY) / spanY;
+    out.push(...transformStrokes(parts[idx], x0, x1, y0, y1));
+  }
   return out;
 }
 
@@ -432,7 +555,7 @@ export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = 
           const rx = ras.minX + nx * spanX;
           const ry = ras.minY + ny * spanY;
           if (!snap) return { x: rx * sx, y: ry * sy };
-          const [snappedX, snappedY] = gentleSnapToInk(rx, ry, ras.mask, ras.sampleW, ras.sampleH, 4);
+          const [snappedX, snappedY] = gentleSnapToInk(rx, ry, ras.mask, ras.sampleW, ras.sampleH, 2);
           return { x: snappedX * sx, y: snappedY * sy };
         })
       );
@@ -442,14 +565,20 @@ export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = 
     return mapTemplate(customNormalizedStrokes, false);
   }
 
-  // Priority 1: Direct lookup in verified 13-language stroke database
-  const direct = STROKE_DB[cleanGlyph];
-  if (direct && direct.length) {
-    return mapTemplate(direct, true);
+  // Priority 0.5: Admin live stroke overrides saved from Course Studio
+  const adminOverride = ADMIN_STROKE_OVERRIDES[cleanGlyph];
+  if (Array.isArray(adminOverride) && adminOverride.length) {
+    return mapTemplate(adminOverride, false);
   }
 
-  // Priority 2: Authentic Hangul / Abugida / Arabic Harakat / Multi-char composition
-  const composed = composeHangulSyllable(cleanGlyph) || composeIndicAbugida(cleanGlyph) || composeMultiChar(cleanGlyph);
+  // Priority 1: Direct lookup in verified skeleton-traced 13-language stroke database
+  const direct = STROKE_DB[cleanGlyph];
+  if (direct && direct.length) {
+    return mapTemplate(direct, false);
+  }
+
+  // Priority 2: Authentic Hangul / Abugida / Arabic Harakat / Per-character Raster Multi-char composition
+  const composed = composeHangulSyllable(cleanGlyph) || composeIndicAbugida(cleanGlyph) || composeMultiCharRaster(cleanGlyph, fontSpec, ras);
   if (composed && composed.length) {
     return mapTemplate(composed, true);
   }

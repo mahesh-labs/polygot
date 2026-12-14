@@ -1,0 +1,7 @@
+• Mobile UI declutter & Porcelain Light Mode lift-up (Dark Mode untouched)
+• Zero-scroll Writing Canvas across compact & standard phones
+• Rebuilt high-detail skeleton-traced writing strokes & directional flow chevrons across all 13 languages
+• 5-step Newcomer Interactive App Guide (incl. Report Bug & auto-fix alerts)
+• Native Android Home Screen Widget + 1-tap Settings pin
+• Older-device & large-system-font UI protection
+• Admin-only Official Course & Stroke Pack workbench in Course Studio

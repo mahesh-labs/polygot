@@ -1,21 +1,24 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-14",
   "roles": {
     "admins": [
       "mahesh-labs",
       "maheshmv666@gmail.com",
-      "mahesh.makes.it@gmail.com"
+      "mahesh.makes.it@gmail.com",
+      "maheshlabs.dev@gmail.com"
     ],
     "professors": [
       "mahesh-labs",
       "maheshmv666@gmail.com",
-      "mahesh.makes.it@gmail.com"
+      "mahesh.makes.it@gmail.com",
+      "maheshlabs.dev@gmail.com"
     ],
     "testers": [
       "mahesh-labs",
       "maheshmv666@gmail.com",
-      "mahesh.makes.it@gmail.com"
+      "mahesh.makes.it@gmail.com",
+      "maheshlabs.dev@gmail.com"
     ]
   }
 }
