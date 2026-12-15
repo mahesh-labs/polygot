@@ -13,45 +13,166 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    .studio-shell { max-width: 100%; width: 100%; margin: 0; padding: 12px 16px 36px; box-sizing: border-box; }
-    .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .studio-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+    .studio-shell { max-width: 100%; width: 100%; margin: 0; padding: 10px 14px 20px; box-sizing: border-box; }
+    .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); }
+    .studio-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .studio-status-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 80; max-width: min(92vw, 560px); padding: 10px 16px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--accent); color: var(--text); font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
     .studio-layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; align-items: start; }
-    .studio-layout.is-strokes-tab { grid-template-columns: 224px minmax(0, 1fr); gap: 14px; }
-    .studio-layout.is-strokes-tab.is-canvas-expanded { grid-template-columns: minmax(0, 1fr); }
-    .studio-layout.is-strokes-tab.is-canvas-expanded > .studio-sidebar { display: none; }
-    .studio-sidebar { position: sticky; top: 18px; display: grid; gap: 12px; }
+    .studio-sidebar { position: sticky; top: 14px; display: grid; gap: 12px; }
     .studio-item-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; padding: 12px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); }
     .studio-act-card { padding: 14px; border-radius: 16px; background: var(--surface-elevated); border: 2px solid var(--border); display: grid; gap: 10px; }
     .studio-act-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .studio-unit-btn { width: 100%; text-align: left; padding: 11px 13px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface-elevated); color: var(--text); cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .studio-unit-btn { width: 100%; text-align: left; padding: 8px 10px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface-elevated); color: var(--text); cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .studio-unit-btn.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-text); }
     .studio-json-box { width: 100%; min-height: 260px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45; }
     .studio-badge-ok { color: #34d399; font-weight: 800; font-size: 13px; }
     .studio-badge-err { color: var(--danger); font-weight: 800; font-size: 13px; }
     .act-palette { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-    .stroke-designer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
-    .stroke-canvas-box { background: var(--surface-elevated); border: 2.5px solid var(--border); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; }
-    .stroke-order-panel { width: min(100%, 560px); margin-left: auto; display: grid; gap: 10px; box-sizing: border-box; }
-    .stroke-toolbar-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); }
+
+    /* Pro 3-Pane Design Workbench for Character Strokes */
+    .stroke-workbench {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr) 296px;
+      gap: 12px;
+      height: calc(100vh - 118px);
+      min-height: 560px;
+      align-items: stretch;
+    }
+    .stroke-workbench.is-expanded {
+      grid-template-columns: minmax(0, 1fr) 296px;
+    }
+    .stroke-workbench.is-expanded .stroke-pane-left {
+      display: none;
+    }
+    .stroke-pane {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .stroke-pane-left {
+      overflow: hidden;
+    }
+    .stroke-char-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      gap: 5px;
+      align-content: start;
+      padding-right: 2px;
+    }
+    .stroke-pane-center {
+      background: var(--surface-elevated);
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .stroke-canvas-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #studio-stroke-canvas {
+      max-width: 100%;
+      max-height: 100%;
+      width: min(100%, calc(100vh - 210px));
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+    .stroke-pane-right {
+      overflow-y: auto;
+      gap: 12px;
+    }
+    .inspector-section {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .inspector-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .inspector-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .inspector-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border);
+    }
+    .inspector-seg button {
+      border: none;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .inspector-seg button.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .inspector-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stroke-toolbar-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); flex-shrink: 0; }
     .stroke-toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .stroke-vis-btn { padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.14s ease; }
     .stroke-vis-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
-    #studio-stroke-canvas { width: min(100%, calc(100vh - 210px)); min-width: 280px; height: auto; aspect-ratio: 1; border-radius: 14px; background: var(--surface); border: 2px solid var(--border); touch-action: none; cursor: crosshair; display: block; }
-    .studio-layout.is-canvas-expanded #studio-stroke-canvas { width: min(100%, calc(100vh - 148px)); }
-    .stroke-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-radius: 12px; background: var(--surface-elevated); border: 2px solid var(--border); min-width: 0; box-sizing: border-box; }
-    .stroke-num-dot { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 12px; color: #141006; flex-shrink: 0; }
+    .stroke-row { display: grid; gap: 7px; padding: 9px 10px; border-radius: 12px; background: var(--surface-elevated); border: 1.5px solid var(--border); min-width: 0; box-sizing: border-box; }
+    .stroke-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .stroke-row-actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .stroke-row-actions .btn { padding: 5px 0; font-size: 12px; justify-content: center; min-width: 0; }
+    .stroke-num-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 11px; color: #141006; flex-shrink: 0; }
     .studio-auth-gate { max-width: 480px; margin: 44px auto 0; text-align: center; padding: 30px 26px; display: grid; gap: 14px; justify-items: center; }
     .studio-auth-icon { width: 64px; height: 64px; border-radius: 50%; display: block; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
     .studio-auth-points { width: 100%; text-align: left; display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); font-size: 13px; color: var(--text-muted); }
     .studio-auth-points strong { color: var(--text); }
     .studio-auth-actions { width: 100%; display: grid; gap: 10px; margin-top: 4px; }
     .studio-auth-google-btn { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 18px; border-radius: 14px; font-weight: 800; font-size: 15px; }
-    @media (max-width: 1120px) {
-      .stroke-designer-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1080px) {
+      .stroke-workbench, .stroke-workbench.is-expanded { grid-template-columns: 1fr; height: auto; min-height: 0; }
+      .stroke-char-scroll { max-height: 220px; }
+      #studio-stroke-canvas { width: min(100%, 480px); }
     }
     @media (max-width: 860px) {
-      .studio-layout, .stroke-designer-grid { grid-template-columns: 1fr; }
+      .studio-layout { grid-template-columns: 1fr; }
       .studio-sidebar { position: static; }
     }
   </style>
@@ -60,20 +181,24 @@
   <div class="studio-shell">
     <header class="studio-topbar">
       <a class="studio-brand" href="./index.html">
-        <img src="./assets/icons/polygot-icon.svg" alt="Polygot" width="44" height="44" style="border-radius:50%;display:block;" />
-        <div>
-          <div style="font-family:var(--font-display);font-size:21px;font-weight:700;line-height:1.1;">Polygot Course Studio</div>
-          <div style="font-size:12px;color:var(--text-muted);">Mix &amp; match activities in any order · Custom reps &amp; rewards · Verified submissions go live automatically</div>
-        </div>
+        <img src="./assets/icons/polygot-icon.svg" alt="Polygot" width="32" height="32" style="border-radius:50%;display:block;" />
+        <div style="font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1;">Polygot Studio</div>
       </a>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <span id="studio-auth-controls" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
-          <span class="pill accent" id="studio-role-badge">Role: Learner</span>
-          <button type="button" class="btn btn-primary btn-sm" id="studio-guidelines-btn">AI Guidelines</button>
-          <button type="button" class="btn btn-sm" id="studio-import-btn">Import JSON</button>
+      <div class="section-tabs" id="studio-tabs" role="tablist" style="display:none;margin:0;gap:5px;">
+        <button type="button" class="section-tab-btn active" data-tab="meta">Course</button>
+        <button type="button" class="section-tab-btn" data-tab="builder">Units</button>
+        <button type="button" class="section-tab-btn" data-tab="activities">Activities</button>
+        <button type="button" class="section-tab-btn" data-tab="strokes">Strokes</button>
+        <button type="button" class="section-tab-btn" data-tab="json">Publish</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span id="studio-auth-controls" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="pill accent" id="studio-role-badge" style="font-size:11px;">Role: Learner</span>
+          <button type="button" class="btn btn-sm" id="studio-guidelines-btn" title="AI Course Guidelines">Guidelines</button>
+          <button type="button" class="btn btn-sm" id="studio-import-btn" title="Import Course JSON">Import</button>
           <input type="file" id="studio-import-file" accept=".json,application/json" style="display:none;" />
-          <button type="button" class="btn btn-sm" id="studio-download-btn">Download JSON</button>
-          <button type="button" class="btn btn-sm" id="studio-bug-btn">Report Bug</button>
+          <button type="button" class="btn btn-sm" id="studio-download-btn" title="Download Course JSON">Export</button>
+          <button type="button" class="btn btn-sm" id="studio-bug-btn" title="Report Bug">Bug</button>
           <button type="button" class="btn btn-sm" id="studio-signout-btn">Sign Out</button>
         </span>
         <button type="button" class="btn btn-sm" id="studio-theme-btn">Theme</button>
@@ -81,17 +206,9 @@
       </div>
     </header>
 
-    <div id="studio-status" class="grammar-box" style="display:none;margin-bottom:14px;"></div>
-    <div id="studio-lock-banner" class="grammar-box" style="display:none;margin-bottom:14px;border-color:var(--danger);"></div>
-    <div id="studio-admin-bar" style="display:none;margin-bottom:14px;"></div>
-
-    <div class="section-tabs" id="studio-tabs" role="tablist" style="display:none;">
-      <button type="button" class="section-tab-btn active" data-tab="meta">1. Course Info</button>
-      <button type="button" class="section-tab-btn" data-tab="builder">2. Units, Lessons &amp; Vocab</button>
-      <button type="button" class="section-tab-btn" data-tab="activities">3. Custom Activities &amp; Rewards</button>
-      <button type="button" class="section-tab-btn" data-tab="strokes">4. Character Strokes</button>
-      <button type="button" class="section-tab-btn" data-tab="json">5. Validate &amp; Submit</button>
-    </div>
+    <div id="studio-status" class="studio-status-toast" style="display:none;"></div>
+    <div id="studio-lock-banner" class="grammar-box" style="display:none;margin-bottom:10px;border-color:var(--danger);"></div>
+    <div id="studio-admin-bar" style="display:none;margin-bottom:10px;"></div>
 
     <div id="studio-root"></div>
     <div id="studio-modal-root"></div>
@@ -1088,7 +1205,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
 
       if (authControls) authControls.style.display = 'inline-flex';
-      if (studioTabs) studioTabs.style.display = '';
+      if (studioTabs) studioTabs.style.display = 'inline-flex';
       if (!draft.author && gUser.name) {
         draft.author = gUser.name;
       }
@@ -1117,7 +1234,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
 
       if (adminBar) {
-        if (roleInfo.isAdmin) {
+        if (roleInfo.isAdmin && activeTab !== 'strokes') {
           const coreLangs = languagePool.filter((l) => l.builtIn);
           adminBar.style.display = 'block';
           adminBar.innerHTML = `
@@ -1598,169 +1715,158 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (a.type === 'writing' && a.glyph) writingChars.add(String(a.glyph).trim());
         })));
 
+        const activeMeta = scriptGlyphObjs.find((x) => x.glyph === selectedStrokeChar);
         root.innerHTML = `
-          ${
-            isAdmin
-              ? `
-                <section class="card" style="padding:14px 16px;margin-bottom:16px;border-color:var(--accent-border);">
-                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <strong style="font-size:13px;">👑 Official Stroke Pack Workbench</strong>
-                      <select class="input" id="admin-stroke-pack-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
-                        <option value="">Load Official Pack...</option>
-                        ${STROKE_PACK_MAP.map((p) => `<option value="${esc(p.id)}" ${p.id === adminLoadedPackFile ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}
-                      </select>
-                      <button type="button" class="btn btn-primary btn-sm" id="admin-load-pack-btn">Load Pack</button>
-                      <select class="input" id="admin-script-lang-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
-                        <option value="">Browse Script by Language...</option>
-                        ${Object.keys(SCRIPT_SETS).map((lc) => `<option value="${esc(lc)}" ${lc === adminStrokeLang ? 'selected' : ''}>${esc(SCRIPT_SETS[lc].title || lc)}</option>`).join('')}
-                      </select>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                      <span class="pill accent" style="font-size:11px;">${adminEditedChars.size} edited</span>
-                      <button type="button" class="btn btn-primary btn-sm" id="admin-apply-live-strokes-btn">💾 Apply Live to App</button>
-                      <button type="button" class="btn btn-sm" id="admin-export-pack-btn">⬇ Export Pack JSON</button>
-                      <button type="button" class="btn btn-sm" id="admin-copy-edited-btn">📋 Copy Edited JSON</button>
-                    </div>
-                  </div>
-                </section>
-              `
-              : ''
-          }
-          <div class="studio-layout is-strokes-tab ${strokeCanvasExpanded ? 'is-canvas-expanded' : ''}">
-            <aside class="studio-sidebar">
-              <section class="card" style="padding:14px;">
-                <strong style="display:block;margin-bottom:8px;">Characters (${filteredKeys.length})</strong>
-                <div style="display:flex;gap:6px;margin-bottom:8px;">
-                  <input class="input" id="new-stroke-char-input" placeholder="Add char e.g. അ, அ, あ" style="min-width:0;" />
-                  <button type="button" class="btn btn-primary btn-sm" id="add-stroke-char-btn">+ Add</button>
-                </div>
-                <input class="input" id="stroke-char-search-input" value="${esc(adminStrokeSearch)}" placeholder="Filter by char or romaji..." style="margin-bottom:8px;padding:7px 10px;font-size:13px;" />
-                ${
-                  scriptLangObj && (scriptLangObj.tabs || []).length > 1
-                    ? `
-                      <select class="input" id="admin-stroke-tab-select" style="margin-bottom:8px;padding:6px 10px;font-size:12px;">
-                        <option value="all" ${adminStrokeTabId === 'all' ? 'selected' : ''}>All Script Tabs</option>
-                        ${scriptLangObj.tabs.map((tb) => `<option value="${esc(tb.id)}" ${tb.id === adminStrokeTabId ? 'selected' : ''}>${esc(tb.label)}</option>`).join('')}
-                      </select>
-                    `
-                    : ''
-                }
-                <div style="display:grid;gap:6px;max-height:390px;overflow-y:auto;">
-                  ${filteredKeys
-                    .slice(0, 260)
-                    .map((g) => {
-                      const rawDb = getRawStrokeDb();
-                      const cnt = Array.isArray(draft.characterStrokes[g]) ? draft.characterStrokes[g].length : (rawDb[g]?.length || 0);
-                      const meta = scriptGlyphObjs.find((x) => x.glyph === g);
-                      const isEdited = adminEditedChars.has(g);
-                      return `
-                        <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}">
-                          <span style="display:inline-flex;align-items:center;gap:6px;">
-                            <span style="font-size:18px;font-weight:800;">${esc(g)}</span>
-                            ${meta?.romaji ? `<span style="font-size:11px;opacity:0.7;">${esc(meta.romaji)}</span>` : ''}
-                          </span>
-                          <span style="font-size:11px;opacity:0.88;">${isEdited ? '✓ ' : ''}${cnt}s</span>
-                        </button>
-                      `;
-                    })
-                    .join('')}
-                </div>
-                ${
-                  writingChars.size
-                    ? `
-                      <div style="margin-top:12px;padding-top:10px;border-top:2px solid var(--border);">
-                        <div class="field-label" style="margin-bottom:6px;">From Course Writing Activities</div>
-                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                          ${[...writingChars].map((g) => `<button type="button" class="btn btn-sm" data-pick-stroke-char="${esc(g)}">${esc(g)}</button>`).join('')}
-                        </div>
-                      </div>
-                    `
-                    : ''
-                }
-              </section>
+          <div class="stroke-workbench ${strokeCanvasExpanded ? 'is-expanded' : ''}">
+            <!-- LEFT PANE: Language & Character Browser -->
+            <aside class="stroke-pane stroke-pane-left">
+              <div class="inspector-label">
+                <span>Characters (${filteredKeys.length})</span>
+                ${isAdmin && adminEditedChars.size ? `<span class="pill accent" style="font-size:10px;padding:2px 6px;">${adminEditedChars.size} edited</span>` : ''}
+              </div>
+              ${
+                isAdmin
+                  ? `
+                    <select class="input" id="admin-script-lang-select" style="padding:7px 10px;font-size:12.5px;" title="Choose script language to load its official strokes">
+                      <option value="">Select Script Language...</option>
+                      ${Object.keys(SCRIPT_SETS).map((lc) => `<option value="${esc(lc)}" ${lc === adminStrokeLang ? 'selected' : ''}>${esc(SCRIPT_SETS[lc].title || lc)}</option>`).join('')}
+                    </select>
+                  `
+                  : ''
+              }
+              <input class="input" id="stroke-char-search-input" value="${esc(adminStrokeSearch)}" placeholder="Search char or sound..." style="padding:7px 10px;font-size:12.5px;" />
+              ${
+                scriptLangObj && (scriptLangObj.tabs || []).length > 1
+                  ? `
+                    <select class="input" id="admin-stroke-tab-select" style="padding:6px 10px;font-size:12px;">
+                      <option value="all" ${adminStrokeTabId === 'all' ? 'selected' : ''}>All Groups</option>
+                      ${scriptLangObj.tabs.map((tb) => `<option value="${esc(tb.id)}" ${tb.id === adminStrokeTabId ? 'selected' : ''}>${esc(tb.label)}</option>`).join('')}
+                    </select>
+                  `
+                  : ''
+              }
+              <div class="stroke-char-scroll">
+                ${filteredKeys
+                  .slice(0, 260)
+                  .map((g) => {
+                    const rawDb = getRawStrokeDb();
+                    const cnt = Array.isArray(draft.characterStrokes[g]) ? draft.characterStrokes[g].length : (rawDb[g]?.length || 0);
+                    const meta = scriptGlyphObjs.find((x) => x.glyph === g);
+                    const isEdited = adminEditedChars.has(g);
+                    return `
+                      <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}">
+                        <span style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
+                          <span style="font-size:17px;font-weight:800;">${esc(g)}</span>
+                          ${meta?.romaji ? `<span style="font-size:11px;opacity:0.72;overflow:hidden;text-overflow:ellipsis;">${esc(meta.romaji)}</span>` : ''}
+                        </span>
+                        <span style="font-size:11px;opacity:0.85;flex-shrink:0;">${isEdited ? '✓ ' : ''}${cnt}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+              <div style="display:flex;gap:5px;padding-top:6px;border-top:1.5px solid var(--border);flex-shrink:0;">
+                <input class="input" id="new-stroke-char-input" placeholder="Add char..." style="min-width:0;padding:6px 8px;font-size:12px;" />
+                <button type="button" class="btn btn-primary btn-sm" id="add-stroke-char-btn" style="padding:6px 10px;">+</button>
+              </div>
             </aside>
 
-            <section class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-                <div>
-                  <h2 style="margin:0;">Stroke Editor — "${esc(selectedStrokeChar)}" ${adminEditedChars.has(selectedStrokeChar) ? '<span class="pill accent" style="font-size:11px;vertical-align:middle;">Edited</span>' : ''}</h2>
-                  <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-                    Draw each stroke in authentic writing order. High-detail capture (2.5px tolerance) preserves spirals, loops &amp; flow chevrons!
-                  </div>
+            <!-- CENTER PANE: Full-Height Drawing Canvas -->
+            <main class="stroke-pane stroke-pane-center">
+              <div class="stroke-toolbar-bar">
+                <div class="stroke-toolbar-group" aria-label="Zoom and pan controls">
+                  <button type="button" class="btn btn-sm" id="stroke-zoom-out-btn" title="Zoom out (-)" style="padding:4px 9px;">−</button>
+                  <button type="button" class="btn btn-sm" id="stroke-zoom-reset-btn" title="Reset zoom &amp; pan (0)" style="padding:4px 8px;min-width:50px;">${Math.round(strokeView.zoom * 100)}%</button>
+                  <button type="button" class="btn btn-sm" id="stroke-zoom-in-btn" title="Zoom in (+)" style="padding:4px 9px;">+</button>
+                  <button type="button" class="btn btn-sm ${strokePanMode ? 'btn-primary' : ''}" id="stroke-pan-toggle-btn" title="Pan canvas (or Space + drag)" style="padding:4px 9px;">✋ Pan</button>
+                  <button type="button" class="btn btn-sm ${strokeCanvasExpanded ? 'btn-primary' : ''}" id="stroke-expand-canvas-btn" title="Hide character list for maximum canvas width" style="padding:4px 9px;">${strokeCanvasExpanded ? '◧ Show List' : '⛶ Focus'}</button>
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                  <button type="button" class="btn btn-sm" id="prev-stroke-char-btn" ${curIdxInList <= 0 ? 'disabled' : ''}>← Prev</button>
-                  <button type="button" class="btn btn-sm" id="next-stroke-char-btn" ${curIdxInList < 0 || curIdxInList >= filteredKeys.length - 1 ? 'disabled' : ''}>Next →</button>
-                  <button type="button" class="btn btn-sm ${strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-mode="pen">✒ Curve Pen</button>
-                  <button type="button" class="btn btn-sm ${strokeInputMode === 'draw' ? 'btn-primary' : ''}" data-stroke-mode="draw">Freehand Draw</button>
-                  <button type="button" class="btn btn-sm ${strokeInputMode === 'points' ? 'btn-primary' : ''}" data-stroke-mode="points">Click Waypoints</button>
+                <div class="stroke-toolbar-group" aria-label="Show or hide overlays">
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid">Grid</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost">Ghost</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">Strokes</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">Handles</button>
                 </div>
               </div>
 
-              <div class="stroke-designer-grid">
-                <div class="stroke-canvas-box">
-                  <div class="stroke-toolbar-bar">
-                    <div class="stroke-toolbar-group" aria-label="Zoom and pan controls">
-                      <button type="button" class="btn btn-sm" id="stroke-zoom-out-btn" title="Zoom out" style="padding:4px 9px;">−</button>
-                      <button type="button" class="btn btn-sm" id="stroke-zoom-reset-btn" title="Reset zoom &amp; pan to 100%" style="padding:4px 9px;min-width:54px;">${Math.round(strokeView.zoom * 100)}%</button>
-                      <button type="button" class="btn btn-sm" id="stroke-zoom-in-btn" title="Zoom in" style="padding:4px 9px;">+</button>
-                      <button type="button" class="btn btn-sm ${strokePanMode ? 'btn-primary' : ''}" id="stroke-pan-toggle-btn" title="Pan canvas (or hold Space + drag / middle-mouse drag)" style="padding:4px 9px;">✋ Pan</button>
-                      <button type="button" class="btn btn-sm ${strokeCanvasExpanded ? 'btn-primary' : ''}" id="stroke-expand-canvas-btn" title="Hide character sidebar for maximum canvas size" style="padding:4px 9px;">${strokeCanvasExpanded ? '🗗 Show Sidebar' : '⛶ Max Canvas'}</button>
-                    </div>
-                    <div class="stroke-toolbar-group" aria-label="Show or hide overlays">
-                      <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid" title="Show/hide grid &amp; bounding box">${strokeVisibility.grid ? '👁' : '🚫'} Grid</button>
-                      <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost" title="Show/hide ghost letter template">${strokeVisibility.ghost ? '👁' : '🚫'} Ghost</button>
-                      <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes" title="Show/hide existing saved strokes">${strokeVisibility.strokes ? '👁' : '🚫'} Strokes</button>
-                      <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles" title="Show/hide cyan Bézier handles">${strokeVisibility.handles ? '👁' : '🚫'} Handles</button>
+              <div class="stroke-canvas-stage">
+                <canvas id="studio-stroke-canvas" width="640" height="640"></canvas>
+              </div>
+
+              <div style="font-size:11.5px;color:var(--text-muted);text-align:center;line-height:1.35;flex-shrink:0;">
+                ${
+                  strokePanMode
+                    ? '<strong style="color:var(--accent-text);">Pan Mode</strong> — drag to move · scroll wheel to zoom · press Esc to return to drawing'
+                    : strokeInsertMode
+                      ? '<strong style="color:#10b981;">Insert Dot Mode</strong> — hover over the green curve until <strong>+</strong> appears, then click to insert'
+                      : replacingStrokeIdx !== null
+                        ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> · Drag dots/handles · Shift+click curve = + dot · Right-click dot = delete <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
+                        : strokeInputMode === 'pen'
+                          ? 'Scroll: zoom · Space+drag: pan · Click: corner · Drag: curve · Dbl-click dot: handles · Shift+click curve: + dot · Right-click dot: delete'
+                          : strokeInputMode === 'draw'
+                            ? 'Drag on canvas to record stroke · Scroll: zoom · Space+drag: pan'
+                            : 'Click waypoints in order, then click Finish Stroke'
+                }
+              </div>
+            </main>
+
+            <!-- RIGHT PANE: Clean Tool & Stroke Inspector -->
+            <aside class="stroke-pane stroke-pane-right">
+              <div class="inspector-section">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span style="width:42px;height:42px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);display:inline-grid;place-items:center;font-size:24px;font-weight:800;flex-shrink:0;">${esc(selectedStrokeChar)}</span>
+                    <div style="min-width:0;">
+                      <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px;">
+                        <span>Glyph</span>
+                        ${adminEditedChars.has(selectedStrokeChar) ? '<span class="pill accent" style="font-size:10px;padding:1px 6px;">Edited</span>' : ''}
+                      </div>
+                      <div style="font-size:12px;color:var(--text-muted);">${activeMeta?.romaji ? esc(activeMeta.romaji) : `${curStrokes.length} stroke(s)`}</div>
                     </div>
                   </div>
-                  <canvas id="studio-stroke-canvas" width="640" height="640"></canvas>
-                  <div style="font-size:12px;color:var(--text-muted);text-align:center;line-height:1.45;">
-                    ${
-                      strokePanMode
-                        ? '<strong style="color:var(--accent-text);">Pan Mode</strong> — drag to move canvas · scroll wheel to zoom · click ✋ Pan again to draw'
-                        : strokeInsertMode
-                          ? '<strong style="color:#10b981;">Insert Dot Mode</strong> — hover over the green curve until you see <strong>+</strong>, then click to add a dot inside the curve'
-                          : replacingStrokeIdx !== null
-                            ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> — ${
-                                strokeInputMode === 'pen'
-                                  ? 'drag dots/handles · <strong>+ Insert Dot</strong> or <strong>Shift+click</strong> on green curve to add a dot · right-click dot to delete'
-                                  : strokeInputMode === 'draw'
-                                    ? 'drag on canvas'
-                                    : 'click waypoints & tap Finish'
-                              } <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
-                            : strokeInputMode === 'pen'
-                              ? '<strong>Wheel</strong> = zoom · <strong>Space+drag</strong> = pan · <strong>Click/Drag</strong> = corner/curve · <strong>Shift+click</strong> on curve = add dot inside · <strong>Dbl-click</strong> dot = handles · <strong>Right-click</strong> dot = delete'
-                              : strokeInputMode === 'draw'
-                                ? 'Drag on the canvas to record Stroke #' + (curStrokes.length + 1) + ' (Scroll wheel = zoom · Space+drag = pan)'
-                                : 'Click waypoints along Stroke #' + (curStrokes.length + 1) + ', then tap Finish Stroke'
-                    }
-                  </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-                    ${
-                      strokeInputMode === 'pen'
-                        ? `<button type="button" class="btn btn-primary btn-sm" id="finish-pen-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''}>✓ Finish Curve (${pendingPenNodes.length} pts)</button>
-                           <button type="button" class="btn btn-sm ${strokeInsertMode ? 'btn-primary' : ''}" id="insert-pen-dot-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Click anywhere on the green curve to insert a new dot (or hold Shift + click curve)">+ Insert Dot</button>
-                           <button type="button" class="btn btn-sm" id="close-pen-loop-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Snap a smooth closing curve back to the start point">○ Close Loop</button>
-                           <button type="button" class="btn btn-sm" id="toggle-pen-handles-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}" title="Add or remove Bézier handles on the selected dot">${pendingPenNodes[selectedPenIdx]?.hIn || pendingPenNodes[selectedPenIdx]?.hOut ? '⌞ Sharp Corner' : '〰 Add Handles'}</button>
-                           <button type="button" class="btn btn-danger btn-sm" id="delete-pen-node-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}" title="Remove the selected dot">✕ Remove Dot</button>`
-                        : strokeInputMode === 'points'
-                          ? `<button type="button" class="btn btn-primary btn-sm" id="finish-waypoints-btn" ${pendingWaypoints.length < 2 ? 'disabled' : ''}>✓ Finish Stroke (${pendingWaypoints.length} pts)</button>`
-                          : ''
-                    }
-                    <button type="button" class="btn btn-primary btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'}>▶ Animate</button>
-                    <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn">✨ Load Built-In</button>
-                    <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${curStrokes.length || pendingWaypoints.length || pendingPenNodes.length ? '' : 'disabled'}>↩ Undo</button>
-                    <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>Clear</button>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-sm" id="prev-stroke-char-btn" ${curIdxInList <= 0 ? 'disabled' : ''} title="Previous character" style="padding:5px 9px;">←</button>
+                    <button type="button" class="btn btn-sm" id="next-stroke-char-btn" ${curIdxInList < 0 || curIdxInList >= filteredKeys.length - 1 ? 'disabled' : ''} title="Next character" style="padding:5px 9px;">→</button>
                   </div>
                 </div>
+              </div>
 
-                <div class="stroke-order-panel">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <strong>Strokes in Order (${curStrokes.length})</strong>
-                    <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn">Remove "${esc(selectedStrokeChar)}"</button>
-                  </div>
+              <div class="inspector-section">
+                <div class="inspector-label"><span>Tool Mode</span></div>
+                <div class="inspector-seg">
+                  <button type="button" class="${strokeInputMode === 'pen' ? 'is-active' : ''}" data-stroke-mode="pen">✒ Pen</button>
+                  <button type="button" class="${strokeInputMode === 'draw' ? 'is-active' : ''}" data-stroke-mode="draw">Draw</button>
+                  <button type="button" class="${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points">Points</button>
+                </div>
+                ${
+                  strokeInputMode === 'pen'
+                    ? `
+                      <button type="button" class="btn btn-primary btn-sm" id="finish-pen-btn" style="width:100%;justify-content:center;" ${pendingPenNodes.length < 2 ? 'disabled' : ''}>✓ Finish Curve (${pendingPenNodes.length} pts)</button>
+                      <div class="inspector-btn-grid">
+                        <button type="button" class="btn btn-sm ${strokeInsertMode ? 'btn-primary' : ''}" id="insert-pen-dot-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Click green curve to insert a dot">+ Insert Dot</button>
+                        <button type="button" class="btn btn-sm" id="close-pen-loop-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Close loop back to start">○ Close Loop</button>
+                        <button type="button" class="btn btn-sm" id="toggle-pen-handles-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">${pendingPenNodes[selectedPenIdx]?.hIn || pendingPenNodes[selectedPenIdx]?.hOut ? '⌞ Sharp' : '〰 Handles'}</button>
+                        <button type="button" class="btn btn-danger btn-sm" id="delete-pen-node-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">✕ Del Dot</button>
+                      </div>
+                    `
+                    : strokeInputMode === 'points'
+                      ? `<button type="button" class="btn btn-primary btn-sm" id="finish-waypoints-btn" style="width:100%;justify-content:center;" ${pendingWaypoints.length < 2 ? 'disabled' : ''}>✓ Finish Stroke (${pendingWaypoints.length} pts)</button>`
+                      : ''
+                }
+                <div class="inspector-btn-grid">
+                  <button type="button" class="btn btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'}>▶ Animate</button>
+                  <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn">✨ Built-In</button>
+                  <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${curStrokes.length || pendingWaypoints.length || pendingPenNodes.length ? '' : 'disabled'}>↩ Undo</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>Clear</button>
+                </div>
+              </div>
+
+              <div class="inspector-section" style="flex:1;">
+                <div class="inspector-label">
+                  <span>Strokes in Order (${curStrokes.length})</span>
+                  <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10.5px;">Reset Glyph</button>
+                </div>
+                <div style="display:grid;gap:7px;">
                   ${
                     curStrokes.length
                       ? curStrokes
@@ -1769,32 +1875,47 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                             const isRep = replacingStrokeIdx === idx;
                             return `
                               <div class="stroke-row" style="${isRep ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
-                                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                                  <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
-                                  <div style="min-width:0;">
-                                    <div style="font-weight:800;font-size:13px;">Stroke ${idx + 1}${isRep ? ' (Redrawing...)' : ''}</div>
-                                    <div style="font-size:11px;color:var(--text-muted);">${st.length} pts · (${st[0][0].toFixed(2)}, ${st[0][1].toFixed(2)}) → (${st[st.length - 1][0].toFixed(2)}, ${st[st.length - 1][1].toFixed(2)})</div>
+                                <div class="stroke-row-top">
+                                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                                    <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
+                                    <span style="font-weight:800;font-size:12.5px;">Stroke ${idx + 1}${isRep ? ' · Editing' : ''}</span>
                                   </div>
+                                  <span style="font-size:11px;color:var(--text-muted);">${st.length} pts</span>
                                 </div>
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit this stroke with Curve Pen Bézier handles">✒</button>
-                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode !== 'pen' ? 'btn-primary' : ''}" data-stroke-replace="${idx}" title="Redraw this stroke in place">✎</button>
+                                <div class="stroke-row-actions">
+                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles">✒</button>
+                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode !== 'pen' ? 'btn-primary' : ''}" data-stroke-replace="${idx}" title="Redraw in place">✎</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse stroke direction">⇄</button>
+                                  <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction">⇄</button>
                                   <button type="button" class="btn btn-danger btn-sm" data-stroke-del="${idx}" title="Delete stroke">✕</button>
                                 </div>
                               </div>
                             `;
                           })
                           .join('')
-                      : `<div style="padding:18px;border-radius:14px;border:2px dashed var(--border);text-align:center;color:var(--text-muted);font-size:13px;">
-                           No custom strokes mapped for "${esc(selectedStrokeChar)}" yet.<br/>Draw directly on the canvas on the left, or click <strong>✨ Load Built-In</strong> to start from Polygot's stroke template!
+                      : `<div style="padding:14px 10px;border-radius:12px;border:1.5px dashed var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.45;">
+                           No strokes yet.<br/>Draw on the canvas or click <strong>✨ Built-In</strong>.
                          </div>`
                   }
                 </div>
               </div>
-            </section>
+
+              ${
+                isAdmin
+                  ? `
+                    <div class="inspector-section">
+                      <div class="inspector-label"><span>Save &amp; Export Pack</span></div>
+                      <button type="button" class="btn btn-primary btn-sm" id="admin-apply-live-strokes-btn" style="width:100%;justify-content:center;">💾 Apply Live to App</button>
+                      <div class="inspector-btn-grid">
+                        <button type="button" class="btn btn-sm" id="admin-export-pack-btn">⬇ Pack JSON</button>
+                        <button type="button" class="btn btn-sm" id="admin-copy-edited-btn">📋 Copy Edits</button>
+                      </div>
+                    </div>
+                  `
+                  : ''
+              }
+            </aside>
           </div>
         `;
       } else {
