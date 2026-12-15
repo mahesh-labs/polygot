@@ -84,11 +84,8 @@
       overflow: hidden;
     }
     #studio-stroke-canvas {
-      max-width: 100%;
-      max-height: 100%;
-      width: min(100%, calc(100vh - 210px));
-      height: auto;
-      aspect-ratio: 1;
+      width: 100%;
+      height: 100%;
       border-radius: 14px;
       background: var(--surface);
       border: 2px solid var(--border);
@@ -170,7 +167,8 @@
     @media (max-width: 1080px) {
       .stroke-workbench, .stroke-workbench.is-expanded { grid-template-columns: 1fr; height: auto; min-height: 0; }
       .stroke-char-scroll { max-height: 220px; }
-      #studio-stroke-canvas { width: min(100%, 480px); }
+      .stroke-canvas-stage { height: 460px; }
+      #studio-stroke-canvas { width: 100%; height: 100%; }
     }
     @media (max-width: 860px) {
       .studio-layout { grid-template-columns: 1fr; }
@@ -393,6 +391,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let strokeVisibility = { grid: true, ghost: true, strokes: true, handles: true };
     let studioPenKeyHandler = null;
     let studioPenKeyUpHandler = null;
+    let studioCanvasResizeObs = null;
     let animFrameId = null;
     let authBusy = false;
     let authError = '';
@@ -695,11 +694,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
     async function publishAdminStrokesLive() {
       if (adminPublishingStrokes) return;
-      const gSession = getGoogleSession();
-      if (!gSession?.accessToken) {
-        showStatus('Please sign in with your admin Google account to publish strokes live to Web.');
-        return;
-      }
       const toPublish = {};
       adminEditedChars.forEach((g) => {
         if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
@@ -714,18 +708,38 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         showStatus('Edit at least one character stroke first before publishing.');
         return;
       }
+
       adminPublishingStrokes = true;
       render();
       try {
+        let gSession = getGoogleSession();
+        if (!gSession?.accessToken) {
+          showStatus('Refreshing admin Google session...');
+          gSession = await signInWithGoogle({ prompt: '' });
+        }
+        if (!gSession?.accessToken) {
+          throw new Error('Google sign-in required to publish strokes live.');
+        }
+
         const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
-        const res = await fetch(`${apiBase}/api/admin/strokes`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${gSession.accessToken}`
-          },
-          body: JSON.stringify({ strokes: toPublish })
-        });
+        const postStrokes = async (token) =>
+          fetch(`${apiBase}/api/admin/strokes`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ strokes: toPublish })
+          });
+
+        let res = await postStrokes(gSession.accessToken);
+        if (res.status === 401) {
+          // Access token expired — silently refresh once and retry
+          gSession = await signInWithGoogle({ prompt: '' });
+          if (gSession?.accessToken) {
+            res = await postStrokes(gSession.accessToken);
+          }
+        }
         const data = await res.json().catch(() => null);
         if (!res.ok || !data?.ok) {
           throw new Error(data?.error || `Publish failed (HTTP ${res.status})`);
@@ -2557,18 +2571,45 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         window.removeEventListener('keyup', studioPenKeyUpHandler);
         studioPenKeyUpHandler = null;
       }
+      if (studioCanvasResizeObs) {
+        studioCanvasResizeObs.disconnect();
+        studioCanvasResizeObs = null;
+      }
 
       // Interactive Custom Character Stroke Designer bindings
       if (activeTab === 'strokes') {
         if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         const canvas = document.getElementById('studio-stroke-canvas');
+        const stageEl = canvas?.parentElement;
         const glyph = selectedStrokeChar || 'Ä';
-        const size = 640;
+        const size = 640; // Logical square artboard coordinate space (0..640)
         const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-        if (canvas) {
-          canvas.width = Math.round(size * dpr);
-          canvas.height = Math.round(size * dpr);
-        }
+        let viewW = Math.max(320, Math.round(stageEl?.clientWidth || 640));
+        let viewH = Math.max(320, Math.round(stageEl?.clientHeight || 640));
+        const syncCanvasBackingSize = () => {
+          if (!canvas || !stageEl) return;
+          const r = stageEl.getBoundingClientRect();
+          if (r.width > 40 && r.height > 40) {
+            viewW = Math.round(r.width);
+            viewH = Math.round(r.height);
+          }
+          const targetW = Math.round(viewW * dpr);
+          const targetH = Math.round(viewH * dpr);
+          if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
+        };
+        syncCanvasBackingSize();
+
+        const getViewMetrics = () => {
+          const baseScale = (Math.min(viewW, viewH) * 0.94) / size;
+          const scale = baseScale * strokeView.zoom;
+          const ox = (viewW - size * scale) / 2 + strokeView.panX;
+          const oy = (viewH - size * scale) / 2 + strokeView.panY;
+          return { baseScale, scale, ox, oy };
+        };
+
         const box = measureStudioGlyphBox(glyph, size);
         const spanX = Math.max(1, box.maxX - box.minX);
         const spanY = Math.max(1, box.maxY - box.minY);
@@ -2586,16 +2627,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           Number(Math.max(-0.1, Math.min(1.1, (py - box.minY) / spanY)).toFixed(3))
         ];
 
-        const clampZoom = (z) => Math.max(0.6, Math.min(4.5, Math.round(z * 100) / 100));
+        const clampZoom = (z) => Math.max(0.5, Math.min(5.0, Math.round(z * 100) / 100));
         const zoomAtPoint = (newZoom, screenX, screenY) => {
           const oldZ = strokeView.zoom;
           const nextZ = clampZoom(newZoom);
           if (nextZ === oldZ) return;
-          const worldX = (screenX - strokeView.panX) / oldZ;
-          const worldY = (screenY - strokeView.panY) / oldZ;
+          const { baseScale, scale: oldScale, ox: oldOx, oy: oldOy } = getViewMetrics();
+          const worldX = (screenX - oldOx) / oldScale;
+          const worldY = (screenY - oldOy) / oldScale;
+          const newScale = baseScale * nextZ;
+          const baseNewOx = (viewW - size * newScale) / 2;
+          const baseNewOy = (viewH - size * newScale) / 2;
           strokeView.zoom = nextZ;
-          strokeView.panX = screenX - worldX * nextZ;
-          strokeView.panY = screenY - worldY * nextZ;
+          strokeView.panX = screenX - worldX * newScale - baseNewOx;
+          strokeView.panY = screenY - worldY * newScale - baseNewOy;
           const zoomBtn = document.getElementById('stroke-zoom-reset-btn');
           if (zoomBtn) zoomBtn.textContent = `${Math.round(nextZ * 100)}%`;
           drawStudioCanvas();
@@ -2603,7 +2648,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         const findClosestCurveHit = (pt, maxScreenDist = 11) => {
           if (pendingPenNodes.length < 2) return null;
-          const maxWorldDist = maxScreenDist / strokeView.zoom;
+          const { scale } = getViewMetrics();
+          const maxWorldDist = maxScreenDist / scale;
           let best = null;
           for (let i = 0; i < pendingPenNodes.length - 1; i++) {
             const a = pendingPenNodes[i];
@@ -2626,21 +2672,25 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         const drawStudioCanvas = (animProgress = null) => {
           if (!canvas) return;
+          syncCanvasBackingSize();
           const ctx = canvas.getContext('2d');
           const light = document.body.classList.contains('theme-light');
-          const invZ = 1 / strokeView.zoom;
+          const { scale, ox, oy } = getViewMetrics();
+          const invZ = 1 / scale;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.clearRect(0, 0, size, size);
+          ctx.clearRect(0, 0, viewW, viewH);
 
           ctx.save();
-          ctx.translate(strokeView.panX, strokeView.panY);
-          ctx.scale(strokeView.zoom, strokeView.zoom);
+          ctx.translate(ox, oy);
+          ctx.scale(scale, scale);
 
-          // Grid & ink bounding box
+          // Grid, artboard frame & ink bounding box
           if (strokeVisibility.grid) {
             ctx.save();
-            ctx.strokeStyle = light ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.16)';
+            ctx.strokeStyle = light ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.10)';
             ctx.lineWidth = 1.2 * invZ;
+            ctx.strokeRect(0, 0, size, size);
+            ctx.strokeStyle = light ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.16)';
             ctx.setLineDash([6 * invZ, 6 * invZ]);
             ctx.beginPath();
             ctx.moveTo(size / 2, 10); ctx.lineTo(size / 2, size - 10);
@@ -2984,17 +3034,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         };
 
         if (canvas) {
+          if (typeof ResizeObserver !== 'undefined' && stageEl) {
+            studioCanvasResizeObs = new ResizeObserver(() => drawStudioCanvas());
+            studioCanvasResizeObs.observe(stageEl);
+          }
           const screenPtFromEvent = (e) => {
             const r = canvas.getBoundingClientRect();
-            return [((e.clientX - r.left) / r.width) * size, ((e.clientY - r.top) / r.height) * size];
+            return [e.clientX - r.left, e.clientY - r.top];
           };
           const ptFromEvent = (e) => {
             const [sx, sy] = screenPtFromEvent(e);
-            return [(sx - strokeView.panX) / strokeView.zoom, (sy - strokeView.panY) / strokeView.zoom];
+            const { scale, ox, oy } = getViewMetrics();
+            return [(sx - ox) / scale, (sy - oy) / scale];
           };
           const hitTestPen = (pt) => {
-            const hRad = 11 / strokeView.zoom;
-            const aRad = 12 / strokeView.zoom;
+            const { scale } = getViewMetrics();
+            const hRad = 11 / scale;
+            const aRad = 12 / scale;
             // Check handles first (only if Handles overlay is visible!)
             if (strokeVisibility.handles) {
               for (let i = pendingPenNodes.length - 1; i >= 0; i--) {
@@ -3249,8 +3305,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
 
         // Zoom, Pan & Visibility toolbar bindings
-        document.getElementById('stroke-zoom-in-btn')?.addEventListener('click', () => zoomAtPoint(strokeView.zoom * 1.25, size / 2, size / 2));
-        document.getElementById('stroke-zoom-out-btn')?.addEventListener('click', () => zoomAtPoint(strokeView.zoom / 1.25, size / 2, size / 2));
+        document.getElementById('stroke-zoom-in-btn')?.addEventListener('click', () => zoomAtPoint(strokeView.zoom * 1.25, viewW / 2, viewH / 2));
+        document.getElementById('stroke-zoom-out-btn')?.addEventListener('click', () => zoomAtPoint(strokeView.zoom / 1.25, viewW / 2, viewH / 2));
         document.getElementById('stroke-zoom-reset-btn')?.addEventListener('click', () => {
           strokeView = { zoom: 1, panX: 0, panY: 0 };
           render();
@@ -3293,12 +3349,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           }
           if (e.key === '+' || e.key === '=') {
             e.preventDefault();
-            zoomAtPoint(strokeView.zoom * 1.2, size / 2, size / 2);
+            zoomAtPoint(strokeView.zoom * 1.2, viewW / 2, viewH / 2);
             return;
           }
           if (e.key === '-' || e.key === '_') {
             e.preventDefault();
-            zoomAtPoint(strokeView.zoom / 1.2, size / 2, size / 2);
+            zoomAtPoint(strokeView.zoom / 1.2, viewW / 2, viewH / 2);
             return;
           }
           if (e.key === '0') {
