@@ -30,15 +30,16 @@
     .studio-badge-ok { color: #34d399; font-weight: 800; font-size: 13px; }
     .studio-badge-err { color: var(--danger); font-weight: 800; font-size: 13px; }
     .act-palette { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-    .stroke-designer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 254px; gap: 14px; align-items: start; }
+    .stroke-designer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
     .stroke-canvas-box { background: var(--surface-elevated); border: 2.5px solid var(--border); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; }
+    .stroke-order-panel { width: min(100%, 560px); margin-left: auto; display: grid; gap: 10px; box-sizing: border-box; }
     .stroke-toolbar-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); }
     .stroke-toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .stroke-vis-btn { padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.14s ease; }
     .stroke-vis-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
     #studio-stroke-canvas { width: min(100%, calc(100vh - 210px)); min-width: 280px; height: auto; aspect-ratio: 1; border-radius: 14px; background: var(--surface); border: 2px solid var(--border); touch-action: none; cursor: crosshair; display: block; }
     .studio-layout.is-canvas-expanded #studio-stroke-canvas { width: min(100%, calc(100vh - 148px)); }
-    .stroke-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--surface-elevated); border: 2px solid var(--border); }
+    .stroke-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-radius: 12px; background: var(--surface-elevated); border: 2px solid var(--border); min-width: 0; box-sizing: border-box; }
     .stroke-num-dot { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 12px; color: #141006; flex-shrink: 0; }
     .studio-auth-gate { max-width: 480px; margin: 44px auto 0; text-align: center; padding: 30px 26px; display: grid; gap: 14px; justify-items: center; }
     .studio-auth-icon { width: 64px; height: 64px; border-radius: 50%; display: block; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
@@ -1755,8 +1756,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   </div>
                 </div>
 
-                <div style="display:grid;gap:10px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="stroke-order-panel">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                     <strong>Strokes in Order (${curStrokes.length})</strong>
                     <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn">Remove "${esc(selectedStrokeChar)}"</button>
                   </div>
@@ -1768,14 +1769,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                             const isRep = replacingStrokeIdx === idx;
                             return `
                               <div class="stroke-row" style="${isRep ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
-                                <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                                   <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
-                                  <div>
+                                  <div style="min-width:0;">
                                     <div style="font-weight:800;font-size:13px;">Stroke ${idx + 1}${isRep ? ' (Redrawing...)' : ''}</div>
                                     <div style="font-size:11px;color:var(--text-muted);">${st.length} pts · (${st[0][0].toFixed(2)}, ${st[0][1].toFixed(2)}) → (${st[st.length - 1][0].toFixed(2)}, ${st[st.length - 1][1].toFixed(2)})</div>
                                   </div>
                                 </div>
-                                <div style="display:flex;gap:5px;">
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;">
                                   <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit this stroke with Curve Pen Bézier handles">✒</button>
                                   <button type="button" class="btn btn-sm ${isRep && strokeInputMode !== 'pen' ? 'btn-primary' : ''}" data-stroke-replace="${idx}" title="Redraw this stroke in place">✎</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
