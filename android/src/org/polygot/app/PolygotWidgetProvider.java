@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.widget.RemoteViews;
 
@@ -23,17 +24,39 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    public static boolean hasPinnedWidgets(Context context) {
+        if (context == null) return false;
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+            if (mgr == null) return false;
+            ComponentName cn = new ComponentName(context, PolygotWidgetProvider.class);
+            int[] ids = mgr.getAppWidgetIds(cn);
+            return ids != null && ids.length > 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     public static void saveStatsAndRefresh(Context context, String jsonStr) {
         if (context == null || jsonStr == null || jsonStr.isEmpty()) return;
         try {
             JSONObject obj = new JSONObject(jsonStr);
             SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            String targetLang = obj.optString("targetLangName", "").trim();
+            String courseCode = obj.optString("courseCode", "Polygot").trim();
+            String displayCourse = !targetLang.isEmpty() ? targetLang : (!courseCode.isEmpty() ? courseCode : "Polygot");
+            String theme = obj.optString("theme", "system").trim().toLowerCase();
+            if (!"light".equals(theme) && !"dark".equals(theme) && !"system".equals(theme)) {
+                theme = "system";
+            }
             prefs.edit()
-                    .putString("courseCode", obj.optString("courseCode", "Polygot"))
+                    .putString("courseCode", courseCode)
+                    .putString("displayCourse", displayCourse)
                     .putInt("streak", Math.max(0, obj.optInt("streak", 0)))
                     .putInt("todayXp", Math.max(0, obj.optInt("todayXp", 0)))
                     .putInt("dailyGoalXp", Math.max(10, obj.optInt("dailyGoalXp", 50)))
                     .putInt("dueCards", Math.max(0, obj.optInt("dueCards", 0)))
+                    .putString("theme", theme)
                     .apply();
             refreshAll(context);
         } catch (Exception ignored) {
@@ -73,23 +96,49 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    private static boolean isLightTheme(Context context, String themePref) {
+        if ("light".equals(themePref)) return true;
+        if ("dark".equals(themePref)) return false;
+        // "system": inspect Android night-mode UI flag
+        int nightMask = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMask != Configuration.UI_MODE_NIGHT_YES;
+    }
+
     private static void updateSingleWidget(Context context, AppWidgetManager mgr, int widgetId) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        String courseCode = prefs.getString("courseCode", "Polygot");
+        String displayCourse = prefs.getString("displayCourse", prefs.getString("courseCode", "Polygot"));
+        if (displayCourse == null || displayCourse.trim().isEmpty()) {
+            displayCourse = "Polygot";
+        }
         int streak = prefs.getInt("streak", 0);
         int todayXp = prefs.getInt("todayXp", 0);
         int dailyGoalXp = Math.max(10, prefs.getInt("dailyGoalXp", 50));
         int dueCards = prefs.getInt("dueCards", 0);
+        String themePref = prefs.getString("theme", "system");
 
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_polygot);
-        views.setTextViewText(R.id.widget_course_badge, courseCode);
-        views.setTextViewText(R.id.widget_streak_val, streak + "d");
-        views.setTextViewText(R.id.widget_xp_val, todayXp + "/" + dailyGoalXp);
-        views.setTextViewText(R.id.widget_cards_val, String.valueOf(dueCards));
-        views.setTextViewText(
-                R.id.widget_cta_btn,
-                dueCards > 0 ? "Practice · " + dueCards + " Cards Due →" : "Continue Learning →"
-        );
+        int pct = Math.max(0, Math.min(100, (int) Math.round((todayXp * 100.0) / dailyGoalXp)));
+        int layoutRes = isLightTheme(context, themePref)
+                ? R.layout.widget_polygot_light
+                : R.layout.widget_polygot;
+
+        RemoteViews views = new RemoteViews(context.getPackageName(), layoutRes);
+        views.setTextViewText(R.id.widget_course_name, displayCourse);
+        views.setTextViewText(R.id.widget_streak_val, "\uD83D\uDD25 " + streak + "d");
+        views.setTextViewText(R.id.widget_xp_big, String.valueOf(todayXp));
+        views.setTextViewText(R.id.widget_xp_goal, "/ " + dailyGoalXp + " XP");
+        views.setTextViewText(R.id.widget_xp_pct, pct + "% today");
+        views.setProgressBar(R.id.widget_xp_progress, 100, pct, false);
+
+        String dueText;
+        if (dueCards <= 0) {
+            dueText = "All cards caught up";
+        } else if (dueCards == 1) {
+            dueText = "1 card due";
+        } else {
+            dueText = dueCards + " cards due";
+        }
+        views.setTextViewText(R.id.widget_cards_tile, dueText);
+        views.setTextViewText(R.id.widget_cta_btn, "Continue \u2192");
 
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) {

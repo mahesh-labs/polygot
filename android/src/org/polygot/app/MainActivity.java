@@ -305,6 +305,7 @@ public class MainActivity extends Activity {
         if (newConfig != null) {
             applySafeTextZoom(newConfig.fontScale);
         }
+        PolygotWidgetProvider.refreshAll(this);
     }
 
     private void applySafeTextZoom(float fontScale) {
@@ -583,6 +584,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        PolygotWidgetProvider.refreshAll(this);
+        if (webView != null) {
+            final boolean hasWidget = PolygotWidgetProvider.hasPinnedWidgets(this);
+            webView.post(() -> webView.evaluateJavascript(
+                    "if (window.__onWidgetStateChanged) window.__onWidgetStateChanged(" + (hasWidget ? "true" : "false") + ");"
+                            + "if (window.__onAppResume) window.__onAppResume();",
+                    null
+            ));
+        }
         if (browserOAuthLaunched && pendingCodeVerifier != null) {
             browserOAuthLaunched = false;
             final String verifierSnapshot = pendingCodeVerifier;
@@ -1274,6 +1284,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String requestPinWidget() {
             return PolygotWidgetProvider.requestPin(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean isWidgetAdded() {
+            return PolygotWidgetProvider.hasPinnedWidgets(MainActivity.this);
         }
     }
 }

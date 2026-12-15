@@ -231,7 +231,8 @@ export function syncNotificationsSchedule(prefs, snapshot = {}) {
         lastActiveDay: lastKnownSnapshot.lastActiveDay,
         dueCardsCount: lastKnownSnapshot.dueCardsCount,
         appVersion: lastKnownSnapshot.appVersion,
-        githubRepo: lastKnownSnapshot.githubRepo
+        githubRepo: lastKnownSnapshot.githubRepo,
+        pendingReports: JSON.stringify(Array.isArray(snapshot.pendingReports) ? snapshot.pendingReports : [])
       };
       window.AndroidNotifications.syncConfig(JSON.stringify(payload));
     } catch {}
@@ -377,6 +378,26 @@ export async function notifyReportResolved(issueNumber, issueTitle = '', closing
     } catch {}
   } else {
     sent = await showWebNotification(title, body, { tag: `polygot-issue-${num}`, targetView: 'syllabus' });
+  }
+  return sent;
+}
+
+export async function notifyAchievementUnlocked(badgeTitle = '', badgeDesc = '', badgeId = '') {
+  const cleanTitle = String(badgeTitle || '').trim();
+  if (!cleanTitle) return false;
+  const title = `🏆 Achievement Unlocked: ${cleanTitle}!`;
+  const body = String(badgeDesc || 'Poly The Goat is proud of you — tap to view your Achievements!').trim();
+
+  let sent = false;
+  if (hasAndroidBridge() && typeof window.AndroidNotifications.notifyNow === 'function') {
+    try {
+      sent = Boolean(window.AndroidNotifications.notifyNow('updates', title, body, 'profile_achievements'));
+    } catch {}
+  } else {
+    sent = await showWebNotification(title, body, {
+      tag: `polygot-ach-${badgeId || cleanTitle}`,
+      targetView: 'profile_achievements'
+    });
   }
   return sent;
 }

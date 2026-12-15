@@ -325,6 +325,18 @@ export const ACHIEVEMENT_CATEGORIES = [
         actionType: 'feedback',
         title: 'Bug Hunter',
         desc: 'Submit a bug report or feature idea'
+      },
+      {
+        id: 'comm-widget',
+        tier: 4,
+        target: 1,
+        stepTag: 'WIDGET',
+        emblem: 'widget',
+        tierLabel: 'Home Pin',
+        metricKey: 'widgetAdded',
+        actionType: 'widget',
+        title: 'Home Screen Buddy',
+        desc: 'Enable the Polygot Home Screen widget'
       }
     ]
   }
@@ -340,6 +352,7 @@ function formatProgressPair(metricKey, cur, target) {
   if (metricKey === 'cards') return `${formatNumber(clamped)} / ${formatNumber(target)} cards`;
   if (metricKey === 'joinedDiscord') return clamped >= 1 ? '✓ Joined' : 'Tap to Join';
   if (metricKey === 'reportedFeedback') return clamped >= 1 ? '✓ Submitted' : '0 / 1 report';
+  if (metricKey === 'widgetAdded') return clamped >= 1 ? '✓ Enabled' : 'Tap to Add';
   if (metricKey === 'isPremium') return clamped >= 1 ? '✓ Active' : 'Premium';
   return `${formatNumber(clamped)} / ${formatNumber(target)} courses`;
 }
@@ -355,7 +368,8 @@ export function computeAchievements({
   enrolledCount = 0,
   activeDays = 0,
   joinedDiscord = false,
-  reportedFeedback = false
+  reportedFeedback = false,
+  widgetAdded = false
 }) {
   const peakDays = Math.max(Number(streak) || 0, Number(bestStreak) || 0, Number(activeDays) || 0);
   const studyMinutes = Math.floor(Math.max(0, Number(studySeconds) || 0) / 60);
@@ -370,7 +384,8 @@ export function computeAchievements({
     languages: Math.max(0, Number(enrolledCount) || 0),
     joinedDiscord: joinedDiscord ? 1 : 0,
     reportedFeedback: reportedFeedback ? 1 : 0,
-    community: (joinedDiscord ? 1 : 0) + (reportedFeedback ? 1 : 0),
+    widgetAdded: widgetAdded ? 1 : 0,
+    community: (joinedDiscord ? 1 : 0) + (reportedFeedback ? 1 : 0) + (widgetAdded ? 1 : 0),
     isPremium: 1
   };
 
@@ -382,7 +397,7 @@ export function computeAchievements({
     chars: `Mastered: ${formatNumber(metricByCat.chars)}`,
     cards: `Cards: ${formatNumber(metricByCat.cards)}`,
     languages: `Courses: ${formatNumber(metricByCat.languages)}`,
-    community: `${metricByCat.community}/2 joined`
+    community: `${metricByCat.community}/3 unlocked`
   };
 
   const extraCategories =

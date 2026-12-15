@@ -127,8 +127,11 @@ public final class NotificationHelper {
             ed.putInt("streak", Math.max(0, o.optInt("streak", 0)));
             ed.putString("lastActiveDay", o.optString("lastActiveDay", ""));
             ed.putInt("dueCardsCount", Math.max(0, o.optInt("dueCardsCount", 0)));
-            ed.putString("appVersion", o.optString("appVersion", "0.2.3-beta"));
+            ed.putString("appVersion", o.optString("appVersion", "0.2.11-beta"));
             ed.putString("githubRepo", o.optString("githubRepo", "mahesh-labs/polygot"));
+            if (o.has("pendingReports")) {
+                ed.putString("pendingReports", o.optString("pendingReports", "[]"));
+            }
             ed.apply();
             rescheduleAll(ctx);
         } catch (Exception ignored) {
@@ -144,7 +147,11 @@ public final class NotificationHelper {
             cancelAlarm(ctx, ACTION_DAILY_REMINDER, REQ_DAILY);
             cancelAlarm(ctx, ACTION_STREAK_SAVER, REQ_STREAK);
             cancelAlarm(ctx, ACTION_FLASHCARDS_DUE, REQ_FLASHCARDS);
-            cancelUpdateJob(ctx);
+            if (hasPendingReports(ctx)) {
+                scheduleUpdateJob(ctx);
+            } else {
+                cancelUpdateJob(ctx);
+            }
             return;
         }
 
@@ -169,10 +176,19 @@ public final class NotificationHelper {
             cancelAlarm(ctx, ACTION_FLASHCARDS_DUE, REQ_FLASHCARDS);
         }
 
-        if (p.getBoolean("appUpdates", true)) {
+        if (p.getBoolean("appUpdates", true) || hasPendingReports(ctx)) {
             scheduleUpdateJob(ctx);
         } else {
             cancelUpdateJob(ctx);
+        }
+    }
+
+    public static boolean hasPendingReports(Context ctx) {
+        try {
+            String raw = prefs(ctx).getString("pendingReports", "[]");
+            return raw != null && raw.trim().startsWith("[") && raw.trim().length() > 2;
+        } catch (Exception ignored) {
+            return false;
         }
     }
 
@@ -223,17 +239,22 @@ public final class NotificationHelper {
     }
 
     public static void scheduleUpdateJob(Context ctx) {
-        if (!FlavorHelper.supportsDirectInstall()) {
+        boolean hasReports = hasPendingReports(ctx);
+        boolean wantsAppUpdates = FlavorHelper.supportsDirectInstall()
+                && prefs(ctx).getBoolean("enabled", false)
+                && prefs(ctx).getBoolean("appUpdates", true);
+        if (!hasReports && !wantsAppUpdates) {
             cancelUpdateJob(ctx);
             return;
         }
         JobScheduler js = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js == null) return;
         try {
+            long intervalMs = hasReports ? (2L * 60L * 60L * 1000L) : (12L * 60L * 60L * 1000L);
             ComponentName service = new ComponentName(ctx.getApplicationContext(), UpdateCheckJobService.class);
             JobInfo job = new JobInfo.Builder(UPDATE_JOB_ID, service)
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setPeriodic(12L * 60L * 60L * 1000L)
+                    .setPeriodic(intervalMs)
                     .setPersisted(true)
                     .build();
             js.schedule(job);

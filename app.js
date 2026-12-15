@@ -4,6 +4,7 @@ import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides } from './src/drawboard.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
+import { renderMascot } from './src/mascot.js';
 import { playSfx, configureSoundEffects } from './src/soundEffects.js';
 import {
   APP_ICON_PRESETS,
@@ -69,6 +70,7 @@ import {
   notifyAppUpdateAvailable,
   notifyNewCoursesAvailable,
   notifyReportResolved,
+  notifyAchievementUnlocked,
   notifyPremiumSpotlight,
   sendTestNotification
 } from './src/notifications.js';
@@ -107,7 +109,9 @@ const STORAGE_KEYS = {
   LIVE_CATALOG: 'polygot_live_catalog_v1',
   PREMIUM_PROMO: 'polygot_premium_promo_v1',
   SUBMITTED_REPORTS: 'polygot_submitted_reports_v1',
-  APP_GUIDE_SEEN: 'polygot_guide_seen_v1'
+  APP_GUIDE_SEEN: 'polygot_guide_seen_v1',
+  SEEN_ACHIEVEMENTS: 'polygot_seen_achievements_v1',
+  PERM_PROMPTED: 'polygot_perm_prompted_v1'
 };
 
 const state = {
@@ -148,6 +152,7 @@ const state = {
     studySeconds: 0,
     joinedDiscord: false,
     reportedFeedback: false,
+    widgetAdded: false,
     xp: 0,
     streak: 1,
     bestStreak: 1,
@@ -214,7 +219,12 @@ const state = {
   xpCalMonth: null,
   xpCalSelectedIso: null,
   showPremiumPromoModal: false,
-  premiumPromoVariant: 0
+  premiumPromoVariant: 0,
+  onboardingCourseSearch: '',
+  widgetPinned: false,
+  resolvedReportModal: null, // { number, title, url, closingNote }
+  achievementPopupQueue: [],
+  showPermissionPromptModal: false
 };
 
 function isPremiumEdition() {
@@ -745,6 +755,7 @@ function applyTheme() {
   document.body.classList.toggle('theme-light', isLight);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f5f3ff' : '#121024');
+  syncAndroidWidget();
 }
 
 function setTheme(mode) {
@@ -873,6 +884,7 @@ function loadLocalState() {
         studySeconds: Math.max(0, Number(savedProgress.studySeconds) || 0),
         joinedDiscord: Boolean(savedProgress.joinedDiscord),
         reportedFeedback: Boolean(savedProgress.reportedFeedback),
+        widgetAdded: Boolean(savedProgress.widgetAdded),
         bestStreak: Math.max(Number(savedProgress.bestStreak) || 1, Number(savedProgress.streak) || 1)
       };
     }
@@ -981,6 +993,7 @@ function saveLocalState() {
   localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.syncSettings));
   syncDeviceNotifications();
   syncAndroidWidget();
+  scheduleAchievementUnlockCheck();
 }
 
 function getWidgetStatsSnapshot() {
@@ -992,6 +1005,7 @@ function getWidgetStatsSnapshot() {
   const lessonsDone = ordered.filter((e) => state.progress.completedLessons[e.key]).length;
   return {
     courseCode: course ? getCourseFlag(course) : 'Polygot',
+    targetLangName: course?.targetLang?.name || 'Polygot',
     courseName: course ? `${course.sourceLang?.name || ''} → ${course.targetLang?.name || ''}` : 'Choose a course',
     streak: Math.max(0, Number(state.progress.streak) || 0),
     todayXp,
@@ -999,7 +1013,35 @@ function getWidgetStatsSnapshot() {
     totalXp: Math.max(0, Number(state.progress.xp) || 0),
     dueCards: course ? getDueCount(course) : getTotalDueFlashcardsCount(),
     lessonsDone,
-    totalLessons: ordered.length
+    totalLessons: ordered.length,
+    theme: state.theme || 'system'
+  };
+}
+
+function isHomeWidgetAdded() {
+  try {
+    if (window.AndroidWidget && typeof window.AndroidWidget.isWidgetAdded === 'function') {
+      const pinned = Boolean(window.AndroidWidget.isWidgetAdded());
+      state.widgetPinned = pinned;
+      return pinned;
+    }
+  } catch {}
+  return Boolean(state.widgetPinned);
+}
+
+if (typeof window !== 'undefined') {
+  window.__onWidgetStateChanged = (added) => {
+    const next = Boolean(added);
+    const changed = state.widgetPinned !== next;
+    state.widgetPinned = next;
+    if (next && !state.progress.widgetAdded) {
+      state.progress.widgetAdded = true;
+      saveLocalState();
+      autoBackupToGoogleDrive(false);
+    }
+    if (changed && (state.view === 'settings' || state.showAppGuide || state.view === 'profile')) {
+      render();
+    }
   };
 }
 
@@ -1041,13 +1083,17 @@ function getTotalDueFlashcardsCount() {
 function syncDeviceNotifications() {
   const course = getActiveCourse();
   const activeCourseName = course?.targetLang?.name || course?.title || 'your language course';
+  const pendingReports = loadSubmittedReports()
+    .filter((r) => r && r.number && !r.notified && r.status !== 'closed')
+    .map((r) => ({ number: Number(r.number), title: String(r.title || '').slice(0, 120) }));
   state.notifications = syncNotificationsSchedule(state.notifications, {
     activeCourseName,
     streak: state.progress?.streak || 0,
     lastActiveDay: state.progress?.lastActiveDay || '',
     dueCardsCount: getTotalDueFlashcardsCount(),
     appVersion: APP_CONFIG.appVersion,
-    githubRepo: state.syncSettings?.githubRepo || APP_CONFIG.githubRepo
+    githubRepo: state.syncSettings?.githubRepo || APP_CONFIG.githubRepo,
+    pendingReports
   });
 }
 
@@ -1522,7 +1568,8 @@ function buildBackupPayload() {
     progress: state.progress,
     srs: state.srs,
     courseReviews: getLocalCourseReviews(),
-    customCourses: state.courses.filter((c) => c._custom)
+    customCourses: state.courses.filter((c) => c._custom),
+    submittedReports: loadSubmittedReports()
   };
 }
 
@@ -1557,6 +1604,26 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
   if (data.courseReviews && typeof data.courseReviews === 'object') {
     mergeReviewsFromCloud(data.courseReviews);
   }
+  if (Array.isArray(data.submittedReports) && data.submittedReports.length) {
+    const local = loadSubmittedReports();
+    const byNum = new Map(local.map((r) => [Number(r.number), r]));
+    for (const remote of data.submittedReports) {
+      const n = Number(remote?.number);
+      if (!n) continue;
+      const cur = byNum.get(n);
+      if (!cur) {
+        byNum.set(n, remote);
+      } else {
+        byNum.set(n, {
+          ...cur,
+          ...remote,
+          notified: Boolean(cur.notified || remote.notified),
+          status: cur.status === 'closed' || remote.status === 'closed' ? 'closed' : 'open'
+        });
+      }
+    }
+    saveSubmittedReports([...byNum.values()]);
+  }
   if (data.notifications && typeof data.notifications === 'object') {
     state.notifications = saveNotificationPrefs({ ...DEFAULT_NOTIFICATION_PREFS, ...data.notifications });
   }
@@ -1570,6 +1637,7 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     studySeconds: 0,
     joinedDiscord: false,
     reportedFeedback: false,
+    widgetAdded: false,
     xp: 0,
     streak: 1,
     bestStreak: 1,
@@ -1582,6 +1650,7 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     studySeconds: Math.max(0, Number(data.progress?.studySeconds) || 0),
     joinedDiscord: Boolean(data.progress?.joinedDiscord),
     reportedFeedback: Boolean(data.progress?.reportedFeedback),
+    widgetAdded: Boolean(data.progress?.widgetAdded),
     bestStreak: Math.max(Number(data.progress?.bestStreak) || 1, Number(data.progress?.streak) || 1)
   };
   state.srs = data.srs && typeof data.srs === 'object' ? data.srs : {};
@@ -1936,7 +2005,10 @@ function renderAuthGate() {
   return `
     <div class="auth-screen">
       <div class="auth-card">
-        <img src="${escapeHtml(getAppIconSrc())}" alt="${premium ? 'Polygot Premium' : 'Polygot'}" style="width:82px;height:82px;border-radius:50%;margin:0 auto 14px;display:block;" />
+        <button type="button" class="icon-btn auth-bug-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
+        <div style="margin:0 auto 4px;display:flex;justify-content:center;">
+          ${renderMascot('happy', { size: 112, premium })}
+        </div>
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
           <h1 style="margin:0;font-size:30px;font-weight:700;">${premium ? 'Polygot Premium' : 'Polygot'}</h1>
           ${premium ? `<span class="premium-crown-badge">★ PREMIUM</span>` : ''}
@@ -1997,16 +2069,25 @@ function renderCourseOnboarding() {
   const langs = getMatrixLanguages();
   const srcMeta = langs.find((l) => l.code === state.pickerSourceLang) || langs[0];
   const targets = getAvailableMatrixTargets(srcMeta?.code || 'en', false);
+  const query = String(state.onboardingCourseSearch || '').trim().toLowerCase();
+  const matchedCount = targets.filter((t) => {
+    if (!query) return true;
+    const hay = `${t.name} ${t.nativeName} ${t.code} ${srcMeta.name} ${srcMeta.nativeName}`.toLowerCase();
+    return hay.includes(query);
+  }).length;
 
   return `
     <div class="auth-screen">
       <div class="onboarding-card">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
-          <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:50px;height:50px;border-radius:50%;display:block;" />
-          <div>
-            <div style="font-size:12px;font-weight:700;color:var(--accent-text);text-transform:uppercase;letter-spacing:0.05em;">Welcome, ${escapeHtml(greetingName)}</div>
-            <h1 style="margin:0;font-size:24px;font-weight:700;">Pick a course to start</h1>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:50px;height:50px;border-radius:50%;display:block;flex-shrink:0;" />
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:700;color:var(--accent-text);text-transform:uppercase;letter-spacing:0.05em;">Welcome, ${escapeHtml(greetingName)}</div>
+              <h1 style="margin:0;font-size:24px;font-weight:700;">Pick a course to start</h1>
+            </div>
           </div>
+          <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion" style="flex-shrink:0;">${uiIcon('bug', 18)}</button>
         </div>
         <p style="margin:6px 0 14px;font-size:14px;color:var(--text-muted);">
           Choose the language you speak and any language you want to learn (156 pairs · Beginner to Mastery). You can add more anytime from your <strong>Profile</strong>.
@@ -2023,14 +2104,38 @@ function renderCourseOnboarding() {
           })}
         </div>
 
-        <label class="field-label">I want to learn</label>
-        <div class="onboarding-course-grid" style="max-height:370px;overflow-y:auto;padding-right:4px;margin-top:8px;">
+        <div class="course-search-head">
+          <label class="field-label" for="onboarding-course-search" style="margin:0;">I want to learn</label>
+          <span class="course-search-count" id="onboarding-course-count">${matchedCount} ${matchedCount === 1 ? 'language' : 'languages'}</span>
+        </div>
+        <div class="course-search-wrap">
+          <span class="course-search-icon">${uiIcon('search', 16)}</span>
+          <input
+            type="search"
+            id="onboarding-course-search"
+            class="input course-search-input"
+            placeholder="Search language (e.g. Tamil, Japanese, தமிழ், 日本語)..."
+            value="${escapeHtml(state.onboardingCourseSearch || '')}"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="onboarding-course-search-clear"
+            class="course-search-clear"
+            aria-label="Clear search"
+            style="${query ? '' : 'display:none;'}"
+          >${uiIcon('x', 15)}</button>
+        </div>
+
+        <div class="onboarding-course-grid" style="max-height:340px;overflow-y:auto;padding-right:4px;margin-top:4px;">
           ${targets
             .map((t) => {
               const pairId = `${srcMeta.code}-${t.code}`;
               const lvlRange = `${t.levelLabels[0]} → ${t.levelLabels[t.levelLabels.length - 1]}`;
+              const hay = `${t.name} ${t.nativeName} ${t.code} ${srcMeta.name} ${srcMeta.nativeName}`;
+              const hidden = query && !hay.toLowerCase().includes(query);
               return `
-                <button type="button" class="onboarding-course-btn" data-onboarding-pick="${escapeHtml(pairId)}" ${state.loadingCourse ? 'disabled' : ''}>
+                <button type="button" class="onboarding-course-btn" data-onboarding-pick="${escapeHtml(pairId)}" data-onboarding-course-item="${escapeHtml(hay)}" style="${hidden ? 'display:none;' : ''}" ${state.loadingCourse ? 'disabled' : ''}>
                   <div style="display:flex;align-items:center;gap:14px;min-width:0;">
                     <span class="lang-badge">${escapeHtml(t.code.toUpperCase())}</span>
                     <div style="min-width:0;">
@@ -2048,6 +2153,14 @@ function renderCourseOnboarding() {
               `;
             })
             .join('')}
+          <div id="onboarding-course-empty" class="course-search-empty" style="${matchedCount === 0 ? '' : 'display:none;'}">
+            ${renderMascot('thinking', { size: 84, premium: isPremiumEdition() })}
+            <strong>No courses matching “<span id="onboarding-empty-query">${escapeHtml(state.onboardingCourseSearch || '')}</span>” yet</strong>
+            <p>Let us know and we'll prioritize adding it!</p>
+            <button type="button" class="btn btn-primary btn-sm" id="onboarding-request-lang-btn" data-request-language="${escapeHtml(state.onboardingCourseSearch || '')}">
+              ${uiIcon('bug', 14)} Request “<span id="onboarding-empty-btn-query">${escapeHtml(state.onboardingCourseSearch || '')}</span>”
+            </button>
+          </div>
         </div>
 
         ${state.authError ? `<div class="draw-feedback retry" style="max-width:none;margin-top:14px;">${escapeHtml(state.authError)}</div>` : ''}
@@ -2169,8 +2282,9 @@ function renderMobileTopbar(course) {
       <div class="mobile-topbar-right">
         <button type="button" class="mobile-hud-pill" data-nav="profile" aria-label="Streak and XP">
           <span style="color:#f97316;">${uiIcon('flame', 15)} ${state.progress.streak}</span>
-          <span style="color:#eab308;">${uiIcon('zap', 15)} ${state.progress.xp}</span>
+          <span style="color:#10b981;">${uiIcon('zap', 15)} ${state.progress.xp}</span>
         </button>
+        <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
         <button class="icon-btn ${state.view === 'settings' ? 'active' : ''}" data-nav="settings" title="Settings" aria-label="Settings">${uiIcon('settings', 19)}</button>
       </div>
     </header>
@@ -2452,8 +2566,8 @@ function renderCharactersView(course) {
       const pct = Math.round((ds.passedCount / ds.items.length) * 100);
       return `
         ${renderHudBar(course)}
-        <section class="card" style="text-align:center;padding:38px 24px;">
-          <div style="font-size:48px;margin-bottom:8px;">✍️</div>
+        <section class="card" style="text-align:center;padding:34px 24px;">
+          <div style="margin-bottom:4px;">${renderMascot('cheer', { size: 116, premium: isPremiumEdition() })}</div>
           <h1 class="page-title">${isTestMode ? 'Writing Test Complete!' : 'Word & Sentence Practice Done!'}</h1>
           <p class="page-sub">${escapeHtml(ds.tabLabel)} · ${ds.passedCount}/${ds.items.length} passed (${pct}%) · +30 XP</p>
           <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap;">
@@ -2596,6 +2710,7 @@ function renderCharactersView(course) {
       <div class="drill-topbar">
         <button class="icon-btn drill-exit-btn" id="close-script-drill" title="Exit drill" aria-label="Exit drill">${uiIcon('x', 18)}</button>
         <div class="progress-track drill-progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
         <span class="hud-chip" style="color:var(--accent-text);">${d.index + 1}/${d.questions.length}</span>
       </div>
       <div class="drill-meta-line">
@@ -2761,6 +2876,7 @@ function renderPlacementView(course) {
     <div class="drill-topbar">
       <button class="icon-btn drill-exit-btn" data-nav="syllabus" title="Cancel" aria-label="Cancel">${uiIcon('x', 18)}</button>
       <div class="progress-track drill-progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
       <span class="hud-chip" style="color:var(--accent-text);">${p.index + 1}/${p.questions.length}</span>
     </div>
     <div class="drill-meta-line">
@@ -2911,8 +3027,8 @@ function renderLessonView(course) {
     const xpEarned = Number(rewards.xpBonus) > 0 ? Number(rewards.xpBonus) : 25;
     return `
       ${renderHudBar(course)}
-      <section class="card" style="text-align:center;padding:40px 24px;" dir="${sDir}">
-        <div style="color:var(--gold);margin-bottom:10px;">${uiIcon('trophy', 56)}</div>
+      <section class="card" style="text-align:center;padding:34px 24px;" dir="${sDir}">
+        <div style="margin-bottom:4px;">${renderMascot('cheer', { size: 122, premium: isPremiumEdition() })}</div>
         <h1 class="page-title">${escapeHtml(tCourse(course, 'lessonComplete'))}</h1>
         <p class="page-sub">${escapeHtml(session.lesson.title)} · ${accuracy}% accuracy · +${xpEarned} XP</p>
         ${
@@ -3215,8 +3331,8 @@ function renderFlashcardsView(course) {
           <p class="page-sub">${escapeHtml(course.title)}</p>
         </div>
       </div>
-      <section class="card" style="text-align:center;padding:36px 24px;">
-        <div style="color:var(--accent-text);margin-bottom:10px;">${uiIcon('trophy', 48)}</div>
+      <section class="card" style="text-align:center;padding:32px 24px;">
+        <div style="margin-bottom:6px;">${renderMascot('sleepy', { size: 112, premium: isPremiumEdition() })}</div>
         <h2>Review Session Complete</h2>
         <p class="page-sub">All queued flashcards reviewed and scheduled by permanent item ID.</p>
         <div style="margin-top:18px;">
@@ -3579,7 +3695,8 @@ function renderProfileView(course) {
     enrolledCount: enrolledCourses.length,
     activeDays: cal.activeDays,
     joinedDiscord: Boolean(state.progress.joinedDiscord),
-    reportedFeedback: Boolean(state.progress.reportedFeedback)
+    reportedFeedback: Boolean(state.progress.reportedFeedback),
+    widgetAdded: Boolean(state.progress.widgetAdded || isHomeWidgetAdded())
   });
   const customBadges = Array.isArray(state.progress.earnedBadges) ? state.progress.earnedBadges : [];
   const activeAchCat = state.achievementFilter || 'all';
@@ -3987,7 +4104,9 @@ function renderProfileView(course) {
                                     ? `<button type="button" class="btn btn-primary btn-sm ach-action-btn" data-ach-action="discord">${uiIcon('discord', 13)} Join Discord ↗</button>`
                                     : !a.unlocked && a.actionType === 'feedback'
                                       ? `<button type="button" class="btn btn-sm ach-action-btn" data-open-feedback="true">${uiIcon('bug', 13)} Open Report</button>`
-                                      : ''
+                                      : !a.unlocked && a.actionType === 'widget'
+                                        ? `<button type="button" class="btn btn-primary btn-sm ach-action-btn" data-ach-action="widget">${uiIcon('sparkles', 13)} Enable Widget</button>`
+                                        : ''
                                 }
                                 <div class="mini-progress-track" style="width:100%;height:5px;margin-top:auto;">
                                   <div class="mini-progress-fill" style="width:${a.pct}%;"></div>
@@ -4223,15 +4342,21 @@ function renderSettingsView(course) {
               })}
             </div>
 
-            <div class="settings-row">
-              <div>
-                <div class="settings-row-title">Home Screen Widget</div>
-                <div class="settings-row-desc">Pin a compact Streak, Today's XP &amp; Flashcards widget directly to your Android home screen.</div>
-              </div>
-              <button type="button" class="btn btn-primary btn-sm" id="settings-add-widget-btn">
-                ${uiIcon('sparkles', 14)} Add to Home Screen
-              </button>
-            </div>
+            ${
+              !isHomeWidgetAdded()
+                ? `
+                  <div class="settings-row">
+                    <div>
+                      <div class="settings-row-title">Home Screen Widget</div>
+                      <div class="settings-row-desc">Pin a minimal theme-synced Streak, Daily XP &amp; Cards widget to your Android home screen.</div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="settings-add-widget-btn">
+                      ${uiIcon('sparkles', 14)} Add to Home Screen
+                    </button>
+                  </div>
+                `
+                : ''
+            }
 
             <div class="settings-row">
               <div>
@@ -5960,13 +6085,56 @@ function attachEvents(course) {
   if (modalSearchInput) {
     modalSearchInput.addEventListener('input', (e) => {
       state.addCourseSearch = e.target.value;
-      const q = state.addCourseSearch.trim().toLowerCase();
+      const raw = state.addCourseSearch.trim();
+      const q = raw.toLowerCase();
+      let shown = 0;
       document.querySelectorAll('[data-modal-course-item]').forEach((row) => {
         const hay = (row.dataset.modalCourseItem || '').toLowerCase();
-        row.style.display = !q || hay.includes(q) ? '' : 'none';
+        const visible = !q || hay.includes(q);
+        row.style.display = visible ? '' : 'none';
+        if (visible) shown += 1;
       });
+      const clearBtn = document.getElementById('modal-course-search-clear');
+      if (clearBtn) clearBtn.style.display = q ? '' : 'none';
+      const emptyBox = document.getElementById('modal-course-empty');
+      if (emptyBox) {
+        emptyBox.style.display = shown === 0 ? '' : 'none';
+        const q1 = document.getElementById('modal-empty-query');
+        const q2 = document.getElementById('modal-empty-btn-query');
+        const reqBtn = document.getElementById('modal-request-lang-btn');
+        if (q1) q1.textContent = raw;
+        if (q2) q2.textContent = raw;
+        if (reqBtn) reqBtn.dataset.requestLanguage = raw;
+      }
     });
   }
+  const modalCourseSearchClear = document.getElementById('modal-course-search-clear');
+  if (modalCourseSearchClear) {
+    modalCourseSearchClear.addEventListener('click', () => {
+      state.addCourseSearch = '';
+      const inp = document.getElementById('modal-course-search');
+      if (inp) {
+        inp.value = '';
+        inp.dispatchEvent(new Event('input'));
+        inp.focus();
+      }
+    });
+  }
+  document.querySelectorAll('[data-request-language]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lang = String(btn.dataset.requestLanguage || '').trim();
+      state.showAddCourseModal = false;
+      state.feedbackDraft = {
+        kind: 'idea',
+        title: lang ? `Language Request: ${lang}` : 'Language Request',
+        description: lang ? `I would love to learn ${lang} on Polygot.` : '',
+        contact: state.feedbackDraft?.contact || getGoogleSession()?.user?.email || ''
+      };
+      state.feedbackResult = null;
+      state.showFeedbackModal = true;
+      render();
+    });
+  });
 
   const addCourseModalBackdrop = document.getElementById('add-course-modal-backdrop');
   if (addCourseModalBackdrop) {
@@ -7387,6 +7555,227 @@ function saveSubmittedReports(list) {
   } catch {}
 }
 
+function computeAllCurrentAchievements() {
+  const enrolledCourses = getEnrolledCourses();
+  const completedLessons = Object.keys(state.progress.completedLessons || {}).length;
+  const masteredChars = Object.values(state.progress.charMastery || {}).filter((n) => Number(n) >= 3).length;
+  const srsCount = Object.keys(state.srs || {}).length;
+  const activeDays = Object.values(state.progress.xpHistory || {}).filter((v) => Number(v) > 0).length;
+  return computeAchievements({
+    xp: state.progress.xp,
+    streak: state.progress.streak,
+    bestStreak: state.progress.bestStreak || state.progress.streak,
+    studySeconds: state.progress.studySeconds || 0,
+    completedLessons,
+    masteredChars,
+    srsCount,
+    enrolledCount: enrolledCourses.length,
+    activeDays,
+    joinedDiscord: Boolean(state.progress.joinedDiscord),
+    reportedFeedback: Boolean(state.progress.reportedFeedback),
+    widgetAdded: Boolean(state.progress.widgetAdded || isHomeWidgetAdded())
+  });
+}
+
+let achUnlockCheckQueued = false;
+function scheduleAchievementUnlockCheck() {
+  if (achUnlockCheckQueued) return;
+  achUnlockCheckQueued = true;
+  Promise.resolve().then(() => {
+    achUnlockCheckQueued = false;
+    evaluateAchievementUnlocks({ silent: false });
+  });
+}
+
+function evaluateAchievementUnlocks({ silent = false } = {}) {
+  try {
+    const ach = computeAllCurrentAchievements();
+    const unlockedItems = ach.list.filter((b) => b.unlocked);
+    const unlockedIds = unlockedItems.map((b) => b.id);
+    const rawSeen = localStorage.getItem(STORAGE_KEYS.SEEN_ACHIEVEMENTS);
+    if (rawSeen === null) {
+      localStorage.setItem(STORAGE_KEYS.SEEN_ACHIEVEMENTS, JSON.stringify(unlockedIds));
+      return;
+    }
+    let seenArr = [];
+    try {
+      seenArr = JSON.parse(rawSeen) || [];
+    } catch {
+      seenArr = [];
+    }
+    const seenSet = new Set(Array.isArray(seenArr) ? seenArr : []);
+    const newlyUnlocked = unlockedItems.filter((b) => !seenSet.has(b.id));
+    if (!newlyUnlocked.length) return;
+
+    newlyUnlocked.forEach((b) => seenSet.add(b.id));
+    localStorage.setItem(STORAGE_KEYS.SEEN_ACHIEVEMENTS, JSON.stringify([...seenSet]));
+    if (silent) return;
+
+    for (const badge of newlyUnlocked) {
+      if (!state.achievementPopupQueue.some((q) => q.id === badge.id)) {
+        state.achievementPopupQueue.push({
+          id: badge.id,
+          title: badge.title,
+          desc: badge.desc,
+          tierName: badge.tierName,
+          categoryLabel: badge.categoryLabel,
+          logoSvg: badge.logoSvg
+        });
+      }
+      notifyAchievementUnlocked(badge.title, badge.desc, badge.id).catch(() => {});
+    }
+    playSfx('complete');
+    render();
+  } catch {
+    // Ignore achievement check error
+  }
+}
+
+function renderAchievementUnlockModal() {
+  const badge = state.achievementPopupQueue?.[0];
+  if (!badge) return '';
+  const remaining = Math.max(0, (state.achievementPopupQueue?.length || 1) - 1);
+  return `
+    <div id="ach-unlock-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Achievement Unlocked">
+      <div class="ol-select-modal" style="max-width:410px;">
+        <div class="ol-select-modal-header">
+          <div class="ol-select-modal-title" style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#10b981;">${uiIcon('trophy', 18)}</span>
+            Achievement Unlocked!
+          </div>
+          <button type="button" id="ach-unlock-close-btn" class="ol-select-close" aria-label="Close">${uiIcon('x', 18)}</button>
+        </div>
+        <div style="padding:20px 18px;text-align:center;display:grid;gap:10px;justify-items:center;">
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+            ${renderMascot('cheer', { size: 96, premium: isPremiumEdition() })}
+            <div style="transform:scale(1.22);">${badge.logoSvg}</div>
+          </div>
+          <span class="pill accent" style="font-size:11px;">${escapeHtml(badge.categoryLabel || 'Achievement')} · ${escapeHtml(badge.tierName || 'Unlocked')}</span>
+          <div style="font-family:var(--font-display);font-size:21px;font-weight:800;line-height:1.2;">${escapeHtml(badge.title)}</div>
+          <div style="font-size:13.5px;color:var(--text-muted);line-height:1.45;">${escapeHtml(badge.desc)}</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="btn btn-sm" id="ach-unlock-view-btn">${uiIcon('trophy', 14)} View All</button>
+            <button type="button" class="btn btn-primary btn-sm" id="ach-unlock-ok-btn">${remaining > 0 ? `Next (${remaining} more)` : 'Awesome!'}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function attachAchievementUnlockModalEvents() {
+  const backdrop = document.getElementById('ach-unlock-backdrop');
+  if (!backdrop) return;
+  const dismiss = () => {
+    state.achievementPopupQueue = (state.achievementPopupQueue || []).slice(1);
+    render();
+  };
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop || e.target.closest('#ach-unlock-close-btn') || e.target.closest('#ach-unlock-ok-btn')) {
+      playSfx('select');
+      dismiss();
+    } else if (e.target.closest('#ach-unlock-view-btn')) {
+      playSfx('select');
+      state.achievementPopupQueue = [];
+      state.view = 'profile';
+      state.profileTab = 'achievements';
+      render();
+    }
+  });
+}
+
+function renderPermissionPromptModal() {
+  if (!state.showPermissionPromptModal) return '';
+  return `
+    <div id="perm-prompt-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Enable Notifications">
+      <div class="ol-select-modal" style="max-width:410px;">
+        <div class="ol-select-modal-header">
+          <div class="ol-select-modal-title" style="display:flex;align-items:center;gap:8px;">
+            <span style="color:var(--accent-text);">${uiIcon('bell', 18)}</span>
+            Enable Notifications
+          </div>
+          <button type="button" id="perm-prompt-close-btn" class="ol-select-close" aria-label="Close">${uiIcon('x', 18)}</button>
+        </div>
+        <div style="padding:20px 18px;text-align:center;display:grid;gap:10px;justify-items:center;">
+          ${renderMascot('happy', { size: 100, premium: isPremiumEdition() })}
+          <div style="font-family:var(--font-display);font-size:19px;font-weight:800;">Stay in the loop with Poly The Goat!</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">
+            Allow notifications for achievement celebrations, daily streak reminders, due flashcards, and instant alerts when bugs you report are fixed.
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="btn btn-sm" id="perm-prompt-later-btn">Not Now</button>
+            <button type="button" class="btn btn-primary btn-sm" id="perm-prompt-allow-btn">${uiIcon('bell', 14)} Allow Notifications</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function attachPermissionPromptModalEvents() {
+  const backdrop = document.getElementById('perm-prompt-backdrop');
+  if (!backdrop) return;
+  const close = () => {
+    state.showPermissionPromptModal = false;
+    try {
+      localStorage.setItem(STORAGE_KEYS.PERM_PROMPTED, '1');
+    } catch {}
+    render();
+  };
+  backdrop.addEventListener('click', async (e) => {
+    if (e.target === backdrop || e.target.closest('#perm-prompt-close-btn') || e.target.closest('#perm-prompt-later-btn')) {
+      playSfx('select');
+      close();
+    } else if (e.target.closest('#perm-prompt-allow-btn')) {
+      playSfx('select');
+      state.showPermissionPromptModal = false;
+      try {
+        localStorage.setItem(STORAGE_KEYS.PERM_PROMPTED, '1');
+      } catch {}
+      const status = await requestNotificationPermission();
+      if (status === 'granted') {
+        state.notifications = saveNotificationPrefs({ ...state.notifications, enabled: true });
+        syncDeviceNotifications();
+        showToast('Notifications enabled! Poly The Goat will keep you updated.', 'success');
+      }
+      render();
+    }
+  });
+}
+
+async function promptStartupPermissions() {
+  if (!isNotificationsSupported()) return;
+  try {
+    if (localStorage.getItem(STORAGE_KEYS.PERM_PROMPTED)) return;
+  } catch {}
+  const status = getNotificationPermissionStatus();
+  if (status === 'granted') {
+    if (!state.notifications?.enabled) {
+      state.notifications = saveNotificationPrefs({ ...state.notifications, enabled: true });
+      syncDeviceNotifications();
+    }
+    try {
+      localStorage.setItem(STORAGE_KEYS.PERM_PROMPTED, '1');
+    } catch {}
+    return;
+  }
+  if (status !== 'prompt') return;
+
+  if (isNativeAndroidNotifications()) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.PERM_PROMPTED, '1');
+    } catch {}
+    const res = await requestNotificationPermission();
+    if (res === 'granted') {
+      state.notifications = saveNotificationPrefs({ ...state.notifications, enabled: true });
+      syncDeviceNotifications();
+    }
+  } else {
+    state.showPermissionPromptModal = true;
+    render();
+  }
+}
+
 function recordSubmittedReport({ number, title, url }) {
   const num = Number(number);
   if (!num) return;
@@ -7397,37 +7786,167 @@ function recordSubmittedReport({ number, title, url }) {
     url: String(url || ''),
     status: 'open',
     notified: false,
+    osNotified: false,
     submittedAt: Date.now(),
     lastCheckedAt: 0
   });
   saveSubmittedReports(list);
+  syncDeviceNotifications();
+  autoBackupToGoogleDrive(false);
 }
 
-async function checkSubmittedReportsStatus() {
+function acknowledgeResolvedReport(issueNumber) {
+  const num = Number(issueNumber);
+  if (num) {
+    const list = loadSubmittedReports();
+    let changed = false;
+    for (const rep of list) {
+      if (Number(rep.number) === num) {
+        rep.status = 'closed';
+        rep.notified = true;
+        changed = true;
+      }
+    }
+    if (changed) {
+      saveSubmittedReports(list);
+      syncDeviceNotifications();
+      autoBackupToGoogleDrive(false);
+    }
+  }
+  state.resolvedReportModal = null;
+  render();
+}
+
+function renderResolvedReportModal() {
+  const rep = state.resolvedReportModal;
+  if (!rep) return '';
+  return `
+    <div id="resolved-report-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Report Resolved">
+      <div class="ol-select-modal" style="max-width:430px;">
+        <div class="ol-select-modal-header">
+          <div class="ol-select-modal-title" style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#10b981;">${uiIcon('check', 18)}</span>
+            Your Report Was Fixed!
+          </div>
+          <button type="button" id="resolved-report-close-btn" class="ol-select-close" aria-label="Close">${uiIcon('x', 18)}</button>
+        </div>
+        <div style="padding:20px 18px;text-align:center;display:grid;gap:10px;justify-items:center;">
+          ${renderMascot('cheer', { size: 108, premium: isPremiumEdition() })}
+          <div style="font-family:var(--font-display);font-size:18px;font-weight:800;">
+            Report #${escapeHtml(String(rep.number))}: ${escapeHtml(rep.title || 'Resolved')}
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5;background:var(--surface-elevated);border:1.5px solid var(--border);border-radius:14px;padding:10px 13px;width:100%;">
+            ${
+              rep.closingNote
+                ? escapeHtml(rep.closingNote)
+                : 'Your report has been addressed and will be included in the next Polygot update. Thank you for helping improve Polygot!'
+            }
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+            ${
+              rep.url
+                ? `<button type="button" class="btn btn-sm" data-open-external="${escapeHtml(rep.url)}">${uiIcon('github', 15)} View Issue ↗</button>`
+                : ''
+            }
+            <button type="button" class="btn btn-primary btn-sm" id="resolved-report-ack-btn">Got it!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function attachResolvedReportModalEvents() {
+  const backdrop = document.getElementById('resolved-report-backdrop');
+  if (!backdrop) return;
+  const dismiss = () => acknowledgeResolvedReport(state.resolvedReportModal?.number);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop || e.target.closest('#resolved-report-close-btn') || e.target.closest('#resolved-report-ack-btn')) {
+      dismiss();
+    }
+  });
+}
+
+async function checkSubmittedReportsStatus(force = false) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   const list = loadSubmittedReports();
-  const pending = list.filter((r) => r && r.number && !r.notified && r.status !== 'closed');
+  const pending = list.filter((r) => r && r.number && !r.notified);
   if (!pending.length) return;
   const repo = (state.syncSettings?.githubRepo || APP_CONFIG.githubRepo || 'mahesh-labs/polygot').trim();
   const now = Date.now();
   let changed = false;
 
-  for (const rep of pending) {
-    if (rep.lastCheckedAt && now - rep.lastCheckedAt < 20 * 60 * 1000) continue;
+  // If a previously closed report was not yet acknowledged in-app, show it cleanly
+  const readyClosed = pending.find((r) => r.status === 'closed');
+  if (readyClosed && !state.resolvedReportModal) {
+    const cleanTitle = String(readyClosed.title || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim();
+    state.resolvedReportModal = {
+      number: readyClosed.number,
+      title: cleanTitle,
+      url: readyClosed.url || `https://github.com/${repo}/issues/${readyClosed.number}`,
+      closingNote: readyClosed.closingNote || ''
+    };
+    render();
+    return;
+  }
+
+  const toCheck = pending.filter((rep) => rep.status !== 'closed' && (force || !rep.lastCheckedAt || now - rep.lastCheckedAt >= 90 * 1000));
+  if (!toCheck.length) return;
+
+  // Prefer authenticated polygot-api batch endpoint (avoids GitHub 60 req/hr mobile carrier IP limits)
+  let apiMap = null;
+  const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+  if (apiBase) {
+    try {
+      const numsParam = toCheck.map((r) => Number(r.number)).join(',');
+      const apiRes = await fetch(`${apiBase}/api/report-status?numbers=${encodeURIComponent(numsParam)}`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      if (apiRes.ok) {
+        const apiData = await apiRes.json().catch(() => null);
+        if (apiData?.ok && Array.isArray(apiData.reports)) {
+          apiMap = new Map(apiData.reports.map((item) => [Number(item.number), item]));
+        }
+      }
+    } catch {
+      apiMap = null;
+    }
+  }
+
+  for (const rep of toCheck) {
     rep.lastCheckedAt = now;
     changed = true;
     try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/issues/${encodeURIComponent(rep.number)}`, {
-        headers: { Accept: 'application/vnd.github+json' }
-      });
-      if (!res.ok) continue;
-      const issue = await res.json();
-      if (issue && issue.state === 'closed') {
-        let closingNote = '';
-        if (Number(issue.comments || 0) > 0 && issue.comments_url) {
+      let closed = false;
+      let closingNote = '';
+      let issueTitle = rep.title || '';
+      let issueUrl = rep.url || '';
+      let closedAt = '';
+
+      if (apiMap && apiMap.has(Number(rep.number))) {
+        const info = apiMap.get(Number(rep.number));
+        closed = String(info?.state || '').toLowerCase() === 'closed';
+        closingNote = String(info?.closingNote || '').trim();
+        if (info?.title) issueTitle = info.title;
+        if (info?.url) issueUrl = info.url;
+        if (info?.closedAt) closedAt = info.closedAt;
+      } else {
+        const res = await fetch(`https://api.github.com/repos/${repo}/issues/${encodeURIComponent(rep.number)}`, {
+          headers: { Accept: 'application/vnd.github+json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) continue;
+        const issue = await res.json();
+        closed = Boolean(issue && issue.state === 'closed');
+        if (issue?.title) issueTitle = issue.title;
+        if (issue?.html_url) issueUrl = issue.html_url;
+        if (issue?.closed_at) closedAt = issue.closed_at;
+        if (closed && Number(issue.comments || 0) > 0 && issue.comments_url) {
           try {
             const cRes = await fetch(`${issue.comments_url}?per_page=10`, {
-              headers: { Accept: 'application/vnd.github+json' }
+              headers: { Accept: 'application/vnd.github+json' },
+              cache: 'no-store'
             });
             if (cRes.ok) {
               const cmts = await cRes.json();
@@ -7437,22 +7956,35 @@ async function checkSubmittedReportsStatus() {
             }
           } catch {}
         }
+      }
+
+      if (closed) {
         rep.status = 'closed';
-        rep.notified = true;
-        rep.closedAt = issue.closed_at || new Date().toISOString();
+        rep.closedAt = closedAt || new Date().toISOString();
         rep.closingNote = closingNote.slice(0, 240);
-        const cleanTitle = String(rep.title || issue.title || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim();
-        const toastMsg = closingNote
-          ? `Report #${rep.number} ("${cleanTitle}") resolved! ${closingNote.replace(/\s+/g, ' ').slice(0, 110)} — coming in the next update!`
-          : `Report #${rep.number} ("${cleanTitle}") resolved! It will be fixed in the next update.`;
-        showToast(toastMsg, 'success', 7500);
-        notifyReportResolved(rep.number, cleanTitle, closingNote).catch(() => {});
+        const cleanTitle = String(rep.title || issueTitle || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim();
+        if (!rep.osNotified) {
+          rep.osNotified = true;
+          notifyReportResolved(rep.number, cleanTitle, closingNote).catch(() => {});
+        }
+        if (!state.resolvedReportModal) {
+          state.resolvedReportModal = {
+            number: rep.number,
+            title: cleanTitle,
+            url: issueUrl || `https://github.com/${repo}/issues/${rep.number}`,
+            closingNote: rep.closingNote
+          };
+        }
       }
     } catch {
       // Offline or rate limited — retry later
     }
   }
-  if (changed) saveSubmittedReports(list);
+  if (changed) {
+    saveSubmittedReports(list);
+    syncDeviceNotifications();
+    if (state.resolvedReportModal) render();
+  }
 }
 
 async function runUpdateCheck(manual = false) {
@@ -7695,6 +8227,13 @@ function attachFeedbackModalEvents() {
     });
   });
 
+  document.querySelectorAll('[data-ach-action="widget"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playSfx('select');
+      requestAddHomeWidget();
+    });
+  });
+
   document.querySelectorAll('[data-ach-action="discord"]').forEach((btn) => {
     btn.addEventListener('click', () => {
       openExternalLink(APP_CONFIG.discordUrl);
@@ -7730,7 +8269,12 @@ function attachFeedbackModalEvents() {
   const fbDesc = document.getElementById('feedback-desc-input');
   if (fbDesc) fbDesc.addEventListener('input', () => { state.feedbackDraft.description = fbDesc.value; });
   const fbContact = document.getElementById('feedback-contact-input');
-  if (fbContact) fbContact.addEventListener('input', () => { state.feedbackDraft.contact = fbContact.value; });
+  if (fbContact) {
+    fbContact.addEventListener('input', () => {
+      state.feedbackDraft.contact = fbContact.value;
+      state.feedbackDraft.contactEdited = true;
+    });
+  }
 
   const buildFeedbackPayload = () => {
     const activeCourse = getActiveCourse();
@@ -7749,7 +8293,14 @@ function attachFeedbackModalEvents() {
     const kind = state.feedbackDraft.kind || 'bug';
     const title = String(state.feedbackDraft.title || '').trim();
     const description = String(state.feedbackDraft.description || '').trim();
-    const contact = String(state.feedbackDraft.contact || gUser?.email || '').trim();
+    const contactInput = document.getElementById('feedback-contact-input');
+    const contact = contactInput
+      ? String(contactInput.value || '').trim()
+      : String(state.feedbackDraft.contact || '').trim();
+    const rawName = String(getDisplayName() || '').trim();
+    const isGenericName = !rawName || /^(learner|polygot learner|guest|user)$/i.test(rawName);
+    const hasProvidedDetails = Boolean(contact) || (!isGenericName && Boolean(gUser));
+    const reporterName = hasProvidedDetails && !isGenericName ? rawName : 'Anonymous';
     const fallbackUrl = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
       kind,
       title,
@@ -7760,7 +8311,7 @@ function attachFeedbackModalEvents() {
       kind,
       title,
       description,
-      reporterName: getDisplayName(),
+      reporterName,
       reporterEmail: contact,
       website: document.getElementById('feedback-honeypot-input')?.value || '',
       diagnostics,
@@ -7878,7 +8429,7 @@ function renderFeedbackModal() {
   const activeCourse = getActiveCourse();
   const isBug = (fd.kind || 'bug') === 'bug';
   const gUser = getGoogleSession()?.user || getRememberedGoogleUser() || null;
-  const contactVal = fd.contact || gUser?.email || '';
+  const contactVal = fd.contactEdited ? (fd.contact || '') : (fd.contact || gUser?.email || '');
   const res = state.feedbackResult;
   return `
     <div id="feedback-modal-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Report bug or suggestion">
@@ -7934,7 +8485,7 @@ function renderFeedbackModal() {
 
                 <div>
                   <label class="field-label">Contact Email (optional)</label>
-                  <input class="input" type="email" id="feedback-contact-input" value="${escapeHtml(contactVal)}" placeholder="Optional — only if you want a reply" maxlength="120" />
+                  <input class="input" type="email" id="feedback-contact-input" value="${escapeHtml(contactVal)}" placeholder="Optional — leave blank to submit as Anonymous" maxlength="120" />
                 </div>
 
                 <input type="text" id="feedback-honeypot-input" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
@@ -8087,14 +8638,24 @@ function renderAddCourseModal() {
               ]
             })}
           </div>
-          <input
-            type="search"
-            id="modal-course-search"
-            class="input"
-            placeholder="Filter languages or authors (e.g. Tamil, Japanese, Korean)..."
-            value="${escapeHtml(state.addCourseSearch)}"
-            style="padding:9px 13px;font-size:14px;"
-          />
+          <div class="course-search-wrap" style="margin-bottom:0;">
+            <span class="course-search-icon">${uiIcon('search', 16)}</span>
+            <input
+              type="search"
+              id="modal-course-search"
+              class="input course-search-input"
+              placeholder="Search languages, scripts, or authors (e.g. Tamil, Japanese)..."
+              value="${escapeHtml(state.addCourseSearch)}"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="modal-course-search-clear"
+              class="course-search-clear"
+              aria-label="Clear search"
+              style="${query ? '' : 'display:none;'}"
+            >${uiIcon('x', 15)}</button>
+          </div>
         </div>
 
         <div class="ol-select-list" style="max-height:54vh;">
@@ -8135,6 +8696,20 @@ function renderAddCourseModal() {
               `;
             })
             .join('')}
+          ${(() => {
+            const matched = rows.filter((r) => !query || r.hay.toLowerCase().includes(query)).length;
+            const rawQ = String(state.addCourseSearch || '').trim();
+            return `
+              <div id="modal-course-empty" class="course-search-empty" style="${matched === 0 ? '' : 'display:none;'}">
+                ${renderMascot('thinking', { size: 80, premium: isPremiumEdition() })}
+                <strong>No courses matching “<span id="modal-empty-query">${escapeHtml(rawQ)}</span>” yet</strong>
+                <p>Let us know and we'll prioritize adding it!</p>
+                <button type="button" class="btn btn-primary btn-sm" id="modal-request-lang-btn" data-request-language="${escapeHtml(rawQ)}">
+                  ${uiIcon('bug', 14)} Request “<span id="modal-empty-btn-query">${escapeHtml(rawQ)}</span>”
+                </button>
+              </div>
+            `;
+          })()}
         </div>
       </div>
     </div>
@@ -8335,8 +8910,8 @@ function renderAppGuideModal(course) {
   const step = Math.max(0, Math.min(4, Number(state.appGuideStep) || 0));
   const steps = [
     {
-      badge: 'Step 1 of 5 · Welcome',
-      icon: uiIcon('map', 26),
+      badge: 'Step 1 of 5 · Meet Poly The Goat',
+      icon: renderMascot('happy', { size: 58, premium: isPremiumEdition() }),
       title: 'Welcome to Polygot!',
       desc: 'Everything is organized into 4 clean tabs at the bottom so you can learn distraction-free on mobile or desktop:',
       items: [
@@ -8442,35 +9017,50 @@ function renderAppGuideModal(course) {
 
           ${
             cur.showWidgetPreview
-              ? `
-                <div class="widget-preview-card">
-                  <div class="widget-preview-top">
-                    <span class="widget-preview-brand">
-                      <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:22px;height:22px;border-radius:50%;" />
-                      Polygot
-                    </span>
-                    <span class="widget-preview-course">${escapeHtml(snap.courseCode)}</span>
-                  </div>
-                  <div class="widget-preview-stats">
-                    <div class="widget-preview-stat">
-                      <strong>🔥 ${snap.streak}d</strong>
-                      <span>Streak</span>
+              ? (() => {
+                  const pct = Math.max(0, Math.min(100, Math.round((snap.todayXp * 100) / Math.max(10, snap.dailyGoalXp))));
+                  const dueTxt =
+                    snap.dueCards <= 0
+                      ? 'All cards caught up'
+                      : snap.dueCards === 1
+                        ? '1 card due'
+                        : `${snap.dueCards} cards due`;
+                  const pinned = isHomeWidgetAdded();
+                  return `
+                    <div class="widget-preview-card">
+                      <div class="widget-preview-top">
+                        <div class="widget-preview-brand">
+                          <img src="${escapeHtml(getAppIconSrc())}" alt="Polygot" style="width:24px;height:24px;border-radius:50%;" />
+                          <div>
+                            <div class="widget-preview-title">${escapeHtml(snap.targetLangName || snap.courseCode)}</div>
+                            <div class="widget-preview-sub">Polygot · Daily Goal</div>
+                          </div>
+                        </div>
+                        <span class="widget-preview-streak">🔥 ${snap.streak}d</span>
+                      </div>
+                      <div>
+                        <div class="widget-preview-prog-head">
+                          <span class="widget-preview-xp">${snap.todayXp}<small>/ ${snap.dailyGoalXp} XP</small></span>
+                          <span class="widget-preview-pct">${pct}% today</span>
+                        </div>
+                        <div class="widget-preview-track">
+                          <div class="widget-preview-fill" style="width:${Math.max(4, pct)}%;"></div>
+                        </div>
+                      </div>
+                      <div class="widget-preview-foot">
+                        <span class="widget-preview-due">${escapeHtml(dueTxt)}</span>
+                        <span class="widget-preview-cta">Continue →</span>
+                      </div>
                     </div>
-                    <div class="widget-preview-stat">
-                      <strong>⚡ ${snap.todayXp}/${snap.dailyGoalXp}</strong>
-                      <span>Today XP</span>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                      ${
+                        pinned
+                          ? `<span class="pill" style="background:rgba(16,185,129,0.16);color:#10b981;border:1px solid rgba(16,185,129,0.35);">${uiIcon('check', 14)} Added to your Home Screen</span>`
+                          : `<button type="button" class="btn btn-primary btn-sm" id="guide-add-widget-btn">${uiIcon('sparkles', 15)} Add Widget to Home Screen</button><span style="font-size:12px;color:var(--text-muted);">Matches your Light, Dark, or System theme automatically.</span>`
+                      }
                     </div>
-                    <div class="widget-preview-stat">
-                      <strong>📚 ${snap.dueCards}</strong>
-                      <span>Cards Due</span>
-                    </div>
-                  </div>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <button type="button" class="btn btn-primary btn-sm" id="guide-add-widget-btn">${uiIcon('sparkles', 15)} Add Widget to Home Screen</button>
-                  <span style="font-size:12px;color:var(--text-muted);">You can also add this later in Settings.</span>
-                </div>
-              `
+                  `;
+                })()
               : ''
           }
         </div>
@@ -8620,9 +9210,11 @@ function render() {
     document.getElementById('app').innerHTML = `
       ${renderAuthGate()}
       ${renderFeedbackModal()}
+      ${renderAchievementUnlockModal()}
       ${renderToastMarkup()}
     `;
     bindToastDismiss();
+    attachAchievementUnlockModalEvents();
     const gateSignIn = document.getElementById('gate-google-signin-btn');
     if (gateSignIn) gateSignIn.addEventListener('click', handleGoogleSignInAndSync);
     const gateSkip = document.getElementById('gate-continue-offline-btn');
@@ -8644,12 +9236,69 @@ function render() {
       ${renderCourseOnboarding()}
       ${renderCourseInfoModal()}
       ${renderFeedbackModal()}
+      ${renderAchievementUnlockModal()}
       ${renderToastMarkup()}
     `;
     bindToastDismiss();
+    attachAchievementUnlockModalEvents();
     bindCustomSelect('onboarding-source-lang', (val) => {
       state.pickerSourceLang = val;
       render();
+    });
+    const onbSearchInput = document.getElementById('onboarding-course-search');
+    if (onbSearchInput) {
+      onbSearchInput.addEventListener('input', (e) => {
+        state.onboardingCourseSearch = e.target.value;
+        const raw = state.onboardingCourseSearch.trim();
+        const q = raw.toLowerCase();
+        let shown = 0;
+        document.querySelectorAll('[data-onboarding-course-item]').forEach((btn) => {
+          const hay = (btn.dataset.onboardingCourseItem || '').toLowerCase();
+          const visible = !q || hay.includes(q);
+          btn.style.display = visible ? '' : 'none';
+          if (visible) shown += 1;
+        });
+        const countEl = document.getElementById('onboarding-course-count');
+        if (countEl) countEl.textContent = `${shown} ${shown === 1 ? 'language' : 'languages'}`;
+        const clearBtn = document.getElementById('onboarding-course-search-clear');
+        if (clearBtn) clearBtn.style.display = q ? '' : 'none';
+        const emptyBox = document.getElementById('onboarding-course-empty');
+        if (emptyBox) {
+          emptyBox.style.display = shown === 0 ? '' : 'none';
+          const q1 = document.getElementById('onboarding-empty-query');
+          const q2 = document.getElementById('onboarding-empty-btn-query');
+          const reqBtn = document.getElementById('onboarding-request-lang-btn');
+          if (q1) q1.textContent = raw;
+          if (q2) q2.textContent = raw;
+          if (reqBtn) reqBtn.dataset.requestLanguage = raw;
+        }
+      });
+    }
+    const onbSearchClear = document.getElementById('onboarding-course-search-clear');
+    if (onbSearchClear) {
+      onbSearchClear.addEventListener('click', () => {
+        state.onboardingCourseSearch = '';
+        const inp = document.getElementById('onboarding-course-search');
+        if (inp) {
+          inp.value = '';
+          inp.dispatchEvent(new Event('input'));
+          inp.focus();
+        }
+      });
+    }
+    document.querySelectorAll('[data-request-language]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = String(btn.dataset.requestLanguage || '').trim();
+        state.feedbackDraft = {
+          kind: 'idea',
+          title: lang ? `Language Request: ${lang}` : 'Language Request',
+          description: lang ? `I would love to learn ${lang} on Polygot.` : '',
+          contact: state.feedbackDraft?.contact || getGoogleSession()?.user?.email || ''
+        };
+        state.feedbackResult = null;
+        state.showFeedbackModal = true;
+        render();
+      });
     });
     document.querySelectorAll('[data-onboarding-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -8738,6 +9387,9 @@ function render() {
     ${renderAddCourseModal()}
     ${renderCourseInfoModal()}
     ${renderFeedbackModal()}
+    ${renderResolvedReportModal()}
+    ${renderAchievementUnlockModal()}
+    ${renderPermissionPromptModal()}
     ${renderAppGuideModal(course)}
     ${renderPremiumPromoModal()}
     ${isActiveDrill ? '' : renderUpdateModal()}
@@ -8745,6 +9397,9 @@ function render() {
   `;
   attachEvents(course);
   attachAppGuideEvents();
+  attachResolvedReportModalEvents();
+  attachAchievementUnlockModalEvents();
+  attachPermissionPromptModalEvents();
   publishLearningContext(course);
   if (preserveScrollY !== null && (state.view === 'settings' || state.view === 'profile')) {
     window.scrollTo(0, preserveScrollY);
@@ -8767,12 +9422,18 @@ async function init() {
   setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
   loadLocalState();
 
-  // Keep Android users logged in seamlessly: refresh short-lived OAuth tokens silently on resume
+  // Keep Android users logged in seamlessly & re-check resolved reports on foreground resume
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && getGoogleSession()) {
-      refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId).catch(() => {});
+    if (document.visibilityState === 'visible') {
+      if (getGoogleSession()) {
+        refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId).catch(() => {});
+      }
+      checkSubmittedReportsStatus(false).catch(() => {});
     }
   });
+  window.__onAppResume = () => {
+    checkSubmittedReportsStatus(false).catch(() => {});
+  };
 
   // Load active App Language i18n, syllabus, and optional local catalog in parallel for faster startup
   const [, , regResult] = await Promise.all([
@@ -8892,6 +9553,9 @@ async function init() {
     } else if (targetView === 'settings_updates') {
       state.view = 'settings';
       state.settingsOpenSection = 'data';
+    } else if (targetView === 'profile_achievements') {
+      state.view = 'profile';
+      state.profileTab = 'achievements';
     } else if (targetView === 'add_course') {
       state.view = 'syllabus';
       state.showAddCourseModal = true;
@@ -8909,17 +9573,24 @@ async function init() {
   }
 
   // Sync device notification schedules & Android Home Screen widget
+  if (isHomeWidgetAdded() && !state.progress.widgetAdded) {
+    state.progress.widgetAdded = true;
+  }
+  evaluateAchievementUnlocks({ silent: true });
   syncDeviceNotifications();
   syncAndroidWidget();
   initStudyTimer();
   initPremiumPromoScheduler();
+  setTimeout(() => {
+    promptStartupPermissions().catch(() => {});
+  }, 650);
 
   // Defer secondary courses, 7 stroke-guide JSON packs, and remote catalog/update checks until after first paint
   const runDeferredBootTasks = () => {
     secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
     preloadStrokeGuides().catch(() => {});
     runUpdateCheck(false);
-    checkSubmittedReportsStatus().catch(() => {});
+    checkSubmittedReportsStatus(true).catch(() => {});
     autoRefreshLiveCatalog({ force: false, silent: true });
     loadRolesAndQueue(state.syncSettings.githubRepo, state.syncSettings.githubBranch).then(() => {
       if (state.view === 'settings' || state.view === 'profile') render();

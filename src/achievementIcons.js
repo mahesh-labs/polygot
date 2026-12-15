@@ -309,6 +309,19 @@ function renderCategoryEmblem(category, tier, id, pal) {
         <path d="M40.5 27.5 L38 24 M47.5 27.5 L50 24" stroke="${pal.glyphA}" stroke-width="1.8" stroke-linecap="round"/>
       `;
 
+    case 'widget':
+      // Home Screen Widget card + progress bar + pin sparkle emblem
+      return `
+        <rect x="27" y="29" width="34" height="25" rx="6" fill="${g}" stroke="${pal.innerBg}" stroke-width="1.4"/>
+        <circle cx="33.5" cy="36" r="2.8" fill="${pal.innerBg}"/>
+        <rect x="38.5" y="34" width="12" height="2.6" rx="1.3" fill="${pal.innerBg}" opacity="0.8"/>
+        <rect x="52.5" y="33.5" width="5.5" height="3.6" rx="1.8" fill="${pal.bgMid}"/>
+        <rect x="31" y="42.5" width="26" height="3.2" rx="1.6" fill="${pal.innerBg}" opacity="0.35"/>
+        <rect x="31" y="42.5" width="18" height="3.2" rx="1.6" fill="${pal.bgMid}"/>
+        <rect x="44" y="48" width="13" height="3.2" rx="1.6" fill="${pal.innerBg}" opacity="0.82"/>
+        <path d="M61 23 L62.3 26.2 L65.5 27.5 L62.3 28.8 L61 32 L59.7 28.8 L56.5 27.5 L59.7 26.2 Z" fill="${pal.glyphA}"/>
+      `;
+
     case 'crown':
       // Imperial Premium Crown + diamond star emblem
       return `
