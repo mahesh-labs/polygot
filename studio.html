@@ -13,10 +13,13 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    .studio-shell { max-width: 1380px; margin: 0 auto; padding: 24px 18px 80px; }
-    .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .studio-shell { max-width: 100%; width: 100%; margin: 0; padding: 12px 16px 36px; box-sizing: border-box; }
+    .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .studio-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
-    .studio-layout { display: grid; grid-template-columns: 268px 1fr; gap: 18px; align-items: start; }
+    .studio-layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .studio-layout.is-strokes-tab { grid-template-columns: 224px minmax(0, 1fr); gap: 14px; }
+    .studio-layout.is-strokes-tab.is-canvas-expanded { grid-template-columns: minmax(0, 1fr); }
+    .studio-layout.is-strokes-tab.is-canvas-expanded > .studio-sidebar { display: none; }
     .studio-sidebar { position: sticky; top: 18px; display: grid; gap: 12px; }
     .studio-item-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; padding: 12px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); }
     .studio-act-card { padding: 14px; border-radius: 16px; background: var(--surface-elevated); border: 2px solid var(--border); display: grid; gap: 10px; }
@@ -27,13 +30,14 @@
     .studio-badge-ok { color: #34d399; font-weight: 800; font-size: 13px; }
     .studio-badge-err { color: var(--danger); font-weight: 800; font-size: 13px; }
     .act-palette { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-    .stroke-designer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 295px; gap: 18px; align-items: start; }
-    .stroke-canvas-box { background: var(--surface-elevated); border: 2.5px solid var(--border); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+    .stroke-designer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 254px; gap: 14px; align-items: start; }
+    .stroke-canvas-box { background: var(--surface-elevated); border: 2.5px solid var(--border); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; }
     .stroke-toolbar-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); }
     .stroke-toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .stroke-vis-btn { padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.14s ease; }
     .stroke-vis-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
-    #studio-stroke-canvas { width: min(100%, 540px); height: auto; aspect-ratio: 1; border-radius: 14px; background: var(--surface); border: 2px solid var(--border); touch-action: none; cursor: crosshair; display: block; }
+    #studio-stroke-canvas { width: min(100%, calc(100vh - 210px)); min-width: 280px; height: auto; aspect-ratio: 1; border-radius: 14px; background: var(--surface); border: 2px solid var(--border); touch-action: none; cursor: crosshair; display: block; }
+    .studio-layout.is-canvas-expanded #studio-stroke-canvas { width: min(100%, calc(100vh - 148px)); }
     .stroke-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--surface-elevated); border: 2px solid var(--border); }
     .stroke-num-dot { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 12px; color: #141006; flex-shrink: 0; }
     .studio-auth-gate { max-width: 480px; margin: 44px auto 0; text-align: center; padding: 30px 26px; display: grid; gap: 14px; justify-items: center; }
@@ -260,6 +264,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let strokeView = { zoom: 1, panX: 0, panY: 0 };
     let strokePanMode = false;
     let strokeInsertMode = false;
+    let strokeCanvasExpanded = false;
     let strokeVisibility = { grid: true, ghost: true, strokes: true, handles: true };
     let studioPenKeyHandler = null;
     let studioPenKeyUpHandler = null;
@@ -864,12 +869,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           Math.hypot(c1[0] - p0[0], c1[1] - p0[1]) +
           Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) +
           Math.hypot(p3[0] - c2[0], p3[1] - c2[1]);
-        const steps = Math.max(8, Math.min(48, Math.ceil(ctrlLen / 7)));
+        const steps = Math.max(8, Math.min(48, Math.ceil(ctrlLen / 8.5)));
         for (let s = 1; s <= steps; s++) {
           sampled.push(evalCubicBezier(p0, c1, c2, p3, s / steps));
         }
       }
-      return simplifyCanvasStroke(sampled, 2.0);
+      return simplifyCanvasStroke(sampled, 2.4);
     }
 
     function computeAutoSmoothHandles(nodes, idx) {
@@ -938,8 +943,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     function fitPolylineToPenNodes(pxPts) {
       if (!Array.isArray(pxPts) || pxPts.length < 2) return [];
       // Preserve detail on complex Malayalam/Tamil/Indic loops without throwing away dots
-      let anchors = simplifyCanvasStroke(pxPts, 10);
-      if (anchors.length > 22) anchors = simplifyCanvasStroke(pxPts, 16);
+      let anchors = simplifyCanvasStroke(pxPts, 12);
+      if (anchors.length > 22) anchors = simplifyCanvasStroke(pxPts, 20);
       if (anchors.length < 2) anchors = [pxPts[0], pxPts[pxPts.length - 1]];
       const nodes = anchors.map(([x, y]) => ({ x, y, hIn: null, hOut: null }));
       if (nodes.length >= 3) {
@@ -1621,7 +1626,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               `
               : ''
           }
-          <div class="studio-layout">
+          <div class="studio-layout is-strokes-tab ${strokeCanvasExpanded ? 'is-canvas-expanded' : ''}">
             <aside class="studio-sidebar">
               <section class="card" style="padding:14px;">
                 <strong style="display:block;margin-bottom:8px;">Characters (${filteredKeys.length})</strong>
@@ -1700,6 +1705,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       <button type="button" class="btn btn-sm" id="stroke-zoom-reset-btn" title="Reset zoom &amp; pan to 100%" style="padding:4px 9px;min-width:54px;">${Math.round(strokeView.zoom * 100)}%</button>
                       <button type="button" class="btn btn-sm" id="stroke-zoom-in-btn" title="Zoom in" style="padding:4px 9px;">+</button>
                       <button type="button" class="btn btn-sm ${strokePanMode ? 'btn-primary' : ''}" id="stroke-pan-toggle-btn" title="Pan canvas (or hold Space + drag / middle-mouse drag)" style="padding:4px 9px;">✋ Pan</button>
+                      <button type="button" class="btn btn-sm ${strokeCanvasExpanded ? 'btn-primary' : ''}" id="stroke-expand-canvas-btn" title="Hide character sidebar for maximum canvas size" style="padding:4px 9px;">${strokeCanvasExpanded ? '🗗 Show Sidebar' : '⛶ Max Canvas'}</button>
                     </div>
                     <div class="stroke-toolbar-group" aria-label="Show or hide overlays">
                       <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid" title="Show/hide grid &amp; bounding box">${strokeVisibility.grid ? '👁' : '🚫'} Grid</button>
@@ -1708,7 +1714,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles" title="Show/hide cyan Bézier handles">${strokeVisibility.handles ? '👁' : '🚫'} Handles</button>
                     </div>
                   </div>
-                  <canvas id="studio-stroke-canvas" width="520" height="520"></canvas>
+                  <canvas id="studio-stroke-canvas" width="640" height="640"></canvas>
                   <div style="font-size:12px;color:var(--text-muted);text-align:center;line-height:1.45;">
                     ${
                       strokePanMode
@@ -2369,7 +2375,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         const canvas = document.getElementById('studio-stroke-canvas');
         const glyph = selectedStrokeChar || 'Ä';
-        const size = 520;
+        const size = 640;
         const dpr = Math.min(2.5, window.devicePixelRatio || 1);
         if (canvas) {
           canvas.width = Math.round(size * dpr);
@@ -3064,6 +3070,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('stroke-pan-toggle-btn')?.addEventListener('click', () => {
           strokePanMode = !strokePanMode;
           if (strokePanMode) strokeInsertMode = false;
+          render();
+        });
+        document.getElementById('stroke-expand-canvas-btn')?.addEventListener('click', () => {
+          strokeCanvasExpanded = !strokeCanvasExpanded;
           render();
         });
         document.getElementById('insert-pen-dot-btn')?.addEventListener('click', () => {
