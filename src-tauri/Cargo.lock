@@ -2348,7 +2348,7 @@ dependencies = [
 
 [[package]]
 name = "polygot"
-version = "0.2.13-beta"
+version = "0.2.14-beta"
 dependencies = [
  "reqwest 0.12.28",
  "serde",
