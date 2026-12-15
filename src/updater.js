@@ -77,6 +77,10 @@ export function isStoreManagedDistribution() {
   return isFossDistribution() || isPlayStoreDistribution();
 }
 
+export function isWebAutoUpdatedPlatform() {
+  return detectRuntimePlatform() === 'web';
+}
+
 export function detectRuntimePlatform() {
   if (typeof window !== 'undefined' && (window.AndroidBackup || window.AndroidGoogleAuth || window.AndroidUpdater)) {
     return 'android';
@@ -126,10 +130,11 @@ export function openExternalLink(url) {
 }
 
 export async function checkForAppUpdate(repo = APP_CONFIG.githubRepo, currentVersion = APP_CONFIG.appVersion) {
-  if (isStoreManagedDistribution()) {
+  if (isStoreManagedDistribution() || isWebAutoUpdatedPlatform()) {
     return {
       hasUpdate: false,
       managedExternally: true,
+      webAutoManaged: isWebAutoUpdatedPlatform(),
       currentVersion,
       latestVersion: currentVersion,
       checkedAt: new Date().toISOString()

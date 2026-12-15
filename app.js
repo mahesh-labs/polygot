@@ -39,6 +39,7 @@ import {
   isFossDistribution,
   isPlayStoreDistribution,
   isStoreManagedDistribution,
+  isWebAutoUpdatedPlatform,
   checkForAppUpdate,
   performAppUpdate,
   getDismissedUpdateVersion,
@@ -1214,20 +1215,83 @@ function cleanSpeechText(text) {
     .trim();
 }
 
-function playOnlineTtsFallback(text, langCode) {
+const onlineTtsBlobCache = new Map();
+let ttsRequestSeq = 0;
+
+async function playOnlineTtsFallback(text, langCode) {
+  const reqId = ++ttsRequestSeq;
   if (currentAudioEl) {
     currentAudioEl.pause();
     currentAudioEl = null;
   }
-  const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(text)}`;
-  const audio = new Audio();
-  audio.referrerPolicy = 'no-referrer';
-  audio.playbackRate = state.audioRate || 0.9;
-  audio.src = url;
-  currentAudioEl = audio;
-  audio.play().catch(() => {
-    showAudioToast(`No offline "${langCode}" voice installed. Connect online or install a ${langCode.toUpperCase()} TTS voice in system settings.`);
-  });
+
+  const playSrc = async (srcUrl) => {
+    if (reqId !== ttsRequestSeq) return true;
+    const audio = new Audio();
+    audio.referrerPolicy = 'no-referrer';
+    audio.playbackRate = state.audioRate || 0.9;
+    audio.src = srcUrl;
+    currentAudioEl = audio;
+    try {
+      await audio.play();
+      return true;
+    } catch (err) {
+      // Browser blocked autoplay before user gesture — don't show a false missing-voice error
+      if (err && err.name === 'NotAllowedError') return true;
+      return false;
+    }
+  };
+
+  const cacheKey = `${langCode}:${text}`;
+  if (onlineTtsBlobCache.has(cacheKey)) {
+    const ok = await playSrc(onlineTtsBlobCache.get(cacheKey));
+    if (ok) return;
+  }
+
+  // 1. Primary: CORS-safe, edge-cached Polygot Worker TTS proxy (works reliably across all Web browsers)
+  const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+  if (apiBase && navigator.onLine !== false) {
+    const proxyUrl = `${apiBase}/api/tts?tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(text)}`;
+    try {
+      const resp = await fetch(proxyUrl, { mode: 'cors' });
+      if (reqId !== ttsRequestSeq) return;
+      if (resp.ok) {
+        const blob = await resp.blob();
+        if (reqId !== ttsRequestSeq) return;
+        if (blob && blob.size > 100) {
+          const objUrl = URL.createObjectURL(blob);
+          if (onlineTtsBlobCache.size >= 80) {
+            const oldestKey = onlineTtsBlobCache.keys().next().value;
+            const oldestUrl = onlineTtsBlobCache.get(oldestKey);
+            onlineTtsBlobCache.delete(oldestKey);
+            try { URL.revokeObjectURL(oldestUrl); } catch {}
+          }
+          onlineTtsBlobCache.set(cacheKey, objUrl);
+          const ok = await playSrc(objUrl);
+          if (ok) return;
+        }
+      }
+    } catch {
+      // Fall through to secondary fallback
+    }
+  }
+
+  // 2. Secondary fallback: direct translate_tts (works in some WebViews if proxy is unreachable)
+  if (navigator.onLine !== false) {
+    const directUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(text)}`;
+    const ok = await playSrc(directUrl);
+    if (ok) return;
+  }
+
+  if (reqId !== ttsRequestSeq) return;
+  if (navigator.onLine === false) {
+    const msg = isWebAutoUpdatedPlatform()
+      ? `You're offline and your browser has no built-in "${langCode.toUpperCase()}" voice. Connect online to hear pronunciation.`
+      : `No offline "${langCode.toUpperCase()}" voice installed. Connect online or install a ${langCode.toUpperCase()} TTS voice in system settings.`;
+    showAudioToast(msg);
+  } else {
+    showAudioToast(`Pronunciation audio couldn't load right now. Please try again in a moment.`);
+  }
 }
 
 function speakText(text, locale) {
@@ -4542,8 +4606,8 @@ function renderSettingsView(course) {
 
             <div class="settings-row ${!notif.enabled ? 'is-dimmed' : ''}">
               <div>
-                <div class="settings-row-title">${isStoreManagedDistribution() ? 'New Courses' : 'App Updates &amp; New Courses'}</div>
-                <div class="settings-row-desc">${isStoreManagedDistribution() ? 'Alert when a new community language course is added.' : 'Alert when a new Polygot release or new live language course drops.'}</div>
+                <div class="settings-row-title">${isStoreManagedDistribution() || isWebAutoUpdatedPlatform() ? 'New Courses' : 'App Updates &amp; New Courses'}</div>
+                <div class="settings-row-desc">${isStoreManagedDistribution() || isWebAutoUpdatedPlatform() ? 'Alert when a new community language course is added.' : 'Alert when a new Polygot release or new live language course drops.'}</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="notif-toggle-updates" ${notif.appUpdates ? 'checked' : ''} ${!notif.enabled ? 'disabled' : ''} />
@@ -4754,22 +4818,24 @@ function renderSettingsView(course) {
                 <div class="settings-row-title">App Updates</div>
                 <div class="settings-row-desc">
                   ${
-                    isPlayStoreDistribution()
-                      ? `Running Google Play build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by Google Play.`
-                      : isFossDistribution()
-                        ? `Running FOSS build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by F-Droid / your app store.`
-                        : state.updateChecking
-                          ? 'Checking GitHub Releases...'
-                          : state.updateError
-                            ? escapeHtml(state.updateError)
-                            : state.updateInfo?.hasUpdate
-                              ? `New version <strong>v${escapeHtml(state.updateInfo.latestVersion)}</strong> ready!`
-                              : `Up to date on <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong>`
+                    isWebAutoUpdatedPlatform()
+                      ? `Running Web App <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Always up to date automatically.`
+                      : isPlayStoreDistribution()
+                        ? `Running Google Play build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by Google Play.`
+                        : isFossDistribution()
+                          ? `Running FOSS build <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · Updates are managed by F-Droid / your app store.`
+                          : state.updateChecking
+                            ? 'Checking GitHub Releases...'
+                            : state.updateError
+                              ? escapeHtml(state.updateError)
+                              : state.updateInfo?.hasUpdate
+                                ? `New version <strong>v${escapeHtml(state.updateInfo.latestVersion)}</strong> ready!`
+                                : `Up to date on <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong>`
                   }
                 </div>
               </div>
               ${
-                isStoreManagedDistribution()
+                isStoreManagedDistribution() || isWebAutoUpdatedPlatform()
                   ? ''
                   : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
                 ${
@@ -4783,7 +4849,7 @@ function renderSettingsView(course) {
               </div>`
               }
             </div>
-            ${isStoreManagedDistribution() ? '' : renderUpdateProgressBlock('settings')}
+            ${isStoreManagedDistribution() || isWebAutoUpdatedPlatform() ? '' : renderUpdateProgressBlock('settings')}
 
             <div class="settings-row">
               <div>
@@ -7988,7 +8054,7 @@ async function checkSubmittedReportsStatus(force = false) {
 }
 
 async function runUpdateCheck(manual = false) {
-  if (isStoreManagedDistribution() || state.updateChecking) return;
+  if (isStoreManagedDistribution() || isWebAutoUpdatedPlatform() || state.updateChecking) return;
   state.updateChecking = true;
   state.updateError = '';
   if (manual) render();
@@ -9133,7 +9199,7 @@ function attachAppGuideEvents() {
 }
 
 function renderUpdateModal() {
-  if (!state.updateInfo?.hasUpdate || state.updateBannerDismissed) return '';
+  if (isWebAutoUpdatedPlatform() || !state.updateInfo?.hasUpdate || state.updateBannerDismissed) return '';
   const isUpdating = Boolean(state.updateInstall?.active);
   return `
     <div id="update-modal-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="App Update Available">
