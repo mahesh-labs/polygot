@@ -2,6 +2,7 @@ import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } 
 import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides } from './src/drawboard.js';
+import { syncLiveStrokeGuides } from './src/strokeGuides.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
 import { renderMascot, initMascotInteractions } from './src/mascot.js';
@@ -9807,7 +9808,12 @@ async function init() {
   // Defer secondary courses, 7 stroke-guide JSON packs, and remote catalog/update checks until after first paint
   const runDeferredBootTasks = () => {
     secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
-    preloadStrokeGuides().catch(() => {});
+    preloadStrokeGuides()
+      .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl))
+      .then((live) => {
+        if (live && Object.keys(live).length && state.view === 'script') render();
+      })
+      .catch(() => {});
     runUpdateCheck(false);
     checkSubmittedReportsStatus(true).catch(() => {});
     autoRefreshLiveCatalog({ force: false, silent: true });

@@ -25,9 +25,54 @@ const PACK_FILES = [
 
 const STROKE_DB = {};
 const ADMIN_STROKE_OVERRIDE_KEY = 'polygot_admin_stroke_overrides_v1';
+const LIVE_STROKE_CACHE_KEY = 'polygot_live_stroke_overrides_v1';
 let ADMIN_STROKE_OVERRIDES = {};
+let LIVE_STROKE_OVERRIDES = {};
 let preloadPromise = null;
+let liveSyncPromise = null;
 let loadedCount = 0;
+
+export function loadLiveStrokeOverrides() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LIVE_STROKE_CACHE_KEY) || 'null');
+    LIVE_STROKE_OVERRIDES = raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    LIVE_STROKE_OVERRIDES = {};
+  }
+  return LIVE_STROKE_OVERRIDES;
+}
+
+export async function syncLiveStrokeGuides(apiBaseUrl = '') {
+  const base = String(apiBaseUrl || '').replace(/\/+$/, '');
+  if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return LIVE_STROKE_OVERRIDES;
+  }
+  if (liveSyncPromise) return liveSyncPromise;
+  liveSyncPromise = fetch(`${base}/api/strokes`, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store'
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data?.ok && data.strokes && typeof data.strokes === 'object') {
+        LIVE_STROKE_OVERRIDES = { ...data.strokes };
+        Object.assign(STROKE_DB, LIVE_STROKE_OVERRIDES);
+        try {
+          if (Object.keys(LIVE_STROKE_OVERRIDES).length) {
+            localStorage.setItem(LIVE_STROKE_CACHE_KEY, JSON.stringify(LIVE_STROKE_OVERRIDES));
+          } else {
+            localStorage.removeItem(LIVE_STROKE_CACHE_KEY);
+          }
+        } catch {}
+      }
+      return LIVE_STROKE_OVERRIDES;
+    })
+    .catch(() => LIVE_STROKE_OVERRIDES)
+    .finally(() => {
+      liveSyncPromise = null;
+    });
+  return liveSyncPromise;
+}
 
 export function loadAdminStrokeOverrides() {
   try {
@@ -56,6 +101,7 @@ export function getRawStrokeDb() {
 }
 
 loadAdminStrokeOverrides();
+loadLiveStrokeOverrides();
 
 export function preloadStrokeGuides() {
   if (preloadPromise) return preloadPromise;
@@ -71,7 +117,12 @@ export function preloadStrokeGuides() {
         })
         .catch(() => {})
     )
-  ).then(() => loadedCount);
+  ).then(() => {
+    if (LIVE_STROKE_OVERRIDES && Object.keys(LIVE_STROKE_OVERRIDES).length) {
+      Object.assign(STROKE_DB, LIVE_STROKE_OVERRIDES);
+    }
+    return loadedCount;
+  });
   return preloadPromise;
 }
 
@@ -565,10 +616,16 @@ export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = 
     return mapTemplate(customNormalizedStrokes, false);
   }
 
-  // Priority 0.5: Admin live stroke overrides saved from Course Studio
+  // Priority 0.5: Admin local stroke overrides saved from Course Studio
   const adminOverride = ADMIN_STROKE_OVERRIDES[cleanGlyph];
   if (Array.isArray(adminOverride) && adminOverride.length) {
     return mapTemplate(adminOverride, false);
+  }
+
+  // Priority 0.75: Live published stroke overrides synced from polygot-api (immediate Web + OTA updates)
+  const liveOverride = LIVE_STROKE_OVERRIDES[cleanGlyph];
+  if (Array.isArray(liveOverride) && liveOverride.length) {
+    return mapTemplate(liveOverride, false);
   }
 
   // Priority 1: Direct lookup in verified skeleton-traced 13-language stroke database

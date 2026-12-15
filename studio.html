@@ -220,6 +220,8 @@
     import {
       buildAccurateStrokeGuides,
       preloadStrokeGuides,
+      syncLiveStrokeGuides,
+      loadLiveStrokeOverrides,
       getRawStrokeDb,
       loadAdminStrokeOverrides,
       saveAdminStrokeOverrides
@@ -243,7 +245,9 @@
     } from './src/roles.js';
 
     setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
-    preloadStrokeGuides().catch(() => {});
+    preloadStrokeGuides()
+      .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl))
+      .catch(() => {});
 
     const EXTRA_LANGUAGES = [
       { code: 'de', name: 'German', nativeName: 'Deutsch', dir: 'ltr', usesTransliteration: false },
@@ -384,6 +388,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let strokePanMode = false;
     let strokeInsertMode = false;
     let strokeCanvasExpanded = false;
+    let strokeAnimSpeed = 1; // 0.25 | 0.5 | 1 | 1.5 | 2
+    let adminPublishingStrokes = false;
     let strokeVisibility = { grid: true, ghost: true, strokes: true, handles: true };
     let studioPenKeyHandler = null;
     let studioPenKeyUpHandler = null;
@@ -683,8 +689,58 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
       });
       saveAdminStrokeOverrides(overrides);
-      showStatus(`Saved ${Object.keys(overrides).length} custom stroke override(s) live to Polygot! Open the App to test them immediately.`);
+      showStatus(`Saved ${Object.keys(overrides).length} custom stroke override(s) locally to this browser!`);
       render();
+    }
+
+    async function publishAdminStrokesLive() {
+      if (adminPublishingStrokes) return;
+      const gSession = getGoogleSession();
+      if (!gSession?.accessToken) {
+        showStatus('Please sign in with your admin Google account to publish strokes live to Web.');
+        return;
+      }
+      const toPublish = {};
+      adminEditedChars.forEach((g) => {
+        if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
+          toPublish[g] = draft.characterStrokes[g];
+        }
+      });
+      if (!Object.keys(toPublish).length && selectedStrokeChar && Array.isArray(draft.characterStrokes?.[selectedStrokeChar]) && draft.characterStrokes[selectedStrokeChar].length) {
+        toPublish[selectedStrokeChar] = draft.characterStrokes[selectedStrokeChar];
+      }
+      const keys = Object.keys(toPublish);
+      if (!keys.length) {
+        showStatus('Edit at least one character stroke first before publishing.');
+        return;
+      }
+      adminPublishingStrokes = true;
+      render();
+      try {
+        const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+        const res = await fetch(`${apiBase}/api/admin/strokes`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${gSession.accessToken}`
+          },
+          body: JSON.stringify({ strokes: toPublish })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) {
+          throw new Error(data?.error || `Publish failed (HTTP ${res.status})`);
+        }
+        // Also update local cache immediately so both Studio & Web app reflect it right away
+        const overrides = { ...loadAdminStrokeOverrides(), ...toPublish };
+        saveAdminStrokeOverrides(overrides);
+        await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl);
+        showStatus(`🚀 Published ${data.savedCount} character(s) live to Web! (${data.totalCount} total live custom glyphs across all courses)`);
+      } catch (err) {
+        showStatus(`Publish error: ${err?.message || 'Could not publish strokes.'}`);
+      } finally {
+        adminPublishingStrokes = false;
+        render();
+      }
     }
 
     function exportAdminStrokePack() {
@@ -1855,10 +1911,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       : ''
                 }
                 <div class="inspector-btn-grid">
-                  <button type="button" class="btn btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'}>▶ Animate</button>
+                  <button type="button" class="btn btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'}>▶ Animate (${strokeAnimSpeed}×)</button>
                   <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn">✨ Built-In</button>
                   <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${curStrokes.length || pendingWaypoints.length || pendingPenNodes.length ? '' : 'disabled'}>↩ Undo</button>
                   <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>Clear</button>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                  <span style="font-size:11px;font-weight:800;color:var(--text-muted);">Speed</span>
+                  <div style="display:flex;gap:3px;flex-wrap:wrap;">
+                    ${[0.25, 0.5, 1, 1.5, 2]
+                      .map((spd) => `<button type="button" class="stroke-vis-btn ${strokeAnimSpeed === spd ? 'is-on' : ''}" data-anim-speed="${spd}" style="padding:2px 7px;font-size:11px;">${spd}×</button>`)
+                      .join('')}
+                  </div>
                 </div>
               </div>
 
@@ -1906,8 +1970,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 isAdmin
                   ? `
                     <div class="inspector-section">
-                      <div class="inspector-label"><span>Save &amp; Export Pack</span></div>
-                      <button type="button" class="btn btn-primary btn-sm" id="admin-apply-live-strokes-btn" style="width:100%;justify-content:center;">💾 Apply Live to App</button>
+                      <div class="inspector-label"><span>Publish &amp; Export</span></div>
+                      <button type="button" class="btn btn-primary btn-sm" id="admin-publish-web-strokes-btn" style="width:100%;justify-content:center;" ${adminPublishingStrokes ? 'disabled' : ''}>${adminPublishingStrokes ? 'Publishing...' : '🚀 Publish Live to Web'}</button>
+                      <button type="button" class="btn btn-sm" id="admin-apply-live-strokes-btn" style="width:100%;justify-content:center;">💾 Test Locally Only</button>
                       <div class="inspector-btn-grid">
                         <button type="button" class="btn btn-sm" id="admin-export-pack-btn">⬇ Pack JSON</button>
                         <button type="button" class="btn btn-sm" id="admin-copy-edited-btn">📋 Copy Edits</button>
@@ -3315,6 +3380,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             try { el.setSelectionRange(pos, pos); } catch {}
           }
         });
+        document.getElementById('admin-publish-web-strokes-btn')?.addEventListener('click', publishAdminStrokesLive);
         document.getElementById('admin-apply-live-strokes-btn')?.addEventListener('click', applyAdminStrokesLive);
         document.getElementById('admin-export-pack-btn')?.addEventListener('click', exportAdminStrokePack);
         document.getElementById('admin-copy-edited-btn')?.addEventListener('click', copyAdminEditedStrokes);
@@ -3515,17 +3581,32 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             render();
           });
         });
+        document.querySelectorAll('[data-anim-speed]').forEach((b) => {
+          b.addEventListener('click', () => {
+            strokeAnimSpeed = Number(b.dataset.animSpeed) || 1;
+            render();
+          });
+        });
         document.getElementById('animate-strokes-btn')?.addEventListener('click', () => {
+          const animBtn = document.getElementById('animate-strokes-btn');
+          if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+            drawStudioCanvas(null);
+            if (animBtn) animBtn.textContent = `▶ Animate (${strokeAnimSpeed}×)`;
+            return;
+          }
           const total = (draft.characterStrokes[glyph] || []).length;
           if (!total) return;
-          if (animFrameId) cancelAnimationFrame(animFrameId);
+          if (animBtn) animBtn.textContent = '■ Stop';
           const start = performance.now();
-          const msPerStroke = 700;
+          const msPerStroke = Math.round(900 / Math.max(0.15, strokeAnimSpeed));
           const tick = (now) => {
             const prog = (now - start) / msPerStroke;
             if (prog >= total) {
               drawStudioCanvas(null);
               animFrameId = null;
+              if (animBtn) animBtn.textContent = `▶ Animate (${strokeAnimSpeed}×)`;
               return;
             }
             drawStudioCanvas(prog);
