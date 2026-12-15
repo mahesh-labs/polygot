@@ -4,7 +4,7 @@ import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides } from './src/drawboard.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
-import { renderMascot } from './src/mascot.js';
+import { renderMascot, initMascotInteractions } from './src/mascot.js';
 import { playSfx, configureSoundEffects } from './src/soundEffects.js';
 import {
   APP_ICON_PRESETS,
@@ -2744,7 +2744,7 @@ function renderCharactersView(course) {
             ? `
           <div id="drill-feedback-box" class="drill-feedback ${d.wasCorrect ? 'is-correct' : 'is-wrong'}">
             <div class="drill-feedback-row">
-              <span class="drill-feedback-badge" aria-hidden="true">${uiIcon(d.wasCorrect ? 'check' : 'x', 16)}</span>
+              <span class="drill-feedback-mascot">${renderMascot(d.wasCorrect ? 'cheer' : 'thinking', { size: 46, premium: isPremiumEdition() })}</span>
               <div class="drill-feedback-text">
                 <div class="drill-feedback-main">${escapeHtml(q.ch.glyph)} = ${escapeHtml(q.ch.romaji)}</div>
               </div>
@@ -2915,7 +2915,7 @@ function renderPlacementView(course) {
           ? `
         <div id="drill-feedback-box" class="drill-feedback ${p.wasCorrect ? 'is-correct' : 'is-wrong'}">
           <div class="drill-feedback-row">
-            <span class="drill-feedback-badge" aria-hidden="true">${uiIcon(p.wasCorrect ? 'check' : 'x', 16)}</span>
+            <span class="drill-feedback-mascot">${renderMascot(p.wasCorrect ? 'cheer' : 'thinking', { size: 46, premium: isPremiumEdition() })}</span>
             <div class="drill-feedback-text">
               <div class="drill-feedback-main"><span dir="${tDir}">${escapeHtml(q.item.term)}</span> — <span dir="${sDir}">${escapeHtml(q.item.translation)}</span></div>
             </div>
@@ -3298,7 +3298,7 @@ function renderLessonView(course) {
           ? `
         <div id="drill-feedback-box" class="drill-feedback ${session.wasCorrect ? 'is-correct' : 'is-wrong'}" dir="${uiDir}">
           <div class="drill-feedback-row">
-            <span class="drill-feedback-badge" aria-hidden="true">${uiIcon(session.wasCorrect ? 'check' : 'x', 16)}</span>
+            <span class="drill-feedback-mascot">${renderMascot(session.wasCorrect ? 'cheer' : 'thinking', { size: 46, premium: isPremiumEdition() })}</span>
             <div class="drill-feedback-text">
               <div class="drill-feedback-main">
                 ${
@@ -8923,7 +8923,7 @@ function renderAppGuideModal(course) {
     },
     {
       badge: 'Step 2 of 5 · How to Learn',
-      icon: uiIcon('sparkles', 26),
+      icon: renderMascot('writing', { size: 58, premium: isPremiumEdition() }),
       title: 'How to Learn Effectively',
       desc: 'Follow this quick 10-minute daily loop for fastest retention:',
       items: [
@@ -8945,7 +8945,7 @@ function renderAppGuideModal(course) {
     },
     {
       badge: 'Step 4 of 5 · Feedback',
-      icon: uiIcon('bug', 26),
+      icon: renderMascot('thinking', { size: 58, premium: isPremiumEdition() }),
       title: 'Spot a Bug or Have an Idea?',
       desc: 'Your feedback directly shapes Polygot! Here is how to report any typo, translation issue, or feature suggestion:',
       items: [
@@ -8957,7 +8957,7 @@ function renderAppGuideModal(course) {
     },
     {
       badge: 'Step 5 of 5 · Home Screen Widget',
-      icon: uiIcon('flame', 26),
+      icon: renderMascot('cheer', { size: 58, premium: isPremiumEdition() }),
       title: 'Keep Your Streak on Your Home Screen',
       desc: 'Add the compact Polygot widget to your Android home screen to see your streak, today\'s XP, and due cards at a glance:',
       showWidgetPreview: true
@@ -9573,6 +9573,7 @@ async function init() {
   }
 
   // Sync device notification schedules & Android Home Screen widget
+  initMascotInteractions(() => playSfx('bell'));
   if (isHomeWidgetAdded() && !state.progress.widgetAdded) {
     state.progress.widgetAdded = true;
   }

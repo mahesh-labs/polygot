@@ -12,6 +12,7 @@ const HAPTIC_PATTERNS = {
   flip: 10,
   rate: 10,
   stroke: 8,
+  bell: [10, 28, 12],
   correct: 14,
   wrong: [18, 35, 18],
   complete: [14, 40, 22]
@@ -231,6 +232,11 @@ export function playSfx(name, options = {}) {
     } else if (name === 'stroke') {
       playMinimalBell(ctx, 587.33, 0.0, 0.11, 0.2); // D5
       playNoiseBurst(ctx, { dur: 0.02, gain: 0.07 * MINIMAL_SCALE, bandHz: 2400, q: 2.0 });
+    } else if (name === 'bell') {
+      // Bright golden goat-bell double chime (A5 + E6 metallic shimmer)
+      playMinimalBell(ctx, 880.0, 0.0, 0.18, 0.24);
+      playMinimalBell(ctx, 1318.51, 0.055, 0.28, 0.22);
+      playMinimalBell(ctx, 1760.0, 0.065, 0.16, 0.11);
     } else if (name === 'complete') {
       playMinimalBell(ctx, 523.25, 0.0, 0.16, 0.24); // C5
       playMinimalBell(ctx, 659.25, 0.08, 0.16, 0.26); // E5
