@@ -6,6 +6,83 @@
 
 const STORAGE_KEY_PREFS = 'polygot_notifications_v1';
 const STORAGE_KEY_META = 'polygot_notifications_meta_v1';
+const STORAGE_KEY_HISTORY = 'polygot_notifications_history_v1';
+const HISTORY_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // Keep last 7 days
+const HISTORY_MAX_ITEMS = 40;
+
+export function cleanNotificationText(raw) {
+  return String(raw || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+export function summarizeNotificationText(raw, maxLen = 105) {
+  const flat = cleanNotificationText(raw).replace(/\s+/g, ' ').trim();
+  if (!flat) return '';
+  if (flat.length <= maxLen) return flat;
+  const slice = flat.slice(0, maxLen).replace(/\s+\S*$/, '').trim();
+  return `${slice || flat.slice(0, maxLen - 1).trim()}…`;
+}
+
+export function loadNotificationHistory() {
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+    if (!Array.isArray(list)) return [];
+    const cutoff = Date.now() - HISTORY_RETENTION_MS;
+    const fresh = list
+      .filter((item) => item && item.id && Number(item.createdAt) >= cutoff)
+      .sort((a, b) => Number(b.createdAt) - Number(a.createdAt))
+      .slice(0, HISTORY_MAX_ITEMS);
+    if (fresh.length !== list.length) {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(fresh));
+      } catch {}
+    }
+    return fresh;
+  } catch {
+    return [];
+  }
+}
+
+export function addNotificationHistory({ id, type = 'info', title = '', summary = '', details = '', url = '', createdAt } = {}) {
+  const cleanTitle = cleanNotificationText(title).slice(0, 120);
+  if (!cleanTitle) return [];
+  const ts = Number(createdAt) || Date.now();
+  const entryId = String(id || `${type}-${ts}-${cleanTitle.slice(0, 24)}`);
+  const cleanDetails = cleanNotificationText(details).slice(0, 1400);
+  const cleanSummary = summarizeNotificationText(summary || cleanDetails, 110);
+  const entry = {
+    id: entryId,
+    type: String(type || 'info'),
+    title: cleanTitle,
+    summary: cleanSummary,
+    details: cleanDetails,
+    url: String(url || '').trim(),
+    createdAt: ts
+  };
+  const existing = loadNotificationHistory().filter((item) => item.id !== entryId);
+  const next = [entry, ...existing]
+    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt))
+    .slice(0, HISTORY_MAX_ITEMS);
+  try {
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(next));
+  } catch {}
+  return next;
+}
+
+export function clearNotificationHistory() {
+  try {
+    localStorage.removeItem(STORAGE_KEY_HISTORY);
+  } catch {}
+  return [];
+}
 
 export const DEFAULT_NOTIFICATION_PREFS = {
   enabled: false,
@@ -312,14 +389,20 @@ async function checkWebRemindersNow(prefs) {
 
 export async function notifyAppUpdateAvailable(latestVersion, summary = '') {
   const prefs = loadNotificationPrefs();
-  if (!prefs.enabled || !prefs.appUpdates || !latestVersion) return false;
+  if (!latestVersion) return false;
+  const title = `Polygot v${latestVersion} is available!`;
+  const cleanSummary = summarizeNotificationText(summary, 100);
+  const body = cleanSummary || 'Open Settings to install the latest features and course updates.';
+  addNotificationHistory({
+    id: `update-${latestVersion}`,
+    type: 'update',
+    title,
+    summary: body,
+    details: cleanNotificationText(summary) || body
+  });
+  if (!prefs.enabled || !prefs.appUpdates) return false;
   const meta = loadNotificationMeta();
   if (meta.lastUpdateVersion === latestVersion) return false;
-
-  const title = `Polygot v${latestVersion} is available!`;
-  const body = summary
-    ? summary.slice(0, 140)
-    : 'Tap to open Settings and install the latest features and course updates.';
 
   let sent = false;
   if (hasAndroidBridge() && typeof window.AndroidNotifications.notifyNow === 'function') {
@@ -338,13 +421,20 @@ export async function notifyAppUpdateAvailable(latestVersion, summary = '') {
 
 export async function notifyNewCoursesAvailable(newCount) {
   const prefs = loadNotificationPrefs();
-  if (!prefs.enabled || !prefs.newCourses || !newCount || newCount <= 0) return false;
-  const meta = loadNotificationMeta();
-  const today = todayKey();
-  if (meta.lastNewCoursesDate === today) return false;
-
+  if (!newCount || newCount <= 0) return false;
   const title = newCount === 1 ? 'New course added to Polygot!' : `${newCount} new courses added to Polygot!`;
   const body = 'Your course catalog updated live — no app update required. Tap to explore.';
+  const today = todayKey();
+  addNotificationHistory({
+    id: `courses-${today}`,
+    type: 'course',
+    title,
+    summary: body,
+    details: body
+  });
+  if (!prefs.enabled || !prefs.newCourses) return false;
+  const meta = loadNotificationMeta();
+  if (meta.lastNewCoursesDate === today) return false;
 
   let sent = false;
   if (hasAndroidBridge() && typeof window.AndroidNotifications.notifyNow === 'function') {
@@ -361,40 +451,57 @@ export async function notifyNewCoursesAvailable(newCount) {
   return sent;
 }
 
-export async function notifyReportResolved(issueNumber, issueTitle = '', closingNote = '') {
+export async function notifyReportResolved(issueNumber, issueTitle = '', closingNote = '', issueUrl = '') {
   const num = Number(issueNumber) || 0;
   if (!num) return false;
-  const cleanTitle = String(issueTitle || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim();
-  const title = `Your Polygot report (#${num}) was resolved!`;
-  const noteText = String(closingNote || '').replace(/\s+/g, ' ').trim();
-  const body = noteText
-    ? `${cleanTitle ? `"${cleanTitle}" — ` : ''}${noteText.slice(0, 150)} (Coming in the next update!)`
-    : `${cleanTitle ? `"${cleanTitle}" ` : 'Your report '}has been addressed and will be fixed in the next update. Thank you!`;
+  const cleanTitle = cleanNotificationText(String(issueTitle || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim());
+  const title = cleanTitle ? `Report #${num} Fixed: ${cleanTitle}` : `Report #${num} Fixed!`;
+  const cleanDetails = cleanNotificationText(closingNote);
+  const shortSummary = cleanTitle
+    ? `"${cleanTitle}" has been fixed. View full details in Settings → Reminders.`
+    : 'Your report has been resolved. View full details in Settings → Reminders.';
+
+  addNotificationHistory({
+    id: `report-${num}`,
+    type: 'report',
+    title,
+    summary: summarizeNotificationText(cleanDetails || shortSummary, 100),
+    details: cleanDetails || 'Your report has been addressed and included in Polygot. Thank you for helping improve the app!',
+    url: issueUrl
+  });
 
   let sent = false;
   if (hasAndroidBridge() && typeof window.AndroidNotifications.notifyNow === 'function') {
     try {
-      sent = Boolean(window.AndroidNotifications.notifyNow('updates', title, body, 'syllabus'));
+      sent = Boolean(window.AndroidNotifications.notifyNow('updates', title, shortSummary, 'settings_notifications'));
     } catch {}
   } else {
-    sent = await showWebNotification(title, body, { tag: `polygot-issue-${num}`, targetView: 'syllabus' });
+    sent = await showWebNotification(title, shortSummary, { tag: `polygot-issue-${num}`, targetView: 'settings_notifications' });
   }
   return sent;
 }
 
 export async function notifyAchievementUnlocked(badgeTitle = '', badgeDesc = '', badgeId = '') {
-  const cleanTitle = String(badgeTitle || '').trim();
+  const cleanTitle = cleanNotificationText(badgeTitle);
   if (!cleanTitle) return false;
-  const title = `🏆 Achievement Unlocked: ${cleanTitle}!`;
-  const body = String(badgeDesc || 'Poly The Goat is proud of you — tap to view your Achievements!').trim();
+  const title = `Achievement Unlocked: ${cleanTitle}`;
+  const body = summarizeNotificationText(badgeDesc || 'Poly The Goat is proud of you — view it in Achievements!', 110);
+
+  addNotificationHistory({
+    id: `ach-${badgeId || cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    type: 'achievement',
+    title,
+    summary: body,
+    details: cleanNotificationText(badgeDesc) || body
+  });
 
   let sent = false;
   if (hasAndroidBridge() && typeof window.AndroidNotifications.notifyNow === 'function') {
     try {
-      sent = Boolean(window.AndroidNotifications.notifyNow('updates', title, body, 'profile_achievements'));
+      sent = Boolean(window.AndroidNotifications.notifyNow('updates', `🏆 ${title}!`, body, 'profile_achievements'));
     } catch {}
   } else {
-    sent = await showWebNotification(title, body, {
+    sent = await showWebNotification(`🏆 ${title}!`, body, {
       tag: `polygot-ach-${badgeId || cleanTitle}`,
       targetView: 'profile_achievements'
     });

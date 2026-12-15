@@ -62,6 +62,11 @@ import {
   DEFAULT_NOTIFICATION_PREFS,
   loadNotificationPrefs,
   saveNotificationPrefs,
+  loadNotificationHistory,
+  addNotificationHistory,
+  clearNotificationHistory,
+  cleanNotificationText,
+  summarizeNotificationText,
   isNotificationsSupported,
   isNativeAndroidNotifications,
   getNotificationPermissionStatus,
@@ -210,6 +215,7 @@ const state = {
   updateInstall: null,
   notifications: loadNotificationPrefs(),
   notificationNotice: '',
+  expandedNotifId: null,
   showFeedbackModal: false,
   feedbackDraft: { kind: 'bug', title: '', description: '', contact: '' },
   feedbackBusy: false,
@@ -4624,6 +4630,8 @@ function renderSettingsView(course) {
             </div>
 
             ${state.notificationNotice ? `<div class="grammar-box" style="margin:6px 0 0;">${escapeHtml(state.notificationNotice)}</div>` : ''}
+
+            ${renderRecentNotificationsPanel()}
           </div>
         `
       )}
@@ -5906,6 +5914,23 @@ function attachEvents(course) {
         syncDeviceNotifications();
       }
       state.notificationNotice = res.message;
+      render();
+    });
+  }
+
+  document.querySelectorAll('[data-toggle-notif-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggleNotifId || '';
+      state.expandedNotifId = state.expandedNotifId === id ? null : id;
+      render();
+    });
+  });
+
+  const clearNotifHistoryBtn = document.getElementById('clear-notif-history-btn');
+  if (clearNotifHistoryBtn) {
+    clearNotifHistoryBtn.addEventListener('click', () => {
+      clearNotificationHistory();
+      state.expandedNotifId = null;
       render();
     });
   }
@@ -7883,37 +7908,142 @@ function acknowledgeResolvedReport(issueNumber) {
   render();
 }
 
+function formatRelativeNotifTime(ts) {
+  const diffMs = Math.max(0, Date.now() - (Number(ts) || Date.now()));
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days === 1) return 'Yesterday';
+  return `${days}d ago`;
+}
+
+function seedRecentReportsIntoNotifHistory() {
+  const list = loadSubmittedReports();
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const existingIds = new Set(loadNotificationHistory().map((x) => x.id));
+  const repo = (state.syncSettings?.githubRepo || APP_CONFIG.githubRepo || 'mahesh-labs/polygot').trim();
+  list.forEach((rep) => {
+    if (!rep || !rep.number || rep.status !== 'closed') return;
+    const id = `report-${rep.number}`;
+    if (existingIds.has(id)) return;
+    const closedTs = Date.parse(rep.closedAt || '') || Number(rep.lastCheckedAt) || Date.now();
+    if (closedTs < cutoff) return;
+    const cleanTitle = cleanNotificationText(String(rep.title || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim());
+    addNotificationHistory({
+      id,
+      type: 'report',
+      title: cleanTitle ? `Report #${rep.number} Fixed: ${cleanTitle}` : `Report #${rep.number} Fixed`,
+      summary: rep.closingNote || 'Your report has been resolved and included in Polygot.',
+      details: rep.closingNote || 'Your report has been resolved and included in Polygot. Thank you for helping improve the app!',
+      url: rep.url || `https://github.com/${repo}/issues/${rep.number}`,
+      createdAt: closedTs
+    });
+  });
+}
+
+function renderRecentNotificationsPanel() {
+  seedRecentReportsIntoNotifHistory();
+  const items = loadNotificationHistory();
+  return `
+    <div class="notif-history-block" id="settings-recent-notifications">
+      <div class="notif-history-head">
+        <div>
+          <div class="settings-row-title">Recent Notifications (Last 7 Days)</div>
+          <div class="settings-row-desc">Tap any notification to read full details.</div>
+        </div>
+        ${
+          items.length
+            ? `<button type="button" class="btn btn-sm" id="clear-notif-history-btn">Clear</button>`
+            : ''
+        }
+      </div>
+      ${
+        items.length
+          ? `
+        <div class="notif-history-list">
+          ${items
+            .map((item) => {
+              const expanded = state.expandedNotifId === item.id;
+              const icoName =
+                item.type === 'report'
+                  ? 'check'
+                  : item.type === 'achievement'
+                    ? 'award'
+                    : item.type === 'update'
+                      ? 'sparkles'
+                      : 'bell';
+              return `
+                <div class="notif-history-item ${expanded ? 'is-expanded' : ''}">
+                  <button type="button" class="notif-history-trigger" data-toggle-notif-id="${escapeHtml(item.id)}" aria-expanded="${expanded ? 'true' : 'false'}">
+                    <span class="notif-history-ico type-${escapeHtml(item.type || 'info')}">${uiIcon(icoName, 15)}</span>
+                    <span class="notif-history-body">
+                      <span class="notif-history-top">
+                        <span class="notif-history-title">${escapeHtml(item.title)}</span>
+                        <span class="notif-history-time">${escapeHtml(formatRelativeNotifTime(item.createdAt))}</span>
+                      </span>
+                      ${!expanded && item.summary ? `<span class="notif-history-summary">${escapeHtml(item.summary)}</span>` : ''}
+                    </span>
+                  </button>
+                  ${
+                    expanded
+                      ? `
+                    <div class="notif-history-detail">
+                      <div>${escapeHtml(item.details || item.summary || '')}</div>
+                      ${
+                        item.url
+                          ? `<div class="notif-history-detail-actions"><button type="button" class="btn btn-sm" data-open-external="${escapeHtml(item.url)}">${uiIcon('github', 14)} View on GitHub ↗</button></div>`
+                          : ''
+                      }
+                    </div>
+                  `
+                      : ''
+                  }
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+          : `<div class="settings-row-desc" style="padding:8px 0 2px;">No notifications in the last 7 days.</div>`
+      }
+    </div>
+  `;
+}
+
 function renderResolvedReportModal() {
   const rep = state.resolvedReportModal;
   if (!rep) return '';
+  const cleanTitle = cleanNotificationText(rep.title || 'Resolved');
+  const shortSummary =
+    summarizeNotificationText(rep.closingNote, 96) ||
+    'Your report has been addressed and included in the latest Polygot update.';
   return `
     <div id="resolved-report-backdrop" class="ol-select-overlay" role="dialog" aria-modal="true" aria-label="Report Resolved">
-      <div class="ol-select-modal" style="max-width:430px;">
+      <div class="ol-select-modal" style="max-width:390px;">
         <div class="ol-select-modal-header">
           <div class="ol-select-modal-title" style="display:flex;align-items:center;gap:8px;">
             <span style="color:#10b981;">${uiIcon('check', 18)}</span>
-            Your Report Was Fixed!
+            Report Fixed
           </div>
           <button type="button" id="resolved-report-close-btn" class="ol-select-close" aria-label="Close">${uiIcon('x', 18)}</button>
         </div>
-        <div style="padding:20px 18px;text-align:center;display:grid;gap:10px;justify-items:center;">
-          ${renderMascot('cheer', { size: 108, premium: isPremiumEdition() })}
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:800;">
-            Report #${escapeHtml(String(rep.number))}: ${escapeHtml(rep.title || 'Resolved')}
+        <div style="padding:18px 18px 20px;text-align:center;display:grid;gap:8px;justify-items:center;">
+          ${renderMascot('cheer', { size: 86, premium: isPremiumEdition() })}
+          <span class="pill accent" style="font-size:11px;">Report #${escapeHtml(String(rep.number))} · Resolved</span>
+          <div style="font-family:var(--font-display);font-size:18px;font-weight:800;line-height:1.25;">
+            ${escapeHtml(cleanTitle)}
           </div>
-          <div style="font-size:13px;color:var(--text-muted);line-height:1.5;background:var(--surface-elevated);border:1.5px solid var(--border);border-radius:14px;padding:10px 13px;width:100%;">
-            ${
-              rep.closingNote
-                ? escapeHtml(rep.closingNote)
-                : 'Your report has been addressed and will be included in the next Polygot update. Thank you for helping improve Polygot!'
-            }
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.45;max-width:320px;">
+            ${escapeHtml(shortSummary)}
           </div>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
-            ${
-              rep.url
-                ? `<button type="button" class="btn btn-sm" data-open-external="${escapeHtml(rep.url)}">${uiIcon('github', 15)} View Issue ↗</button>`
-                : ''
-            }
+          <div style="font-size:11.5px;color:var(--text-muted);opacity:0.85;">
+            Full details saved in Settings → Reminders.
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="btn btn-sm" id="resolved-report-details-btn">${uiIcon('bell', 14)} View Details</button>
             <button type="button" class="btn btn-primary btn-sm" id="resolved-report-ack-btn">Got it!</button>
           </div>
         </div>
@@ -7927,6 +8057,15 @@ function attachResolvedReportModalEvents() {
   if (!backdrop) return;
   const dismiss = () => acknowledgeResolvedReport(state.resolvedReportModal?.number);
   backdrop.addEventListener('click', (e) => {
+    if (e.target.closest('#resolved-report-details-btn')) {
+      const num = state.resolvedReportModal?.number;
+      acknowledgeResolvedReport(num);
+      state.view = 'settings';
+      state.settingsOpenSection = 'notifications';
+      state.expandedNotifId = num ? `report-${num}` : null;
+      render();
+      return;
+    }
     if (e.target === backdrop || e.target.closest('#resolved-report-close-btn') || e.target.closest('#resolved-report-ack-btn')) {
       dismiss();
     }
@@ -8027,17 +8166,27 @@ async function checkSubmittedReportsStatus(force = false) {
       if (closed) {
         rep.status = 'closed';
         rep.closedAt = closedAt || new Date().toISOString();
-        rep.closingNote = closingNote.slice(0, 240);
-        const cleanTitle = String(rep.title || issueTitle || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim();
+        rep.closingNote = cleanNotificationText(closingNote).slice(0, 1200);
+        const cleanTitle = cleanNotificationText(String(rep.title || issueTitle || '').replace(/^\[(Bug|Suggestion)\]\s*/i, '').trim());
+        const resolvedUrl = issueUrl || `https://github.com/${repo}/issues/${rep.number}`;
+        addNotificationHistory({
+          id: `report-${rep.number}`,
+          type: 'report',
+          title: cleanTitle ? `Report #${rep.number} Fixed: ${cleanTitle}` : `Report #${rep.number} Fixed`,
+          summary: rep.closingNote || 'Your report has been resolved and included in Polygot.',
+          details: rep.closingNote || 'Your report has been addressed and included in Polygot. Thank you for helping improve the app!',
+          url: resolvedUrl,
+          createdAt: Date.parse(rep.closedAt) || Date.now()
+        });
         if (!rep.osNotified) {
           rep.osNotified = true;
-          notifyReportResolved(rep.number, cleanTitle, closingNote).catch(() => {});
+          notifyReportResolved(rep.number, cleanTitle, rep.closingNote, resolvedUrl).catch(() => {});
         }
         if (!state.resolvedReportModal) {
           state.resolvedReportModal = {
             number: rep.number,
             title: cleanTitle,
-            url: issueUrl || `https://github.com/${repo}/issues/${rep.number}`,
+            url: resolvedUrl,
             closingNote: rep.closingNote
           };
         }
@@ -9219,7 +9368,7 @@ function renderUpdateModal() {
               <div style="font-size:12px;color:var(--text-muted);">Installed: v${escapeHtml(APP_CONFIG.appVersion)}</div>
             </div>
           </div>
-          ${state.updateInfo.summary ? `<div style="font-size:13px;color:var(--text-muted);line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--surface-elevated);border:2px solid var(--border);">${escapeHtml(state.updateInfo.summary)}</div>` : ''}
+          ${state.updateInfo.summary ? `<div style="font-size:13px;color:var(--text-muted);line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--surface-elevated);border:2px solid var(--border);">${escapeHtml(summarizeNotificationText(state.updateInfo.summary, 115))}</div>` : ''}
           ${renderUpdateProgressBlock('modal')}
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px;">
             <button type="button" class="btn btn-sm" id="banner-later-update-btn" ${isUpdating ? 'disabled' : ''}>Later</button>
@@ -9619,6 +9768,9 @@ async function init() {
     } else if (targetView === 'settings_updates') {
       state.view = 'settings';
       state.settingsOpenSection = 'data';
+    } else if (targetView === 'settings_notifications') {
+      state.view = 'settings';
+      state.settingsOpenSection = 'notifications';
     } else if (targetView === 'profile_achievements') {
       state.view = 'profile';
       state.profileTab = 'achievements';
