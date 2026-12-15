@@ -102,6 +102,7 @@
     }
     .inspector-section {
       display: grid;
+      align-content: start;
       gap: 8px;
       padding-bottom: 10px;
       border-bottom: 1.5px solid var(--border);
@@ -155,10 +156,10 @@
     .stroke-toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .stroke-vis-btn { padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.14s ease; }
     .stroke-vis-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
-    .stroke-row { display: grid; gap: 7px; padding: 9px 10px; border-radius: 12px; background: var(--surface-elevated); border: 1.5px solid var(--border); min-width: 0; box-sizing: border-box; }
+    .stroke-row { display: grid; align-content: start; gap: 7px; padding: 9px 10px; border-radius: 12px; background: var(--surface-elevated); border: 1.5px solid var(--border); min-width: 0; box-sizing: border-box; }
     .stroke-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-    .stroke-row-actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-    .stroke-row-actions .btn { padding: 5px 0; font-size: 12px; justify-content: center; min-width: 0; }
+    .stroke-row-actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: center; }
+    .stroke-row-actions .btn { height: 30px; padding: 0; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; min-width: 0; }
     .stroke-num-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 11px; color: #141006; flex-shrink: 0; }
     .studio-auth-gate { max-width: 480px; margin: 44px auto 0; text-align: center; padding: 30px 26px; display: grid; gap: 14px; justify-items: center; }
     .studio-auth-icon { width: 64px; height: 64px; border-radius: 50%; display: block; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
@@ -1866,7 +1867,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   <span>Strokes in Order (${curStrokes.length})</span>
                   <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10.5px;">Reset Glyph</button>
                 </div>
-                <div style="display:grid;gap:7px;">
+                <div style="display:grid;align-content:start;gap:7px;">
                   ${
                     curStrokes.length
                       ? curStrokes
