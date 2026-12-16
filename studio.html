@@ -610,6 +610,7 @@
       thickness: 1.0,
       showGhost: true,
       showNumbers: false,
+      showLines: true,
       loop: false
     };
     let showBugModal = false;
@@ -742,11 +743,77 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let strokeVisibility = savedStudioView.strokeVisibility && typeof savedStudioView.strokeVisibility === 'object'
       ? {
           grid: savedStudioView.strokeVisibility.grid !== false,
+          lines: savedStudioView.strokeVisibility.lines !== false,
           ghost: savedStudioView.strokeVisibility.ghost !== false,
           strokes: savedStudioView.strokeVisibility.strokes !== false,
           handles: savedStudioView.strokeVisibility.handles !== false
         }
-      : { grid: true, ghost: true, strokes: true, handles: true };
+      : { grid: true, lines: true, ghost: true, strokes: true, handles: true };
+
+    const STUDIO_GUIDE_LINES_KEY = 'polygot_studio_guide_lines_v1';
+    const DEFAULT_WRITING_GUIDES = { top: 0.24, bottom: 0.76, locked: true };
+
+    function getActiveGuideLang() {
+      return adminStrokeLang || draft?.targetLang?.code || 'default';
+    }
+
+    function loadAllWritingGuideLines() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STUDIO_GUIDE_LINES_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function clampWritingGuidePair(top, bottom) {
+      let t = Number.isFinite(Number(top)) ? Number(top) : DEFAULT_WRITING_GUIDES.top;
+      let b = Number.isFinite(Number(bottom)) ? Number(bottom) : DEFAULT_WRITING_GUIDES.bottom;
+      t = Math.max(0.04, Math.min(0.88, t));
+      b = Math.max(0.12, Math.min(0.96, b));
+      if (b - t < 0.06) {
+        b = Math.min(0.96, t + 0.06);
+        t = Math.max(0.04, b - 0.06);
+      }
+      return { top: Math.round(t * 1000) / 1000, bottom: Math.round(b * 1000) / 1000 };
+    }
+
+    function getWritingGuideLines(langCode = getActiveGuideLang()) {
+      const key = String(langCode || 'default');
+      const all = loadAllWritingGuideLines();
+      const rec = all[key] || all.default || {};
+      const clamped = clampWritingGuidePair(rec.top, rec.bottom);
+      return {
+        top: clamped.top,
+        bottom: clamped.bottom,
+        locked: rec.locked !== false
+      };
+    }
+
+    function saveWritingGuideLines(langCode, patch = {}) {
+      const key = String(langCode || getActiveGuideLang() || 'default');
+      const all = loadAllWritingGuideLines();
+      const cur = getWritingGuideLines(key);
+      const nextRaw = { ...cur, ...patch };
+      const clamped = clampWritingGuidePair(nextRaw.top, nextRaw.bottom);
+      const next = {
+        top: clamped.top,
+        bottom: clamped.bottom,
+        locked: nextRaw.locked !== false
+      };
+      all[key] = next;
+      try {
+        localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(all));
+      } catch {}
+      return next;
+    }
+
+    function resetWritingGuideLines(langCode = getActiveGuideLang()) {
+      return saveWritingGuideLines(langCode, {
+        top: DEFAULT_WRITING_GUIDES.top,
+        bottom: DEFAULT_WRITING_GUIDES.bottom
+      });
+    }
     let studioScrollState = {
       charList: Number(savedStudioView.scroll?.charList) || 0,
       inspector: Number(savedStudioView.scroll?.inspector) || 0,
@@ -2324,6 +2391,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       wordAnimState.thickness = getGlyphStrokeThickness(selectedStrokeChar || '');
       wordAnimState.speed = strokeAnimSpeed || 1;
       wordAnimState.pace = strokeAnimPace || 'smooth_arc';
+      wordAnimState.showLines = strokeVisibility.lines !== false;
       wordAnimState.progress = 0;
       wordAnimState.playing = true;
       showControlsModal = false;
@@ -2483,6 +2551,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const startY = Math.max(14, Math.round((cssH - totalH) / 2));
 
         const cells = [];
+        const rowBounds = [];
         const events = []; // sequential stroke playback entries
         let accMs = 0;
         const baseStrokeMs = 760;
@@ -2494,7 +2563,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const rowItems = isRtl ? [...row.items].reverse() : row.items;
           const scaledW = rowItems.reduce((sum, it, idx) => sum + (it.kind === 'space' ? sw : cs) + (idx > 0 ? gx : 0), 0);
           let cursorX = Math.max(14, Math.round((cssW - scaledW) / 2));
+          const rowStartX = cursorX;
           const cellY = startY + rIdx * (cs + gy);
+          rowBounds.push({
+            y: cellY,
+            size: cs,
+            minX: Math.max(10, rowStartX - 10),
+            maxX: Math.min(cssW - 10, rowStartX + scaledW + 10)
+          });
 
           rowItems.forEach((it) => {
             if (it.kind === 'space') {
@@ -2547,17 +2623,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           cssH,
           cs,
           cells,
+          rowBounds,
           events,
           totalGlyphs: glyphOrder,
           totalMs: Math.max(1, accMs)
         };
       };
 
+      let waGuideDrag = null; // { which: 'top' | 'bottom', rowY, rowSize }
+      let waGuideHover = null; // 'top' | 'bottom' | null
+
       const drawAtProgress = (p01) => {
         if (!timeline) return;
-        const { dpr, cssW, cssH, cs, cells, events, totalGlyphs, totalMs } = timeline;
+        const { dpr, cssW, cssH, cs, cells, rowBounds, events, totalGlyphs, totalMs } = timeline;
         const light = document.body.classList.contains('theme-light');
         const thick = Math.max(0.4, Math.min(2.2, Number(wordAnimState.thickness) || 1));
+        const guides = getWritingGuideLines(langCode);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cssW, cssH);
 
@@ -2588,6 +2669,49 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           }
           ctx.restore();
         });
+
+        // 1b. Draw Top (Cyan) & Bottom/Base (Coral-Rose) writing lines across every row
+        if (wordAnimState.showLines && Array.isArray(rowBounds)) {
+          const topCol = light ? '#0284c7' : '#38bdf8';
+          const botCol = light ? '#e11d48' : '#fb7185';
+          const unlocked = !guides.locked;
+          rowBounds.forEach((rb, rIdx) => {
+            const drawRowLine = (which, normY, col, tag) => {
+              const y = rb.y + normY * rb.size;
+              const isHot = unlocked && (waGuideDrag?.which === which || waGuideHover === which);
+              ctx.save();
+              ctx.strokeStyle = col;
+              ctx.globalAlpha = isHot ? 1 : unlocked ? 0.9 : 0.72;
+              ctx.lineWidth = isHot ? 2.6 : unlocked ? 2.0 : 1.5;
+              ctx.setLineDash(unlocked ? [] : [7, 5]);
+              ctx.beginPath();
+              ctx.moveTo(rb.minX, y);
+              ctx.lineTo(rb.maxX, y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              if (rIdx === 0 || unlocked) {
+                const label = unlocked ? `↕ ${tag} ${Math.round(normY * 100)}%` : tag;
+                ctx.font = '800 9.5px "Nunito", sans-serif';
+                const tw = ctx.measureText(label).width;
+                const px = Math.max(6, rb.minX - 2);
+                const py = y - (which === 'top' ? 14 : -3);
+                ctx.fillStyle = col;
+                ctx.globalAlpha = isHot ? 0.98 : 0.85;
+                ctx.beginPath();
+                ctx.roundRect ? ctx.roundRect(px, py, tw + 8, 12, 4) : ctx.rect(px, py, tw + 8, 12);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.globalAlpha = 1;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, px + 4, py + 6.5);
+              }
+              ctx.restore();
+            };
+            drawRowLine('top', guides.top, topCol, 'TOP');
+            drawRowLine('bottom', guides.bottom, botCol, 'BASE');
+          });
+        }
 
         // 2. Draw completed strokes + active animated stroke one by one
         const baseWidth = Math.max(2.2, (cs / 24) * thick);
@@ -2781,6 +2905,96 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.getElementById('word-anim-loop-btn')?.addEventListener('click', (e) => {
         wordAnimState.loop = !wordAnimState.loop;
         e.currentTarget.classList.toggle('is-on', wordAnimState.loop);
+      });
+      const waLinesBtn = document.getElementById('word-anim-lines-btn');
+      const waLockBtn = document.getElementById('word-anim-lock-lines-btn');
+      const waResetBtn = document.getElementById('word-anim-reset-lines-btn');
+      const syncWaGuideBtns = () => {
+        const g = getWritingGuideLines(langCode);
+        if (waLinesBtn) waLinesBtn.classList.toggle('is-on', wordAnimState.showLines);
+        if (waLockBtn) {
+          waLockBtn.textContent = g.locked ? '🔒 Lines' : '🔓 Move Lines';
+          waLockBtn.classList.toggle('is-on', !g.locked);
+        }
+        if (waResetBtn) waResetBtn.style.display = !g.locked && wordAnimState.showLines ? 'inline-flex' : 'none';
+      };
+      syncWaGuideBtns();
+      waLinesBtn?.addEventListener('click', () => {
+        wordAnimState.showLines = !wordAnimState.showLines;
+        syncWaGuideBtns();
+        drawAtProgress(wordAnimState.progress);
+      });
+      waLockBtn?.addEventListener('click', () => {
+        const g = getWritingGuideLines(langCode);
+        const nextLocked = !g.locked;
+        if (!nextLocked && !wordAnimState.showLines) wordAnimState.showLines = true;
+        saveWritingGuideLines(langCode, { locked: nextLocked });
+        syncWaGuideBtns();
+        drawAtProgress(wordAnimState.progress);
+      });
+      waResetBtn?.addEventListener('click', () => {
+        resetWritingGuideLines(langCode);
+        drawAtProgress(wordAnimState.progress);
+      });
+
+      const hitTestWaGuideLine = (clientY) => {
+        if (!timeline || !wordAnimState.showLines) return null;
+        const g = getWritingGuideLines(langCode);
+        if (g.locked) return null;
+        const r = canvas.getBoundingClientRect();
+        const cy = clientY - r.top;
+        let best = null;
+        for (const rb of (timeline.rowBounds || [])) {
+          const topY = rb.y + g.top * rb.size;
+          const botY = rb.y + g.bottom * rb.size;
+          const dt = Math.abs(cy - topY);
+          const db = Math.abs(cy - botY);
+          if (dt <= 10 && (!best || dt < best.d)) best = { which: 'top', rowY: rb.y, rowSize: rb.size, d: dt };
+          if (db <= 10 && (!best || db < best.d)) best = { which: 'bottom', rowY: rb.y, rowSize: rb.size, d: db };
+        }
+        return best;
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        const hit = hitTestWaGuideLine(e.clientY);
+        if (!hit) return;
+        e.preventDefault();
+        waGuideDrag = hit;
+        canvas.style.cursor = 'ns-resize';
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+        drawAtProgress(wordAnimState.progress);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (waGuideDrag) {
+          const r = canvas.getBoundingClientRect();
+          const cy = e.clientY - r.top;
+          const norm = (cy - waGuideDrag.rowY) / Math.max(1, waGuideDrag.rowSize);
+          saveWritingGuideLines(langCode, waGuideDrag.which === 'top' ? { top: norm } : { bottom: norm });
+          drawAtProgress(wordAnimState.progress);
+          return;
+        }
+        const hit = hitTestWaGuideLine(e.clientY);
+        const nextHover = hit ? hit.which : null;
+        canvas.style.cursor = nextHover ? 'ns-resize' : 'default';
+        if (nextHover !== waGuideHover) {
+          waGuideHover = nextHover;
+          drawAtProgress(wordAnimState.progress);
+        }
+      });
+      const finishWaGuideDrag = (e) => {
+        if (!waGuideDrag) return;
+        waGuideDrag = null;
+        canvas.style.cursor = 'default';
+        try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        drawAtProgress(wordAnimState.progress);
+      };
+      canvas.addEventListener('pointerup', finishWaGuideDrag);
+      canvas.addEventListener('pointercancel', finishWaGuideDrag);
+      canvas.addEventListener('dblclick', (e) => {
+        const hit = hitTestWaGuideLine(e.clientY);
+        if (!hit) return;
+        resetWritingGuideLines(langCode);
+        drawAtProgress(wordAnimState.progress);
       });
     }
 
@@ -3727,6 +3941,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 </div>
                 <div class="stroke-toolbar-group" aria-label="Show or hide overlays">
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid">Grid</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.lines ? 'is-on' : ''}" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">Lines</button>
+                  ${(() => {
+                    const gl = getWritingGuideLines(getActiveGuideLang());
+                    return `
+                      <button type="button" class="stroke-vis-btn ${!gl.locked ? 'is-on' : ''}" id="stroke-guide-lock-btn" title="${gl.locked ? 'Lines locked — click to unlock and drag Top/Bottom lines' : 'Lines unlocked — drag Top (cyan) or Bottom (coral) line on canvas, click to lock'}">${gl.locked ? '🔒 Lines' : '🔓 Move Lines'}</button>
+                      ${!gl.locked && strokeVisibility.lines ? `<button type="button" class="stroke-vis-btn" id="stroke-guide-reset-btn" title="Reset Top &amp; Bottom writing lines to defaults" style="padding:3px 7px;">↺</button>` : ''}
+                    `;
+                  })()}
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost">Ghost</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">Strokes</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">Handles</button>
@@ -4029,6 +4251,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       </div>
 
                       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="stroke-vis-btn ${wordAnimState.showLines ? 'is-on' : ''}" id="word-anim-lines-btn" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">Lines</button>
+                        <button type="button" class="stroke-vis-btn ${!getWritingGuideLines(langCode).locked ? 'is-on' : ''}" id="word-anim-lock-lines-btn" title="Unlock to drag Top &amp; Bottom lines">${getWritingGuideLines(langCode).locked ? '🔒 Lines' : '🔓 Move Lines'}</button>
+                        <button type="button" class="stroke-vis-btn" id="word-anim-reset-lines-btn" title="Reset Top &amp; Bottom lines to defaults" style="display:${!getWritingGuideLines(langCode).locked && wordAnimState.showLines ? 'inline-flex' : 'none'};padding:3px 7px;">↺</button>
                         <button type="button" class="stroke-vis-btn ${wordAnimState.showGhost ? 'is-on' : ''}" id="word-anim-ghost-btn">Ghost</button>
                         <button type="button" class="stroke-vis-btn ${wordAnimState.showNumbers ? 'is-on' : ''}" id="word-anim-nums-btn">Numbers</button>
                         <button type="button" class="stroke-vis-btn ${wordAnimState.loop ? 'is-on' : ''}" id="word-anim-loop-btn">🔁 Loop</button>
@@ -4731,8 +4956,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         const normToPx = ([nx, ny]) => [box.minX + nx * spanX, box.minY + ny * spanY];
         const pxToNorm = ([px, py]) => [
-          Number(Math.max(-0.1, Math.min(1.1, (px - box.minX) / spanX)).toFixed(3)),
-          Number(Math.max(-0.1, Math.min(1.1, (py - box.minY) / spanY)).toFixed(3))
+          Number(Math.max(-0.5, Math.min(1.5, (px - box.minX) / spanX)).toFixed(3)),
+          Number(Math.max(-0.5, Math.min(1.5, (py - box.minY) / spanY)).toFixed(3))
         ];
 
         const clampZoom = (z) => Math.max(0.5, Math.min(5.0, Math.round(z * 100) / 100));
@@ -4781,6 +5006,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         let layerDragState = null; // { kind: 'move' | 'scale', corner?, idx, startPt, origStrokeNorm, origPenNodes, origBounds, preDragSnap, moved }
         let activeAnimTracks = null;
+        const guideLang = getActiveGuideLang();
+        let guideLineDragState = null; // 'top' | 'bottom' | null
+        let guideLineHover = null; // 'top' | 'bottom' | null
+
+        const hitTestGuideLine = (pt) => {
+          if (!strokeVisibility.lines) return null;
+          const gl = getWritingGuideLines(guideLang);
+          if (gl.locked) return null;
+          const { scale } = getViewMetrics();
+          const tol = 12 / scale;
+          const topY = gl.top * size;
+          const botY = gl.bottom * size;
+          const dt = Math.abs(pt[1] - topY);
+          const db = Math.abs(pt[1] - botY);
+          if (dt <= tol && (dt <= db || db > tol)) return 'top';
+          if (db <= tol) return 'bottom';
+          return null;
+        };
 
         const drawStudioCanvas = (animState = null) => {
           if (!canvas) return;
@@ -4824,6 +5067,61 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.textBaseline = 'middle';
             ctx.fillText(glyph, size / 2, size / 2 + 2);
             ctx.restore();
+          }
+
+          // Top (Cyan) & Bottom/Base (Coral-Rose) writing lines
+          if (strokeVisibility.lines) {
+            const gl = getWritingGuideLines(guideLang);
+            const unlocked = !gl.locked;
+            const drawGuideLine = (which, normY, col, tag) => {
+              const y = normY * size;
+              const isHot = unlocked && (guideLineDragState === which || guideLineHover === which);
+              ctx.save();
+              ctx.strokeStyle = col;
+              ctx.globalAlpha = isHot ? 1 : unlocked ? 0.92 : 0.78;
+              ctx.lineWidth = (isHot ? 2.8 : unlocked ? 2.1 : 1.7) * invZ;
+              ctx.setLineDash(unlocked ? [] : [10 * invZ, 6 * invZ]);
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(size, y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Crisp left pill label (plus draggable handle badge when unlocked)
+              const label = unlocked ? `↕ ${tag} ${Math.round(normY * 100)}%` : tag;
+              const fontPx = Math.max(8, 10.5 * invZ);
+              ctx.font = `800 ${fontPx}px "Nunito", sans-serif`;
+              const tw = ctx.measureText(label).width;
+              const padX = 6 * invZ;
+              const pillH = 16 * invZ;
+              const pillW = tw + padX * 2;
+              const px = 8 * invZ;
+              const py = which === 'top' ? y - pillH - 3 * invZ : y + 3 * invZ;
+              ctx.fillStyle = col;
+              ctx.globalAlpha = isHot ? 0.98 : unlocked ? 0.9 : 0.78;
+              ctx.beginPath();
+              ctx.roundRect ? ctx.roundRect(px, py, pillW, pillH, 5 * invZ) : ctx.rect(px, py, pillW, pillH);
+              ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.globalAlpha = 1;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, px + padX, py + pillH / 2 + 0.5 * invZ);
+
+              // Right-side grab handle dot when unlocked
+              if (unlocked) {
+                ctx.beginPath();
+                ctx.arc(size - 14 * invZ, y, (isHot ? 6.5 : 5) * invZ, 0, Math.PI * 2);
+                ctx.fillStyle = col;
+                ctx.fill();
+                ctx.lineWidth = 1.8 * invZ;
+                ctx.strokeStyle = light ? '#ffffff' : '#0f172a';
+                ctx.stroke();
+              }
+              ctx.restore();
+            };
+            drawGuideLine('top', gl.top, light ? '#0284c7' : '#38bdf8', 'TOP');
+            drawGuideLine('bottom', gl.bottom, light ? '#e11d48' : '#fb7185', 'BASE');
           }
 
           // Existing mapped strokes
@@ -5458,6 +5756,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             const pt = ptFromEvent(e);
+            const hitGuide = hitTestGuideLine(pt);
+            if (hitGuide) {
+              try { canvas.setPointerCapture(e.pointerId); } catch {}
+              guideLineDragState = hitGuide;
+              guideLineHover = hitGuide;
+              canvas.style.cursor = 'ns-resize';
+              drawStudioCanvas();
+              return;
+            }
             if (strokeInputMode === 'move') {
               const list = draft.characterStrokes[glyph] || [];
               if (!list.length) return;
@@ -5588,6 +5895,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             const pt = ptFromEvent(e);
+            if (guideLineDragState) {
+              const norm = pt[1] / size;
+              saveWritingGuideLines(guideLang, guideLineDragState === 'top' ? { top: norm } : { bottom: norm });
+              canvas.style.cursor = 'ns-resize';
+              drawStudioCanvas();
+              return;
+            }
+            if (!penDragState && !layerDragState && !activeDrawPts) {
+              const hoverGuide = hitTestGuideLine(pt);
+              if (hoverGuide !== guideLineHover) {
+                guideLineHover = hoverGuide;
+                drawStudioCanvas();
+              }
+              if (hoverGuide) {
+                canvas.style.cursor = 'ns-resize';
+                return;
+              }
+            }
             if (strokeInputMode === 'move') {
               if (layerDragState) {
                 const dist = Math.hypot(pt[0] - layerDragState.startPt[0], pt[1] - layerDragState.startPt[1]);
@@ -5713,6 +6038,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
 
           canvas.addEventListener('pointerleave', () => {
+            if (guideLineHover && !guideLineDragState) {
+              guideLineHover = null;
+              drawStudioCanvas();
+            }
             if (strokeInputMode === 'pen' && !penDragState) {
               penHoverPt = null;
               penHoverShift = false;
@@ -5721,8 +6050,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
 
           canvas.addEventListener('dblclick', (e) => {
-            if (strokeInputMode !== 'pen' || strokePanMode) return;
             const pt = ptFromEvent(e);
+            if (!strokePanMode && hitTestGuideLine(pt)) {
+              resetWritingGuideLines(guideLang);
+              drawStudioCanvas();
+              return;
+            }
+            if (strokeInputMode !== 'pen' || strokePanMode) return;
             const hit = hitTestPen(pt);
             if (!hit || hit.kind !== 'anchor') return;
             selectedPenIdx = hit.idx;
@@ -5759,6 +6093,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
 
           const finishPointer = () => {
+            if (guideLineDragState) {
+              guideLineDragState = null;
+              canvas.style.cursor = strokePanMode || spaceKeyHeld ? 'grab' : strokeInputMode === 'move' ? 'default' : 'crosshair';
+              drawStudioCanvas();
+              return;
+            }
             if (panDragState) {
               panDragState = null;
               canvas.style.cursor = strokePanMode || spaceKeyHeld ? 'grab' : 'crosshair';
@@ -5914,6 +6254,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               render();
             }
           });
+        });
+        document.getElementById('stroke-guide-lock-btn')?.addEventListener('click', () => {
+          const cur = getWritingGuideLines(guideLang);
+          const nextLocked = !cur.locked;
+          if (!nextLocked && !strokeVisibility.lines) strokeVisibility.lines = true;
+          saveWritingGuideLines(guideLang, { locked: nextLocked });
+          render();
+        });
+        document.getElementById('stroke-guide-reset-btn')?.addEventListener('click', () => {
+          resetWritingGuideLines(guideLang);
+          drawStudioCanvas();
         });
 
         // Keyboard shortcuts for fast Curve Pen + Layer Move + Copy/Paste + Undo/Redo + Space-to-Pan
