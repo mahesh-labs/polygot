@@ -382,6 +382,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let pendingWaypoints = [];
     let pendingPenNodes = []; // [{ x, y, hIn: [x,y]|null, hOut: [x,y]|null }]
     let selectedPenIdx = -1;
+    let strokeHistoryByGlyph = {}; // { [glyph]: { undo: Snap[], redo: Snap[] } }
+    const STROKE_HISTORY_LIMIT = 100;
     let strokeView = { zoom: 1, panX: 0, panY: 0 };
     let strokePanMode = false;
     let strokeInsertMode = false;
@@ -605,6 +607,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         replacingStrokeIdx = null;
         pendingWaypoints = [];
         pendingPenNodes = [];
+        selectedPenIdx = -1;
+        strokeHistoryByGlyph = {};
         saveDraft();
         showStatus(`Loaded official course "${draft.title}" (${draft.sections.length} section(s), ${Object.keys(draft.characterStrokes).length} strokes ready to edit)!`);
       } catch (err) {
@@ -670,6 +674,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         replacingStrokeIdx = null;
         pendingWaypoints = [];
         pendingPenNodes = [];
+        selectedPenIdx = -1;
+        strokeHistoryByGlyph = {};
         saveDraft();
         showStatus(`Loaded ${Object.keys(packData).length} official strokes from ${packFile} — draw, reorder, or reverse any character!`);
         render();
@@ -705,7 +711,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
       const keys = Object.keys(toPublish);
       if (!keys.length) {
-        showStatus('Edit at least one character stroke first before publishing.');
+        if (pendingPenNodes.length >= 2) {
+          showStatus('Finish your current curve (Enter or ✓ Finish Curve) first, then click Publish Live to Web.');
+        } else {
+          showStatus('Edit at least one character stroke first before publishing.');
+        }
         return;
       }
 
@@ -715,7 +725,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         let gSession = getGoogleSession();
         if (!gSession?.accessToken) {
           showStatus('Refreshing admin Google session...');
-          gSession = await signInWithGoogle({ prompt: '' });
+          gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
         }
         if (!gSession?.accessToken) {
           throw new Error('Google sign-in required to publish strokes live.');
@@ -734,8 +744,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         let res = await postStrokes(gSession.accessToken);
         if (res.status === 401) {
-          // Access token expired — silently refresh once and retry
-          gSession = await signInWithGoogle({ prompt: '' });
+          // Access token expired — re-authenticate once and retry
+          showStatus('Admin Google token expired — refreshing sign-in...');
+          gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
           if (gSession?.accessToken) {
             res = await postStrokes(gSession.accessToken);
           }
@@ -1127,6 +1138,82 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         delete store[glyph];
         localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(store));
       } catch {}
+    }
+    function setPenNodesMapForGlyph(glyph, penMap) {
+      try {
+        const store = readPenNodesStore();
+        if (penMap && typeof penMap === 'object' && Object.keys(penMap).length) {
+          store[glyph] = JSON.parse(JSON.stringify(penMap));
+        } else {
+          delete store[glyph];
+        }
+        localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(store));
+      } catch {}
+    }
+
+    function getGlyphStrokeHistory(glyph) {
+      const key = String(glyph || '');
+      if (!strokeHistoryByGlyph[key]) {
+        strokeHistoryByGlyph[key] = { undo: [], redo: [] };
+      }
+      return strokeHistoryByGlyph[key];
+    }
+
+    function cloneStrokeState(glyph) {
+      const penStore = readPenNodesStore();
+      return {
+        strokes: JSON.parse(JSON.stringify(Array.isArray(draft.characterStrokes?.[glyph]) ? draft.characterStrokes[glyph] : [])),
+        penNodesByStroke: JSON.parse(JSON.stringify(penStore[glyph] || {})),
+        pendingPenNodes: JSON.parse(JSON.stringify(pendingPenNodes)),
+        pendingWaypoints: JSON.parse(JSON.stringify(pendingWaypoints)),
+        selectedPenIdx,
+        replacingStrokeIdx,
+        strokeInputMode,
+        wasEdited: adminEditedChars.has(glyph)
+      };
+    }
+
+    function pushStrokeUndoSnapshot(glyph, snapOverride = null) {
+      const hist = getGlyphStrokeHistory(glyph);
+      const snap = snapOverride || cloneStrokeState(glyph);
+      const prev = hist.undo[hist.undo.length - 1];
+      if (prev && JSON.stringify(prev) === JSON.stringify(snap)) return;
+      hist.undo.push(snap);
+      if (hist.undo.length > STROKE_HISTORY_LIMIT) {
+        hist.undo.shift();
+      }
+      hist.redo = [];
+    }
+
+    function applyStrokeSnapshot(glyph, snap) {
+      const prevStrokesJson = JSON.stringify(draft.characterStrokes?.[glyph] || []);
+      const prevMode = strokeInputMode;
+      const prevReplacing = replacingStrokeIdx;
+      const prevWaypointsLen = pendingWaypoints.length;
+
+      if (!draft.characterStrokes || typeof draft.characterStrokes !== 'object') {
+        draft.characterStrokes = {};
+      }
+      draft.characterStrokes[glyph] = JSON.parse(JSON.stringify(snap.strokes || []));
+      setPenNodesMapForGlyph(glyph, snap.penNodesByStroke || {});
+      pendingPenNodes = JSON.parse(JSON.stringify(snap.pendingPenNodes || []));
+      pendingWaypoints = JSON.parse(JSON.stringify(snap.pendingWaypoints || []));
+      selectedPenIdx = typeof snap.selectedPenIdx === 'number' ? snap.selectedPenIdx : pendingPenNodes.length - 1;
+      if (selectedPenIdx >= pendingPenNodes.length) selectedPenIdx = pendingPenNodes.length - 1;
+      replacingStrokeIdx = snap.replacingStrokeIdx ?? null;
+      strokeInputMode = snap.strokeInputMode || strokeInputMode;
+      strokeInsertMode = false;
+      if (snap.wasEdited) adminEditedChars.add(glyph);
+      else adminEditedChars.delete(glyph);
+      saveDraft();
+
+      const strokesChanged = prevStrokesJson !== JSON.stringify(draft.characterStrokes[glyph]);
+      const needsFullRender =
+        strokesChanged ||
+        prevMode !== strokeInputMode ||
+        prevReplacing !== replacingStrokeIdx ||
+        prevWaypointsLen !== pendingWaypoints.length;
+      return needsFullRender;
     }
 
     function fitPolylineToPenNodes(pxPts) {
@@ -1873,10 +1960,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       : replacingStrokeIdx !== null
                         ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> · Drag dots/handles · Shift+click curve = + dot · Right-click dot = delete <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
                         : strokeInputMode === 'pen'
-                          ? 'Scroll: zoom · Space+drag: pan · Click: corner · Drag: curve · Dbl-click dot: handles · Shift+click curve: + dot · Right-click dot: delete'
+                          ? 'Scroll: zoom · Space+drag: pan · Click: corner · Drag: curve · Dbl-click dot: handles · Shift+click curve: + dot · Right-click dot: delete · Ctrl+Z/Y: undo/redo'
                           : strokeInputMode === 'draw'
-                            ? 'Drag on canvas to record stroke · Scroll: zoom · Space+drag: pan'
-                            : 'Click waypoints in order, then click Finish Stroke'
+                            ? 'Drag on canvas to record stroke · Scroll: zoom · Space+drag: pan · Ctrl+Z/Y: undo/redo'
+                            : 'Click waypoints in order, then click Finish Stroke · Ctrl+Z/Y: undo/redo'
                 }
               </div>
             </main>
@@ -1925,11 +2012,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       : ''
                 }
                 <div class="inspector-btn-grid">
+                  <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? '' : 'disabled'} title="Undo last edit (Ctrl+Z)${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).undo.length} step(s)` : ''}">↩ Undo</button>
+                  <button type="button" class="btn btn-sm" id="redo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? '' : 'disabled'} title="Redo edit (Ctrl+Y / Ctrl+Shift+Z)${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).redo.length} step(s)` : ''}">↪ Redo</button>
                   <button type="button" class="btn btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'}>▶ Animate (${strokeAnimSpeed}×)</button>
                   <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn">✨ Built-In</button>
-                  <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${curStrokes.length || pendingWaypoints.length || pendingPenNodes.length ? '' : 'disabled'}>↩ Undo</button>
-                  <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>Clear</button>
                 </div>
+                <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
                   <span style="font-size:11px;font-weight:800;color:var(--text-muted);">Speed</span>
                   <div style="display:flex;gap:3px;flex-wrap:wrap;">
@@ -2992,22 +3080,62 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             togBtn.style.display = hasSel ? '' : 'none';
             if (hasSel) {
               const selNode = pendingPenNodes[selectedPenIdx];
-              togBtn.textContent = selNode?.hIn || selNode?.hOut ? '⌞ Sharp Corner' : '〰 Add Handles';
+              togBtn.textContent = selNode?.hIn || selNode?.hOut ? '⌞ Sharp' : '〰 Handles';
             }
           }
           const delBtn = document.getElementById('delete-pen-node-btn');
           if (delBtn) delBtn.style.display = hasSel ? '' : 'none';
           const curLen = (draft.characterStrokes[glyph] || []).length;
+          const hist = getGlyphStrokeHistory(glyph);
           const undoBtn = document.getElementById('undo-stroke-btn');
-          if (undoBtn) undoBtn.disabled = !(curLen || pendingWaypoints.length || n);
+          if (undoBtn) {
+            undoBtn.disabled = !hist.undo.length;
+            undoBtn.title = `Undo last edit (Ctrl+Z)${hist.undo.length ? ` · ${hist.undo.length} step(s)` : ''}`;
+          }
+          const redoBtn = document.getElementById('redo-stroke-btn');
+          if (redoBtn) {
+            redoBtn.disabled = !hist.redo.length;
+            redoBtn.title = `Redo edit (Ctrl+Y / Ctrl+Shift+Z)${hist.redo.length ? ` · ${hist.redo.length} step(s)` : ''}`;
+          }
           const clearBtn = document.getElementById('clear-strokes-btn');
           if (clearBtn) clearBtn.disabled = !(curLen || pendingWaypoints.length || n);
+        };
+
+        const performStrokeUndo = () => {
+          const hist = getGlyphStrokeHistory(glyph);
+          if (!hist.undo.length) return;
+          const currentSnap = cloneStrokeState(glyph);
+          const prevSnap = hist.undo.pop();
+          hist.redo.push(currentSnap);
+          if (hist.redo.length > STROKE_HISTORY_LIMIT) hist.redo.shift();
+          const needsRender = applyStrokeSnapshot(glyph, prevSnap);
+          if (needsRender) render();
+          else {
+            drawStudioCanvas();
+            syncPenToolbarInPlace();
+          }
+        };
+
+        const performStrokeRedo = () => {
+          const hist = getGlyphStrokeHistory(glyph);
+          if (!hist.redo.length) return;
+          const currentSnap = cloneStrokeState(glyph);
+          const nextSnap = hist.redo.pop();
+          hist.undo.push(currentSnap);
+          if (hist.undo.length > STROKE_HISTORY_LIMIT) hist.undo.shift();
+          const needsRender = applyStrokeSnapshot(glyph, nextSnap);
+          if (needsRender) render();
+          else {
+            drawStudioCanvas();
+            syncPenToolbarInPlace();
+          }
         };
 
         const commitPenCurve = () => {
           if (pendingPenNodes.length < 2) return;
           const poly = samplePenNodesToPolyline(pendingPenNodes);
           if (poly.length < 2) return;
+          pushStrokeUndoSnapshot(glyph);
           const norm = poly.map(pxToNorm);
           const normPenNodes = pendingPenNodes.map((n) => ({
             p: pxToNorm([n.x, n.y]),
@@ -3121,35 +3249,39 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               // Insert Dot mode or Shift+click on curve splits cleanly before hitting empty space
               if ((strokeInsertMode || e.shiftKey) && pendingPenNodes.length >= 2) {
                 const hitFirst = hitTestPen(pt);
-                if (strokeInsertMode && !hitFirst && splitPenSegmentAtPoint(pt)) {
-                  strokeInsertMode = false;
-                  penDragState = { kind: 'anchor', idx: selectedPenIdx, startX: pt[0], startY: pt[1], moved: false };
-                  drawStudioCanvas();
-                  return;
-                }
-                if (e.shiftKey && !hitFirst && splitPenSegmentAtPoint(pt)) {
-                  penDragState = { kind: 'anchor', idx: selectedPenIdx, startX: pt[0], startY: pt[1], moved: false };
-                  drawStudioCanvas();
-                  return;
+                if ((strokeInsertMode || e.shiftKey) && !hitFirst) {
+                  const preSplitSnap = cloneStrokeState(glyph);
+                  if (splitPenSegmentAtPoint(pt)) {
+                    pushStrokeUndoSnapshot(glyph, preSplitSnap);
+                    if (strokeInsertMode) strokeInsertMode = false;
+                    penDragState = { kind: 'anchor', idx: selectedPenIdx, startX: pt[0], startY: pt[1], moved: false, alreadyPushed: true };
+                    drawStudioCanvas();
+                    syncPenToolbarInPlace();
+                    return;
+                  }
                 }
               }
               const hit = hitTestPen(pt);
               if (hit) {
+                const preDragSnap = cloneStrokeState(glyph);
                 selectedPenIdx = hit.idx;
                 if (hit.kind === 'anchor' && e.shiftKey) {
-                  penDragState = { kind: 'new', idx: hit.idx, startX: pt[0], startY: pt[1], moved: false };
+                  penDragState = { kind: 'new', idx: hit.idx, startX: pt[0], startY: pt[1], moved: false, preDragSnap };
                 } else {
-                  penDragState = { kind: hit.kind, idx: hit.idx, startX: pt[0], startY: pt[1], moved: false };
+                  penDragState = { kind: hit.kind, idx: hit.idx, startX: pt[0], startY: pt[1], moved: false, preDragSnap };
                 }
               } else if (!strokeInsertMode) {
+                pushStrokeUndoSnapshot(glyph);
                 pendingPenNodes.push({ x: pt[0], y: pt[1], hIn: null, hOut: null });
                 selectedPenIdx = pendingPenNodes.length - 1;
-                penDragState = { kind: 'new', idx: selectedPenIdx, startX: pt[0], startY: pt[1], moved: false };
+                penDragState = { kind: 'new', idx: selectedPenIdx, startX: pt[0], startY: pt[1], moved: false, alreadyPushed: true };
               }
               drawStudioCanvas();
+              syncPenToolbarInPlace();
               return;
             }
             if (strokeInputMode === 'points') {
+              pushStrokeUndoSnapshot(glyph);
               pendingWaypoints.push(pt);
               render();
               return;
@@ -3241,6 +3373,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             selectedPenIdx = hit.idx;
             const node = pendingPenNodes[hit.idx];
             if (!node) return;
+            pushStrokeUndoSnapshot(glyph);
             if (node.hIn || node.hOut) {
               node.hIn = null;
               node.hOut = null;
@@ -3260,6 +3393,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const hit = hitTestPen(pt);
             // ONLY delete when explicitly right-clicking directly ON a dot (never silently pop last dot on empty space!)
             if (hit && hit.kind === 'anchor') {
+              pushStrokeUndoSnapshot(glyph);
               pendingPenNodes.splice(hit.idx, 1);
               selectedPenIdx = Math.min(hit.idx, pendingPenNodes.length - 1);
               drawStudioCanvas();
@@ -3275,7 +3409,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             }
             if (strokeInputMode === 'pen') {
               if (!penDragState) return;
+              const finishedDrag = penDragState;
               penDragState = null;
+              // Record anchor/handle drag into Undo stack ONLY when actually moved
+              if (finishedDrag.moved && !finishedDrag.alreadyPushed && finishedDrag.preDragSnap) {
+                pushStrokeUndoSnapshot(glyph, finishedDrag.preDragSnap);
+              }
               // Update toolbar in place — NEVER call render() here so <canvas> stays alive & dblclick works!
               drawStudioCanvas();
               syncPenToolbarInPlace();
@@ -3285,10 +3424,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const raw = activeDrawPts;
             activeDrawPts = null;
             if (raw.length >= 2) {
+              pushStrokeUndoSnapshot(glyph);
               const simplified = simplifyCanvasStroke(raw, 3.2);
               const norm = simplified.map(pxToNorm);
               if (replacingStrokeIdx !== null && replacingStrokeIdx >= 0 && replacingStrokeIdx < draft.characterStrokes[glyph].length) {
                 draft.characterStrokes[glyph][replacingStrokeIdx] = norm;
+                savePenNodesForStroke(glyph, replacingStrokeIdx, null);
                 replacingStrokeIdx = null;
               } else {
                 draft.characterStrokes[glyph].push(norm);
@@ -3335,10 +3476,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
         });
 
-        // Keyboard shortcuts for fast Curve Pen + Space-to-Pan workflow
+        // Keyboard shortcuts for fast Curve Pen + Undo/Redo + Space-to-Pan workflow
         studioPenKeyHandler = (e) => {
           const tag = (e.target?.tagName || '').toLowerCase();
           if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+          if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+            const k = (e.key || '').toLowerCase();
+            if (k === 'z' && !e.shiftKey) {
+              e.preventDefault();
+              performStrokeUndo();
+              return;
+            }
+            if (k === 'y' || (k === 'z' && e.shiftKey)) {
+              e.preventDefault();
+              performStrokeRedo();
+              return;
+            }
+          }
           if (e.code === 'Space') {
             e.preventDefault();
             if (!spaceKeyHeld) {
@@ -3368,6 +3522,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               commitPenCurve();
             } else if ((e.key === 'Backspace' || e.key === 'Delete') && pendingPenNodes.length) {
               e.preventDefault();
+              pushStrokeUndoSnapshot(glyph);
               if (selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length) {
                 pendingPenNodes.splice(selectedPenIdx, 1);
                 selectedPenIdx = Math.min(selectedPenIdx, pendingPenNodes.length - 1);
@@ -3375,7 +3530,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 pendingPenNodes.pop();
                 selectedPenIdx = pendingPenNodes.length - 1;
               }
-              render();
+              drawStudioCanvas();
+              syncPenToolbarInPlace();
             } else if (e.key === 'Escape') {
               if (strokeInsertMode || strokePanMode) {
                 strokeInsertMode = false;
@@ -3383,6 +3539,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 render();
               } else if (pendingPenNodes.length || replacingStrokeIdx !== null) {
                 e.preventDefault();
+                pushStrokeUndoSnapshot(glyph);
                 pendingPenNodes = [];
                 selectedPenIdx = -1;
                 replacingStrokeIdx = null;
@@ -3441,9 +3598,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('admin-export-pack-btn')?.addEventListener('click', exportAdminStrokePack);
         document.getElementById('admin-copy-edited-btn')?.addEventListener('click', copyAdminEditedStrokes);
         document.getElementById('cancel-replace-stroke-btn')?.addEventListener('click', () => {
+          if (pendingPenNodes.length || pendingWaypoints.length || replacingStrokeIdx !== null) {
+            pushStrokeUndoSnapshot(glyph);
+          }
           replacingStrokeIdx = null;
           pendingWaypoints = [];
           pendingPenNodes = [];
+          selectedPenIdx = -1;
           render();
         });
 
@@ -3500,6 +3661,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.querySelectorAll('[data-stroke-mode]').forEach((b) => {
           b.addEventListener('click', () => {
+            if (b.dataset.strokeMode === strokeInputMode) return;
+            if (pendingPenNodes.length || pendingWaypoints.length) {
+              pushStrokeUndoSnapshot(glyph);
+            }
             strokeInputMode = b.dataset.strokeMode;
             pendingWaypoints = [];
             pendingPenNodes = [];
@@ -3513,6 +3678,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('toggle-pen-handles-btn')?.addEventListener('click', () => {
           const node = pendingPenNodes[selectedPenIdx];
           if (!node) return;
+          pushStrokeUndoSnapshot(glyph);
           if (node.hIn || node.hOut) {
             node.hIn = null;
             node.hOut = null;
@@ -3521,16 +3687,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             node.hIn = auto.hIn;
             node.hOut = auto.hOut;
           }
-          render();
+          drawStudioCanvas();
+          syncPenToolbarInPlace();
         });
         document.getElementById('delete-pen-node-btn')?.addEventListener('click', () => {
           if (selectedPenIdx < 0 || selectedPenIdx >= pendingPenNodes.length) return;
+          pushStrokeUndoSnapshot(glyph);
           pendingPenNodes.splice(selectedPenIdx, 1);
           selectedPenIdx = Math.min(selectedPenIdx, pendingPenNodes.length - 1);
-          render();
+          drawStudioCanvas();
+          syncPenToolbarInPlace();
         });
         document.getElementById('close-pen-loop-btn')?.addEventListener('click', () => {
           if (pendingPenNodes.length < 2) return;
+          pushStrokeUndoSnapshot(glyph);
           const first = pendingPenNodes[0];
           const closeNode = {
             x: first.x,
@@ -3539,13 +3709,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             hOut: null
           };
           pendingPenNodes.push(closeNode);
-          render();
+          selectedPenIdx = pendingPenNodes.length - 1;
+          drawStudioCanvas();
+          syncPenToolbarInPlace();
         });
         document.getElementById('finish-waypoints-btn')?.addEventListener('click', () => {
           if (pendingWaypoints.length < 2) return;
+          pushStrokeUndoSnapshot(glyph);
           const norm = pendingWaypoints.map(pxToNorm);
           if (replacingStrokeIdx !== null && replacingStrokeIdx >= 0 && replacingStrokeIdx < draft.characterStrokes[glyph].length) {
             draft.characterStrokes[glyph][replacingStrokeIdx] = norm;
+            savePenNodesForStroke(glyph, replacingStrokeIdx, null);
             replacingStrokeIdx = null;
           } else {
             draft.characterStrokes[glyph].push(norm);
@@ -3555,15 +3729,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           saveDraft();
           render();
         });
-        document.getElementById('undo-stroke-btn')?.addEventListener('click', () => {
-          if (pendingPenNodes.length) pendingPenNodes.pop();
-          else if (pendingWaypoints.length) pendingWaypoints.pop();
-          else draft.characterStrokes[glyph].pop();
-          adminEditedChars.add(glyph);
-          saveDraft();
-          render();
-        });
+        document.getElementById('undo-stroke-btn')?.addEventListener('click', performStrokeUndo);
+        document.getElementById('redo-stroke-btn')?.addEventListener('click', performStrokeRedo);
         document.getElementById('clear-strokes-btn')?.addEventListener('click', () => {
+          pushStrokeUndoSnapshot(glyph);
           draft.characterStrokes[glyph] = [];
           clearPenNodesForGlyph(glyph);
           replacingStrokeIdx = null;
@@ -3577,6 +3746,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('delete-stroke-char-btn')?.addEventListener('click', () => {
           delete draft.characterStrokes[glyph];
           clearPenNodesForGlyph(glyph);
+          delete strokeHistoryByGlyph[glyph];
           adminEditedChars.delete(glyph);
           selectedStrokeChar = Object.keys(draft.characterStrokes)[0] || '';
           replacingStrokeIdx = null;
@@ -3590,6 +3760,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           await preloadStrokeGuides();
           const built = buildAccurateStrokeGuides(glyph, size, size, STUDIO_FONT, draft.targetLang?.dir === 'rtl');
           if (built && built.length) {
+            pushStrokeUndoSnapshot(glyph);
             draft.characterStrokes[glyph] = built.map((st) => st.map((p) => pxToNorm([p.x, p.y])));
             clearPenNodesForGlyph(glyph);
             replacingStrokeIdx = null;
@@ -3606,6 +3777,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const i = Number(b.dataset.strokeEditCurve);
             const st = draft.characterStrokes[glyph]?.[i];
             if (!Array.isArray(st) || st.length < 2) return;
+            pushStrokeUndoSnapshot(glyph);
             strokeInputMode = 'pen';
             replacingStrokeIdx = i;
             pendingWaypoints = [];
@@ -3675,8 +3847,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const [i, d] = b.dataset.strokeMove.split('|').map(Number);
             const arr = draft.characterStrokes[glyph];
             if (i + d < 0 || i + d >= arr.length) return;
+            pushStrokeUndoSnapshot(glyph);
             [arr[i], arr[i + d]] = [arr[i + d], arr[i]];
-            clearPenNodesForGlyph(glyph);
+            // Swap persisted Pen nodes too so curve handles follow their stroke!
+            const penStore = readPenNodesStore();
+            const map = { ...(penStore[glyph] || {}) };
+            const tmpA = map[String(i)];
+            const tmpB = map[String(i + d)];
+            if (tmpB) map[String(i)] = tmpB; else delete map[String(i)];
+            if (tmpA) map[String(i + d)] = tmpA; else delete map[String(i + d)];
+            setPenNodesMapForGlyph(glyph, map);
             adminEditedChars.add(glyph);
             saveDraft();
             render();
@@ -3685,6 +3865,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-stroke-rev]').forEach((b) => {
           b.addEventListener('click', () => {
             const i = Number(b.dataset.strokeRev);
+            pushStrokeUndoSnapshot(glyph);
             draft.characterStrokes[glyph][i].reverse();
             savePenNodesForStroke(glyph, i, null);
             adminEditedChars.add(glyph);
@@ -3694,7 +3875,19 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.querySelectorAll('[data-stroke-del]').forEach((b) => {
           b.addEventListener('click', () => {
-            draft.characterStrokes[glyph].splice(Number(b.dataset.strokeDel), 1);
+            const delIdx = Number(b.dataset.strokeDel);
+            pushStrokeUndoSnapshot(glyph);
+            draft.characterStrokes[glyph].splice(delIdx, 1);
+            // Re-index persisted Pen nodes after deletion
+            const penStore = readPenNodesStore();
+            const oldMap = penStore[glyph] || {};
+            const nextMap = {};
+            Object.entries(oldMap).forEach(([k, val]) => {
+              const idxNum = Number(k);
+              if (idxNum < delIdx) nextMap[String(idxNum)] = val;
+              else if (idxNum > delIdx) nextMap[String(idxNum - 1)] = val;
+            });
+            setPenNodesMapForGlyph(glyph, nextMap);
             if (replacingStrokeIdx !== null) replacingStrokeIdx = null;
             adminEditedChars.add(glyph);
             saveDraft();
