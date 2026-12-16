@@ -32,17 +32,77 @@
     /* Pro 3-Pane Design Workbench for Character Strokes */
     .stroke-workbench {
       display: grid;
-      grid-template-columns: 224px minmax(0, 1fr) 296px;
-      gap: 12px;
+      grid-template-columns: clamp(200px, var(--stroke-left-w, 248px), 52vw) 12px minmax(0, 1fr) 296px;
+      column-gap: 0;
+      row-gap: 12px;
       height: calc(100vh - 118px);
       min-height: 560px;
       align-items: stretch;
     }
     .stroke-workbench.is-expanded {
       grid-template-columns: minmax(0, 1fr) 296px;
+      column-gap: 12px;
     }
-    .stroke-workbench.is-expanded .stroke-pane-left {
+    .stroke-workbench.is-expanded .stroke-pane-left,
+    .stroke-workbench.is-expanded .stroke-pane-resizer {
       display: none;
+    }
+    .stroke-workbench:not(.is-expanded) .stroke-pane-center {
+      margin-right: 12px;
+    }
+    .stroke-pane-resizer {
+      width: 12px;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      position: relative;
+    }
+    .stroke-pane-resizer::before {
+      content: '';
+      width: 4px;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.14s ease, height 0.14s ease, box-shadow 0.14s ease;
+    }
+    .stroke-pane-resizer:hover::before,
+    .stroke-pane-resizer.is-resizing::before {
+      background: var(--accent);
+      height: 84px;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .stroke-view-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border);
+      gap: 2px;
+    }
+    .stroke-view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 24px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .stroke-view-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+    .stroke-view-btn.active {
+      background: var(--accent);
+      color: #ffffff;
     }
     .stroke-pane {
       background: var(--surface);
@@ -138,6 +198,11 @@
       background: rgba(244, 63, 94, 0.18);
       color: var(--danger);
     }
+    .stroke-group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     .stroke-char-item {
       display: flex;
       align-items: center;
@@ -149,6 +214,103 @@
     }
     .stroke-char-item.is-dragging {
       opacity: 0.45;
+    }
+    .stroke-char-tile-bar {
+      display: none;
+    }
+    /* Grid View (App Script-Tile Style) */
+    .stroke-char-scroll.is-grid-view .stroke-group-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-item {
+      position: relative;
+      display: block;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-item .studio-unit-btn {
+      width: 100%;
+      min-height: 70px;
+      padding: 10px 4px 12px;
+      border-radius: 13px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+      position: relative;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border);
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-item .studio-unit-btn:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-1px);
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-item .studio-unit-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-main {
+      flex-direction: column;
+      gap: 2px !important;
+      width: 100%;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-glyph {
+      font-size: 21px !important;
+      line-height: 1.15;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-romaji {
+      font-size: 10.5px !important;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.72;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-count {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 9.5px !important;
+      font-weight: 800;
+      opacity: 0.72;
+      line-height: 1;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-tile-bar {
+      display: block;
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 5px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-tile-bar.is-edited {
+      background: #10b981;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-tile-bar.is-has-strokes {
+      background: var(--accent);
+      opacity: 0.55;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-rm-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      font-size: 10px;
+      opacity: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+    .stroke-char-scroll.is-grid-view .stroke-char-item:hover .stroke-char-rm-btn,
+    .stroke-char-scroll.is-grid-view .stroke-char-rm-btn:focus {
+      opacity: 1;
     }
     .stroke-char-rm-btn {
       border: 1px solid transparent;
@@ -298,7 +460,9 @@
     @media (max-width: 720px) { .controls-cheat-grid { grid-template-columns: 1fr; } #word-anim-canvas { height: 260px; } }
     @media (max-width: 1080px) {
       .stroke-workbench, .stroke-workbench.is-expanded { grid-template-columns: 1fr; height: auto; min-height: 0; }
-      .stroke-char-scroll { max-height: 220px; }
+      .stroke-pane-resizer { display: none; }
+      .stroke-workbench:not(.is-expanded) .stroke-pane-center { margin-right: 0; }
+      .stroke-char-scroll { max-height: 260px; }
       .stroke-canvas-stage { height: 460px; }
       #studio-stroke-canvas { width: 100%; height: 100%; }
     }
@@ -568,6 +732,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let strokePanMode = false;
     let strokeInsertMode = false;
     let strokeCanvasExpanded = Boolean(savedStudioView.strokeCanvasExpanded);
+    let strokeCharViewMode = savedStudioView.strokeCharViewMode === 'grid' ? 'grid' : 'list';
+    let strokeLeftPaneWidth = Number.isFinite(Number(savedStudioView.strokeLeftPaneWidth))
+      ? Math.max(200, Math.min(720, Math.round(Number(savedStudioView.strokeLeftPaneWidth))))
+      : 248;
     let strokeAnimSpeed = [0.25, 0.5, 1, 1.5, 2].includes(Number(savedStudioView.strokeAnimSpeed)) ? Number(savedStudioView.strokeAnimSpeed) : 1;
     let strokeAnimPace = savedStudioView.strokeAnimPace === 'segment_pace' ? 'segment_pace' : 'smooth_arc';
     let adminPublishingStrokes = false;
@@ -854,6 +1022,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             selectedLayerIdx,
             strokeView,
             strokeCanvasExpanded,
+            strokeCharViewMode,
+            strokeLeftPaneWidth,
             strokeAnimSpeed,
             strokeAnimPace,
             strokeVisibility,
@@ -3396,14 +3566,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const renderCharRowHtml = (g, romajiLabel = '') => {
           const cnt = Array.isArray(draft.characterStrokes[g]) ? draft.characterStrokes[g].length : (rawDbForList[g]?.length || 0);
           const isEdited = adminEditedChars.has(g);
+          const barCls = isEdited ? 'is-edited' : cnt > 0 ? 'is-has-strokes' : '';
           return `
             <div class="stroke-char-item" draggable="${scriptLangObj ? 'true' : 'false'}" data-drag-char="${esc(g)}">
-              <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}" title="${scriptLangObj ? 'Click to edit · Drag onto any group header to move' : 'Click to edit'}">
-                <span style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
-                  <span style="font-size:17px;font-weight:800;">${esc(g)}</span>
-                  ${romajiLabel ? `<span style="font-size:11px;opacity:0.72;overflow:hidden;text-overflow:ellipsis;">${esc(romajiLabel)}</span>` : ''}
+              <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}" title="${esc(g)}${romajiLabel ? ' · ' + esc(romajiLabel) : ''} (${cnt} stroke${cnt === 1 ? '' : 's'})${scriptLangObj ? ' · Drag onto any group header to move' : ''}">
+                <span class="stroke-char-main" style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
+                  <span class="stroke-char-glyph" style="font-size:17px;font-weight:800;">${esc(g)}</span>
+                  ${romajiLabel ? `<span class="stroke-char-romaji" style="font-size:11px;opacity:0.72;overflow:hidden;text-overflow:ellipsis;">${esc(romajiLabel)}</span>` : ''}
                 </span>
-                <span style="font-size:11px;opacity:0.85;flex-shrink:0;">${isEdited ? '✓ ' : ''}${cnt}</span>
+                <span class="stroke-char-count" style="font-size:11px;opacity:0.85;flex-shrink:0;">${isEdited ? '✓ ' : ''}${cnt}</span>
+                <span class="stroke-char-tile-bar ${barCls}" aria-hidden="true"></span>
               </button>
               <button type="button" class="stroke-char-rm-btn" data-remove-script-char="${esc(g)}" title="Remove &quot;${esc(g)}&quot; from set">✕</button>
             </div>
@@ -3411,7 +3583,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         };
         const groupedCharListHtml = (() => {
           if (!scriptLangObj) {
-            return filteredKeys.slice(0, 260).map((g) => renderCharRowHtml(g, '')).join('');
+            return `<div class="stroke-group-items">${filteredKeys.slice(0, 260).map((g) => renderCharRowHtml(g, '')).join('')}</div>`;
           }
           const blocks = [];
           const seenInGroups = new Set();
@@ -3430,7 +3602,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               let charsHtml = '';
               if (!isCollapsed) {
                 charsHtml = matchingChars.length
-                  ? matchingChars.map((ch) => { seenInGroups.add(ch.glyph); return renderCharRowHtml(ch.glyph, ch.romaji || ''); }).join('')
+                  ? `<div class="stroke-group-items">${matchingChars.map((ch) => { seenInGroups.add(ch.glyph); return renderCharRowHtml(ch.glyph, ch.romaji || ''); }).join('')}</div>`
                   : `<div style="font-size:11px;color:var(--text-muted);padding:4px 8px;font-style:italic;">Empty group — drag a character onto this header or pick it in Group dropdown.</div>`;
               } else {
                 matchingChars.forEach((ch) => seenInGroups.add(ch.glyph));
@@ -3469,7 +3641,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             blocks.push(`
               <div class="stroke-group-block">
                 <div class="stroke-group-hdr"><span>Custom / Ungrouped (${ungrouped.length})</span></div>
-                ${ungrouped.map((g) => renderCharRowHtml(g, '')).join('')}
+                <div class="stroke-group-items">${ungrouped.map((g) => renderCharRowHtml(g, '')).join('')}</div>
               </div>
             `);
           }
@@ -3477,12 +3649,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         })();
 
         root.innerHTML = `
-          <div class="stroke-workbench ${strokeCanvasExpanded ? 'is-expanded' : ''}">
+          <div class="stroke-workbench ${strokeCanvasExpanded ? 'is-expanded' : ''}" id="stroke-workbench" style="--stroke-left-w:${strokeLeftPaneWidth}px;">
             <!-- LEFT PANE: Language & Grouped Character Organizer -->
-            <aside class="stroke-pane stroke-pane-left">
+            <aside class="stroke-pane stroke-pane-left" id="stroke-pane-left">
               <div class="inspector-label">
                 <span>Characters (${filteredKeys.length})</span>
                 <div style="display:flex;align-items:center;gap:4px;">
+                  <div class="stroke-view-toggle" role="group" aria-label="Character view layout">
+                    <button type="button" class="stroke-view-btn ${strokeCharViewMode === 'list' ? 'active' : ''}" id="stroke-view-list-btn" title="List view" aria-pressed="${strokeCharViewMode === 'list'}">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="2" rx="1"/><rect x="1.5" y="7" width="13" height="2" rx="1"/><rect x="1.5" y="11.5" width="13" height="2" rx="1"/></svg>
+                    </button>
+                    <button type="button" class="stroke-view-btn ${strokeCharViewMode === 'grid' ? 'active' : ''}" id="stroke-view-grid-btn" title="Grid view (app tiles)" aria-pressed="${strokeCharViewMode === 'grid'}">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.4"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.4"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.4"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.4"/></svg>
+                    </button>
+                  </div>
                   ${scriptSetUndoStack.length ? `<button type="button" class="btn btn-sm" id="undo-script-set-btn" style="padding:2px 6px;font-size:10px;" title="Undo last character/group edit">↩ Undo Set</button>` : ''}
                   ${scriptLangObj ? `<button type="button" class="btn btn-sm ${showNewGroupInline ? 'btn-primary' : ''}" id="toggle-new-group-btn" style="padding:2px 7px;font-size:10.5px;" title="Create a new character group">+ Group</button>` : ''}
                 </div>
@@ -3525,7 +3705,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   `
                   : ''
               }
-              <div class="stroke-char-scroll">
+              <div class="stroke-char-scroll ${strokeCharViewMode === 'grid' ? 'is-grid-view' : ''}">
                 ${groupedCharListHtml}
               </div>
               <div style="display:flex;gap:5px;padding-top:6px;border-top:1.5px solid var(--border);flex-shrink:0;">
@@ -3533,6 +3713,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 <button type="button" class="btn btn-primary btn-sm" id="add-stroke-char-btn" style="padding:6px 10px;" title="Add character into current group">+</button>
               </div>
             </aside>
+            <div class="stroke-pane-resizer" id="stroke-left-resizer" role="separator" aria-orientation="vertical" aria-label="Drag to resize character sidebar" title="Drag to resize sidebar · Double-click to reset width"></div>
 
             <!-- CENTER PANE: Full-Height Drawing Canvas -->
             <main class="stroke-pane stroke-pane-center">
@@ -5654,6 +5835,67 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           strokeCanvasExpanded = !strokeCanvasExpanded;
           render();
         });
+        document.getElementById('stroke-view-list-btn')?.addEventListener('click', () => {
+          if (strokeCharViewMode !== 'list') {
+            strokeCharViewMode = 'list';
+            saveStudioViewState();
+            render();
+          }
+        });
+        document.getElementById('stroke-view-grid-btn')?.addEventListener('click', () => {
+          if (strokeCharViewMode !== 'grid') {
+            strokeCharViewMode = 'grid';
+            saveStudioViewState();
+            render();
+          }
+        });
+        const leftResizer = document.getElementById('stroke-left-resizer');
+        const workbenchEl = document.getElementById('stroke-workbench');
+        if (leftResizer && workbenchEl) {
+          let dragStartX = 0;
+          let dragStartW = strokeLeftPaneWidth;
+          let resizingLeft = false;
+          const clampLeftW = (w) => {
+            const wbW = workbenchEl.clientWidth || window.innerWidth || 1280;
+            const maxW = Math.max(280, Math.min(720, wbW - 520));
+            return Math.max(200, Math.min(maxW, Math.round(w)));
+          };
+          leftResizer.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            resizingLeft = true;
+            dragStartX = e.clientX;
+            dragStartW = strokeLeftPaneWidth;
+            leftResizer.classList.add('is-resizing');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            try { leftResizer.setPointerCapture(e.pointerId); } catch {}
+          });
+          leftResizer.addEventListener('pointermove', (e) => {
+            if (!resizingLeft) return;
+            const nextW = clampLeftW(dragStartW + (e.clientX - dragStartX));
+            if (nextW !== strokeLeftPaneWidth) {
+              strokeLeftPaneWidth = nextW;
+              workbenchEl.style.setProperty('--stroke-left-w', `${strokeLeftPaneWidth}px`);
+            }
+          });
+          const stopLeftResize = (e) => {
+            if (!resizingLeft) return;
+            resizingLeft = false;
+            leftResizer.classList.remove('is-resizing');
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+            try { leftResizer.releasePointerCapture(e.pointerId); } catch {}
+            saveStudioViewState();
+          };
+          leftResizer.addEventListener('pointerup', stopLeftResize);
+          leftResizer.addEventListener('pointercancel', stopLeftResize);
+          leftResizer.addEventListener('dblclick', () => {
+            strokeLeftPaneWidth = clampLeftW(strokeCharViewMode === 'grid' ? 360 : 248);
+            workbenchEl.style.setProperty('--stroke-left-w', `${strokeLeftPaneWidth}px`);
+            saveStudioViewState();
+          });
+        }
         document.getElementById('stroke-word-anim-btn')?.addEventListener('click', openWordAnimModal);
         document.getElementById('stroke-controls-btn')?.addEventListener('click', () => {
           showControlsModal = true;

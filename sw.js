@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v87';
+const CACHE_NAME = 'polygot-v88';
 const ASSETS = [
   './',
   './index.html',
