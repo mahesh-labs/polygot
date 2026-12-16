@@ -1505,48 +1505,93 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return true;
     }
 
-    // ---- Pro Animation Pace Engine (Non-Destructive Resampling + Corner/End Ease vs Segment Pace) ----
+    // ---- Pro Animation Pace Engine (Exact Quadratic Spline Evaluation + Corner/End Ease vs Linear Pace) ----
+    function flattenQuadraticSpline(pxPts) {
+      if (!Array.isArray(pxPts) || pxPts.length < 2) return pxPts || [];
+      if (pxPts.length === 2) {
+        const a = pxPts[0], b = pxPts[1];
+        const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const steps = Math.max(4, Math.min(120, Math.ceil(dist / 2.2)));
+        const out = [a];
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+        return out;
+      }
+      // Matches drawStudioCanvas quadraticCurveTo(p[i], midpoint(p[i], p[i+1])) pixel-for-pixel!
+      const out = [pxPts[0]];
+      let cur = pxPts[0];
+      for (let i = 1; i < pxPts.length - 1; i++) {
+        const ctrl = pxPts[i];
+        const next = pxPts[i + 1];
+        const end = [(ctrl[0] + next[0]) / 2, (ctrl[1] + next[1]) / 2];
+        const approxLen =
+          Math.hypot(ctrl[0] - cur[0], ctrl[1] - cur[1]) +
+          Math.hypot(end[0] - ctrl[0], end[1] - ctrl[1]);
+        const steps = Math.max(4, Math.min(36, Math.ceil(approxLen / 2.2)));
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          const mt = 1 - t;
+          out.push([
+            mt * mt * cur[0] + 2 * mt * t * ctrl[0] + t * t * end[0],
+            mt * mt * cur[1] + 2 * mt * t * ctrl[1] + t * t * end[1]
+          ]);
+        }
+        cur = end;
+      }
+      const last = pxPts[pxPts.length - 1];
+      const tailLen = Math.hypot(last[0] - cur[0], last[1] - cur[1]);
+      const tailSteps = Math.max(2, Math.min(48, Math.ceil(tailLen / 2.2)));
+      for (let s = 1; s <= tailSteps; s++) {
+        const t = s / tailSteps;
+        out.push([cur[0] + (last[0] - cur[0]) * t, cur[1] + (last[1] - cur[1]) * t]);
+      }
+      return out;
+    }
+
     function buildStrokeAnimationTrack(pxPts, paceMode = 'smooth_arc') {
       if (!Array.isArray(pxPts) || pxPts.length < 2) {
         return { pts: pxPts || [], cumTime: [0], totalLen: 0 };
       }
-      // Compute raw cumulative Euclidean distances
+      // Evaluate along the EXACT smooth quadratic Bézier spline that the static stroke renders!
+      const dense = flattenQuadraticSpline(pxPts);
       const rawCum = [0];
       let totalLen = 0;
-      for (let i = 1; i < pxPts.length; i++) {
-        totalLen += Math.hypot(pxPts[i][0] - pxPts[i - 1][0], pxPts[i][1] - pxPts[i - 1][1]);
+      for (let i = 1; i < dense.length; i++) {
+        totalLen += Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]);
         rawCum.push(totalLen);
       }
       if (totalLen < 0.5) {
-        return { pts: pxPts, cumTime: pxPts.map((_, i) => i / Math.max(1, pxPts.length - 1)), totalLen: 0 };
+        return { pts: dense, cumTime: dense.map((_, i) => i / Math.max(1, dense.length - 1)), totalLen: 0 };
       }
 
       if (paceMode === 'segment_pace') {
-        // Option 2: Use pace strictly proportional to the Euclidean distance between each 2 consecutive points
+        // Option 2: Linear distance-based pace along the exact smooth curve (no corner easing)
         const cumTime = rawCum.map((d) => d / totalLen);
-        return { pts: pxPts, cumTime, totalLen };
+        return { pts: dense, cumTime, totalLen };
       }
 
-      // Option 1 (Default): Divide whole curve into equal-distance animation points ONLY for playback,
+      // Option 1 (Default): Equal-distance arc-length resampling along the EXACT smooth curve (strictly for playback),
       // with smooth ease-in/out around start, end, sharp corners & sharp U-turns!
-      const sampleCount = Math.max(28, Math.min(360, Math.ceil(totalLen / 2.5)));
+      const sampleCount = Math.max(40, Math.min(720, Math.ceil(totalLen / 2.0)));
       const resampled = [];
       let segIdx = 0;
       for (let k = 0; k <= sampleCount; k++) {
         const targetD = (totalLen * k) / sampleCount;
-        while (segIdx < pxPts.length - 2 && rawCum[segIdx + 1] < targetD) {
+        while (segIdx < dense.length - 2 && rawCum[segIdx + 1] < targetD) {
           segIdx++;
         }
         const segStartD = rawCum[segIdx];
         const segLen = Math.max(1e-6, rawCum[segIdx + 1] - segStartD);
         const t = Math.max(0, Math.min(1, (targetD - segStartD) / segLen));
-        const a = pxPts[segIdx];
-        const b = pxPts[segIdx + 1];
+        const a = dense[segIdx];
+        const b = dense[segIdx + 1];
         resampled.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
       }
 
       const n = resampled.length;
-      const win = Math.min(4, Math.max(2, Math.floor(n / 22)));
+      const win = Math.min(6, Math.max(3, Math.floor(n / 45)));
       const rawTurn = new Array(n).fill(0);
       for (let k = 1; k < n - 1; k++) {
         const prev = resampled[Math.max(0, k - win)];
@@ -1561,13 +1606,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
       }
       // Gaussian blur turning angle so pen eases in BEFORE a sharp corner/U-turn and eases out AFTER
-      const blurRad = 5;
+      const blurRad = 7;
       const turn = new Array(n).fill(0);
       for (let k = 0; k < n; k++) {
         let wSum = 0, vSum = 0;
         for (let o = -blurRad; o <= blurRad; o++) {
           const idx = Math.max(0, Math.min(n - 1, k + o));
-          const w = Math.exp(-(o * o) / 8);
+          const w = Math.exp(-(o * o) / 14);
           wSum += w;
           vSum += rawTurn[idx] * w;
         }
@@ -1578,14 +1623,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       for (let k = 1; k < n; k++) {
         const u = (k - 0.5) / (n - 1);
         let endEase = 1.0;
-        if (u < 0.12) {
-          endEase = 0.32 + 0.68 * Math.sin((u / 0.12) * Math.PI * 0.5);
-        } else if (u > 0.86) {
-          endEase = 0.32 + 0.68 * Math.sin(((1 - u) / 0.14) * Math.PI * 0.5);
+        if (u < 0.1) {
+          endEase = 0.35 + 0.65 * Math.sin((u / 0.1) * Math.PI * 0.5);
+        } else if (u > 0.88) {
+          endEase = 0.35 + 0.65 * Math.sin(((1 - u) / 0.12) * Math.PI * 0.5);
         }
-        const cornerTurn = Math.max(0, turn[k] - 0.12); // Ignore gentle micro-bend; focus on real corners & U-turns
-        const cornerSpeed = 1 / (1 + 2.6 * Math.pow(cornerTurn, 1.35));
-        const speed = Math.max(0.18, endEase * cornerSpeed);
+        const cornerTurn = Math.max(0, turn[k] - 0.18); // Only slow on real corners & sharp U-turns, stay silky on gentle arcs
+        const cornerSpeed = 1 / (1 + 2.4 * Math.pow(cornerTurn, 1.4));
+        const speed = Math.max(0.2, endEase * cornerSpeed);
         cumTime.push(cumTime[k - 1] + 1 / speed);
       }
       const maxT = cumTime[cumTime.length - 1] || 1;
@@ -3469,8 +3514,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.lineJoin = 'round';
             ctx.beginPath();
             ctx.moveTo(sub[0][0], sub[0][1]);
-            if (sub.length === 2) {
-              ctx.lineTo(sub[1][0], sub[1][1]);
+            if (isAnimatingThis || sub.length === 2) {
+              // Animation track is already densely evaluated along the exact quadratic Bézier spline every ~2px
+              for (let i = 1; i < sub.length; i++) {
+                ctx.lineTo(sub[i][0], sub[i][1]);
+              }
             } else {
               for (let i = 1; i < sub.length - 1; i++) {
                 const mx = (sub[i][0] + sub[i + 1][0]) / 2;
