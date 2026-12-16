@@ -108,7 +108,7 @@ const HI_CONSONANTS_FULL = [
 export const SCRIPT_SETS = {
   ml: {
     title: 'Malayalam Script (മലയാളം ലിപി)',
-    subtitle: 'Complete mastery of all 15 Swarangal, 36 Vyanjanangal, 6 Chillu letters, 16 vowel signs, and core conjuncts.',
+    subtitle: 'Complete mastery of all 15 Swarangal, 36 Vyanjanangal, 5 Chillu letters, 22 doubled consonants, essential conjuncts, and full Kagunitham.',
     speechLocale: 'ml-IN',
     tabs: [
       {
@@ -158,44 +158,84 @@ export const SCRIPT_SETS = {
       },
       {
         id: 'ml-chillu-matras',
-        label: 'Chillu & Signs (ചില്ലും ചിഹ്നങ്ങളും)',
-        note: 'All 6 Malayalam Chillu pure-consonant letters and all 16 vowel signs (സ്വരചിഹ്നങ്ങൾ) demonstrated on ക.',
+        label: 'Chillu Letters (ചില്ലക്ഷരങ്ങൾ · 5)',
+        note: 'All 5 modern Malayalam Chillu pure-consonant letters (ചില്ലക്ഷരങ്ങൾ).',
         rows: [
-          { group: 'Chillu Letters (ചില്ലക്ഷരങ്ങൾ · 6)', chars: [
+          { group: 'Chillu Letters (ചില്ലക്ഷരങ്ങൾ · 5)', chars: [
             { glyph: 'ൺ', romaji: 'n (retroflex)' }, { glyph: 'ൻ', romaji: 'n' }, { glyph: 'ർ', romaji: 'r' },
-            { glyph: 'ൽ', romaji: 'l' }, { glyph: 'ൾ', romaji: 'l (retroflex)' }, { glyph: 'ൿ', romaji: 'k' }
-          ]},
-          { group: 'Vowel Signs on ക (കാഗുണിതം)', chars: [
-            { glyph: 'ക', romaji: 'ka' }, { glyph: 'കാ', romaji: 'kaa' }, { glyph: 'കി', romaji: 'ki' }, { glyph: 'കീ', romaji: 'kee' },
-            { glyph: 'കു', romaji: 'ku' }, { glyph: 'കൂ', romaji: 'koo' }, { glyph: 'കൃ', romaji: 'kru' }, { glyph: 'കെ', romaji: 'ke' },
-            { glyph: 'കേ', romaji: 'kae' }, { glyph: 'കൈ', romaji: 'kai' }, { glyph: 'കൊ', romaji: 'ko' }, { glyph: 'കോ', romaji: 'koo' },
-            { glyph: 'കൗ', romaji: 'kau' }, { glyph: 'കം', romaji: 'kam' }, { glyph: 'കഃ', romaji: 'kah' }, { glyph: 'ക്', romaji: 'k (chandrakkala)' }
+            { glyph: 'ൽ', romaji: 'l' }, { glyph: 'ൾ', romaji: 'l (retroflex)' }
           ]}
         ]
       },
       {
         id: 'ml-conjuncts',
         label: 'Conjuncts (കൂട്ടക്ഷരങ്ങൾ)',
-        note: 'High-frequency doubled consonants and ligatures essential for fluent Malayalam reading and writing.',
+        note: 'Complete Malayalam doubled consonants (ഇരട്ടിപ്പുകൾ), nasal & aspirated clusters, essential ligatures, and ്ര / ്യ / ്ല / ്വ conjuncts.',
         rows: [
-          { group: 'Geminate / Doubled Consonants', chars: [
-            { glyph: 'ക്ക', romaji: 'kka' }, { glyph: 'ങ്ങ', romaji: 'ngga' }, { glyph: 'ച്ച', romaji: 'chcha' }, { glyph: 'ഞ്ഞ', romaji: 'nnya' },
-            { glyph: 'ട്ട', romaji: 'tta' }, { glyph: 'ണ്ണ', romaji: 'nna' }, { glyph: 'ത്ത', romaji: 'ttha' }, { glyph: 'ന്ന', romaji: 'nna' },
-            { glyph: 'പ്പ', romaji: 'ppa' }, { glyph: 'മ്മ', romaji: 'mma' }, { glyph: 'യ്യ', romaji: 'yya' }, { glyph: 'ല്ല', romaji: 'lla' },
-            { glyph: 'വ്വ', romaji: 'vva' }, { glyph: 'ശ്ശ', romaji: 'shsha' }, { glyph: 'സ്സ', romaji: 'ssa' }, { glyph: 'ള്ള', romaji: 'lla (retroflex)' }
+          { group: 'Geminate / Doubled Consonants (ഇരട്ടിപ്പുകൾ · 22)', chars: [
+            { glyph: 'ക്ക', romaji: 'kka' }, { glyph: 'ഗ്ഗ', romaji: 'gga' }, { glyph: 'ങ്ങ', romaji: 'ngga' },
+            { glyph: 'ച്ച', romaji: 'chcha' }, { glyph: 'ജ്ജ', romaji: 'jja' }, { glyph: 'ഞ്ഞ', romaji: 'nnya' },
+            { glyph: 'ട്ട', romaji: 'tta' }, { glyph: 'ഡ്ഡ', romaji: 'dda' }, { glyph: 'ണ്ണ', romaji: 'nna' },
+            { glyph: 'ത്ത', romaji: 'ttha' }, { glyph: 'ദ്ദ', romaji: 'dda (dental)' }, { glyph: 'ന്ന', romaji: 'nna' },
+            { glyph: 'പ്പ', romaji: 'ppa' }, { glyph: 'ബ്ബ', romaji: 'bba' }, { glyph: 'മ്മ', romaji: 'mma' },
+            { glyph: 'യ്യ', romaji: 'yya' }, { glyph: 'ല്ല', romaji: 'lla' }, { glyph: 'വ്വ', romaji: 'vva' },
+            { glyph: 'ശ്ശ', romaji: 'shsha' }, { glyph: 'സ്സ', romaji: 'ssa' }, { glyph: 'ള്ള', romaji: 'lla (retroflex)' },
+            { glyph: 'റ്റ', romaji: 'tta (alveolar)' }
           ]},
-          { group: 'Essential Clusters & Ligatures', chars: [
-            { glyph: 'ന്റ', romaji: 'nta' }, { glyph: 'ങ്ക', romaji: 'nka' }, { glyph: 'ഞ്ച', romaji: 'nja' }, { glyph: 'ണ്ട', romaji: 'nda' },
-            { glyph: 'ന്ത', romaji: 'ntha' }, { glyph: 'മ്പ', romaji: 'mpa' }, { glyph: 'ക്ത', romaji: 'ktha' }, { glyph: 'ക്ഷ', romaji: 'ksha' },
-            { glyph: 'ജ്ഞ', romaji: 'jna' }, { glyph: 'ശ്ര', romaji: 'shra' }
+          { group: 'Nasal & Aspirated Clusters (അനുനാസിക & മഹാപ്രാണ)', chars: [
+            { glyph: 'ങ്ക', romaji: 'nka' }, { glyph: 'ഞ്ച', romaji: 'nja' }, { glyph: 'ണ്ട', romaji: 'nda' },
+            { glyph: 'ന്ത', romaji: 'ntha' }, { glyph: 'ന്ദ', romaji: 'nda (dental)' }, { glyph: 'ന്ധ', romaji: 'ndha' },
+            { glyph: 'മ്പ', romaji: 'mpa' }, { glyph: 'ന്റ', romaji: 'nta' },
+            { glyph: 'ച്ഛ', romaji: 'chha' }, { glyph: 'ത്ഥ', romaji: 'ttha' }, { glyph: 'ദ്ധ', romaji: 'ddha' }, { glyph: 'ബ്ഭ', romaji: 'bbha' },
+            { glyph: 'ണ്മ', romaji: 'nma' }, { glyph: 'ന്മ', romaji: 'nma' }, { glyph: 'ത്മ', romaji: 'thma' }, { glyph: 'ഗ്ന', romaji: 'gna' }
+          ]},
+          { group: 'Essential Clusters & Ligatures (പ്രധാന കൂട്ടക്ഷരങ്ങൾ)', chars: [
+            { glyph: 'ക്ത', romaji: 'ktha' }, { glyph: 'ക്ഷ', romaji: 'ksha' }, { glyph: 'ജ്ഞ', romaji: 'jna' },
+            { glyph: 'ത്ക', romaji: 'thka' }, { glyph: 'ത്ന', romaji: 'thna' }, { glyph: 'ത്പ', romaji: 'thpa' },
+            { glyph: 'ത്ഭ', romaji: 'thbha' }, { glyph: 'ത്സ', romaji: 'thsa' },
+            { glyph: 'പ്ത', romaji: 'ptha' }, { glyph: 'പ്ന', romaji: 'pna' }, { glyph: 'ബ്ദ', romaji: 'bda' }, { glyph: 'ബ്ധ', romaji: 'bdha' },
+            { glyph: 'ൽക', romaji: 'lka' }, { glyph: 'ല്പ', romaji: 'lpa' }, { glyph: 'ഹ്മ', romaji: 'hma' }, { glyph: 'ഹ്ന', romaji: 'hna' },
+            { glyph: 'ശ്ച', romaji: 'shcha' }, { glyph: 'ശ്ന', romaji: 'shna' },
+            { glyph: 'ഷ്ക', romaji: 'shka' }, { glyph: 'ഷ്ട', romaji: 'shta' }, { glyph: 'ഷ്ഠ', romaji: 'shtha' },
+            { glyph: 'ഷ്ണ', romaji: 'shna' }, { glyph: 'ഷ്പ', romaji: 'shpa' },
+            { glyph: 'സ്ക', romaji: 'ska' }, { glyph: 'സ്ത', romaji: 'stha' }, { glyph: 'സ്ഥ', romaji: 'sthha' },
+            { glyph: 'സ്ന', romaji: 'sna' }, { glyph: 'സ്പ', romaji: 'spa' }, { glyph: 'സ്മ', romaji: 'sma' }
+          ]},
+          { group: 'Ra-Conjuncts (്ര · റേഫ കൂട്ടക്ഷരങ്ങൾ)', chars: [
+            { glyph: 'ക്ര', romaji: 'kra' }, { glyph: 'ഗ്ര', romaji: 'gra' }, { glyph: 'ത്ര', romaji: 'thra' },
+            { glyph: 'ദ്ര', romaji: 'dra' }, { glyph: 'പ്ര', romaji: 'pra' }, { glyph: 'ബ്ര', romaji: 'bra' },
+            { glyph: 'ഭ്ര', romaji: 'bhra' }, { glyph: 'ശ്ര', romaji: 'shra' }, { glyph: 'സ്ര', romaji: 'sra' }, { glyph: 'ഹ്ര', romaji: 'hra' }
+          ]},
+          { group: 'Ya-Conjuncts (്യ · യ-കൂട്ടക്ഷരങ്ങൾ)', chars: [
+            { glyph: 'ക്യ', romaji: 'kya' }, { glyph: 'ഗ്യ', romaji: 'gya' }, { glyph: 'ത്യ', romaji: 'thya' },
+            { glyph: 'ദ്യ', romaji: 'dya' }, { glyph: 'ധ്യ', romaji: 'dhya' }, { glyph: 'ന്യ', romaji: 'nya' },
+            { glyph: 'പ്യ', romaji: 'pya' }, { glyph: 'മ്യ', romaji: 'mya' }, { glyph: 'ര്യ', romaji: 'rya' },
+            { glyph: 'ല്യ', romaji: 'lya' }, { glyph: 'വ്യ', romaji: 'vya' }, { glyph: 'ശ്യ', romaji: 'shya' },
+            { glyph: 'സ്യ', romaji: 'sya' }, { glyph: 'ഹ്യ', romaji: 'hya' }
+          ]},
+          { group: 'La & Va Conjuncts (്ല · ്വ കൂട്ടക്ഷരങ്ങൾ)', chars: [
+            { glyph: 'ക്ല', romaji: 'kla' }, { glyph: 'ഗ്ല', romaji: 'gla' }, { glyph: 'പ്ല', romaji: 'pla' },
+            { glyph: 'ബ്ല', romaji: 'bla' }, { glyph: 'മ്ല', romaji: 'mla' }, { glyph: 'ശ്ല', romaji: 'shla' },
+            { glyph: 'സ്ല', romaji: 'sla' }, { glyph: 'ഹ്ല', romaji: 'hla' },
+            { glyph: 'ക്വ', romaji: 'kwa' }, { glyph: 'ജ്വ', romaji: 'jwa' }, { glyph: 'ത്വ', romaji: 'thwa' },
+            { glyph: 'ദ്വ', romaji: 'dwa' }, { glyph: 'ധ്വ', romaji: 'dhwa' }, { glyph: 'ന്വ', romaji: 'nwa' },
+            { glyph: 'ശ്വ', romaji: 'shwa' }, { glyph: 'സ്വ', romaji: 'swa' }, { glyph: 'ഹ്വ', romaji: 'hwa' }
           ]}
         ]
       },
       {
         id: 'ml-kagunitham',
-        label: 'All Vowel Combos (കാഗുണിതം · 540)',
+        label: 'All Vowel Combos (കാഗുണിതം · 541)',
         note: 'Every Malayalam consonant combined with all vowel signs (ക..ക്, പ..പ്, മ..മ്, etc.).',
-        rows: buildAbugidaRows(ML_CONSONANTS_FULL, ML_VOWEL_MARKS)
+        rows: [
+          { group: 'ക-row (ka)', chars: [
+            { glyph: 'ക', romaji: 'ka' }, { glyph: 'കാ', romaji: 'kaa' }, { glyph: 'കി', romaji: 'ki' }, { glyph: 'കീ', romaji: 'kee' },
+            { glyph: 'കു', romaji: 'ku' }, { glyph: 'കൂ', romaji: 'koo' }, { glyph: 'കൃ', romaji: 'kru' }, { glyph: 'കെ', romaji: 'ke' },
+            { glyph: 'കേ', romaji: 'kae' }, { glyph: 'കൈ', romaji: 'kai' }, { glyph: 'കൊ', romaji: 'ko' }, { glyph: 'കോ', romaji: 'koo' },
+            { glyph: 'കൗ', romaji: 'kau' }, { glyph: 'കം', romaji: 'kam' }, { glyph: 'കഃ', romaji: 'kah' }, { glyph: 'ക്', romaji: 'k (chandrakkala)' }
+          ]},
+          ...buildAbugidaRows(ML_CONSONANTS_FULL.slice(1), ML_VOWEL_MARKS)
+        ]
       }
     ]
   },
