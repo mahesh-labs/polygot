@@ -178,6 +178,14 @@
     .studio-auth-points strong { color: var(--text); }
     .studio-auth-actions { width: 100%; display: grid; gap: 10px; margin-top: 4px; }
     .studio-auth-google-btn { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 18px; border-radius: 14px; font-weight: 800; font-size: 15px; }
+    .controls-cheat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .controls-cheat-card { padding: 14px; border-radius: 14px; background: var(--surface-elevated); border: 1.5px solid var(--border); display: grid; align-content: start; gap: 8px; }
+    .controls-cheat-card h3 { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--accent-text); display: flex; align-items: center; gap: 6px; }
+    .controls-cheat-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; font-size: 12px; line-height: 1.4; color: var(--text-muted); padding-top: 6px; border-top: 1px solid var(--border); }
+    .controls-cheat-row:first-of-type { border-top: none; padding-top: 0; }
+    .controls-cheat-row strong { color: var(--text); font-weight: 700; }
+    .controls-kbd { display: inline-block; padding: 2px 6px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; flex-shrink: 0; }
+    @media (max-width: 720px) { .controls-cheat-grid { grid-template-columns: 1fr; } }
     @media (max-width: 1080px) {
       .stroke-workbench, .stroke-workbench.is-expanded { grid-template-columns: 1fr; height: auto; min-height: 0; }
       .stroke-char-scroll { max-height: 220px; }
@@ -207,6 +215,7 @@
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <span id="studio-auth-controls" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
           <span class="pill accent" id="studio-role-badge" style="font-size:11px;">Role: Learner</span>
+          <button type="button" class="btn btn-sm" id="studio-controls-btn" title="View all Studio controls &amp; shortcuts (?)">⌨ Controls</button>
           <button type="button" class="btn btn-sm" id="studio-guidelines-btn" title="AI Course Guidelines">Guidelines</button>
           <button type="button" class="btn btn-sm" id="studio-import-btn" title="Import Course JSON">Import</button>
           <input type="file" id="studio-import-file" accept=".json,application/json" style="display:none;" />
@@ -308,6 +317,7 @@
     let showCustomStandard = false;
     let showCustomLevel = false;
     let showGuidelinesModal = false;
+    let showControlsModal = false;
     let showBugModal = false;
     let bugDraft = { kind: 'bug', title: '', description: '', contact: '' };
     let bugBusy = false;
@@ -569,6 +579,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       signOutGoogle();
       clearStudioAdminSession();
       showGuidelinesModal = false;
+      showControlsModal = false;
       showBugModal = false;
       premiumAccessState = null;
       premiumAccessError = '';
@@ -2383,6 +2394,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost">Ghost</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">Strokes</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">Handles</button>
+                  <button type="button" class="btn btn-sm" id="stroke-controls-btn" title="View all controls &amp; keyboard shortcuts (?)" style="padding:4px 9px;">? Controls</button>
                 </div>
               </div>
 
@@ -2609,7 +2621,88 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
       if (modalRoot) {
         const isBug = (bugDraft.kind || 'bug') === 'bug';
-        modalRoot.innerHTML = showGuidelinesModal
+        modalRoot.innerHTML = showControlsModal
+          ? `
+            <div class="modal-backdrop" id="controls-modal-backdrop" role="dialog" aria-modal="true" aria-label="Studio Controls &amp; Shortcuts" style="position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:1000;display:grid;place-items:center;padding:16px;">
+              <div class="card" style="max-width:860px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+                  <div>
+                    <h2 style="margin:0;font-family:var(--font-display);font-size:20px;">⌨ Course Studio Controls &amp; Shortcuts</h2>
+                    <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Complete reference for Curve Pen, Smoothing, Layer Move/Copy, Playback, Thickness &amp; Publishing. Press <strong>?</strong> anytime to open.</div>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="close-controls-btn">✕ Close</button>
+                </div>
+
+                <div class="controls-cheat-grid">
+                  <div class="controls-cheat-card">
+                    <h3>✒ Curve Pen Mode</h3>
+                    <div class="controls-cheat-row"><span>Place sharp corner dot</span><span class="controls-kbd">Click</span></div>
+                    <div class="controls-cheat-row"><span>Place dot + pull smooth Bézier handles</span><span class="controls-kbd">Click + Drag</span></div>
+                    <div class="controls-cheat-row"><span>Move existing dot (moves its handles too)</span><span class="controls-kbd">Drag Dot</span></div>
+                    <div class="controls-cheat-row"><span>Adjust smooth curve symmetrically</span><span class="controls-kbd">Drag Cyan Diamond</span></div>
+                    <div class="controls-cheat-row"><span>Break handle symmetry (sharp cusp/corner)</span><span class="controls-kbd">Alt + Drag Handle</span></div>
+                    <div class="controls-cheat-row"><span>Pull fresh handles out of a sharp dot</span><span class="controls-kbd">Shift + Drag Dot</span></div>
+                    <div class="controls-cheat-row"><span>Toggle smooth handles ↔ sharp corner</span><span class="controls-kbd">Double-Click Dot</span></div>
+                    <div class="controls-cheat-row"><span>Insert a new dot on the green curve</span><span class="controls-kbd">Shift + Click Curve</span></div>
+                    <div class="controls-cheat-row"><span>Delete a dot (only directly on a dot)</span><span class="controls-kbd">Right-Click / Del</span></div>
+                    <div class="controls-cheat-row"><span>Finish &amp; save curve / Cancel curve</span><span class="controls-kbd">Enter / Esc</span></div>
+                  </div>
+
+                  <div class="controls-cheat-card">
+                    <h3>✨ Curve Area Smoothing</h3>
+                    <div class="controls-cheat-row"><span>Select single dot</span><span class="controls-kbd">Click Dot</span></div>
+                    <div class="controls-cheat-row"><span>Select a curve range (lights up violet)</span><span class="controls-kbd">Ctrl / Alt + Click 2nd Dot</span></div>
+                    <div class="controls-cheat-row"><span>Smooth selected range (or dot + neighbors)</span><span class="controls-kbd">✨ Smooth Area / (N)</span></div>
+                    <div class="controls-cheat-row"><span>Smooth entire active curve at once</span><span class="controls-kbd">〰 Smooth All</span></div>
+                    <div class="controls-cheat-row"><span>Extra smoothing / step back</span><span class="controls-kbd">Click Again / Ctrl+Z</span></div>
+                  </div>
+
+                  <div class="controls-cheat-card">
+                    <h3>✥ Move, Scale &amp; Copy Layers</h3>
+                    <div class="controls-cheat-row"><span>Copy selected stroke (or all strokes)</span><span class="controls-kbd">📋 or Ctrl + C</span></div>
+                    <div class="controls-cheat-row"><span>Paste onto any letter (enters Move mode)</span><span class="controls-kbd">📥 Paste or Ctrl + V</span></div>
+                    <div class="controls-cheat-row"><span>Select a stroke layer on canvas</span><span class="controls-kbd">Click Stroke (Move Mode)</span></div>
+                    <div class="controls-cheat-row"><span>Move entire stroke layer freely</span><span class="controls-kbd">Drag Stroke / Box</span></div>
+                    <div class="controls-cheat-row"><span>Resize stroke layer (lock aspect ratio)</span><span class="controls-kbd">Drag Corner (+ Shift)</span></div>
+                    <div class="controls-cheat-row"><span>Pixel nudge layer (2px / 12px)</span><span class="controls-kbd">Arrows / Shift+Arrows</span></div>
+                    <div class="controls-cheat-row"><span>Duplicate, Flip H/V, Rotate ±5°, Edit Pen</span><span class="controls-kbd">Move Inspector Buttons</span></div>
+                  </div>
+
+                  <div class="controls-cheat-card">
+                    <h3>↩ Undo / Redo &amp; Canvas View</h3>
+                    <div class="controls-cheat-row"><span>Undo any edit (dots, handles, layers, smooth)</span><span class="controls-kbd">Ctrl + Z</span></div>
+                    <div class="controls-cheat-row"><span>Redo undone edit</span><span class="controls-kbd">Ctrl + Y / Ctrl+Shift+Z</span></div>
+                    <div class="controls-cheat-row"><span>Zoom in / out centered on cursor</span><span class="controls-kbd">Scroll Wheel / + / −</span></div>
+                    <div class="controls-cheat-row"><span>Reset zoom &amp; pan to 100%</span><span class="controls-kbd">0 or 100% Button</span></div>
+                    <div class="controls-cheat-row"><span>Pan around zoomed canvas</span><span class="controls-kbd">Space+Drag / Mid-Click / ✋</span></div>
+                    <div class="controls-cheat-row"><span>Maximize canvas (hide left character list)</span><span class="controls-kbd">⛶ Focus</span></div>
+                    <div class="controls-cheat-row"><span>Show / hide guides, ghost, strokes, handles</span><span class="controls-kbd">Top-Right Pills</span></div>
+                  </div>
+
+                  <div class="controls-cheat-card">
+                    <h3>▶ Playback, Thickness &amp; Other Tools</h3>
+                    <div class="controls-cheat-row"><span>Play / Stop animated stroke demo</span><span class="controls-kbd">▶ Animate / ■ Stop</span></div>
+                    <div class="controls-cheat-row"><span>Adjust playback speed</span><span class="controls-kbd">0.25× · 0.5× · 1× · 1.5× · 2×</span></div>
+                    <div class="controls-cheat-row"><span>Equal-distance + sharp-corner ease-in/out</span><span class="controls-kbd">Smooth + Corners</span></div>
+                    <div class="controls-cheat-row"><span>Linear distance pace between points</span><span class="controls-kbd">Point Pace</span></div>
+                    <div class="controls-cheat-row"><span>Adjust stroke thickness (all languages)</span><span class="controls-kbd">Line Slider / Thin–Brush</span></div>
+                    <div class="controls-cheat-row"><span>Freehand sketch / Click straight points</span><span class="controls-kbd">Draw / Points Modes</span></div>
+                  </div>
+
+                  <div class="controls-cheat-card">
+                    <h3>🚀 Stroke List &amp; Publishing</h3>
+                    <div class="controls-cheat-row"><span>Re-open any saved stroke in Curve Pen</span><span class="controls-kbd">✒ on Stroke Row</span></div>
+                    <div class="controls-cheat-row"><span>Reorder stroke drawing sequence</span><span class="controls-kbd">↑ / ↓ on Stroke Row</span></div>
+                    <div class="controls-cheat-row"><span>Flip stroke start → end direction</span><span class="controls-kbd">⇄ Reverse</span></div>
+                    <div class="controls-cheat-row"><span>Load auto-generated starting strokes</span><span class="controls-kbd">✨ Built-In</span></div>
+                    <div class="controls-cheat-row"><span>Push edited strokes &amp; widths live to Web</span><span class="controls-kbd">🚀 Publish Live to Web</span></div>
+                    <div class="controls-cheat-row"><span>Session stays logged in automatically</span><span class="controls-kbd">30-Day Admin Session</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+          : showGuidelinesModal
           ? `
             <div class="modal-backdrop" id="guidelines-modal-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:1000;display:grid;place-items:center;padding:16px;">
               <div class="card" style="max-width:760px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;">
@@ -2867,6 +2960,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         render();
       });
 
+      document.getElementById('close-controls-btn')?.addEventListener('click', () => { showControlsModal = false; render(); });
+      document.getElementById('controls-modal-backdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'controls-modal-backdrop') { showControlsModal = false; render(); }
+      });
       document.getElementById('close-guidelines-btn')?.addEventListener('click', () => { showGuidelinesModal = false; render(); });
       document.getElementById('guidelines-modal-backdrop')?.addEventListener('click', (e) => {
         if (e.target.id === 'guidelines-modal-backdrop') { showGuidelinesModal = false; render(); }
@@ -4233,6 +4330,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           strokeCanvasExpanded = !strokeCanvasExpanded;
           render();
         });
+        document.getElementById('stroke-controls-btn')?.addEventListener('click', () => {
+          showControlsModal = true;
+          render();
+        });
         document.getElementById('insert-pen-dot-btn')?.addEventListener('click', () => {
           strokeInsertMode = !strokeInsertMode;
           if (strokeInsertMode) strokePanMode = false;
@@ -4252,6 +4353,19 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         studioPenKeyHandler = (e) => {
           const tag = (e.target?.tagName || '').toLowerCase();
           if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+          if (e.key === '?') {
+            e.preventDefault();
+            showControlsModal = !showControlsModal;
+            render();
+            return;
+          }
+          if (e.key === 'Escape' && showControlsModal) {
+            e.preventDefault();
+            showControlsModal = false;
+            render();
+            return;
+          }
+          if (showControlsModal) return;
           if ((e.ctrlKey || e.metaKey) && !e.altKey) {
             const k = (e.key || '').toLowerCase();
             if (k === 'z' && !e.shiftKey) {
@@ -4925,6 +5039,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     });
 
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
+    document.getElementById('studio-controls-btn').addEventListener('click', () => { showControlsModal = true; render(); });
     document.getElementById('studio-guidelines-btn').addEventListener('click', () => { showGuidelinesModal = true; render(); });
     document.getElementById('studio-bug-btn').addEventListener('click', () => {
       showBugModal = true;
