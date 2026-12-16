@@ -13,7 +13,12 @@ const HANDLE_STORAGE_KEY = 'polygot_creator_handle_v1';
 
 let rolesRegistry = {
   version: 1,
-  roles: { admins: ['mahesh-labs', 'maheshmv666@gmail.com', 'mahesh.makes.it@gmail.com', 'maheshlabs.dev@gmail.com'], professors: [], testers: [] }
+  roles: {
+    admins: ['mahesh-labs', 'maheshmv666@gmail.com', 'mahesh.makes.it@gmail.com', 'maheshlabs.dev@gmail.com'],
+    contributors: ['mahesh-labs', 'maheshmv666@gmail.com', 'mahesh.makes.it@gmail.com', 'maheshlabs.dev@gmail.com'],
+    professors: [],
+    testers: []
+  }
 };
 let reviewQueue = [];
 let localTestReports = {};
@@ -107,23 +112,26 @@ export function resolveUserRoles(googleUser = null, creatorHandle = '') {
   const { ids, email, handle } = getUserIdentities(googleUser, creatorHandle);
   const r = rolesRegistry?.roles || {};
   const admins = new Set([...BUILTIN_OWNER_ADMINS, ...(r.admins || []).map(normId)]);
+  const contributors = new Set([...(r.contributors || []).map(normId), ...(r.professors || []).map(normId)]);
   const professors = new Set((r.professors || []).map(normId));
   const testers = new Set((r.testers || []).map(normId));
 
   const isAdmin = ids.some((id) => admins.has(id));
+  const isContributor = isAdmin || ids.some((id) => contributors.has(id));
   const isProfessor = isAdmin || ids.some((id) => professors.has(id));
   const isTester = isAdmin || ids.some((id) => testers.has(id));
 
   const badges = [];
   if (isAdmin) badges.push('admin');
-  if (isProfessor && !isAdmin) badges.push('professor');
+  if (isContributor && !isAdmin) badges.push('contributor');
   if (isTester && !isAdmin) badges.push('tester');
   if (!badges.length) badges.push('user');
 
-  const primaryRole = isAdmin ? 'admin' : isProfessor ? 'professor' : isTester ? 'tester' : 'user';
+  const primaryRole = isAdmin ? 'admin' : isContributor ? 'contributor' : isTester ? 'tester' : 'user';
   const roleLabelMap = {
     admin: 'Admin',
-    professor: 'Professor',
+    contributor: 'Contributor',
+    professor: 'Contributor',
     tester: 'Tester',
     user: 'Learner'
   };
@@ -133,6 +141,7 @@ export function resolveUserRoles(googleUser = null, creatorHandle = '') {
     primaryLabel: roleLabelMap[primaryRole],
     badges,
     isAdmin,
+    isContributor,
     isProfessor,
     isTester,
     email,
@@ -141,29 +150,56 @@ export function resolveUserRoles(googleUser = null, creatorHandle = '') {
   };
 }
 
+export function isOfficialCourse(courseObj) {
+  if (!courseObj || typeof courseObj !== 'object') return false;
+  if (courseObj.isOfficial === true || courseObj.isOfficialBuiltin === true || courseObj.official === true) return true;
+  if (/^official-/i.test(String(courseObj.id || '').trim())) return true;
+  if (/polygot official|mahesh labs \(official\)/i.test(String(courseObj.author || '').trim())) return true;
+  return false;
+}
+
 /**
- * Ownership check:
- * Only the owning Professor (matched by ownerId/authorEmail/author) OR an Admin
- * may edit and submit an existing course for verification.
+ * Role & ownership check:
+ *  - Admin: full edit access to ALL courses (official + added/community + new drafts).
+ *  - Official built-in courses: Admin ONLY (Contributors & Learners can Fork as a new course).
+ *  - Added / Community courses: editable by Admins AND verified Contributors (or the course owner / per-course contributors).
+ *  - Brand-new unassigned drafts: allowed so signed-in creators can build and submit new courses.
  */
 export function canEditCourseDraft(courseObj, googleUser = null, creatorHandle = '') {
   const roleInfo = resolveUserRoles(googleUser, creatorHandle);
   if (roleInfo.isAdmin) {
-    return { allowed: true, reason: 'Admin can edit and approve any course.', roleInfo };
+    return { allowed: true, reason: 'Admin has full edit access to all official and added courses.', roleInfo };
   }
+
+  if (isOfficialCourse(courseObj)) {
+    return {
+      allowed: false,
+      reason: 'Locked: Official Polygot courses can only be edited by Admins. Click "Fork as New Course" to create your own editable added course.',
+      roleInfo
+    };
+  }
+
   const ownerTokens = [
     normId(courseObj?.ownerId),
     normId(courseObj?.authorEmail),
-    normId(courseObj?.author)
+    normId(courseObj?.author),
+    ...(Array.isArray(courseObj?.contributors) ? courseObj.contributors.map(normId) : [])
   ].filter(Boolean);
 
-  // Brand-new unassigned draft: allowed for Professors (or signed-in designers claiming ownership)
+  // Added / Community courses are editable by Contributors
+  if (roleInfo.isContributor) {
+    return {
+      allowed: true,
+      reason: 'Verified Contributor — you can edit added & community courses.',
+      roleInfo
+    };
+  }
+
+  // Brand-new unassigned draft: allowed for signed-in designers building a new course
   if (!ownerTokens.length) {
     return {
       allowed: true,
-      reason: roleInfo.isProfessor
-        ? 'You are creating a new course as Professor.'
-        : 'Draft locally or sign in as a Professor to submit for verification.',
+      reason: 'Drafting a new course — submit for review to become a Contributor.',
       roleInfo
     };
   }
@@ -175,7 +211,7 @@ export function canEditCourseDraft(courseObj, googleUser = null, creatorHandle =
   }
   return {
     allowed: false,
-    reason: `Locked: this course is owned by "${courseObj.ownerId || courseObj.authorEmail || courseObj.author}". Only the course Professor or an Admin can edit and submit it (you can fork it under a new Course ID).`,
+    reason: `Locked: this added course belongs to "${courseObj.ownerId || courseObj.authorEmail || courseObj.author}". Only Admins and Contributors can edit it (or Fork as New Course).`,
     roleInfo
   };
 }

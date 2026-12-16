@@ -290,7 +290,12 @@
     .controls-cheat-row:first-of-type { border-top: none; padding-top: 0; }
     .controls-cheat-row strong { color: var(--text); font-weight: 700; }
     .controls-kbd { display: inline-block; padding: 2px 6px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; flex-shrink: 0; }
-    @media (max-width: 720px) { .controls-cheat-grid { grid-template-columns: 1fr; } }
+    .studio-locked-readonly { opacity: 0.72; pointer-events: none; user-select: none; }
+    .word-anim-canvas-wrap { width: 100%; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); overflow: hidden; }
+    #word-anim-canvas { width: 100%; height: 340px; display: block; }
+    .word-anim-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface-elevated); border: 1.5px solid var(--border); }
+    .word-anim-samples { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    @media (max-width: 720px) { .controls-cheat-grid { grid-template-columns: 1fr; } #word-anim-canvas { height: 260px; } }
     @media (max-width: 1080px) {
       .stroke-workbench, .stroke-workbench.is-expanded { grid-template-columns: 1fr; height: auto; min-height: 0; }
       .stroke-char-scroll { max-height: 220px; }
@@ -320,6 +325,7 @@
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <span id="studio-auth-controls" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
           <span class="pill accent" id="studio-role-badge" style="font-size:11px;">Role: Learner</span>
+          <button type="button" class="btn btn-sm" id="studio-word-anim-btn" title="Type words or sentences and animate all strokes one by one">✨ Animate Text</button>
           <button type="button" class="btn btn-sm" id="studio-controls-btn" title="View all Studio controls &amp; shortcuts (?)">⌨ Controls</button>
           <button type="button" class="btn btn-sm" id="studio-guidelines-btn" title="AI Course Guidelines">Guidelines</button>
           <button type="button" class="btn btn-sm" id="studio-import-btn" title="Import Course JSON">Import</button>
@@ -371,6 +377,7 @@
       loadRolesAndQueue,
       resolveUserRoles,
       canEditCourseDraft,
+      isOfficialCourse,
       getSavedCreatorHandle,
       setSavedCreatorHandle,
       buildBugOrSuggestionIssueUrl
@@ -428,6 +435,19 @@
     let showCustomLevel = false;
     let showGuidelinesModal = false;
     let showControlsModal = false;
+    let showWordAnimModal = false;
+    let wordAnimFrameId = null;
+    let wordAnimState = {
+      text: '',
+      playing: false,
+      progress: 0, // 0..1 across entire word/sentence
+      speed: 1,
+      pace: 'smooth_arc',
+      thickness: 1.0,
+      showGhost: true,
+      showNumbers: false,
+      loop: false
+    };
     let showBugModal = false;
     let bugDraft = { kind: 'bug', title: '', description: '', contact: '' };
     let bugBusy = false;
@@ -984,6 +1004,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       clearStudioAdminSession();
       showGuidelinesModal = false;
       showControlsModal = false;
+      showWordAnimModal = false;
+      if (wordAnimFrameId) { cancelAnimationFrame(wordAnimFrameId); wordAnimFrameId = null; }
       showBugModal = false;
       premiumAccessState = null;
       premiumAccessError = '';
@@ -1080,6 +1102,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const clone = JSON.parse(JSON.stringify(built));
         clone.ownerId = 'mahesh-labs';
         clone.author = clone.author || 'Mahesh Labs (Official)';
+        clone.isOfficial = true;
         clone.isOfficialBuiltin = true;
         clone.characterStrokes = clone.characterStrokes && typeof clone.characterStrokes === 'object' ? clone.characterStrokes : {};
 
@@ -1123,8 +1146,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     async function loadAdminCommunityCourse(courseId) {
       const gUser = getCurrentGoogleUser();
       const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
-      if (!roleInfo.isAdmin) {
-        showStatus('Admin access required.');
+      if (!roleInfo.isAdmin && !roleInfo.isContributor) {
+        showStatus('Contributor or Admin role required to open & edit added courses.');
         return;
       }
       const entry = adminRegistryCourses.find((c) => c.id === courseId);
@@ -1138,10 +1161,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         draft = parsed;
         selectedUnitIdx = 0;
         selectedLessonIdx = 0;
+        adminStrokeLang = '';
+        adminLoadedPackFile = '';
         selectedStrokeChar = Object.keys(draft.characterStrokes || {})[0] || '';
         replacingStrokeIdx = null;
         saveDraft();
-        showStatus(`Loaded registry course "${draft.title || draft.id}"!`);
+        showStatus(`Loaded added course "${draft.title || draft.id}"!`);
       } catch (err) {
         showStatus(`Failed to load community course: ${err.message}`);
       } finally {
@@ -2100,6 +2125,495 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return { pts: sub, tip };
     }
 
+    // ---- Word & Sentence Stroke Animator Engine ----
+    function getWordAnimSamples(langCode) {
+      const map = {
+        ml: ['അമ്മ', 'കേരളം', 'നമസ്കാരം', 'മലയാളം', 'അ ആ ഇ ഈ'],
+        ta: ['வணக்கம்', 'தமிழ்', 'அம்மா', 'அ ஆ இ'],
+        hi: ['नमस्ते', 'भारत', 'कमल', 'अ आ इ'],
+        kn: ['ನಮಸ್ಕಾರ', 'ಕನ್ನಡ', 'ಅಮ್ಮ'],
+        te: ['నమస్కారం', 'తెలుగు', 'అమ్మ'],
+        ja: ['こんにちは', 'ありがとう', '日本'],
+        zh: ['你好', '谢谢', '中国'],
+        ko: ['안녕하세요', '한글', '사랑'],
+        ar: ['مرحبا', 'سلام', 'شكرا'],
+        ru: ['Привет', 'Москва'],
+        es: ['Hola', 'Gracias'],
+        fr: ['Bonjour', 'Merci'],
+        en: ['Hello', 'Polygot']
+      };
+      return map[langCode] || map.ml;
+    }
+
+    function openWordAnimModal() {
+      const langCode = adminStrokeLang || draft.targetLang?.code || 'ml';
+      if (!wordAnimState.text) {
+        const samples = getWordAnimSamples(langCode);
+        wordAnimState.text = samples[0] || selectedStrokeChar || 'അമ്മ';
+      }
+      wordAnimState.thickness = getGlyphStrokeThickness(selectedStrokeChar || '');
+      wordAnimState.speed = strokeAnimSpeed || 1;
+      wordAnimState.pace = strokeAnimPace || 'smooth_arc';
+      wordAnimState.progress = 0;
+      wordAnimState.playing = true;
+      showControlsModal = false;
+      showGuidelinesModal = false;
+      showWordAnimModal = true;
+      render();
+      requestAnimationFrame(() => document.getElementById('word-anim-input')?.focus());
+    }
+
+    function closeWordAnimModal() {
+      if (wordAnimFrameId) {
+        cancelAnimationFrame(wordAnimFrameId);
+        wordAnimFrameId = null;
+      }
+      wordAnimState.playing = false;
+      showWordAnimModal = false;
+      render();
+    }
+
+    function buildMergedStrokeLookup() {
+      return {
+        ...getRawStrokeDb(),
+        ...loadLiveStrokeOverrides(),
+        ...loadAdminStrokeOverrides(),
+        ...(draft.characterStrokes && typeof draft.characterStrokes === 'object' ? draft.characterStrokes : {})
+      };
+    }
+
+    function tokenizeWordAnimText(rawText, langCode, strokeLookup) {
+      const text = String(rawText || '');
+      if (!text.trim()) return [];
+      const lines = text.split(/\r?\n/);
+      const out = [];
+      const hasSegmenter = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function';
+      const segmenter = hasSegmenter ? new Intl.Segmenter(langCode || 'ml', { granularity: 'grapheme' }) : null;
+
+      lines.forEach((line, li) => {
+        if (li > 0) out.push({ kind: 'newline' });
+        const rawGraphemes = segmenter ? [...segmenter.segment(line)].map((s) => s.segment) : [...line];
+        let i = 0;
+        while (i < rawGraphemes.length) {
+          const g = rawGraphemes[i];
+          if (/^\s+$/.test(g)) {
+            out.push({ kind: 'space' });
+            i++;
+            continue;
+          }
+          // Greedy longest-match against our stroke dictionary (handles e.g. അം, അഃ, കഃ, ക്ക, ന്റ cleanly!)
+          let matched = null;
+          for (let span = Math.min(4, rawGraphemes.length - i); span >= 2; span--) {
+            const cand = rawGraphemes.slice(i, i + span).join('');
+            if (Array.isArray(strokeLookup[cand]) && strokeLookup[cand].length) {
+              matched = { glyph: cand, span };
+              break;
+            }
+          }
+          if (matched) {
+            out.push({ kind: 'glyph', glyph: matched.glyph });
+            i += matched.span;
+          } else {
+            out.push({ kind: 'glyph', glyph: g });
+            i++;
+          }
+        }
+      });
+      return out;
+    }
+
+    function resolveNormStrokesForGlyph(glyph, strokeLookup, isRtl) {
+      const hit = strokeLookup[glyph];
+      if (Array.isArray(hit) && hit.length) return hit;
+      const boxSize = 160;
+      const built = buildAccurateStrokeGuides(glyph, boxSize, boxSize, STUDIO_FONT, isRtl);
+      if (!Array.isArray(built) || !built.length) return [];
+      const box = measureStudioGlyphBox(glyph, boxSize);
+      const sx = Math.max(1, box.maxX - box.minX);
+      const sy = Math.max(1, box.maxY - box.minY);
+      return built
+        .filter((st) => Array.isArray(st) && st.length >= 2)
+        .map((st) => st.map((p) => [(p.x - box.minX) / sx, (p.y - box.minY) / sy]));
+    }
+
+    function mountWordAnimController() {
+      if (wordAnimFrameId) {
+        cancelAnimationFrame(wordAnimFrameId);
+        wordAnimFrameId = null;
+      }
+      if (!showWordAnimModal) return;
+      const canvas = document.getElementById('word-anim-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const scrubber = document.getElementById('word-anim-scrubber');
+      const statusLabel = document.getElementById('word-anim-status-label');
+      const playBtn = document.getElementById('word-anim-play-btn');
+
+      const langCode = adminStrokeLang || draft.targetLang?.code || 'ml';
+      const isRtl = langCode === 'ar' || /[\u0600-\u06FF]/.test(wordAnimState.text || '');
+      const strokeLookup = buildMergedStrokeLookup();
+      const pal = getStrokePalette();
+
+      let timeline = null;
+
+      const rebuildTimeline = () => {
+        const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        const cssW = Math.max(320, Math.round(canvas.clientWidth || 840));
+        const cssH = Math.max(220, Math.round(canvas.clientHeight || 340));
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+
+        const tokens = tokenizeWordAnimText(wordAnimState.text, langCode, strokeLookup);
+        const glyphCount = tokens.filter((t) => t.kind === 'glyph').length;
+        const padX = 24, padY = 24;
+        const availW = Math.max(180, cssW - padX * 2);
+        const availH = Math.max(140, cssH - padY * 2);
+
+        // Pick a generous cell size that fits short words huge and wraps longer sentences cleanly
+        let cellSize = glyphCount <= 4 ? 148 : glyphCount <= 8 ? 116 : glyphCount <= 16 ? 88 : 68;
+        cellSize = Math.min(cellSize, Math.floor(availH * 0.84), Math.floor(availW / Math.max(1, Math.min(glyphCount || 1, 5))));
+        cellSize = Math.max(54, cellSize);
+        const gapX = Math.round(cellSize * 0.1);
+        const gapY = Math.round(cellSize * 0.16);
+        const spaceW = Math.round(cellSize * 0.42);
+
+        // Lay out tokens into wrapped rows
+        const rows = [];
+        let curRow = [];
+        let curW = 0;
+        const flushRow = () => {
+          if (curRow.length) rows.push({ items: curRow, width: curW });
+          curRow = [];
+          curW = 0;
+        };
+        tokens.forEach((tok) => {
+          if (tok.kind === 'newline') {
+            flushRow();
+            return;
+          }
+          const w = tok.kind === 'space' ? spaceW : cellSize;
+          const addGap = curRow.length ? gapX : 0;
+          if (curRow.length && curW + addGap + w > availW) {
+            flushRow();
+            if (tok.kind === 'space') return;
+          }
+          curRow.push({ ...tok, w });
+          curW += (curRow.length > 1 ? gapX : 0) + w;
+        });
+        flushRow();
+
+        // Scale down gently if many wrapped rows exceed canvas height
+        const rawTotalH = rows.length * cellSize + Math.max(0, rows.length - 1) * gapY;
+        const fitScale = rawTotalH > availH ? availH / rawTotalH : 1;
+        const cs = Math.max(38, Math.floor(cellSize * fitScale));
+        const gx = Math.round(gapX * fitScale);
+        const gy = Math.round(gapY * fitScale);
+        const sw = Math.round(spaceW * fitScale);
+        const totalH = rows.length * cs + Math.max(0, rows.length - 1) * gy;
+        const startY = Math.max(14, Math.round((cssH - totalH) / 2));
+
+        const cells = [];
+        const events = []; // sequential stroke playback entries
+        let accMs = 0;
+        const baseStrokeMs = 760;
+        const interStrokePause = 95;
+        const interCharPause = 150;
+
+        let glyphOrder = 0;
+        rows.forEach((row, rIdx) => {
+          const rowItems = isRtl ? [...row.items].reverse() : row.items;
+          const scaledW = rowItems.reduce((sum, it, idx) => sum + (it.kind === 'space' ? sw : cs) + (idx > 0 ? gx : 0), 0);
+          let cursorX = Math.max(14, Math.round((cssW - scaledW) / 2));
+          const cellY = startY + rIdx * (cs + gy);
+
+          rowItems.forEach((it) => {
+            if (it.kind === 'space') {
+              cursorX += sw + gx;
+              return;
+            }
+            const g = it.glyph;
+            glyphOrder++;
+            const box = measureStudioGlyphBox(g, cs);
+            const spanX = Math.max(1, box.maxX - box.minX);
+            const spanY = Math.max(1, box.maxY - box.minY);
+            const normStrokes = resolveNormStrokesForGlyph(g, strokeLookup, isRtl);
+            const pxStrokes = normStrokes.map((st) =>
+              st.map(([nx, ny]) => [cursorX + box.minX + nx * spanX, cellY + box.minY + ny * spanY])
+            );
+            const cellIdx = cells.length;
+            cells.push({
+              glyph: g,
+              order: glyphOrder,
+              x: cursorX,
+              y: cellY,
+              size: cs,
+              pxStrokes
+            });
+
+            pxStrokes.forEach((pxPts, sIdx) => {
+              const track = buildStrokeAnimationTrack(pxPts, wordAnimState.pace);
+              const lenFactor = Math.max(0.45, Math.min(1.9, (track.totalLen || cs * 0.7) / Math.max(40, cs * 0.85)));
+              const dur = Math.round(baseStrokeMs * lenFactor);
+              events.push({
+                cellIdx,
+                glyph: g,
+                glyphOrder,
+                strokeIdx: sIdx,
+                strokeTotal: pxStrokes.length,
+                color: pal[sIdx % pal.length],
+                track,
+                startMs: accMs,
+                endMs: accMs + dur
+              });
+              accMs += dur + (sIdx < pxStrokes.length - 1 ? interStrokePause : interCharPause);
+            });
+            cursorX += cs + gx;
+          });
+        });
+
+        timeline = {
+          dpr,
+          cssW,
+          cssH,
+          cs,
+          cells,
+          events,
+          totalGlyphs: glyphOrder,
+          totalMs: Math.max(1, accMs)
+        };
+      };
+
+      const drawAtProgress = (p01) => {
+        if (!timeline) return;
+        const { dpr, cssW, cssH, cs, cells, events, totalGlyphs, totalMs } = timeline;
+        const light = document.body.classList.contains('theme-light');
+        const thick = Math.max(0.4, Math.min(2.2, Number(wordAnimState.thickness) || 1));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        if (!cells.length) {
+          ctx.fillStyle = light ? 'rgba(15,23,42,0.45)' : 'rgba(148,163,184,0.6)';
+          ctx.font = '700 15px "Nunito", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Type any word or sentence above to animate its strokes!', cssW / 2, cssH / 2);
+          if (statusLabel) statusLabel.textContent = 'Type text above';
+          return;
+        }
+
+        const curMs = Math.max(0, Math.min(totalMs, p01 * totalMs));
+
+        // 1. Draw subtle cell guides + optional faint ghost characters
+        cells.forEach((cell) => {
+          ctx.save();
+          ctx.strokeStyle = light ? 'rgba(15,23,42,0.07)' : 'rgba(148,163,184,0.10)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cell.x, cell.y, cell.size, cell.size);
+          if (wordAnimState.showGhost) {
+            ctx.fillStyle = light ? 'rgba(15,23,42,0.14)' : 'rgba(248,250,252,0.14)';
+            ctx.font = STUDIO_FONT(ctx, cell.glyph, cell.size, cell.size);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(cell.glyph, cell.x + cell.size / 2, cell.y + cell.size / 2 + 1);
+          }
+          ctx.restore();
+        });
+
+        // 2. Draw completed strokes + active animated stroke one by one
+        const baseWidth = Math.max(2.2, (cs / 24) * thick);
+        let activeInfo = null;
+        events.forEach((ev) => {
+          if (curMs < ev.startMs) return;
+          const isDone = curMs >= ev.endMs;
+          const localT = isDone ? 1 : (curMs - ev.startMs) / Math.max(1, ev.endMs - ev.startMs);
+          const sampled = isDone
+            ? { pts: ev.track.pts, tip: null }
+            : sampleAnimationTrackAt(ev.track, localT);
+          const sub = sampled.pts;
+          if (!sub || sub.length < 2) return;
+
+          ctx.save();
+          ctx.strokeStyle = isDone
+            ? (light ? '#1e293b' : '#f8fafc')
+            : ev.color;
+          ctx.lineWidth = isDone ? baseWidth : baseWidth * 1.15;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sub[0][0], sub[0][1]);
+          for (let i = 1; i < sub.length; i++) ctx.lineTo(sub[i][0], sub[i][1]);
+          ctx.stroke();
+
+          if (wordAnimState.showNumbers) {
+            const nr = Math.max(6, Math.min(9, cs * 0.085));
+            ctx.beginPath();
+            ctx.arc(sub[0][0], sub[0][1], nr, 0, Math.PI * 2);
+            ctx.fillStyle = ev.color;
+            ctx.fill();
+            ctx.fillStyle = '#141006';
+            ctx.font = `800 ${Math.max(7, Math.round(nr * 1.15))}px "Nunito", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(ev.strokeIdx + 1), sub[0][0], sub[0][1] + 0.5);
+          }
+
+          if (!isDone && sampled.tip) {
+            activeInfo = ev;
+            const [tx, ty] = sampled.tip;
+            const nibR = Math.max(3.8, baseWidth * 0.85);
+            ctx.beginPath();
+            ctx.arc(tx, ty, nibR + 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.32)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(tx, ty, nibR, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = ev.color;
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        if (scrubber) scrubber.value = String(Math.round(p01 * 1000));
+        if (statusLabel) {
+          if (activeInfo) {
+            statusLabel.textContent = `Writing "${activeInfo.glyph}" (${activeInfo.glyphOrder}/${totalGlyphs}) · Stroke ${activeInfo.strokeIdx + 1}/${activeInfo.strokeTotal}`;
+          } else if (p01 >= 1) {
+            statusLabel.textContent = `Finished ${totalGlyphs} char(s) · ${events.length} stroke(s)`;
+          } else {
+            statusLabel.textContent = `${totalGlyphs} char(s) · ${events.length} stroke(s)`;
+          }
+        }
+      };
+
+      let lastTs = null;
+      const tick = (now) => {
+        if (!showWordAnimModal) {
+          wordAnimFrameId = null;
+          return;
+        }
+        if (wordAnimState.playing && timeline) {
+          if (lastTs !== null) {
+            const dtMs = Math.min(80, now - lastTs) * Math.max(0.15, wordAnimState.speed);
+            wordAnimState.progress += dtMs / timeline.totalMs;
+            if (wordAnimState.progress >= 1) {
+              if (wordAnimState.loop) {
+                wordAnimState.progress = 0;
+              } else {
+                wordAnimState.progress = 1;
+                wordAnimState.playing = false;
+                if (playBtn) playBtn.textContent = '▶ Play';
+              }
+            }
+          }
+          lastTs = now;
+          drawAtProgress(wordAnimState.progress);
+        } else {
+          lastTs = null;
+        }
+        wordAnimFrameId = requestAnimationFrame(tick);
+      };
+
+      rebuildTimeline();
+      drawAtProgress(wordAnimState.progress);
+      wordAnimFrameId = requestAnimationFrame(tick);
+
+      // Modal control listeners
+      document.getElementById('close-word-anim-btn')?.addEventListener('click', closeWordAnimModal);
+      document.getElementById('word-anim-modal-backdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'word-anim-modal-backdrop') closeWordAnimModal();
+      });
+      const inp = document.getElementById('word-anim-input');
+      inp?.addEventListener('input', (e) => {
+        wordAnimState.text = e.target.value;
+        wordAnimState.progress = 0;
+        wordAnimState.playing = true;
+        if (playBtn) playBtn.textContent = '⏸ Pause';
+        rebuildTimeline();
+        drawAtProgress(0);
+      });
+      inp?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          wordAnimState.progress = 0;
+          wordAnimState.playing = true;
+          if (playBtn) playBtn.textContent = '⏸ Pause';
+          lastTs = null;
+        } else if (e.key === 'Escape') {
+          closeWordAnimModal();
+        }
+      });
+      playBtn?.addEventListener('click', () => {
+        if (wordAnimState.progress >= 1) wordAnimState.progress = 0;
+        wordAnimState.playing = !wordAnimState.playing;
+        lastTs = null;
+        playBtn.textContent = wordAnimState.playing ? '⏸ Pause' : '▶ Play';
+        drawAtProgress(wordAnimState.progress);
+      });
+      document.getElementById('word-anim-replay-btn')?.addEventListener('click', () => {
+        wordAnimState.progress = 0;
+        wordAnimState.playing = true;
+        lastTs = null;
+        if (playBtn) playBtn.textContent = '⏸ Pause';
+        drawAtProgress(0);
+      });
+      scrubber?.addEventListener('input', (e) => {
+        wordAnimState.progress = Math.max(0, Math.min(1, Number(e.target.value) / 1000));
+        wordAnimState.playing = false;
+        lastTs = null;
+        if (playBtn) playBtn.textContent = '▶ Play';
+        drawAtProgress(wordAnimState.progress);
+      });
+      document.querySelectorAll('[data-word-anim-sample]').forEach((b) => {
+        b.addEventListener('click', () => {
+          wordAnimState.text = b.dataset.wordAnimSample || '';
+          if (inp) inp.value = wordAnimState.text;
+          wordAnimState.progress = 0;
+          wordAnimState.playing = true;
+          lastTs = null;
+          if (playBtn) playBtn.textContent = '⏸ Pause';
+          rebuildTimeline();
+          drawAtProgress(0);
+        });
+      });
+      document.querySelectorAll('[data-wa-speed]').forEach((b) => {
+        b.addEventListener('click', () => {
+          wordAnimState.speed = Number(b.dataset.waSpeed) || 1;
+          document.querySelectorAll('[data-wa-speed]').forEach((el) => el.classList.toggle('is-on', Number(el.dataset.waSpeed) === wordAnimState.speed));
+        });
+      });
+      document.querySelectorAll('[data-wa-pace]').forEach((b) => {
+        b.addEventListener('click', () => {
+          wordAnimState.pace = b.dataset.waPace === 'segment_pace' ? 'segment_pace' : 'smooth_arc';
+          document.querySelectorAll('[data-wa-pace]').forEach((el) => el.classList.toggle('is-on', el.dataset.waPace === wordAnimState.pace));
+          rebuildTimeline();
+          drawAtProgress(wordAnimState.progress);
+        });
+      });
+      document.getElementById('word-anim-thickness')?.addEventListener('input', (e) => {
+        wordAnimState.thickness = Number(e.target.value) || 1;
+        const lbl = document.getElementById('word-anim-thickness-val');
+        if (lbl) lbl.textContent = `${wordAnimState.thickness.toFixed(1)}×`;
+        drawAtProgress(wordAnimState.progress);
+      });
+      document.getElementById('word-anim-ghost-btn')?.addEventListener('click', (e) => {
+        wordAnimState.showGhost = !wordAnimState.showGhost;
+        e.currentTarget.classList.toggle('is-on', wordAnimState.showGhost);
+        drawAtProgress(wordAnimState.progress);
+      });
+      document.getElementById('word-anim-nums-btn')?.addEventListener('click', (e) => {
+        wordAnimState.showNumbers = !wordAnimState.showNumbers;
+        e.currentTarget.classList.toggle('is-on', wordAnimState.showNumbers);
+        drawAtProgress(wordAnimState.progress);
+      });
+      document.getElementById('word-anim-loop-btn')?.addEventListener('click', (e) => {
+        wordAnimState.loop = !wordAnimState.loop;
+        e.currentTarget.classList.toggle('is-on', wordAnimState.loop);
+      });
+    }
+
     // ---- Stroke Layer Bounding Box & Transform Helpers ----
     function distancePointToSegment(pt, a, b) {
       const dx = b[0] - a[0], dy = b[1] - a[1];
@@ -2296,7 +2810,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             </div>
             <div class="studio-auth-points">
               <div><strong>Creator Identity:</strong> Ties drafts &amp; course submissions to your verified account.</div>
-              <div><strong>Role Permissions:</strong> Automatically unlocks your Learner, Professor, Tester, or Admin access.</div>
+              <div><strong>Role Permissions:</strong> Automatically unlocks your Learner, Contributor, Tester, or Admin access.</div>
               <div><strong>Shared Session:</strong> Already signed in to ${isPremiumEdition ? 'Polygot Premium' : 'Polygot'} in this browser? Your session syncs automatically.</div>
             </div>
             ${authError ? `<div style="width:100%;font-size:13px;color:var(--danger);padding:10px 12px;border-radius:12px;border:1.5px solid var(--danger);background:rgba(251,113,133,0.08);">${esc(authError)}</div>` : ''}
@@ -2366,6 +2880,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           lockBanner.innerHTML = '';
         }
       }
+      root.classList.toggle('studio-locked-readonly', !editAccess.allowed);
 
       if (adminBar) {
         if (roleInfo.isAdmin && activeTab !== 'strokes') {
@@ -2375,7 +2890,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             <div class="card" style="padding:12px 14px;margin-bottom:0;border-color:var(--accent-border);background:var(--surface-elevated);">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span class="pill accent">👑 Owner Admin · All 156 Official Courses</span>
+                  <span class="pill accent">👑 Admin · All 156 Official + Added Courses</span>
                   <select class="input" id="admin-src-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
                     ${coreLangs.map((l) => `<option value="${esc(l.code)}" ${l.code === adminCourseSrc ? 'selected' : ''}>From: ${esc(l.name)}</option>`).join('')}
                   </select>
@@ -2392,7 +2907,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     adminRegistryCourses.length
                       ? `
                         <select class="input" id="admin-registry-select" style="width:auto;padding:6px 10px;font-size:13px;">
-                          <option value="">Community Courses (${adminRegistryCourses.length})</option>
+                          <option value="">Added Courses (${adminRegistryCourses.length})</option>
                           ${adminRegistryCourses.map((c) => `<option value="${esc(c.id)}">${esc(c.title || c.id)}</option>`).join('')}
                         </select>
                         <button type="button" class="btn btn-sm" id="admin-open-reg-btn" ${adminLoadingCourse ? 'disabled' : ''}>Open</button>
@@ -2401,6 +2916,31 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   }
                   <button type="button" class="btn btn-sm" id="admin-edit-strokes-shortcut-btn">✎ Edit Official Strokes</button>
                   <button type="button" class="btn btn-sm" id="admin-new-blank-btn">+ New Blank</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (!roleInfo.isAdmin && roleInfo.isContributor && activeTab !== 'strokes') {
+          adminBar.style.display = 'block';
+          adminBar.innerHTML = `
+            <div class="card" style="padding:12px 14px;margin-bottom:0;border-color:var(--accent-border);background:var(--surface-elevated);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="pill accent">✍️ Contributor · Edit Added Courses</span>
+                  ${
+                    adminRegistryCourses.length
+                      ? `
+                        <select class="input" id="admin-registry-select" style="width:auto;padding:6px 10px;font-size:13px;">
+                          <option value="">Added Courses (${adminRegistryCourses.length})</option>
+                          ${adminRegistryCourses.map((c) => `<option value="${esc(c.id)}">${esc(c.title || c.id)}</option>`).join('')}
+                        </select>
+                        <button type="button" class="btn btn-primary btn-sm" id="admin-open-reg-btn" ${adminLoadingCourse ? 'disabled' : ''}>${adminLoadingCourse ? 'Loading...' : 'Open Added Course'}</button>
+                      `
+                      : `<span style="font-size:12.5px;color:var(--text-muted);">No community courses published yet — create the first one!</span>`
+                  }
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="admin-new-blank-btn">+ New Course</button>
                 </div>
               </div>
             </div>
@@ -3009,6 +3549,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost">Ghost</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">Strokes</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">Handles</button>
+                  <button type="button" class="btn btn-sm" id="stroke-word-anim-btn" title="Type words or sentences and animate all strokes one by one" style="padding:4px 9px;">✨ Animate Text</button>
                   <button type="button" class="btn btn-sm" id="stroke-controls-btn" title="View all controls &amp; keyboard shortcuts (?)" style="padding:4px 9px;">? Controls</button>
                 </div>
               </div>
@@ -3252,7 +3793,71 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
       if (modalRoot) {
         const isBug = (bugDraft.kind || 'bug') === 'bug';
-        modalRoot.innerHTML = showControlsModal
+        modalRoot.innerHTML = showWordAnimModal
+          ? (() => {
+              const langCode = adminStrokeLang || draft.targetLang?.code || 'ml';
+              const samples = getWordAnimSamples(langCode);
+              return `
+                <div class="modal-backdrop" id="word-anim-modal-backdrop" role="dialog" aria-modal="true" aria-label="Word &amp; Sentence Stroke Animator" style="position:fixed;inset:0;background:rgba(0,0,0,0.74);z-index:1000;display:grid;place-items:center;padding:16px;">
+                  <div class="card" style="max-width:920px;width:100%;max-height:92vh;overflow-y:auto;padding:20px;display:grid;gap:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                      <div>
+                        <h2 style="margin:0;font-family:var(--font-display);font-size:20px;">✨ Word &amp; Sentence Stroke Animator</h2>
+                        <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Type any word or sentence below to watch every stroke write it out one by one using your custom &amp; live curves.</div>
+                      </div>
+                      <button type="button" class="btn btn-sm" id="close-word-anim-btn">✕ Close</button>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                      <input class="input" id="word-anim-input" value="${esc(wordAnimState.text)}" placeholder="Type a word or sentence (e.g. കേരളം, നമസ്കാരം, Hello)..." style="flex:1;min-width:220px;font-size:18px;font-weight:700;padding:10px 14px;" />
+                      <button type="button" class="btn btn-primary" id="word-anim-play-btn" style="min-width:104px;justify-content:center;">${wordAnimState.playing ? '⏸ Pause' : '▶ Play'}</button>
+                      <button type="button" class="btn btn-sm" id="word-anim-replay-btn" title="Restart from beginning">↺ Replay</button>
+                    </div>
+
+                    <div class="word-anim-samples">
+                      <span style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Quick Try:</span>
+                      ${samples.map((w) => `<button type="button" class="stroke-vis-btn" data-word-anim-sample="${esc(w)}" style="padding:3px 10px;font-size:13px;">${esc(w)}</button>`).join('')}
+                    </div>
+
+                    <div class="word-anim-canvas-wrap">
+                      <canvas id="word-anim-canvas"></canvas>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <input type="range" id="word-anim-scrubber" min="0" max="1000" step="1" value="${Math.round((wordAnimState.progress || 0) * 1000)}" style="flex:1;accent-color:var(--accent);cursor:pointer;" />
+                      <span id="word-anim-status-label" style="font-size:12px;font-weight:700;color:var(--text-muted);min-width:190px;text-align:right;">Ready</span>
+                    </div>
+
+                    <div class="word-anim-controls">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span style="font-size:11px;font-weight:800;color:var(--text-muted);">Speed</span>
+                        ${[0.25, 0.5, 1, 1.5, 2]
+                          .map((spd) => `<button type="button" class="stroke-vis-btn ${wordAnimState.speed === spd ? 'is-on' : ''}" data-wa-speed="${spd}" style="padding:2px 8px;font-size:11.5px;">${spd}×</button>`)
+                          .join('')}
+                      </div>
+
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="stroke-vis-btn ${wordAnimState.pace === 'smooth_arc' ? 'is-on' : ''}" data-wa-pace="smooth_arc">Smooth + Corners</button>
+                        <button type="button" class="stroke-vis-btn ${wordAnimState.pace === 'segment_pace' ? 'is-on' : ''}" data-wa-pace="segment_pace">Point Pace</button>
+                      </div>
+
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:11px;font-weight:800;color:var(--text-muted);">Line</span>
+                        <input type="range" id="word-anim-thickness" min="0.4" max="2.2" step="0.1" value="${wordAnimState.thickness}" style="width:84px;accent-color:var(--accent);cursor:pointer;" />
+                        <span id="word-anim-thickness-val" style="font-size:11px;font-weight:800;min-width:30px;">${wordAnimState.thickness.toFixed(1)}×</span>
+                      </div>
+
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="stroke-vis-btn ${wordAnimState.showGhost ? 'is-on' : ''}" id="word-anim-ghost-btn">Ghost</button>
+                        <button type="button" class="stroke-vis-btn ${wordAnimState.showNumbers ? 'is-on' : ''}" id="word-anim-nums-btn">Numbers</button>
+                        <button type="button" class="stroke-vis-btn ${wordAnimState.loop ? 'is-on' : ''}" id="word-anim-loop-btn">🔁 Loop</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })()
+          : showControlsModal
           ? `
             <div class="modal-backdrop" id="controls-modal-backdrop" role="dialog" aria-modal="true" aria-label="Studio Controls &amp; Shortcuts" style="position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:1000;display:grid;place-items:center;padding:16px;">
               <div class="card" style="max-width:860px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;">
@@ -3511,9 +4116,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.getElementById('fork-course-btn')?.addEventListener('click', () => {
         const handle = getSavedCreatorHandle() || getCurrentGoogleUser()?.email || '';
         draft.id = `${draft.id || 'course'}-fork-${Date.now().toString(36).slice(-4)}`;
+        delete draft.isOfficial;
+        delete draft.isOfficialBuiltin;
+        delete draft.official;
         draft.ownerId = handle;
         draft.authorEmail = getCurrentGoogleUser()?.email || '';
-        showStatus(`Forked as "${draft.id}" — you now own this copy and can edit & submit it!`);
+        if (/official/i.test(String(draft.author || ''))) {
+          draft.author = getCurrentGoogleUser()?.name || handle || 'Contributor';
+        }
+        saveDraft();
+        showStatus(`Forked as "${draft.id}" — you now own this added course and can edit & submit it!`);
         render();
       });
 
@@ -5042,6 +5654,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           strokeCanvasExpanded = !strokeCanvasExpanded;
           render();
         });
+        document.getElementById('stroke-word-anim-btn')?.addEventListener('click', openWordAnimModal);
         document.getElementById('stroke-controls-btn')?.addEventListener('click', () => {
           showControlsModal = true;
           render();
@@ -5071,6 +5684,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             render();
             return;
           }
+          if (e.key === 'Escape' && showWordAnimModal) {
+            e.preventDefault();
+            closeWordAnimModal();
+            return;
+          }
+          if (showWordAnimModal) return;
           if (e.key === 'Escape' && showControlsModal) {
             e.preventDefault();
             showControlsModal = false;
@@ -5941,6 +6560,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (studioScrollState.windowY > 0) {
         window.scrollTo(0, studioScrollState.windowY);
       }
+      if (showWordAnimModal) {
+        mountWordAnimController();
+      } else if (wordAnimFrameId) {
+        cancelAnimationFrame(wordAnimFrameId);
+        wordAnimFrameId = null;
+      }
       saveStudioViewState();
     }
 
@@ -5949,6 +6574,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     });
 
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
+    document.getElementById('studio-word-anim-btn').addEventListener('click', openWordAnimModal);
     document.getElementById('studio-controls-btn').addEventListener('click', () => { showControlsModal = true; render(); });
     document.getElementById('studio-guidelines-btn').addEventListener('click', () => { showGuidelinesModal = true; render(); });
     document.getElementById('studio-bug-btn').addEventListener('click', () => {
