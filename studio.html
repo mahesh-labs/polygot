@@ -121,24 +121,28 @@
     }
     .inspector-seg {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
       padding: 3px;
       border-radius: 12px;
       background: var(--surface-elevated);
       border: 1.5px solid var(--border);
     }
+    .inspector-seg.inspector-seg-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
     .inspector-seg button {
       border: none;
       border-radius: 9px;
-      padding: 6px 4px;
-      font-size: 12px;
+      padding: 6px 3px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
       transition: all 0.14s ease;
+      white-space: nowrap;
     }
     .inspector-seg button.is-active {
       background: var(--accent);
@@ -149,14 +153,24 @@
       grid-template-columns: 1fr 1fr;
       gap: 6px;
     }
+    .stroke-thickness-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stroke-thickness-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
     .stroke-toolbar-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); flex-shrink: 0; }
     .stroke-toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .stroke-vis-btn { padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.14s ease; }
     .stroke-vis-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
     .stroke-row { display: grid; align-content: start; gap: 7px; padding: 9px 10px; border-radius: 12px; background: var(--surface-elevated); border: 1.5px solid var(--border); min-width: 0; box-sizing: border-box; }
     .stroke-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-    .stroke-row-actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: center; }
-    .stroke-row-actions .btn { height: 30px; padding: 0; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; min-width: 0; }
+    .stroke-row-actions { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; align-items: center; }
+    .stroke-row-actions .btn { height: 29px; padding: 0; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; min-width: 0; }
     .stroke-num-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 11px; color: #141006; flex-shrink: 0; }
     .studio-auth-gate { max-width: 480px; margin: 44px auto 0; text-align: center; padding: 30px 26px; display: grid; gap: 14px; justify-items: center; }
     .studio-auth-icon { width: 64px; height: 64px; border-radius: 50%; display: block; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
@@ -230,6 +244,7 @@
       getGoogleSession,
       getRememberedGoogleUser,
       signInWithGoogle,
+      silentRefreshGoogleWebToken,
       signOutGoogle,
       setGoogleAuthConfig
     } from './src/googleSync.js';
@@ -378,17 +393,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let selectedUnitIdx = 0;
     let selectedLessonIdx = 0;
     let selectedStrokeChar = 'Ä';
-    let strokeInputMode = 'pen'; // 'pen' | 'draw' | 'points'
+    let strokeInputMode = 'pen'; // 'pen' | 'move' | 'draw' | 'points'
     let pendingWaypoints = [];
     let pendingPenNodes = []; // [{ x, y, hIn: [x,y]|null, hOut: [x,y]|null }]
     let selectedPenIdx = -1;
+    let selectedPenEndIdx = -1; // Optional range end index for smoothing a selected area of the curve
+    let selectedLayerIdx = -1; // Selected stroke index in 'move' (Layer Transform) mode
     let strokeHistoryByGlyph = {}; // { [glyph]: { undo: Snap[], redo: Snap[] } }
     const STROKE_HISTORY_LIMIT = 100;
+    const STUDIO_ADMIN_SESSION_KEY = 'polygot_studio_admin_session_v1';
+    const STROKE_CLIPBOARD_KEY = 'polygot_studio_stroke_clipboard_v1';
+    const STROKE_WIDTHS_STORAGE_KEY = 'polygot_studio_stroke_widths_v1';
     let strokeView = { zoom: 1, panX: 0, panY: 0 };
     let strokePanMode = false;
     let strokeInsertMode = false;
     let strokeCanvasExpanded = false;
     let strokeAnimSpeed = 1; // 0.25 | 0.5 | 1 | 1.5 | 2
+    let strokeAnimPace = 'smooth_arc'; // 'smooth_arc' | 'segment_pace'
     let adminPublishingStrokes = false;
     let strokeVisibility = { grid: true, ghost: true, strokes: true, handles: true };
     let studioPenKeyHandler = null;
@@ -426,6 +447,57 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     function getCurrentGoogleUser() {
       const session = getGoogleSession();
       if (session?.user?.email) return session.user;
+      const remembered = getRememberedGoogleUser();
+      if (remembered?.email) return remembered;
+      return null;
+    }
+
+    function loadStudioAdminSession(email = '') {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STUDIO_ADMIN_SESSION_KEY) || 'null');
+        if (!raw || typeof raw.token !== 'string' || !raw.token.startsWith('pga_')) return null;
+        if (Number(raw.expiresAt || 0) <= Date.now() + 60000) return null;
+        if (email && String(raw.email || '').toLowerCase() !== String(email).toLowerCase()) return null;
+        return raw;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveStudioAdminSession(sessionObj) {
+      try {
+        if (sessionObj && sessionObj.token) {
+          localStorage.setItem(STUDIO_ADMIN_SESSION_KEY, JSON.stringify(sessionObj));
+        } else {
+          localStorage.removeItem(STUDIO_ADMIN_SESSION_KEY);
+        }
+      } catch {}
+    }
+
+    function clearStudioAdminSession() {
+      saveStudioAdminSession(null);
+    }
+
+    async function ensureStudioAdminSession(googleAccessToken) {
+      if (!googleAccessToken || !APP_CONFIG.apiBaseUrl) return null;
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${apiBase}/api/admin/session`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (!res.ok) return null;
+        const data = await res.json().catch(() => null);
+        if (data?.ok && data.sessionToken) {
+          const obj = {
+            token: data.sessionToken,
+            email: String(data.email || '').toLowerCase(),
+            expiresAt: Number(data.expiresAt || Date.now() + 30 * 86400 * 1000)
+          };
+          saveStudioAdminSession(obj);
+          return obj;
+        }
+      } catch {}
       return null;
     }
 
@@ -474,7 +546,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       authError = '';
       render();
       try {
-        await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+        const sess = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+        if (sess?.accessToken) {
+          ensureStudioAdminSession(sess.accessToken).catch(() => {});
+        }
         authBusy = false;
         authError = '';
         await verifyPremiumStudioAccess();
@@ -492,6 +567,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
     function handleStudioSignOut() {
       signOutGoogle();
+      clearStudioAdminSession();
       showGuidelinesModal = false;
       showBugModal = false;
       premiumAccessState = null;
@@ -719,18 +795,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         return;
       }
 
+      const widthsToPublish = {};
+      const widthStore = readStrokeWidthsStore();
+      keys.forEach((g) => {
+        const w = draft.characterStrokeWidths?.[g] ?? widthStore[g];
+        if (Number.isFinite(Number(w)) && Number(w) !== 1) {
+          widthsToPublish[g] = Number(Number(w).toFixed(2));
+        }
+      });
+
       adminPublishingStrokes = true;
       render();
       try {
-        let gSession = getGoogleSession();
-        if (!gSession?.accessToken) {
-          showStatus('Refreshing admin Google session...');
-          gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
-        }
-        if (!gSession?.accessToken) {
-          throw new Error('Google sign-in required to publish strokes live.');
-        }
-
         const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
         const postStrokes = async (token) =>
           fetch(`${apiBase}/api/admin/strokes`, {
@@ -739,16 +815,42 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               'Content-Type': 'application/json',
               Authorization: `Bearer ${token}`
             },
-            body: JSON.stringify({ strokes: toPublish })
+            body: JSON.stringify({ strokes: toPublish, strokeWidths: widthsToPublish })
           });
 
-        let res = await postStrokes(gSession.accessToken);
+        const curEmail = getCurrentGoogleUser()?.email || '';
+        let studioSess = loadStudioAdminSession(curEmail);
+        let authToken = studioSess?.token || '';
+
+        if (!authToken) {
+          let gSession = getGoogleSession();
+          if (!gSession?.accessToken) {
+            showStatus('Silently refreshing admin session...');
+            gSession = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+          }
+          if (!gSession?.accessToken) {
+            showStatus('Please confirm Google sign-in once (stays logged in for 30 days)...');
+            gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+          }
+          if (!gSession?.accessToken) {
+            throw new Error('Google sign-in required to publish strokes live.');
+          }
+          const minted = await ensureStudioAdminSession(gSession.accessToken);
+          authToken = minted?.token || gSession.accessToken;
+        }
+
+        let res = await postStrokes(authToken);
         if (res.status === 401) {
-          // Access token expired — re-authenticate once and retry
-          showStatus('Admin Google token expired — refreshing sign-in...');
-          gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+          clearStudioAdminSession();
+          let gSession = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+          if (!gSession?.accessToken) {
+            showStatus('Session expired — please confirm Google sign-in once (stays active 30 days)...');
+            gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+          }
           if (gSession?.accessToken) {
-            res = await postStrokes(gSession.accessToken);
+            const minted = await ensureStudioAdminSession(gSession.accessToken);
+            authToken = minted?.token || gSession.accessToken;
+            res = await postStrokes(authToken);
           }
         }
         const data = await res.json().catch(() => null);
@@ -1167,8 +1269,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         pendingPenNodes: JSON.parse(JSON.stringify(pendingPenNodes)),
         pendingWaypoints: JSON.parse(JSON.stringify(pendingWaypoints)),
         selectedPenIdx,
+        selectedPenEndIdx,
+        selectedLayerIdx,
         replacingStrokeIdx,
         strokeInputMode,
+        glyphWidth: getGlyphStrokeThickness(glyph),
         wasEdited: adminEditedChars.has(glyph)
       };
     }
@@ -1190,6 +1295,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const prevMode = strokeInputMode;
       const prevReplacing = replacingStrokeIdx;
       const prevWaypointsLen = pendingWaypoints.length;
+      const prevLayer = selectedLayerIdx;
+      const prevWidth = getGlyphStrokeThickness(glyph);
 
       if (!draft.characterStrokes || typeof draft.characterStrokes !== 'object') {
         draft.characterStrokes = {};
@@ -1200,9 +1307,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       pendingWaypoints = JSON.parse(JSON.stringify(snap.pendingWaypoints || []));
       selectedPenIdx = typeof snap.selectedPenIdx === 'number' ? snap.selectedPenIdx : pendingPenNodes.length - 1;
       if (selectedPenIdx >= pendingPenNodes.length) selectedPenIdx = pendingPenNodes.length - 1;
+      selectedPenEndIdx = typeof snap.selectedPenEndIdx === 'number' ? snap.selectedPenEndIdx : -1;
+      if (selectedPenEndIdx >= pendingPenNodes.length) selectedPenEndIdx = -1;
+      selectedLayerIdx = typeof snap.selectedLayerIdx === 'number' ? snap.selectedLayerIdx : -1;
+      if (selectedLayerIdx >= draft.characterStrokes[glyph].length) selectedLayerIdx = draft.characterStrokes[glyph].length - 1;
       replacingStrokeIdx = snap.replacingStrokeIdx ?? null;
       strokeInputMode = snap.strokeInputMode || strokeInputMode;
       strokeInsertMode = false;
+      if (typeof snap.glyphWidth === 'number') {
+        setGlyphStrokeThickness(glyph, snap.glyphWidth, false);
+      }
       if (snap.wasEdited) adminEditedChars.add(glyph);
       else adminEditedChars.delete(glyph);
       saveDraft();
@@ -1212,8 +1326,333 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         strokesChanged ||
         prevMode !== strokeInputMode ||
         prevReplacing !== replacingStrokeIdx ||
-        prevWaypointsLen !== pendingWaypoints.length;
+        prevWaypointsLen !== pendingWaypoints.length ||
+        prevLayer !== selectedLayerIdx ||
+        prevWidth !== getGlyphStrokeThickness(glyph);
       return needsFullRender;
+    }
+
+    // ---- Line Thickness Control (All Languages) ----
+    function readStrokeWidthsStore() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STROKE_WIDTHS_STORAGE_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+    function getGlyphStrokeThickness(glyph) {
+      const fromDraft = Number(draft.characterStrokeWidths?.[glyph]);
+      if (Number.isFinite(fromDraft) && fromDraft >= 0.25 && fromDraft <= 3.0) return fromDraft;
+      const store = readStrokeWidthsStore();
+      const fromStore = Number(store[glyph]);
+      if (Number.isFinite(fromStore) && fromStore >= 0.25 && fromStore <= 3.0) return fromStore;
+      return 1.0;
+    }
+    function setGlyphStrokeThickness(glyph, val, markEdited = true) {
+      const clean = Number(Math.max(0.3, Math.min(2.4, Number(val) || 1.0)).toFixed(2));
+      if (!draft.characterStrokeWidths || typeof draft.characterStrokeWidths !== 'object') {
+        draft.characterStrokeWidths = {};
+      }
+      draft.characterStrokeWidths[glyph] = clean;
+      try {
+        const store = readStrokeWidthsStore();
+        store[glyph] = clean;
+        localStorage.setItem(STROKE_WIDTHS_STORAGE_KEY, JSON.stringify(store));
+      } catch {}
+      if (markEdited) {
+        adminEditedChars.add(glyph);
+        saveDraft();
+      }
+      return clean;
+    }
+
+    // ---- Stroke Layer Clipboard (Copy/Paste Across Letters) ----
+    function loadStrokeClipboard() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STROKE_CLIPBOARD_KEY) || 'null');
+        if (raw && Array.isArray(raw.strokes) && raw.strokes.length) return raw;
+      } catch {}
+      return null;
+    }
+    let studioStrokeClipboard = loadStrokeClipboard();
+    function saveStrokeClipboard(clip) {
+      studioStrokeClipboard = clip;
+      try {
+        if (clip && Array.isArray(clip.strokes) && clip.strokes.length) {
+          localStorage.setItem(STROKE_CLIPBOARD_KEY, JSON.stringify(clip));
+        } else {
+          localStorage.removeItem(STROKE_CLIPBOARD_KEY);
+        }
+      } catch {}
+    }
+    function copyStrokesToClipboard(glyph, indices = null) {
+      const list = Array.isArray(draft.characterStrokes?.[glyph]) ? draft.characterStrokes[glyph] : [];
+      if (!list.length) return false;
+      const pick = Array.isArray(indices) && indices.length
+        ? indices.filter((i) => i >= 0 && i < list.length)
+        : list.map((_, i) => i);
+      if (!pick.length) return false;
+      const strokes = pick.map((i) => JSON.parse(JSON.stringify(list[i])));
+      const penNodes = pick.map((i) => {
+        const saved = loadPenNodesForStroke(glyph, i);
+        return saved ? JSON.parse(JSON.stringify(saved)) : null;
+      });
+      const label = pick.length === 1 ? `"${glyph}" S${pick[0] + 1}` : `"${glyph}" (${pick.length})`;
+      saveStrokeClipboard({ sourceGlyph: glyph, label, strokes, penNodes });
+      showStatus(`Copied ${pick.length === 1 ? `Stroke #${pick[0] + 1}` : `${pick.length} stroke(s)`} from "${glyph}" — switch to any letter and press Paste or Ctrl+V!`);
+      return true;
+    }
+    function pasteClipboardToGlyph(glyph) {
+      const clip = studioStrokeClipboard || loadStrokeClipboard();
+      if (!clip || !Array.isArray(clip.strokes) || !clip.strokes.length) {
+        showStatus('Clipboard is empty — click 📋 on any stroke first to copy it.');
+        return false;
+      }
+      pushStrokeUndoSnapshot(glyph);
+      if (!Array.isArray(draft.characterStrokes[glyph])) draft.characterStrokes[glyph] = [];
+      const offset = clip.sourceGlyph === glyph ? 0.04 : 0;
+      let firstNewIdx = draft.characterStrokes[glyph].length;
+      clip.strokes.forEach((st, k) => {
+        const shifted = st.map(([x, y]) => [
+          Number(Math.max(-0.15, Math.min(1.15, x + offset)).toFixed(3)),
+          Number(Math.max(-0.15, Math.min(1.15, y + offset)).toFixed(3))
+        ]);
+        const targetIdx = draft.characterStrokes[glyph].length;
+        draft.characterStrokes[glyph].push(shifted);
+        const pn = clip.penNodes?.[k];
+        if (Array.isArray(pn) && pn.length >= 2) {
+          const shiftPt = (p) => p ? [
+            Number(Math.max(-0.15, Math.min(1.15, p[0] + offset)).toFixed(3)),
+            Number(Math.max(-0.15, Math.min(1.15, p[1] + offset)).toFixed(3))
+          ] : null;
+          savePenNodesForStroke(glyph, targetIdx, pn.map((n) => ({
+            p: shiftPt(n.p),
+            hIn: shiftPt(n.hIn),
+            hOut: shiftPt(n.hOut)
+          })));
+        }
+      });
+      replacingStrokeIdx = null;
+      pendingPenNodes = [];
+      pendingWaypoints = [];
+      strokeInputMode = 'move';
+      selectedLayerIdx = firstNewIdx;
+      adminEditedChars.add(glyph);
+      saveDraft();
+      showStatus(`Pasted ${clip.strokes.length} stroke(s) from ${clip.label} — drag on canvas to position or resize like a layer!`);
+      return true;
+    }
+
+    // ---- Curve Area Selection & Smoothing ----
+    function getSelectedPenRange() {
+      const n = pendingPenNodes.length;
+      if (n < 2) return { start: -1, end: -1, count: 0, isRange: false };
+      if (selectedPenIdx >= 0 && selectedPenIdx < n && selectedPenEndIdx >= 0 && selectedPenEndIdx < n && selectedPenEndIdx !== selectedPenIdx) {
+        const start = Math.min(selectedPenIdx, selectedPenEndIdx);
+        const end = Math.max(selectedPenIdx, selectedPenEndIdx);
+        return { start, end, count: end - start + 1, isRange: true };
+      }
+      if (selectedPenIdx >= 0 && selectedPenIdx < n) {
+        return { start: selectedPenIdx, end: selectedPenIdx, count: 1, isRange: false };
+      }
+      return { start: -1, end: -1, count: 0, isRange: false };
+    }
+
+    function smoothPenNodesRange(nodes, startIdx, endIdx, strength = 0.44) {
+      if (!Array.isArray(nodes) || nodes.length < 3) return false;
+      const s = Math.max(0, Math.min(nodes.length - 1, startIdx));
+      const e = Math.max(s, Math.min(nodes.length - 1, endIdx));
+      // 1. Gentle 1-2-1 Laplacian position relaxation for interior nodes in range
+      const nextPos = nodes.map((nd) => ({ x: nd.x, y: nd.y }));
+      for (let i = s; i <= e; i++) {
+        if (i === 0 || i === nodes.length - 1) continue;
+        const prev = nodes[i - 1];
+        const cur = nodes[i];
+        const next = nodes[i + 1];
+        const avgX = prev.x * 0.25 + cur.x * 0.5 + next.x * 0.25;
+        const avgY = prev.y * 0.25 + cur.y * 0.5 + next.y * 0.25;
+        nextPos[i].x = cur.x + (avgX - cur.x) * strength;
+        nextPos[i].y = cur.y + (avgY - cur.y) * strength;
+      }
+      for (let i = s; i <= e; i++) {
+        if (i === 0 || i === nodes.length - 1) continue;
+        const dx = nextPos[i].x - nodes[i].x;
+        const dy = nextPos[i].y - nodes[i].y;
+        nodes[i].x = nextPos[i].x;
+        nodes[i].y = nextPos[i].y;
+        if (nodes[i].hIn) nodes[i].hIn = [nodes[i].hIn[0] + dx, nodes[i].hIn[1] + dy];
+        if (nodes[i].hOut) nodes[i].hOut = [nodes[i].hOut[0] + dx, nodes[i].hOut[1] + dy];
+      }
+      // 2. Smooth C1 cubic Bézier handles across the selected region
+      for (let i = s; i <= e; i++) {
+        const auto = computeAutoSmoothHandles(nodes, i);
+        if (i > 0 && auto.hIn) nodes[i].hIn = auto.hIn;
+        if (i < nodes.length - 1 && auto.hOut) nodes[i].hOut = auto.hOut;
+      }
+      return true;
+    }
+
+    // ---- Pro Animation Pace Engine (Non-Destructive Resampling + Corner/End Ease vs Segment Pace) ----
+    function buildStrokeAnimationTrack(pxPts, paceMode = 'smooth_arc') {
+      if (!Array.isArray(pxPts) || pxPts.length < 2) {
+        return { pts: pxPts || [], cumTime: [0], totalLen: 0 };
+      }
+      // Compute raw cumulative Euclidean distances
+      const rawCum = [0];
+      let totalLen = 0;
+      for (let i = 1; i < pxPts.length; i++) {
+        totalLen += Math.hypot(pxPts[i][0] - pxPts[i - 1][0], pxPts[i][1] - pxPts[i - 1][1]);
+        rawCum.push(totalLen);
+      }
+      if (totalLen < 0.5) {
+        return { pts: pxPts, cumTime: pxPts.map((_, i) => i / Math.max(1, pxPts.length - 1)), totalLen: 0 };
+      }
+
+      if (paceMode === 'segment_pace') {
+        // Option 2: Use pace strictly proportional to the Euclidean distance between each 2 consecutive points
+        const cumTime = rawCum.map((d) => d / totalLen);
+        return { pts: pxPts, cumTime, totalLen };
+      }
+
+      // Option 1 (Default): Divide whole curve into equal-distance animation points ONLY for playback,
+      // with smooth ease-in/out around start, end, sharp corners & sharp U-turns!
+      const sampleCount = Math.max(28, Math.min(360, Math.ceil(totalLen / 2.5)));
+      const resampled = [];
+      let segIdx = 0;
+      for (let k = 0; k <= sampleCount; k++) {
+        const targetD = (totalLen * k) / sampleCount;
+        while (segIdx < pxPts.length - 2 && rawCum[segIdx + 1] < targetD) {
+          segIdx++;
+        }
+        const segStartD = rawCum[segIdx];
+        const segLen = Math.max(1e-6, rawCum[segIdx + 1] - segStartD);
+        const t = Math.max(0, Math.min(1, (targetD - segStartD) / segLen));
+        const a = pxPts[segIdx];
+        const b = pxPts[segIdx + 1];
+        resampled.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+
+      const n = resampled.length;
+      const win = Math.min(4, Math.max(2, Math.floor(n / 22)));
+      const rawTurn = new Array(n).fill(0);
+      for (let k = 1; k < n - 1; k++) {
+        const prev = resampled[Math.max(0, k - win)];
+        const cur = resampled[k];
+        const next = resampled[Math.min(n - 1, k + win)];
+        const v1x = cur[0] - prev[0], v1y = cur[1] - prev[1];
+        const v2x = next[0] - cur[0], v2y = next[1] - cur[1];
+        const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+        if (l1 > 0.2 && l2 > 0.2) {
+          const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (l1 * l2)));
+          rawTurn[k] = Math.acos(cosA); // 0 = straight, PI/2 = right angle, PI = sharp U-turn
+        }
+      }
+      // Gaussian blur turning angle so pen eases in BEFORE a sharp corner/U-turn and eases out AFTER
+      const blurRad = 5;
+      const turn = new Array(n).fill(0);
+      for (let k = 0; k < n; k++) {
+        let wSum = 0, vSum = 0;
+        for (let o = -blurRad; o <= blurRad; o++) {
+          const idx = Math.max(0, Math.min(n - 1, k + o));
+          const w = Math.exp(-(o * o) / 8);
+          wSum += w;
+          vSum += rawTurn[idx] * w;
+        }
+        turn[k] = vSum / wSum;
+      }
+
+      const cumTime = [0];
+      for (let k = 1; k < n; k++) {
+        const u = (k - 0.5) / (n - 1);
+        let endEase = 1.0;
+        if (u < 0.12) {
+          endEase = 0.32 + 0.68 * Math.sin((u / 0.12) * Math.PI * 0.5);
+        } else if (u > 0.86) {
+          endEase = 0.32 + 0.68 * Math.sin(((1 - u) / 0.14) * Math.PI * 0.5);
+        }
+        const cornerTurn = Math.max(0, turn[k] - 0.12); // Ignore gentle micro-bend; focus on real corners & U-turns
+        const cornerSpeed = 1 / (1 + 2.6 * Math.pow(cornerTurn, 1.35));
+        const speed = Math.max(0.18, endEase * cornerSpeed);
+        cumTime.push(cumTime[k - 1] + 1 / speed);
+      }
+      const maxT = cumTime[cumTime.length - 1] || 1;
+      for (let k = 0; k < cumTime.length; k++) cumTime[k] /= maxT;
+      return { pts: resampled, cumTime, totalLen };
+    }
+
+    function sampleAnimationTrackAt(track, t01) {
+      const pts = track?.pts || [];
+      const cum = track?.cumTime || [];
+      if (pts.length < 2) return { pts, tip: pts[0] || null };
+      if (t01 <= 0) return { pts: [pts[0], pts[0]], tip: pts[0] };
+      if (t01 >= 1) return { pts, tip: pts[pts.length - 1] };
+      let lo = 0, hi = cum.length - 1;
+      while (lo + 1 < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cum[mid] <= t01) lo = mid;
+        else hi = mid;
+      }
+      const t0 = cum[lo], t1 = cum[hi];
+      const frac = t1 > t0 ? (t01 - t0) / (t1 - t0) : 0;
+      const a = pts[lo], b = pts[hi];
+      const tip = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
+      const sub = pts.slice(0, lo + 1);
+      sub.push(tip);
+      return { pts: sub, tip };
+    }
+
+    // ---- Stroke Layer Bounding Box & Transform Helpers ----
+    function distancePointToSegment(pt, a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-6) return Math.hypot(pt[0] - a[0], pt[1] - a[1]);
+      const t = Math.max(0, Math.min(1, ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / lenSq));
+      return Math.hypot(pt[0] - (a[0] + t * dx), pt[1] - (a[1] + t * dy));
+    }
+
+    function getStrokeLayerBoundsPx(st, normToPx) {
+      if (!Array.isArray(st) || !st.length) return null;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      st.forEach((npt) => {
+        const [x, y] = normToPx(npt);
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      });
+      const pad = 12;
+      return {
+        minX: minX - pad,
+        minY: minY - pad,
+        maxX: maxX + pad,
+        maxY: maxY + pad,
+        rawMinX: minX,
+        rawMinY: minY,
+        rawMaxX: maxX,
+        rawMaxY: maxY,
+        cx: (minX + maxX) / 2,
+        cy: (minY + maxY) / 2,
+        w: Math.max(1, maxX - minX),
+        h: Math.max(1, maxY - minY)
+      };
+    }
+
+    function transformStrokeLayerPx(glyph, idx, mapPx, normToPx, pxToNorm) {
+      const st = draft.characterStrokes?.[glyph]?.[idx];
+      if (!Array.isArray(st) || st.length < 2) return false;
+      draft.characterStrokes[glyph][idx] = st.map((npt) => pxToNorm(mapPx(normToPx(npt))));
+      const savedPen = loadPenNodesForStroke(glyph, idx);
+      if (savedPen) {
+        savePenNodesForStroke(glyph, idx, savedPen.map((nd) => ({
+          p: pxToNorm(mapPx(normToPx(nd.p))),
+          hIn: nd.hIn ? pxToNorm(mapPx(normToPx(nd.hIn))) : null,
+          hOut: nd.hOut ? pxToNorm(mapPx(normToPx(nd.hOut))) : null
+        })));
+      }
+      adminEditedChars.add(glyph);
+      saveDraft();
+      return true;
     }
 
     function fitPolylineToPenNodes(pxPts) {
@@ -1957,13 +2396,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     ? '<strong style="color:var(--accent-text);">Pan Mode</strong> — drag to move · scroll wheel to zoom · press Esc to return to drawing'
                     : strokeInsertMode
                       ? '<strong style="color:#10b981;">Insert Dot Mode</strong> — hover over the green curve until <strong>+</strong> appears, then click to insert'
-                      : replacingStrokeIdx !== null
-                        ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> · Drag dots/handles · Shift+click curve = + dot · Right-click dot = delete <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
-                        : strokeInputMode === 'pen'
-                          ? 'Scroll: zoom · Space+drag: pan · Click: corner · Drag: curve · Dbl-click dot: handles · Shift+click curve: + dot · Right-click dot: delete · Ctrl+Z/Y: undo/redo'
-                          : strokeInputMode === 'draw'
-                            ? 'Drag on canvas to record stroke · Scroll: zoom · Space+drag: pan · Ctrl+Z/Y: undo/redo'
-                            : 'Click waypoints in order, then click Finish Stroke · Ctrl+Z/Y: undo/redo'
+                      : strokeInputMode === 'move'
+                        ? '<strong style="color:var(--accent-text);">Move Layer Mode</strong> — click a stroke to select · drag to move · drag corners to scale (Shift = lock ratio) · Arrow keys nudge · Ctrl+C/V copy/paste'
+                        : replacingStrokeIdx !== null
+                          ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> · Drag dots/handles · Ctrl+click 2nd dot = select area · Shift+click curve = + dot <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
+                          : strokeInputMode === 'pen'
+                            ? 'Scroll: zoom · Space+drag: pan · Click: corner · Drag: curve · Ctrl+click 2nd dot: select area · Shift+click curve: + dot · Right-click dot: delete · Ctrl+Z/Y: undo/redo'
+                            : strokeInputMode === 'draw'
+                              ? 'Drag on canvas to record stroke · Scroll: zoom · Space+drag: pan · Ctrl+Z/Y: undo/redo'
+                              : 'Click waypoints in order, then click Finish Stroke · Ctrl+Z/Y: undo/redo'
                 }
               </div>
             </main>
@@ -1993,23 +2434,46 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 <div class="inspector-label"><span>Tool Mode</span></div>
                 <div class="inspector-seg">
                   <button type="button" class="${strokeInputMode === 'pen' ? 'is-active' : ''}" data-stroke-mode="pen">✒ Pen</button>
+                  <button type="button" class="${strokeInputMode === 'move' ? 'is-active' : ''}" data-stroke-mode="move">✥ Move</button>
                   <button type="button" class="${strokeInputMode === 'draw' ? 'is-active' : ''}" data-stroke-mode="draw">Draw</button>
                   <button type="button" class="${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points">Points</button>
                 </div>
                 ${
                   strokeInputMode === 'pen'
-                    ? `
-                      <button type="button" class="btn btn-primary btn-sm" id="finish-pen-btn" style="width:100%;justify-content:center;" ${pendingPenNodes.length < 2 ? 'disabled' : ''}>✓ Finish Curve (${pendingPenNodes.length} pts)</button>
-                      <div class="inspector-btn-grid">
-                        <button type="button" class="btn btn-sm ${strokeInsertMode ? 'btn-primary' : ''}" id="insert-pen-dot-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Click green curve to insert a dot">+ Insert Dot</button>
-                        <button type="button" class="btn btn-sm" id="close-pen-loop-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Close loop back to start">○ Close Loop</button>
-                        <button type="button" class="btn btn-sm" id="toggle-pen-handles-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">${pendingPenNodes[selectedPenIdx]?.hIn || pendingPenNodes[selectedPenIdx]?.hOut ? '⌞ Sharp' : '〰 Handles'}</button>
-                        <button type="button" class="btn btn-danger btn-sm" id="delete-pen-node-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">✕ Del Dot</button>
-                      </div>
-                    `
-                    : strokeInputMode === 'points'
-                      ? `<button type="button" class="btn btn-primary btn-sm" id="finish-waypoints-btn" style="width:100%;justify-content:center;" ${pendingWaypoints.length < 2 ? 'disabled' : ''}>✓ Finish Stroke (${pendingWaypoints.length} pts)</button>`
-                      : ''
+                    ? (() => {
+                        const penRange = getSelectedPenRange();
+                        return `
+                          <button type="button" class="btn btn-primary btn-sm" id="finish-pen-btn" style="width:100%;justify-content:center;" ${pendingPenNodes.length < 2 ? 'disabled' : ''}>✓ Finish Curve (${pendingPenNodes.length} pts)</button>
+                          <div class="inspector-btn-grid">
+                            <button type="button" class="btn btn-sm ${strokeInsertMode ? 'btn-primary' : ''}" id="insert-pen-dot-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Click green curve to insert a dot">+ Insert Dot</button>
+                            <button type="button" class="btn btn-sm" id="close-pen-loop-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Close loop back to start">○ Close Loop</button>
+                            <button type="button" class="btn btn-sm" id="smooth-pen-area-btn" ${pendingPenNodes.length < 3 ? 'disabled' : ''} title="Smooth selected dot/range (Ctrl+click a 2nd dot to pick an area)">${penRange.isRange ? `✨ Smooth (${penRange.count})` : '✨ Smooth Area'}</button>
+                            <button type="button" class="btn btn-sm" id="smooth-pen-all-btn" ${pendingPenNodes.length < 3 ? 'disabled' : ''} title="Smooth the entire active curve">〰 Smooth All</button>
+                            <button type="button" class="btn btn-sm" id="toggle-pen-handles-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">${pendingPenNodes[selectedPenIdx]?.hIn || pendingPenNodes[selectedPenIdx]?.hOut ? '⌞ Sharp' : '〰 Handles'}</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="delete-pen-node-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">✕ Del Dot</button>
+                          </div>
+                        `;
+                      })()
+                    : strokeInputMode === 'move'
+                      ? (() => {
+                          const hasLayer = selectedLayerIdx >= 0 && selectedLayerIdx < curStrokes.length;
+                          return `
+                            <div style="font-size:11.5px;color:var(--text-muted);padding:4px 8px;border-radius:10px;background:var(--surface-elevated);border:1px solid var(--border);">
+                              ${hasLayer ? `Active Layer: <strong style="color:var(--accent-text);">Stroke #${selectedLayerIdx + 1}</strong> · Drag to move or pull corners to scale` : 'Click any stroke on canvas or below to select a layer'}
+                            </div>
+                            <div class="inspector-btn-grid">
+                              <button type="button" class="btn btn-sm" id="layer-dup-btn" ${hasLayer ? '' : 'disabled'} title="Duplicate selected stroke layer">⧉ Duplicate</button>
+                              <button type="button" class="btn btn-sm" id="layer-edit-pen-btn" ${hasLayer ? '' : 'disabled'} title="Edit this layer in Curve Pen">✒ Edit Curve</button>
+                              <button type="button" class="btn btn-sm" id="layer-flip-h-btn" ${hasLayer ? '' : 'disabled'} title="Flip layer horizontally">↔ Flip H</button>
+                              <button type="button" class="btn btn-sm" id="layer-flip-v-btn" ${hasLayer ? '' : 'disabled'} title="Flip layer vertically">↕ Flip V</button>
+                              <button type="button" class="btn btn-sm" id="layer-rot-ccw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate -5 degrees">↺ -5°</button>
+                              <button type="button" class="btn btn-sm" id="layer-rot-cw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate +5 degrees">↻ +5°</button>
+                            </div>
+                          `;
+                        })()
+                      : strokeInputMode === 'points'
+                        ? `<button type="button" class="btn btn-primary btn-sm" id="finish-waypoints-btn" style="width:100%;justify-content:center;" ${pendingWaypoints.length < 2 ? 'disabled' : ''}>✓ Finish Stroke (${pendingWaypoints.length} pts)</button>`
+                        : ''
                 }
                 <div class="inspector-btn-grid">
                   <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? '' : 'disabled'} title="Undo last edit (Ctrl+Z)${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).undo.length} step(s)` : ''}">↩ Undo</button>
@@ -2018,6 +2482,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn">✨ Built-In</button>
                 </div>
                 <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
+
+                <div class="inspector-label" style="margin-top:2px;"><span>Playback &amp; Thickness</span></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
                   <span style="font-size:11px;font-weight:800;color:var(--text-muted);">Speed</span>
                   <div style="display:flex;gap:3px;flex-wrap:wrap;">
@@ -2026,12 +2492,40 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       .join('')}
                   </div>
                 </div>
+                <div class="inspector-seg inspector-seg-2" title="Choose how animation paces along the stroke (does not alter your saved curve)">
+                  <button type="button" class="${strokeAnimPace === 'smooth_arc' ? 'is-active' : ''}" data-anim-pace="smooth_arc" title="Equal-distance animation sampling with ease-in/out around sharp corners & ends">Smooth + Corners</button>
+                  <button type="button" class="${strokeAnimPace === 'segment_pace' ? 'is-active' : ''}" data-anim-pace="segment_pace" title="Linear pace based directly on distance between consecutive points">Point Pace</button>
+                </div>
+                ${(() => {
+                  const curThick = getGlyphStrokeThickness(selectedStrokeChar);
+                  return `
+                    <div class="stroke-thickness-row">
+                      <span style="font-size:11px;font-weight:800;color:var(--text-muted);white-space:nowrap;">Line</span>
+                      <input type="range" id="stroke-thickness-slider" min="0.3" max="2.4" step="0.1" value="${curThick}" />
+                      <span id="stroke-thickness-val" style="font-size:11px;font-weight:800;min-width:32px;text-align:right;">${curThick.toFixed(1)}×</span>
+                    </div>
+                    <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:space-between;">
+                      ${[
+                        { v: 0.5, l: 'Thin' },
+                        { v: 1.0, l: 'Normal' },
+                        { v: 1.5, l: 'Bold' },
+                        { v: 2.0, l: 'Brush' }
+                      ]
+                        .map((p) => `<button type="button" class="stroke-vis-btn ${Math.abs(curThick - p.v) < 0.06 ? 'is-on' : ''}" data-thickness-preset="${p.v}" style="padding:2px 7px;font-size:10.5px;flex:1;">${p.l}</button>`)
+                        .join('')}
+                    </div>
+                  `;
+                })()}
               </div>
 
               <div class="inspector-section" style="flex:1;">
                 <div class="inspector-label">
-                  <span>Strokes in Order (${curStrokes.length})</span>
+                  <span>Strokes (${curStrokes.length})</span>
                   <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10.5px;">Reset Glyph</button>
+                </div>
+                <div class="inspector-btn-grid">
+                  <button type="button" class="btn btn-sm" id="copy-all-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Copy all strokes of this letter (Ctrl+C)">📋 Copy All</button>
+                  <button type="button" class="btn btn-sm ${studioStrokeClipboard ? 'btn-primary' : ''}" id="paste-strokes-btn" ${studioStrokeClipboard ? '' : 'disabled'} title="Paste copied stroke(s) onto this letter (Ctrl+V)">${studioStrokeClipboard ? `📥 Paste ${esc(studioStrokeClipboard.label || '')}` : '📥 Paste'}</button>
                 </div>
                 <div style="display:grid;align-content:start;gap:7px;">
                   ${
@@ -2040,18 +2534,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                           .map((st, idx) => {
                             const col = pal[idx % pal.length];
                             const isRep = replacingStrokeIdx === idx;
+                            const isSelLayer = strokeInputMode === 'move' && selectedLayerIdx === idx;
                             return `
-                              <div class="stroke-row" style="${isRep ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+                              <div class="stroke-row" style="${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
                                 <div class="stroke-row-top">
                                   <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                                     <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
-                                    <span style="font-weight:800;font-size:12.5px;">Stroke ${idx + 1}${isRep ? ' · Editing' : ''}</span>
+                                    <span style="font-weight:800;font-size:12.5px;">Stroke ${idx + 1}${isRep ? ' · Curve' : isSelLayer ? ' · Layer' : ''}</span>
                                   </div>
                                   <span style="font-size:11px;color:var(--text-muted);">${st.length} pts</span>
                                 </div>
                                 <div class="stroke-row-actions">
                                   <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles">✒</button>
-                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode !== 'pen' ? 'btn-primary' : ''}" data-stroke-replace="${idx}" title="Redraw in place">✎</button>
+                                  <button type="button" class="btn btn-sm ${isSelLayer ? 'btn-primary' : ''}" data-stroke-layer="${idx}" title="Move / Scale layer">✥</button>
+                                  <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
                                   <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction">⇄</button>
@@ -2062,7 +2558,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                           })
                           .join('')
                       : `<div style="padding:14px 10px;border-radius:12px;border:1.5px dashed var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.45;">
-                           No strokes yet.<br/>Draw on the canvas or click <strong>✨ Built-In</strong>.
+                           No strokes yet.<br/>Draw on the canvas, paste a copied stroke, or click <strong>✨ Built-In</strong>.
                          </div>`
                   }
                 </div>
@@ -2758,13 +3254,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           return best;
         };
 
-        const drawStudioCanvas = (animProgress = null) => {
+        let layerDragState = null; // { kind: 'move' | 'scale', corner?, idx, startPt, origStrokeNorm, origPenNodes, origBounds, preDragSnap, moved }
+        let activeAnimTracks = null;
+
+        const drawStudioCanvas = (animState = null) => {
           if (!canvas) return;
           syncCanvasBackingSize();
           const ctx = canvas.getContext('2d');
           const light = document.body.classList.contains('theme-light');
           const { scale, ox, oy } = getViewMetrics();
           const invZ = 1 / scale;
+          const thick = getGlyphStrokeThickness(glyph);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, viewW, viewH);
 
@@ -2802,27 +3302,39 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           }
 
           // Existing mapped strokes
-          const list = strokeVisibility.strokes || animProgress !== null ? (draft.characterStrokes[glyph] || []) : [];
+          const list = strokeVisibility.strokes || animState !== null ? (draft.characterStrokes[glyph] || []) : [];
           list.forEach((st, idx) => {
             if (!Array.isArray(st) || st.length < 2) return;
             const col = pal[idx % pal.length];
             const pxPts = st.map(normToPx);
-            let drawCount = pxPts.length;
-            if (animProgress !== null) {
-              if (animProgress < idx) return;
-              if (animProgress < idx + 1) {
-                const frac = animProgress - idx;
-                drawCount = Math.max(2, Math.ceil(frac * pxPts.length));
+            let sub = pxPts;
+            let animTip = null;
+            let isAnimatingThis = false;
+            if (animState !== null) {
+              if (idx > animState.activeIdx) return;
+              if (idx === animState.activeIdx) {
+                isAnimatingThis = true;
+                const track = animState.tracks?.[idx];
+                const sampled = track ? sampleAnimationTrackAt(track, animState.localT) : { pts: pxPts, tip: pxPts[pxPts.length - 1] };
+                sub = sampled.pts;
+                animTip = sampled.tip;
+                if (!sub || sub.length < 2) return;
               }
             }
-            const sub = pxPts.slice(0, drawCount);
             ctx.save();
             if (replacingStrokeIdx === idx && strokeInputMode === 'pen' && pendingPenNodes.length) {
               ctx.globalAlpha = 0.2;
             }
+            const isSelLayer = strokeInputMode === 'move' && selectedLayerIdx === idx && animState === null;
             ctx.strokeStyle = col;
-            ctx.lineWidth = replacingStrokeIdx === idx ? 4 : 3;
-            ctx.setLineDash([6, 4]);
+            if (animState !== null) {
+              // Crisp solid ink during animation so thickness & corner-easing shine clearly!
+              ctx.lineWidth = Math.max(2.2, 5.2 * thick);
+              ctx.setLineDash([]);
+            } else {
+              ctx.lineWidth = Math.max(1.5, (replacingStrokeIdx === idx || isSelLayer ? 4.2 : 3.2) * thick);
+              ctx.setLineDash(isSelLayer ? [] : [Math.max(4, 6 * Math.sqrt(thick)), Math.max(3, 4 * Math.sqrt(thick))]);
+            }
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
@@ -2840,51 +3352,70 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Mid-stroke directional chevrons every ~62px so loop & spiral flow is crystal clear
-            let totalLen = 0;
-            const segLens = [];
-            for (let i = 1; i < sub.length; i++) {
-              const sl = Math.hypot(sub[i][0] - sub[i - 1][0], sub[i][1] - sub[i - 1][1]);
-              segLens.push(sl);
-              totalLen += sl;
-            }
-            if (totalLen > 76 && sub.length >= 3) {
-              const usable = totalLen - 48;
-              const count = Math.max(1, Math.min(8, Math.floor(usable / 62) + 1));
-              ctx.fillStyle = col;
-              for (let k = 0; k < count; k++) {
-                const targetD = 24 + (usable * (k + 0.5)) / count;
-                let acc = 0;
-                for (let i = 0; i < segLens.length; i++) {
-                  if (acc + segLens[i] >= targetD && segLens[i] > 0.8) {
-                    const t = (targetD - acc) / segLens[i];
-                    const mx = sub[i][0] + (sub[i + 1][0] - sub[i][0]) * t;
-                    const my = sub[i][1] + (sub[i + 1][1] - sub[i][1]) * t;
-                    const mang = Math.atan2(sub[i + 1][1] - sub[i][1], sub[i + 1][0] - sub[i][0]);
-                    ctx.beginPath();
-                    ctx.moveTo(mx, my);
-                    ctx.lineTo(mx - 7 * Math.cos(mang - 0.52), my - 7 * Math.sin(mang - 0.52));
-                    ctx.lineTo(mx - 7 * Math.cos(mang + 0.52), my - 7 * Math.sin(mang + 0.52));
-                    ctx.closePath();
-                    ctx.fill();
-                    break;
+            // Mid-stroke directional chevrons (shown in edit mode)
+            if (animState === null) {
+              let totalLen = 0;
+              const segLens = [];
+              for (let i = 1; i < sub.length; i++) {
+                const sl = Math.hypot(sub[i][0] - sub[i - 1][0], sub[i][1] - sub[i - 1][1]);
+                segLens.push(sl);
+                totalLen += sl;
+              }
+              if (totalLen > 76 && sub.length >= 3) {
+                const usable = totalLen - 48;
+                const count = Math.max(1, Math.min(8, Math.floor(usable / 62) + 1));
+                ctx.fillStyle = col;
+                const chSize = Math.max(6, Math.min(11, 7 * Math.sqrt(thick)));
+                for (let k = 0; k < count; k++) {
+                  const targetD = 24 + (usable * (k + 0.5)) / count;
+                  let acc = 0;
+                  for (let i = 0; i < segLens.length; i++) {
+                    if (acc + segLens[i] >= targetD && segLens[i] > 0.8) {
+                      const t = (targetD - acc) / segLens[i];
+                      const mx = sub[i][0] + (sub[i + 1][0] - sub[i][0]) * t;
+                      const my = sub[i][1] + (sub[i + 1][1] - sub[i][1]) * t;
+                      const mang = Math.atan2(sub[i + 1][1] - sub[i][1], sub[i + 1][0] - sub[i][0]);
+                      ctx.beginPath();
+                      ctx.moveTo(mx, my);
+                      ctx.lineTo(mx - chSize * Math.cos(mang - 0.52), my - chSize * Math.sin(mang - 0.52));
+                      ctx.lineTo(mx - chSize * Math.cos(mang + 0.52), my - chSize * Math.sin(mang + 0.52));
+                      ctx.closePath();
+                      ctx.fill();
+                      break;
+                    }
+                    acc += segLens[i];
                   }
-                  acc += segLens[i];
                 }
               }
+
+              // End arrow
+              const pEnd = sub[sub.length - 1];
+              const pPrev = sub[sub.length - 2];
+              const ang = Math.atan2(pEnd[1] - pPrev[1], pEnd[0] - pPrev[0]);
+              const endSz = Math.max(8, Math.min(13, 9 * Math.sqrt(thick)));
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.moveTo(pEnd[0], pEnd[1]);
+              ctx.lineTo(pEnd[0] - endSz * Math.cos(ang - 0.5), pEnd[1] - endSz * Math.sin(ang - 0.5));
+              ctx.lineTo(pEnd[0] - endSz * Math.cos(ang + 0.5), pEnd[1] - endSz * Math.sin(ang + 0.5));
+              ctx.closePath();
+              ctx.fill();
             }
 
-            // End arrow
-            const pEnd = sub[sub.length - 1];
-            const pPrev = sub[sub.length - 2];
-            const ang = Math.atan2(pEnd[1] - pPrev[1], pEnd[0] - pPrev[0]);
-            ctx.fillStyle = col;
-            ctx.beginPath();
-            ctx.moveTo(pEnd[0], pEnd[1]);
-            ctx.lineTo(pEnd[0] - 9 * Math.cos(ang - 0.5), pEnd[1] - 9 * Math.sin(ang - 0.5));
-            ctx.lineTo(pEnd[0] - 9 * Math.cos(ang + 0.5), pEnd[1] - 9 * Math.sin(ang + 0.5));
-            ctx.closePath();
-            ctx.fill();
+            // Glowing live nib dot at the moving tip during Play Animation
+            if (isAnimatingThis && animTip) {
+              ctx.beginPath();
+              ctx.arc(animTip[0], animTip[1], Math.max(5.5, 4.2 * thick) + 3 * invZ, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255,255,255,0.28)';
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(animTip[0], animTip[1], Math.max(4.5, 3.6 * thick), 0, Math.PI * 2);
+              ctx.fillStyle = '#ffffff';
+              ctx.fill();
+              ctx.lineWidth = 2 * invZ;
+              ctx.strokeStyle = col;
+              ctx.stroke();
+            }
 
             // Numbered start circle
             ctx.beginPath();
@@ -2902,12 +3433,49 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.restore();
           });
 
+          // Move / Transform Layer bounding box + 4 corner scale handles
+          if (strokeInputMode === 'move' && animState === null && selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
+            const b = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+            if (b) {
+              ctx.save();
+              ctx.strokeStyle = '#818cf8';
+              ctx.lineWidth = 1.8 * invZ;
+              ctx.setLineDash([6 * invZ, 4 * invZ]);
+              ctx.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+              ctx.setLineDash([]);
+              // Center move crosshair
+              const ch = 6 * invZ;
+              ctx.beginPath();
+              ctx.moveTo(b.cx - ch, b.cy); ctx.lineTo(b.cx + ch, b.cy);
+              ctx.moveTo(b.cx, b.cy - ch); ctx.lineTo(b.cx, b.cy + ch);
+              ctx.strokeStyle = 'rgba(129,140,248,0.85)';
+              ctx.lineWidth = 1.6 * invZ;
+              ctx.stroke();
+              // 4 corner resize handles
+              const hs = 5.5 * invZ;
+              const corners = [
+                [b.minX, b.minY],
+                [b.maxX, b.minY],
+                [b.minX, b.maxY],
+                [b.maxX, b.maxY]
+              ];
+              corners.forEach(([cx, cy]) => {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#6366f1';
+                ctx.lineWidth = 2 * invZ;
+                ctx.fillRect(cx - hs, cy - hs, hs * 2, hs * 2);
+                ctx.strokeRect(cx - hs, cy - hs, hs * 2, hs * 2);
+              });
+              ctx.restore();
+            }
+          }
+
           // Live active freehand drag or pending waypoints
           const live = activeDrawPts || (pendingWaypoints.length ? pendingWaypoints : null);
           if (live && live.length) {
             ctx.save();
             ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 3.5;
+            ctx.lineWidth = Math.max(2, 3.5 * thick);
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(live[0][0], live[0][1]);
@@ -2922,15 +3490,36 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.restore();
           }
 
-          // Live Curve Pen Bézier spline, rubber-band preview, handles & anchor dots
+          // Live Curve Pen Bézier spline, selected area halo, rubber-band preview, handles & anchor dots
           if (strokeInputMode === 'pen' && pendingPenNodes.length) {
             ctx.save();
             const nLen = pendingPenNodes.length;
+            const selRange = getSelectedPenRange();
+
+            // 0. Highlight selected curve area (when a range is selected via Ctrl+click!)
+            if (selRange.isRange && nLen >= 2) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+              ctx.lineWidth = 11 * invZ;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(pendingPenNodes[selRange.start].x, pendingPenNodes[selRange.start].y);
+              for (let i = selRange.start; i < selRange.end; i++) {
+                const a = pendingPenNodes[i];
+                const b = pendingPenNodes[i + 1];
+                const c1 = a.hOut || [a.x, a.y];
+                const c2 = b.hIn || [b.x, b.y];
+                ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], b.x, b.y);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
 
             // 1. Solid smooth cubic Bézier path
             if (nLen >= 2) {
               ctx.strokeStyle = '#10b981';
-              ctx.lineWidth = 3.8 * invZ;
+              ctx.lineWidth = Math.max(2.2, 3.8 * Math.sqrt(thick)) * invZ;
               ctx.lineCap = 'round';
               ctx.lineJoin = 'round';
               ctx.beginPath();
@@ -3026,20 +3615,21 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               });
             }
 
-            // 4. Numbered anchor dots (zoom-invariant size + crisp white halo on selected dot)
+            // 4. Numbered anchor dots (zoom-invariant size + crisp white/violet halo on selected dot/range)
             pendingPenNodes.forEach((node, idx) => {
               const isSel = idx === selectedPenIdx;
+              const inRange = selRange.isRange && idx >= selRange.start && idx <= selRange.end;
               const rDot = (idx === 0 ? 8.2 : 6.8) * invZ;
-              if (isSel) {
+              if (isSel || inRange) {
                 ctx.beginPath();
-                ctx.arc(node.x, node.y, rDot + 3.6 * invZ, 0, Math.PI * 2);
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 2.2 * invZ;
+                ctx.arc(node.x, node.y, rDot + 3.8 * invZ, 0, Math.PI * 2);
+                ctx.strokeStyle = inRange ? '#a78bfa' : '#ffffff';
+                ctx.lineWidth = 2.4 * invZ;
                 ctx.stroke();
               }
               ctx.beginPath();
               ctx.arc(node.x, node.y, rDot, 0, Math.PI * 2);
-              ctx.fillStyle = idx === 0 ? '#10b981' : '#facc15';
+              ctx.fillStyle = idx === 0 ? '#10b981' : inRange ? '#c4b5fd' : '#facc15';
               ctx.fill();
               ctx.lineWidth = 2 * invZ;
               ctx.strokeStyle = light ? '#ffffff' : '#0f172a';
@@ -3062,6 +3652,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         const syncPenToolbarInPlace = () => {
           const n = pendingPenNodes.length;
+          const penRange = getSelectedPenRange();
           const finBtn = document.getElementById('finish-pen-btn');
           if (finBtn) {
             finBtn.disabled = n < 2;
@@ -3074,6 +3665,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           }
           const clsBtn = document.getElementById('close-pen-loop-btn');
           if (clsBtn) clsBtn.disabled = n < 2;
+          const smAreaBtn = document.getElementById('smooth-pen-area-btn');
+          if (smAreaBtn) {
+            smAreaBtn.disabled = n < 3;
+            smAreaBtn.textContent = penRange.isRange ? `✨ Smooth (${penRange.count})` : '✨ Smooth Area';
+          }
+          const smAllBtn = document.getElementById('smooth-pen-all-btn');
+          if (smAllBtn) smAllBtn.disabled = n < 3;
           const hasSel = selectedPenIdx >= 0 && selectedPenIdx < n;
           const togBtn = document.getElementById('toggle-pen-handles-btn');
           if (togBtn) {
@@ -3224,6 +3822,43 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             return true;
           };
 
+          const hitTestLayerCorner = (pt, b) => {
+            if (!b) return null;
+            const { scale } = getViewMetrics();
+            const rad = 11 / scale;
+            const corners = [
+              { id: 'nw', x: b.minX, y: b.minY, ax: b.maxX, ay: b.maxY },
+              { id: 'ne', x: b.maxX, y: b.minY, ax: b.minX, ay: b.maxY },
+              { id: 'sw', x: b.minX, y: b.maxY, ax: b.maxX, ay: b.minY },
+              { id: 'se', x: b.maxX, y: b.maxY, ax: b.minX, ay: b.minY }
+            ];
+            for (const c of corners) {
+              if (Math.hypot(pt[0] - c.x, pt[1] - c.y) <= rad) return c;
+            }
+            return null;
+          };
+
+          const hitTestStrokeLayer = (pt) => {
+            const list = draft.characterStrokes[glyph] || [];
+            const { scale } = getViewMetrics();
+            const maxD = 16 / scale;
+            let bestIdx = -1;
+            let bestD = Infinity;
+            for (let i = list.length - 1; i >= 0; i--) {
+              const st = list[i];
+              if (!Array.isArray(st) || st.length < 2) continue;
+              const pxPts = st.map(normToPx);
+              for (let k = 0; k < pxPts.length - 1; k++) {
+                const d = distancePointToSegment(pt, pxPts[k], pxPts[k + 1]);
+                if (d < bestD && d <= maxD) {
+                  bestD = d;
+                  bestIdx = i;
+                }
+              }
+            }
+            return bestIdx;
+          };
+
           // Smooth wheel zoom centered on cursor
           canvas.addEventListener('wheel', (e) => {
             e.preventDefault();
@@ -3244,6 +3879,65 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             const pt = ptFromEvent(e);
+            if (strokeInputMode === 'move') {
+              const list = draft.characterStrokes[glyph] || [];
+              if (!list.length) return;
+              canvas.setPointerCapture(e.pointerId);
+              // 1. Check corner resize handles on currently selected layer first
+              if (selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
+                const curB = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+                const corner = hitTestLayerCorner(pt, curB);
+                if (corner) {
+                  layerDragState = {
+                    kind: 'scale',
+                    corner,
+                    idx: selectedLayerIdx,
+                    startPt: pt,
+                    origStrokePx: list[selectedLayerIdx].map(normToPx),
+                    origPenNodesPx: (loadPenNodesForStroke(glyph, selectedLayerIdx) || []).map((nd) => ({
+                      p: normToPx(nd.p),
+                      hIn: nd.hIn ? normToPx(nd.hIn) : null,
+                      hOut: nd.hOut ? normToPx(nd.hOut) : null
+                    })),
+                    origBounds: curB,
+                    preDragSnap: cloneStrokeState(glyph),
+                    moved: false
+                  };
+                  return;
+                }
+              }
+              // 2. Check clicking on a stroke (or inside selected bounding box)
+              let targetIdx = hitTestStrokeLayer(pt);
+              if (targetIdx < 0 && selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
+                const curB = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+                if (curB && pt[0] >= curB.minX && pt[0] <= curB.maxX && pt[1] >= curB.minY && pt[1] <= curB.maxY) {
+                  targetIdx = selectedLayerIdx;
+                }
+              }
+              if (targetIdx >= 0) {
+                const changedSelection = targetIdx !== selectedLayerIdx;
+                selectedLayerIdx = targetIdx;
+                layerDragState = {
+                  kind: 'move',
+                  idx: selectedLayerIdx,
+                  startPt: pt,
+                  origStrokePx: list[selectedLayerIdx].map(normToPx),
+                  origPenNodesPx: (loadPenNodesForStroke(glyph, selectedLayerIdx) || []).map((nd) => ({
+                    p: normToPx(nd.p),
+                    hIn: nd.hIn ? normToPx(nd.hIn) : null,
+                    hOut: nd.hOut ? normToPx(nd.hOut) : null
+                  })),
+                  preDragSnap: cloneStrokeState(glyph),
+                  moved: false,
+                  changedSelection
+                };
+                drawStudioCanvas();
+              } else {
+                selectedLayerIdx = -1;
+                render();
+              }
+              return;
+            }
             if (strokeInputMode === 'pen') {
               canvas.setPointerCapture(e.pointerId);
               // Insert Dot mode or Shift+click on curve splits cleanly before hitting empty space
@@ -3253,6 +3947,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   const preSplitSnap = cloneStrokeState(glyph);
                   if (splitPenSegmentAtPoint(pt)) {
                     pushStrokeUndoSnapshot(glyph, preSplitSnap);
+                    selectedPenEndIdx = -1;
                     if (strokeInsertMode) strokeInsertMode = false;
                     penDragState = { kind: 'anchor', idx: selectedPenIdx, startX: pt[0], startY: pt[1], moved: false, alreadyPushed: true };
                     drawStudioCanvas();
@@ -3263,8 +3958,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
               const hit = hitTestPen(pt);
               if (hit) {
+                // Ctrl+click / Cmd+click / Alt+click on a 2nd anchor dot selects a curve range for smoothing!
+                if (hit.kind === 'anchor' && (e.ctrlKey || e.metaKey || e.altKey) && selectedPenIdx >= 0 && hit.idx !== selectedPenIdx) {
+                  selectedPenEndIdx = hit.idx;
+                  drawStudioCanvas();
+                  syncPenToolbarInPlace();
+                  return;
+                }
                 const preDragSnap = cloneStrokeState(glyph);
                 selectedPenIdx = hit.idx;
+                selectedPenEndIdx = -1;
                 if (hit.kind === 'anchor' && e.shiftKey) {
                   penDragState = { kind: 'new', idx: hit.idx, startX: pt[0], startY: pt[1], moved: false, preDragSnap };
                 } else {
@@ -3274,6 +3977,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 pushStrokeUndoSnapshot(glyph);
                 pendingPenNodes.push({ x: pt[0], y: pt[1], hIn: null, hOut: null });
                 selectedPenIdx = pendingPenNodes.length - 1;
+                selectedPenEndIdx = -1;
                 penDragState = { kind: 'new', idx: selectedPenIdx, startX: pt[0], startY: pt[1], moved: false, alreadyPushed: true };
               }
               drawStudioCanvas();
@@ -3300,6 +4004,56 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             const pt = ptFromEvent(e);
+            if (strokeInputMode === 'move') {
+              if (layerDragState) {
+                const dist = Math.hypot(pt[0] - layerDragState.startPt[0], pt[1] - layerDragState.startPt[1]);
+                if (dist >= 2 / strokeView.zoom) layerDragState.moved = true;
+                let mapFn = null;
+                if (layerDragState.kind === 'move') {
+                  const dx = pt[0] - layerDragState.startPt[0];
+                  const dy = pt[1] - layerDragState.startPt[1];
+                  mapFn = ([x, y]) => [x + dx, y + dy];
+                } else if (layerDragState.kind === 'scale') {
+                  const { corner } = layerDragState;
+                  const origDx = corner.x - corner.ax;
+                  const origDy = corner.y - corner.ay;
+                  let sxF = Math.abs(origDx) > 4 ? (pt[0] - corner.ax) / origDx : 1;
+                  let syF = Math.abs(origDy) > 4 ? (pt[1] - corner.ay) / origDy : 1;
+                  sxF = Math.max(0.15, Math.min(4.0, sxF));
+                  syF = Math.max(0.15, Math.min(4.0, syF));
+                  if (e.shiftKey) {
+                    const uni = Math.abs(sxF - 1) >= Math.abs(syF - 1) ? sxF : syF;
+                    sxF = uni;
+                    syF = uni;
+                  }
+                  mapFn = ([x, y]) => [corner.ax + (x - corner.ax) * sxF, corner.ay + (y - corner.ay) * syF];
+                }
+                if (mapFn) {
+                  draft.characterStrokes[glyph][layerDragState.idx] = layerDragState.origStrokePx.map((p) => pxToNorm(mapFn(p)));
+                  if (layerDragState.origPenNodesPx.length >= 2) {
+                    savePenNodesForStroke(glyph, layerDragState.idx, layerDragState.origPenNodesPx.map((nd) => ({
+                      p: pxToNorm(mapFn(nd.p)),
+                      hIn: nd.hIn ? pxToNorm(mapFn(nd.hIn)) : null,
+                      hOut: nd.hOut ? pxToNorm(mapFn(nd.hOut)) : null
+                    })));
+                  }
+                  drawStudioCanvas();
+                }
+                return;
+              }
+              const list = draft.characterStrokes[glyph] || [];
+              if (selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
+                const curB = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+                const c = hitTestLayerCorner(pt, curB);
+                if (c) {
+                  canvas.style.cursor = c.id === 'nw' || c.id === 'se' ? 'nwse-resize' : 'nesw-resize';
+                  return;
+                }
+              }
+              const hitL = hitTestStrokeLayer(pt);
+              canvas.style.cursor = hitL >= 0 ? 'move' : 'default';
+              return;
+            }
             if (strokeInputMode === 'pen') {
               penHoverPt = pt;
               penHoverShift = Boolean(e.shiftKey);
@@ -3371,6 +4125,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const hit = hitTestPen(pt);
             if (!hit || hit.kind !== 'anchor') return;
             selectedPenIdx = hit.idx;
+            selectedPenEndIdx = -1;
             const node = pendingPenNodes[hit.idx];
             if (!node) return;
             pushStrokeUndoSnapshot(glyph);
@@ -3396,6 +4151,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               pushStrokeUndoSnapshot(glyph);
               pendingPenNodes.splice(hit.idx, 1);
               selectedPenIdx = Math.min(hit.idx, pendingPenNodes.length - 1);
+              selectedPenEndIdx = -1;
               drawStudioCanvas();
               syncPenToolbarInPlace();
             }
@@ -3405,6 +4161,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (panDragState) {
               panDragState = null;
               canvas.style.cursor = strokePanMode || spaceKeyHeld ? 'grab' : 'crosshair';
+              return;
+            }
+            if (strokeInputMode === 'move') {
+              if (!layerDragState) return;
+              const finished = layerDragState;
+              layerDragState = null;
+              if (finished.moved) {
+                pushStrokeUndoSnapshot(glyph, finished.preDragSnap);
+                adminEditedChars.add(glyph);
+                saveDraft();
+              }
+              if (finished.changedSelection || finished.moved) {
+                render();
+              } else {
+                drawStudioCanvas();
+              }
               return;
             }
             if (strokeInputMode === 'pen') {
@@ -3476,7 +4248,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
         });
 
-        // Keyboard shortcuts for fast Curve Pen + Undo/Redo + Space-to-Pan workflow
+        // Keyboard shortcuts for fast Curve Pen + Layer Move + Copy/Paste + Undo/Redo + Space-to-Pan
         studioPenKeyHandler = (e) => {
           const tag = (e.target?.tagName || '').toLowerCase();
           if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
@@ -3490,6 +4262,43 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (k === 'y' || (k === 'z' && e.shiftKey)) {
               e.preventDefault();
               performStrokeRedo();
+              return;
+            }
+            if (k === 'c') {
+              const list = draft.characterStrokes[glyph] || [];
+              if (list.length) {
+                e.preventDefault();
+                const idxToCopy = strokeInputMode === 'move' && selectedLayerIdx >= 0 && selectedLayerIdx < list.length
+                  ? [selectedLayerIdx]
+                  : replacingStrokeIdx !== null && replacingStrokeIdx >= 0 && replacingStrokeIdx < list.length
+                    ? [replacingStrokeIdx]
+                    : null;
+                copyStrokesToClipboard(glyph, idxToCopy);
+                render();
+                return;
+              }
+            }
+            if (k === 'v') {
+              if (studioStrokeClipboard || loadStrokeClipboard()) {
+                e.preventDefault();
+                if (pasteClipboardToGlyph(glyph)) render();
+                return;
+              }
+            }
+          }
+          if (strokeInputMode === 'move' && selectedLayerIdx >= 0 && selectedLayerIdx < (draft.characterStrokes[glyph] || []).length) {
+            const step = e.shiftKey ? 12 : 2;
+            let dx = 0, dy = 0;
+            if (e.key === 'ArrowLeft') dx = -step;
+            else if (e.key === 'ArrowRight') dx = step;
+            else if (e.key === 'ArrowUp') dy = -step;
+            else if (e.key === 'ArrowDown') dy = step;
+            if (dx || dy) {
+              e.preventDefault();
+              pushStrokeUndoSnapshot(glyph);
+              transformStrokeLayerPx(glyph, selectedLayerIdx, ([x, y]) => [x + dx, y + dy], normToPx, pxToNorm);
+              drawStudioCanvas();
+              syncPenToolbarInPlace();
               return;
             }
           }
@@ -3623,6 +4432,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             pendingWaypoints = [];
             pendingPenNodes = [];
             selectedPenIdx = -1;
+            selectedPenEndIdx = -1;
+            selectedLayerIdx = -1;
             strokeInsertMode = false;
             strokeView = { zoom: 1, panX: 0, panY: 0 };
             render();
@@ -3654,6 +4465,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             pendingWaypoints = [];
             pendingPenNodes = [];
             selectedPenIdx = -1;
+            selectedPenEndIdx = -1;
+            selectedLayerIdx = -1;
             strokeInsertMode = false;
             strokeView = { zoom: 1, panX: 0, panY: 0 };
             render();
@@ -3669,12 +4482,188 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             pendingWaypoints = [];
             pendingPenNodes = [];
             selectedPenIdx = -1;
+            selectedPenEndIdx = -1;
             strokeInsertMode = false;
             strokePanMode = false;
+            if (strokeInputMode === 'move') {
+              const len = (draft.characterStrokes[glyph] || []).length;
+              if (len && (selectedLayerIdx < 0 || selectedLayerIdx >= len)) {
+                selectedLayerIdx = 0;
+              }
+            }
             render();
           });
         });
         document.getElementById('finish-pen-btn')?.addEventListener('click', commitPenCurve);
+        document.getElementById('smooth-pen-area-btn')?.addEventListener('click', () => {
+          const n = pendingPenNodes.length;
+          if (n < 3) return;
+          const r = getSelectedPenRange();
+          let startIdx = 0, endIdx = n - 1;
+          if (r.isRange) {
+            startIdx = r.start;
+            endIdx = r.end;
+          } else if (r.count === 1) {
+            startIdx = Math.max(0, r.start - 1);
+            endIdx = Math.min(n - 1, r.start + 1);
+          }
+          pushStrokeUndoSnapshot(glyph);
+          smoothPenNodesRange(pendingPenNodes, startIdx, endIdx, 0.45);
+          drawStudioCanvas();
+          syncPenToolbarInPlace();
+          showStatus(`Smoothed ${endIdx - startIdx + 1} dot(s) — click again to smooth further or Ctrl+Z to undo.`);
+        });
+        document.getElementById('smooth-pen-all-btn')?.addEventListener('click', () => {
+          const n = pendingPenNodes.length;
+          if (n < 3) return;
+          pushStrokeUndoSnapshot(glyph);
+          smoothPenNodesRange(pendingPenNodes, 0, n - 1, 0.45);
+          drawStudioCanvas();
+          syncPenToolbarInPlace();
+          showStatus(`Smoothed entire curve (${n} dots) — click again for extra smoothness or Ctrl+Z to undo.`);
+        });
+        document.getElementById('layer-dup-btn')?.addEventListener('click', () => {
+          const list = draft.characterStrokes[glyph] || [];
+          if (selectedLayerIdx < 0 || selectedLayerIdx >= list.length) return;
+          pushStrokeUndoSnapshot(glyph);
+          const orig = list[selectedLayerIdx];
+          const shifted = orig.map(([x, y]) => [
+            Number(Math.max(-0.15, Math.min(1.15, x + 0.04)).toFixed(3)),
+            Number(Math.max(-0.15, Math.min(1.15, y + 0.04)).toFixed(3))
+          ]);
+          const newIdx = list.length;
+          list.push(shifted);
+          const savedPen = loadPenNodesForStroke(glyph, selectedLayerIdx);
+          if (savedPen) {
+            const sp = (p) => p ? [
+              Number(Math.max(-0.15, Math.min(1.15, p[0] + 0.04)).toFixed(3)),
+              Number(Math.max(-0.15, Math.min(1.15, p[1] + 0.04)).toFixed(3))
+            ] : null;
+            savePenNodesForStroke(glyph, newIdx, savedPen.map((nd) => ({ p: sp(nd.p), hIn: sp(nd.hIn), hOut: sp(nd.hOut) })));
+          }
+          selectedLayerIdx = newIdx;
+          adminEditedChars.add(glyph);
+          saveDraft();
+          render();
+        });
+        document.getElementById('layer-edit-pen-btn')?.addEventListener('click', () => {
+          const st = draft.characterStrokes[glyph]?.[selectedLayerIdx];
+          if (!Array.isArray(st) || st.length < 2) return;
+          pushStrokeUndoSnapshot(glyph);
+          strokeInputMode = 'pen';
+          replacingStrokeIdx = selectedLayerIdx;
+          pendingWaypoints = [];
+          const savedNormNodes = loadPenNodesForStroke(glyph, selectedLayerIdx);
+          if (savedNormNodes) {
+            pendingPenNodes = savedNormNodes.map((n) => {
+              const [x, y] = normToPx(n.p);
+              return { x, y, hIn: n.hIn ? normToPx(n.hIn) : null, hOut: n.hOut ? normToPx(n.hOut) : null };
+            });
+          } else {
+            pendingPenNodes = fitPolylineToPenNodes(st.map(normToPx));
+          }
+          selectedPenIdx = pendingPenNodes.length - 1;
+          selectedPenEndIdx = -1;
+          render();
+        });
+        document.getElementById('layer-flip-h-btn')?.addEventListener('click', () => {
+          const st = draft.characterStrokes[glyph]?.[selectedLayerIdx];
+          if (!st) return;
+          const b = getStrokeLayerBoundsPx(st, normToPx);
+          if (!b) return;
+          pushStrokeUndoSnapshot(glyph);
+          transformStrokeLayerPx(glyph, selectedLayerIdx, ([x, y]) => [2 * b.cx - x, y], normToPx, pxToNorm);
+          render();
+        });
+        document.getElementById('layer-flip-v-btn')?.addEventListener('click', () => {
+          const st = draft.characterStrokes[glyph]?.[selectedLayerIdx];
+          if (!st) return;
+          const b = getStrokeLayerBoundsPx(st, normToPx);
+          if (!b) return;
+          pushStrokeUndoSnapshot(glyph);
+          transformStrokeLayerPx(glyph, selectedLayerIdx, ([x, y]) => [x, 2 * b.cy - y], normToPx, pxToNorm);
+          render();
+        });
+        const rotateSelectedLayer = (deg) => {
+          const st = draft.characterStrokes[glyph]?.[selectedLayerIdx];
+          if (!st) return;
+          const b = getStrokeLayerBoundsPx(st, normToPx);
+          if (!b) return;
+          const rad = (deg * Math.PI) / 180;
+          const cos = Math.cos(rad), sin = Math.sin(rad);
+          pushStrokeUndoSnapshot(glyph);
+          transformStrokeLayerPx(
+            glyph,
+            selectedLayerIdx,
+            ([x, y]) => {
+              const dx = x - b.cx, dy = y - b.cy;
+              return [b.cx + dx * cos - dy * sin, b.cy + dx * sin + dy * cos];
+            },
+            normToPx,
+            pxToNorm
+          );
+          render();
+        };
+        document.getElementById('layer-rot-ccw-btn')?.addEventListener('click', () => rotateSelectedLayer(-5));
+        document.getElementById('layer-rot-cw-btn')?.addEventListener('click', () => rotateSelectedLayer(5));
+        document.getElementById('copy-all-strokes-btn')?.addEventListener('click', () => {
+          if (copyStrokesToClipboard(glyph, null)) render();
+        });
+        document.getElementById('paste-strokes-btn')?.addEventListener('click', () => {
+          if (pasteClipboardToGlyph(glyph)) render();
+        });
+        document.querySelectorAll('[data-stroke-layer]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const i = Number(b.dataset.strokeLayer);
+            strokeInputMode = 'move';
+            selectedLayerIdx = i;
+            replacingStrokeIdx = null;
+            pendingPenNodes = [];
+            pendingWaypoints = [];
+            selectedPenIdx = -1;
+            selectedPenEndIdx = -1;
+            render();
+          });
+        });
+        document.querySelectorAll('[data-stroke-copy]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const i = Number(b.dataset.strokeCopy);
+            if (copyStrokesToClipboard(glyph, [i])) render();
+          });
+        });
+        document.querySelectorAll('[data-anim-pace]').forEach((b) => {
+          b.addEventListener('click', () => {
+            strokeAnimPace = b.dataset.animPace === 'segment_pace' ? 'segment_pace' : 'smooth_arc';
+            render();
+          });
+        });
+        const thickSlider = document.getElementById('stroke-thickness-slider');
+        if (thickSlider) {
+          let preThickSnap = null;
+          thickSlider.addEventListener('pointerdown', () => {
+            preThickSnap = cloneStrokeState(glyph);
+          });
+          thickSlider.addEventListener('input', (e) => {
+            const v = setGlyphStrokeThickness(glyph, Number(e.target.value), true);
+            const lbl = document.getElementById('stroke-thickness-val');
+            if (lbl) lbl.textContent = `${v.toFixed(1)}×`;
+            drawStudioCanvas();
+          });
+          thickSlider.addEventListener('change', () => {
+            if (preThickSnap) {
+              pushStrokeUndoSnapshot(glyph, preThickSnap);
+              preThickSnap = null;
+              syncPenToolbarInPlace();
+            }
+          });
+        }
+        document.querySelectorAll('[data-thickness-preset]').forEach((b) => {
+          b.addEventListener('click', () => {
+            pushStrokeUndoSnapshot(glyph);
+            setGlyphStrokeThickness(glyph, Number(b.dataset.thicknessPreset), true);
+            render();
+          });
+        });
         document.getElementById('toggle-pen-handles-btn')?.addEventListener('click', () => {
           const node = pendingPenNodes[selectedPenIdx];
           if (!node) return;
@@ -3820,24 +4809,58 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
+            activeAnimTracks = null;
             drawStudioCanvas(null);
             if (animBtn) animBtn.textContent = `▶ Animate (${strokeAnimSpeed}×)`;
             return;
           }
-          const total = (draft.characterStrokes[glyph] || []).length;
-          if (!total) return;
+          const strokesList = draft.characterStrokes[glyph] || [];
+          if (!strokesList.length) return;
+          // Build non-destructive animation tracks strictly for playback (never alters stored curve!)
+          const tracks = strokesList.map((st) => buildStrokeAnimationTrack(st.map(normToPx), strokeAnimPace));
+          activeAnimTracks = tracks;
+          const baseMs = 900 / Math.max(0.15, strokeAnimSpeed);
+          const pauseMs = Math.round(110 / Math.max(0.4, strokeAnimSpeed));
+          const durations = tracks.map((tr) => {
+            const lenFactor = Math.max(0.45, Math.min(1.9, (tr.totalLen || 280) / 310));
+            return Math.round(baseMs * lenFactor);
+          });
+          const starts = [];
+          let accMs = 0;
+          durations.forEach((d, idx) => {
+            starts.push(accMs);
+            accMs += d + (idx < durations.length - 1 ? pauseMs : 0);
+          });
+          const totalMs = accMs;
+
           if (animBtn) animBtn.textContent = '■ Stop';
-          const start = performance.now();
-          const msPerStroke = Math.round(900 / Math.max(0.15, strokeAnimSpeed));
+          const startTime = performance.now();
           const tick = (now) => {
-            const prog = (now - start) / msPerStroke;
-            if (prog >= total) {
+            const elapsed = now - startTime;
+            if (elapsed >= totalMs) {
               drawStudioCanvas(null);
               animFrameId = null;
+              activeAnimTracks = null;
               if (animBtn) animBtn.textContent = `▶ Animate (${strokeAnimSpeed}×)`;
               return;
             }
-            drawStudioCanvas(prog);
+            let activeIdx = tracks.length - 1;
+            let localT = 1;
+            for (let i = 0; i < tracks.length; i++) {
+              const s0 = starts[i];
+              const d = durations[i];
+              if (elapsed < s0 + d) {
+                activeIdx = i;
+                localT = Math.max(0, Math.min(1, (elapsed - s0) / Math.max(1, d)));
+                break;
+              }
+              if (i < tracks.length - 1 && elapsed < starts[i + 1]) {
+                activeIdx = i;
+                localT = 1;
+                break;
+              }
+            }
+            drawStudioCanvas({ activeIdx, localT, tracks });
             animFrameId = requestAnimationFrame(tick);
           };
           animFrameId = requestAnimationFrame(tick);
@@ -3930,14 +4953,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       impFile.value = '';
     });
 
+    let lastKnownStudioEmail = String(getCurrentGoogleUser()?.email || '').toLowerCase();
     window.addEventListener('storage', (e) => {
       if (e.key === 'polygot_google_session_v1') {
-        window.location.reload();
+        const nextEmail = String(getCurrentGoogleUser()?.email || '').toLowerCase();
+        // Only reload if the signed-in account actually changed or signed out (never reload on silent token refresh!)
+        if (nextEmail !== lastKnownStudioEmail) {
+          lastKnownStudioEmail = nextEmail;
+          window.location.reload();
+        }
       }
     });
 
     render();
     if (getCurrentGoogleUser()) {
+      const gSess = getGoogleSession();
+      if (gSess?.accessToken && !loadStudioAdminSession(gSess.user?.email || '')) {
+        ensureStudioAdminSession(gSess.accessToken).catch(() => {});
+      }
       verifyPremiumStudioAccess().then(() => {
         if (getCurrentGoogleUser() && premiumAccessState !== 'denied') {
           loadLanguagePoolAndRoles();

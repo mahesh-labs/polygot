@@ -351,6 +351,55 @@ export async function signInWithGoogle(webClientId, androidClientId = '') {
   return getGoogleSession();
 }
 
+export async function silentRefreshGoogleWebToken(webClientId) {
+  const cleanId = String(webClientId || '').trim();
+  if (!cleanId || !userProfile?.email) return null;
+  if (accessToken && Date.now() < tokenExpiresAt - 60000) {
+    return getGoogleSession();
+  }
+  if (typeof window === 'undefined' || window.AndroidGoogleAuth || window.__TAURI__?.core?.invoke) {
+    return null;
+  }
+  try {
+    await loadGisScript();
+    const tokenResp = await new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('Silent refresh timed out'));
+        }
+      }, 6000);
+      const tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: cleanId,
+        scope: DRIVE_SCOPE,
+        hint: userProfile.email,
+        callback: (resp) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (resp?.access_token) resolve(resp);
+          else reject(new Error(resp?.error || 'silent_refresh_failed'));
+        },
+        error_callback: () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error('silent_refresh_blocked'));
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: '' });
+    });
+    accessToken = tokenResp.access_token;
+    tokenExpiresAt = Date.now() + (Number(tokenResp.expires_in || 3500) * 1000) - 30000;
+    sessionNeedsReauth = false;
+    persistSession();
+    return getGoogleSession();
+  } catch {
+    return null;
+  }
+}
+
 export function signOutGoogle() {
   if (accessToken && window.google?.accounts?.oauth2) {
     try {
