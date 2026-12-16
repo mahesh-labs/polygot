@@ -1162,14 +1162,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const overrides = loadAdminStrokeOverrides();
         adminLoadedPackFile = packFile;
         adminLoadedPackRaw = packData;
+        const meta = STROKE_PACK_MAP.find((p) => p.id === packFile);
+        adminStrokeLang = langHint || meta?.langs?.[0] || adminStrokeLang || '';
+        const allowedScriptGlyphs = adminStrokeLang && SCRIPT_SETS[adminStrokeLang]
+          ? new Set(getScriptGlyphsForLang(adminStrokeLang, 'all').map((x) => x.glyph))
+          : null;
         if (!draft.characterStrokes || typeof draft.characterStrokes !== 'object') draft.characterStrokes = {};
         Object.entries(packData).forEach(([g, sts]) => {
+          if (allowedScriptGlyphs && !allowedScriptGlyphs.has(g)) return;
           // On preserveView (page refresh), keep any unsaved local draft strokes already in memory!
           if (preserveView && Array.isArray(draft.characterStrokes[g]) && draft.characterStrokes[g].length) return;
           draft.characterStrokes[g] = overrides[g] ? JSON.parse(JSON.stringify(overrides[g])) : JSON.parse(JSON.stringify(sts));
         });
-        const meta = STROKE_PACK_MAP.find((p) => p.id === packFile);
-        adminStrokeLang = langHint || meta?.langs?.[0] || adminStrokeLang || '';
         if (!preserveView) {
           adminStrokeTabId = 'all';
           adminStrokeSearch = '';
@@ -2812,8 +2816,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const isAdmin = Boolean(roleInfo?.isAdmin);
         const scriptLangObj = adminStrokeLang && SCRIPT_SETS[adminStrokeLang] ? SCRIPT_SETS[adminStrokeLang] : null;
         const scriptGlyphObjs = scriptLangObj ? getScriptGlyphsForLang(adminStrokeLang, adminStrokeTabId) : [];
-        const allCandidateKeys = scriptGlyphObjs.length
-          ? [...new Set([...scriptGlyphObjs.map((x) => x.glyph), ...Object.keys(draft.characterStrokes)])]
+        const allCandidateKeys = scriptLangObj
+          ? scriptGlyphObjs.map((x) => x.glyph)
           : Object.keys(draft.characterStrokes);
         const q = adminStrokeSearch.trim().toLowerCase();
         const filteredKeys = q
@@ -5242,8 +5246,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const stepStrokeChar = (delta) => {
           const scObj = adminStrokeLang && SCRIPT_SETS[adminStrokeLang] ? SCRIPT_SETS[adminStrokeLang] : null;
           const scList = scObj ? getScriptGlyphsForLang(adminStrokeLang, adminStrokeTabId) : [];
-          const allK = scList.length
-            ? [...new Set([...scList.map((x) => x.glyph), ...Object.keys(draft.characterStrokes)])]
+          const allK = scObj
+            ? scList.map((x) => x.glyph)
             : Object.keys(draft.characterStrokes);
           const q = adminStrokeSearch.trim().toLowerCase();
           const list = q ? allK.filter((g) => g.toLowerCase().includes(q) || (scList.find((x) => x.glyph === g)?.romaji || '').toLowerCase().includes(q)) : allK;

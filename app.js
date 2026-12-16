@@ -9810,8 +9810,8 @@ async function init() {
     secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
     preloadStrokeGuides()
       .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl))
-      .then((live) => {
-        if (live && Object.keys(live).length && state.view === 'script') render();
+      .then(() => {
+        if (state.view === 'script') render();
       })
       .catch(() => {});
     runUpdateCheck(false);
