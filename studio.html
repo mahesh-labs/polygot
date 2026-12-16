@@ -399,30 +399,62 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 - Level & Topic: [FILL IN, e.g. A1 Beginner — Travel & Daily Conversation, 3 units, 2 lessons per unit]`;
 
     const DRAFT_KEY = 'polygot_studio_draft_v2';
-    let activeTab = 'meta';
-    let selectedUnitIdx = 0;
-    let selectedLessonIdx = 0;
-    let selectedStrokeChar = 'Ä';
-    let strokeInputMode = 'pen'; // 'pen' | 'move' | 'draw' | 'points'
+    const STUDIO_VIEW_STATE_KEY = 'polygot_studio_view_state_v1';
+    const savedStudioView = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STUDIO_VIEW_STATE_KEY) || 'null');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch {
+        return {};
+      }
+    })();
+    if (savedStudioView.themeLight) {
+      document.body.classList.add('theme-light');
+    }
+
+    let activeTab = typeof savedStudioView.activeTab === 'string' ? savedStudioView.activeTab : 'meta';
+    let selectedUnitIdx = Number.isInteger(savedStudioView.selectedUnitIdx) ? Math.max(0, savedStudioView.selectedUnitIdx) : 0;
+    let selectedLessonIdx = Number.isInteger(savedStudioView.selectedLessonIdx) ? Math.max(0, savedStudioView.selectedLessonIdx) : 0;
+    let selectedStrokeChar = typeof savedStudioView.selectedStrokeChar === 'string' && savedStudioView.selectedStrokeChar ? savedStudioView.selectedStrokeChar : 'Ä';
+    let strokeInputMode = ['pen', 'move', 'draw', 'points'].includes(savedStudioView.strokeInputMode) ? savedStudioView.strokeInputMode : 'pen';
     let pendingWaypoints = [];
-    let pendingPenNodes = []; // [{ x, y, hIn: [x,y]|null, hOut: [x,y]|null }]
-    let selectedPenIdx = -1;
+    let pendingPenNodes = Array.isArray(savedStudioView.pendingPenNodes) ? savedStudioView.pendingPenNodes : []; // [{ x, y, hIn: [x,y]|null, hOut: [x,y]|null }]
+    let selectedPenIdx = Number.isInteger(savedStudioView.selectedPenIdx) ? savedStudioView.selectedPenIdx : (pendingPenNodes.length ? pendingPenNodes.length - 1 : -1);
     let selectedPenEndIdx = -1; // Optional range end index for smoothing a selected area of the curve
-    let selectedLayerIdx = -1; // Selected stroke index in 'move' (Layer Transform) mode
+    let selectedLayerIdx = Number.isInteger(savedStudioView.selectedLayerIdx) ? savedStudioView.selectedLayerIdx : -1; // Selected stroke index in 'move' (Layer Transform) mode
     let layerTransformOriginals = {}; // { [`${glyph}::${idx}`]: { stroke, penNodes } } for Reset Transform
     let strokeHistoryByGlyph = {}; // { [glyph]: { undo: Snap[], redo: Snap[] } }
     const STROKE_HISTORY_LIMIT = 100;
     const STUDIO_ADMIN_SESSION_KEY = 'polygot_studio_admin_session_v1';
     const STROKE_CLIPBOARD_KEY = 'polygot_studio_stroke_clipboard_v1';
     const STROKE_WIDTHS_STORAGE_KEY = 'polygot_studio_stroke_widths_v1';
-    let strokeView = { zoom: 1, panX: 0, panY: 0 };
+    let strokeView = savedStudioView.strokeView && Number.isFinite(Number(savedStudioView.strokeView.zoom))
+      ? {
+          zoom: Math.max(0.5, Math.min(5.0, Number(savedStudioView.strokeView.zoom) || 1)),
+          panX: Number(savedStudioView.strokeView.panX) || 0,
+          panY: Number(savedStudioView.strokeView.panY) || 0
+        }
+      : { zoom: 1, panX: 0, panY: 0 };
     let strokePanMode = false;
     let strokeInsertMode = false;
-    let strokeCanvasExpanded = false;
-    let strokeAnimSpeed = 1; // 0.25 | 0.5 | 1 | 1.5 | 2
-    let strokeAnimPace = 'smooth_arc'; // 'smooth_arc' | 'segment_pace'
+    let strokeCanvasExpanded = Boolean(savedStudioView.strokeCanvasExpanded);
+    let strokeAnimSpeed = [0.25, 0.5, 1, 1.5, 2].includes(Number(savedStudioView.strokeAnimSpeed)) ? Number(savedStudioView.strokeAnimSpeed) : 1;
+    let strokeAnimPace = savedStudioView.strokeAnimPace === 'segment_pace' ? 'segment_pace' : 'smooth_arc';
     let adminPublishingStrokes = false;
-    let strokeVisibility = { grid: true, ghost: true, strokes: true, handles: true };
+    let strokeVisibility = savedStudioView.strokeVisibility && typeof savedStudioView.strokeVisibility === 'object'
+      ? {
+          grid: savedStudioView.strokeVisibility.grid !== false,
+          ghost: savedStudioView.strokeVisibility.ghost !== false,
+          strokes: savedStudioView.strokeVisibility.strokes !== false,
+          handles: savedStudioView.strokeVisibility.handles !== false
+        }
+      : { grid: true, ghost: true, strokes: true, handles: true };
+    let studioScrollState = {
+      charList: Number(savedStudioView.scroll?.charList) || 0,
+      inspector: Number(savedStudioView.scroll?.inspector) || 0,
+      windowY: Number(savedStudioView.scroll?.windowY) || 0
+    };
+    let studioViewSaveTimer = null;
     let studioPenKeyHandler = null;
     let studioPenKeyUpHandler = null;
     let studioCanvasResizeObs = null;
@@ -443,17 +475,58 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       { id: 'alpha_ko_ru_latin.json', label: 'Korean · Russian · Latin (alpha_ko_ru_latin.json)', langs: ['ko', 'ru', 'en', 'es', 'fr'] },
       { id: 'cjk.json', label: 'Japanese & Chinese (cjk.json)', langs: ['ja', 'zh'] }
     ];
-    let adminCourseSrc = 'en';
-    let adminCourseTgt = 'ml';
+    let adminCourseSrc = typeof savedStudioView.adminCourseSrc === 'string' && savedStudioView.adminCourseSrc ? savedStudioView.adminCourseSrc : 'en';
+    let adminCourseTgt = typeof savedStudioView.adminCourseTgt === 'string' && savedStudioView.adminCourseTgt ? savedStudioView.adminCourseTgt : 'ml';
     let adminRegistryCourses = [];
     let adminLoadingCourse = false;
-    let adminStrokeLang = '';
-    let adminStrokeTabId = 'all';
-    let adminStrokeSearch = '';
-    let adminLoadedPackFile = '';
+    let adminStrokeLang = typeof savedStudioView.adminStrokeLang === 'string' ? savedStudioView.adminStrokeLang : '';
+    let adminStrokeTabId = typeof savedStudioView.adminStrokeTabId === 'string' && savedStudioView.adminStrokeTabId ? savedStudioView.adminStrokeTabId : 'all';
+    let adminStrokeSearch = typeof savedStudioView.adminStrokeSearch === 'string' ? savedStudioView.adminStrokeSearch : '';
+    let adminLoadedPackFile = typeof savedStudioView.adminLoadedPackFile === 'string' ? savedStudioView.adminLoadedPackFile : '';
+    let initialPackRestoring = Boolean(adminLoadedPackFile);
     let adminLoadedPackRaw = null;
     let adminEditedChars = new Set(Object.keys(loadAdminStrokeOverrides()));
-    let replacingStrokeIdx = null;
+    let replacingStrokeIdx = Number.isInteger(savedStudioView.replacingStrokeIdx) ? savedStudioView.replacingStrokeIdx : null;
+
+    function saveStudioViewState() {
+      try {
+        localStorage.setItem(
+          STUDIO_VIEW_STATE_KEY,
+          JSON.stringify({
+            activeTab,
+            selectedUnitIdx,
+            selectedLessonIdx,
+            selectedStrokeChar,
+            strokeInputMode,
+            pendingPenNodes,
+            selectedPenIdx,
+            replacingStrokeIdx,
+            selectedLayerIdx,
+            strokeView,
+            strokeCanvasExpanded,
+            strokeAnimSpeed,
+            strokeAnimPace,
+            strokeVisibility,
+            adminCourseSrc,
+            adminCourseTgt,
+            adminStrokeLang,
+            adminStrokeTabId,
+            adminStrokeSearch,
+            adminLoadedPackFile,
+            themeLight: document.body.classList.contains('theme-light'),
+            scroll: { ...studioScrollState }
+          })
+        );
+      } catch {}
+    }
+
+    function scheduleSaveStudioViewState() {
+      if (studioViewSaveTimer) clearTimeout(studioViewSaveTimer);
+      studioViewSaveTimer = setTimeout(() => {
+        studioViewSaveTimer = null;
+        saveStudioViewState();
+      }, 150);
+    }
 
     function getCurrentGoogleUser() {
       const session = getGoogleSession();
@@ -618,6 +691,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         loadRolesAndQueue(APP_CONFIG.githubRepo, APP_CONFIG.githubBranch).catch(() => {}),
         preloadStrokeGuides().catch(() => {})
       ]);
+      // Restore previously active official stroke pack silently after page refresh (without losing character, search, or scroll!)
+      if (adminLoadedPackFile) {
+        try {
+          await loadAdminStrokePackFile(adminLoadedPackFile, adminStrokeLang, { preserveView: true });
+        } finally {
+          initialPackRestoring = false;
+        }
+        return;
+      }
+      initialPackRestoring = false;
       render();
     }
 
@@ -737,7 +820,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
     }
 
-    async function loadAdminStrokePackFile(packFile, langHint = '') {
+    async function loadAdminStrokePackFile(packFile, langHint = '', { preserveView = false } = {}) {
       const gUser = getCurrentGoogleUser();
       const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
       if (!roleInfo.isAdmin) return;
@@ -751,24 +834,32 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         adminLoadedPackRaw = packData;
         if (!draft.characterStrokes || typeof draft.characterStrokes !== 'object') draft.characterStrokes = {};
         Object.entries(packData).forEach(([g, sts]) => {
+          // On preserveView (page refresh), keep any unsaved local draft strokes already in memory!
+          if (preserveView && Array.isArray(draft.characterStrokes[g]) && draft.characterStrokes[g].length) return;
           draft.characterStrokes[g] = overrides[g] ? JSON.parse(JSON.stringify(overrides[g])) : JSON.parse(JSON.stringify(sts));
         });
         const meta = STROKE_PACK_MAP.find((p) => p.id === packFile);
-        adminStrokeLang = langHint || meta?.langs?.[0] || '';
-        adminStrokeTabId = 'all';
-        adminStrokeSearch = '';
-        const glyphs = adminStrokeLang ? getScriptGlyphsForLang(adminStrokeLang) : [];
-        selectedStrokeChar = glyphs[0]?.glyph || Object.keys(packData)[0] || selectedStrokeChar;
-        replacingStrokeIdx = null;
-        pendingWaypoints = [];
-        pendingPenNodes = [];
-        selectedPenIdx = -1;
-        strokeHistoryByGlyph = {};
+        adminStrokeLang = langHint || meta?.langs?.[0] || adminStrokeLang || '';
+        if (!preserveView) {
+          adminStrokeTabId = 'all';
+          adminStrokeSearch = '';
+          const glyphs = adminStrokeLang ? getScriptGlyphsForLang(adminStrokeLang) : [];
+          selectedStrokeChar = glyphs[0]?.glyph || Object.keys(packData)[0] || selectedStrokeChar;
+          replacingStrokeIdx = null;
+          pendingWaypoints = [];
+          pendingPenNodes = [];
+          selectedPenIdx = -1;
+          selectedLayerIdx = -1;
+          strokeHistoryByGlyph = {};
+          studioScrollState.charList = 0;
+          studioScrollState.inspector = 0;
+          showStatus(`Loaded ${Object.keys(packData).length} official strokes from ${packFile} — draw, reorder, or reverse any character!`);
+        }
         saveDraft();
-        showStatus(`Loaded ${Object.keys(packData).length} official strokes from ${packFile} — draw, reorder, or reverse any character!`);
+        saveStudioViewState();
         render();
       } catch (err) {
-        showStatus(`Stroke pack load failed: ${err.message}`);
+        if (!preserveView) showStatus(`Stroke pack load failed: ${err.message}`);
       }
     }
 
@@ -1814,6 +1905,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
 
     function render() {
+      // Preserve live scroll positions across EVERY re-render (save, publish, finish curve, edit, etc.)
+      if (!initialPackRestoring) {
+        const prevCharScrollEl = document.querySelector('.stroke-char-scroll');
+        const prevRightPaneEl = document.querySelector('.stroke-pane-right');
+        if (prevCharScrollEl) studioScrollState.charList = prevCharScrollEl.scrollTop;
+        if (prevRightPaneEl) studioScrollState.inspector = prevRightPaneEl.scrollTop;
+        if (document.getElementById('studio-root')?.children?.length) {
+          studioScrollState.windowY = window.scrollY || document.documentElement.scrollTop || 0;
+        }
+      }
+
       const root = document.getElementById('studio-root');
       const authControls = document.getElementById('studio-auth-controls');
       const studioTabs = document.getElementById('studio-tabs');
@@ -3403,6 +3505,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const zoomBtn = document.getElementById('stroke-zoom-reset-btn');
           if (zoomBtn) zoomBtn.textContent = `${Math.round(nextZ * 100)}%`;
           drawStudioCanvas();
+          scheduleSaveStudioViewState();
         };
 
         const findClosestCurveHit = (pt, maxScreenDist = 11) => {
@@ -3917,6 +4020,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           }
           const clearBtn = document.getElementById('clear-strokes-btn');
           if (clearBtn) clearBtn.disabled = !(curLen || pendingWaypoints.length || n);
+          scheduleSaveStudioViewState();
         };
 
         const performStrokeUndo = () => {
@@ -4411,6 +4515,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (panDragState) {
               panDragState = null;
               canvas.style.cursor = strokePanMode || spaceKeyHeld ? 'grab' : 'crosshair';
+              scheduleSaveStudioViewState();
               return;
             }
             if (strokeInputMode === 'move') {
@@ -5207,6 +5312,30 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
         });
       }
+
+      // Restore scroll positions synchronously after DOM update & track live scrolling for refresh persistence
+      const nextCharScrollEl = document.querySelector('.stroke-char-scroll');
+      if (nextCharScrollEl) {
+        nextCharScrollEl.scrollTop = studioScrollState.charList || 0;
+        nextCharScrollEl.addEventListener('scroll', () => {
+          if (initialPackRestoring) return;
+          studioScrollState.charList = nextCharScrollEl.scrollTop;
+          scheduleSaveStudioViewState();
+        }, { passive: true });
+      }
+      const nextRightPaneEl = document.querySelector('.stroke-pane-right');
+      if (nextRightPaneEl) {
+        nextRightPaneEl.scrollTop = studioScrollState.inspector || 0;
+        nextRightPaneEl.addEventListener('scroll', () => {
+          if (initialPackRestoring) return;
+          studioScrollState.inspector = nextRightPaneEl.scrollTop;
+          scheduleSaveStudioViewState();
+        }, { passive: true });
+      }
+      if (studioScrollState.windowY > 0) {
+        window.scrollTo(0, studioScrollState.windowY);
+      }
+      saveStudioViewState();
     }
 
     document.querySelectorAll('[data-tab]').forEach((btn) => {
@@ -5222,7 +5351,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       requestAnimationFrame(() => document.getElementById('studio-bug-title')?.focus());
     });
     document.getElementById('studio-signout-btn').addEventListener('click', handleStudioSignOut);
-    document.getElementById('studio-theme-btn').addEventListener('click', () => document.body.classList.toggle('theme-light'));
+    document.getElementById('studio-theme-btn').addEventListener('click', () => {
+      document.body.classList.toggle('theme-light');
+      saveStudioViewState();
+    });
+    window.addEventListener('scroll', () => {
+      studioScrollState.windowY = window.scrollY || document.documentElement.scrollTop || 0;
+      scheduleSaveStudioViewState();
+    }, { passive: true });
+    window.addEventListener('beforeunload', () => {
+      const cEl = document.querySelector('.stroke-char-scroll');
+      const rEl = document.querySelector('.stroke-pane-right');
+      if (cEl) studioScrollState.charList = cEl.scrollTop;
+      if (rEl) studioScrollState.inspector = rEl.scrollTop;
+      studioScrollState.windowY = window.scrollY || document.documentElement.scrollTop || 0;
+      saveStudioViewState();
+    });
     const impBtn = document.getElementById('studio-import-btn');
     const impFile = document.getElementById('studio-import-file');
     impBtn.addEventListener('click', () => impFile.click());
