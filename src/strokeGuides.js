@@ -13,6 +13,8 @@
  *  3. Zhang-Suen medial-axis skeletonization + collinear branch tracing fallback
  */
 
+import { applyScriptOverrides, LIVE_SCRIPT_OVERRIDES_KEY } from './scripts.js';
+
 const PACK_FILES = [
   './courses/strokes/tamil.json',
   './courses/strokes/malayalam.json',
@@ -64,6 +66,16 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '') {
             localStorage.removeItem(LIVE_STROKE_CACHE_KEY);
           }
         } catch {}
+      }
+      if (data?.ok && data.scriptOverrides && typeof data.scriptOverrides === 'object') {
+        try {
+          if (Object.keys(data.scriptOverrides).length) {
+            localStorage.setItem(LIVE_SCRIPT_OVERRIDES_KEY, JSON.stringify(data.scriptOverrides));
+          } else {
+            localStorage.removeItem(LIVE_SCRIPT_OVERRIDES_KEY);
+          }
+        } catch {}
+        applyScriptOverrides(data.scriptOverrides);
       }
       return LIVE_STROKE_OVERRIDES;
     })

@@ -1004,6 +1004,67 @@ export const SCRIPT_SETS = {
   }
 };
 
+export const LIVE_SCRIPT_OVERRIDES_KEY = 'polygot_live_script_overrides_v1';
+export const ADMIN_SCRIPT_OVERRIDES_KEY = 'polygot_admin_script_overrides_v1';
+
+const BASE_SCRIPT_TABS = {};
+Object.keys(SCRIPT_SETS).forEach((lc) => {
+  BASE_SCRIPT_TABS[lc] = JSON.parse(JSON.stringify(SCRIPT_SETS[lc].tabs || []));
+});
+
+export function getBaseScriptTabs(langCode) {
+  const base = BASE_SCRIPT_TABS[langCode];
+  return Array.isArray(base) ? JSON.parse(JSON.stringify(base)) : [];
+}
+
+export function applyScriptOverrides(overridesMap) {
+  if (!overridesMap || typeof overridesMap !== 'object') return;
+  Object.entries(overridesMap).forEach(([lc, tabs]) => {
+    if (SCRIPT_SETS[lc] && Array.isArray(tabs) && tabs.length) {
+      SCRIPT_SETS[lc].tabs = JSON.parse(JSON.stringify(tabs));
+    }
+  });
+}
+
+export function loadAdminScriptOverrides() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ADMIN_SCRIPT_OVERRIDES_KEY) || 'null');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveAdminScriptOverrides(overridesMap) {
+  const clean = overridesMap && typeof overridesMap === 'object' ? overridesMap : {};
+  try {
+    if (Object.keys(clean).length) {
+      localStorage.setItem(ADMIN_SCRIPT_OVERRIDES_KEY, JSON.stringify(clean));
+    } else {
+      localStorage.removeItem(ADMIN_SCRIPT_OVERRIDES_KEY);
+    }
+  } catch {}
+  applyScriptOverrides(clean);
+  return clean;
+}
+
+export function resetScriptTabsToBase(langCode) {
+  if (!SCRIPT_SETS[langCode]) return [];
+  SCRIPT_SETS[langCode].tabs = getBaseScriptTabs(langCode);
+  const ov = loadAdminScriptOverrides();
+  delete ov[langCode];
+  saveAdminScriptOverrides(ov);
+  return SCRIPT_SETS[langCode].tabs;
+}
+
+// Auto-hydrate live + admin script overrides on load (admin overrides win locally for previewing!)
+try {
+  const liveOv = JSON.parse(localStorage.getItem(LIVE_SCRIPT_OVERRIDES_KEY) || 'null');
+  if (liveOv && typeof liveOv === 'object') applyScriptOverrides(liveOv);
+  const adminOv = loadAdminScriptOverrides();
+  if (adminOv && Object.keys(adminOv).length) applyScriptOverrides(adminOv);
+} catch {}
+
 export function getScriptSetForCourse(course) {
   const code = course?.targetLang?.code || 'ja';
   return SCRIPT_SETS[code] || SCRIPT_SETS.ja;

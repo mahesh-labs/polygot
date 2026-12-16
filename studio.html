@@ -64,10 +64,115 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      display: grid;
-      gap: 5px;
-      align-content: start;
-      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 3px;
+    }
+    .stroke-group-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stroke-group-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 9px;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .stroke-group-hdr.is-drop-target {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .stroke-group-toggle {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      overflow: hidden;
+    }
+    .stroke-group-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stroke-group-hdr-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .stroke-mini-icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 5px;
+      font-size: 11px;
+      line-height: 1.2;
+      font-family: inherit;
+    }
+    .stroke-mini-icon-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .stroke-mini-icon-btn.is-danger:hover {
+      background: rgba(244, 63, 94, 0.18);
+      color: var(--danger);
+    }
+    .stroke-char-item {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .stroke-char-item .studio-unit-btn {
+      flex: 1;
+      min-width: 0;
+    }
+    .stroke-char-item.is-dragging {
+      opacity: 0.45;
+    }
+    .stroke-char-rm-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 24px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 11px;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      opacity: 0.55;
+      transition: all 0.12s ease;
+    }
+    .stroke-char-item:hover .stroke-char-rm-btn,
+    .stroke-char-rm-btn:focus {
+      opacity: 1;
+    }
+    .stroke-char-rm-btn:hover {
+      border-color: var(--danger);
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--danger);
     }
     .stroke-pane-center {
       background: var(--surface-elevated);
@@ -248,7 +353,12 @@
       saveAdminStrokeOverrides
     } from './src/strokeGuides.js';
     import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
-    import { SCRIPT_SETS } from './src/scripts.js';
+    import {
+      SCRIPT_SETS,
+      loadAdminScriptOverrides,
+      saveAdminScriptOverrides,
+      resetScriptTabsToBase
+    } from './src/scripts.js';
     import {
       getGoogleSession,
       getRememberedGoogleUser,
@@ -486,7 +596,227 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let initialPackRestoring = Boolean(adminLoadedPackFile);
     let adminLoadedPackRaw = null;
     let adminEditedChars = new Set(Object.keys(loadAdminStrokeOverrides()));
+    let adminEditedScriptLangs = new Set(Object.keys(loadAdminScriptOverrides()));
+    let scriptSetUndoStack = []; // [{ lang, tabs }]
+    let showNewGroupInline = false;
+    let renamingGroupKey = ''; // `${tabIdx}|${rowIdx}` when inline-renaming a group
+    let collapsedStrokeGroups = new Set();
     let replacingStrokeIdx = Number.isInteger(savedStudioView.replacingStrokeIdx) ? savedStudioView.replacingStrokeIdx : null;
+
+    function persistScriptTabsForLang(langCode) {
+      if (!langCode || !SCRIPT_SETS[langCode]) return;
+      const ov = loadAdminScriptOverrides();
+      ov[langCode] = JSON.parse(JSON.stringify(SCRIPT_SETS[langCode].tabs || []));
+      saveAdminScriptOverrides(ov);
+      adminEditedScriptLangs.add(langCode);
+    }
+
+    function pushScriptSetUndo(langCode) {
+      if (!langCode || !SCRIPT_SETS[langCode]) return;
+      scriptSetUndoStack.push({
+        lang: langCode,
+        tabs: JSON.parse(JSON.stringify(SCRIPT_SETS[langCode].tabs || []))
+      });
+      if (scriptSetUndoStack.length > 40) scriptSetUndoStack.shift();
+    }
+
+    function undoLastScriptSetEdit() {
+      if (!scriptSetUndoStack.length) return;
+      const prev = scriptSetUndoStack.pop();
+      if (prev?.lang && SCRIPT_SETS[prev.lang]) {
+        SCRIPT_SETS[prev.lang].tabs = prev.tabs;
+        persistScriptTabsForLang(prev.lang);
+        showStatus('Undid last character/group change!');
+        render();
+      }
+    }
+
+    function getAllGroupsForLang(langCode) {
+      const sc = SCRIPT_SETS[langCode];
+      if (!sc || !Array.isArray(sc.tabs)) return [];
+      const out = [];
+      sc.tabs.forEach((tab, ti) => {
+        (tab.rows || []).forEach((row, ri) => {
+          out.push({
+            key: `${ti}|${ri}`,
+            tabIdx: ti,
+            rowIdx: ri,
+            tabId: tab.id,
+            tabLabel: tab.label || tab.id,
+            groupName: row.group || 'Group',
+            count: (row.chars || []).length
+          });
+        });
+      });
+      return out;
+    }
+
+    function findCharGroupLocation(langCode, glyph) {
+      const sc = SCRIPT_SETS[langCode];
+      if (!sc || !Array.isArray(sc.tabs)) return null;
+      for (let ti = 0; ti < sc.tabs.length; ti++) {
+        const tab = sc.tabs[ti];
+        for (let ri = 0; ri < (tab.rows || []).length; ri++) {
+          const row = tab.rows[ri];
+          const ci = (row.chars || []).findIndex((c) => c.glyph === glyph);
+          if (ci >= 0) {
+            return {
+              key: `${ti}|${ri}`,
+              tabIdx: ti,
+              rowIdx: ri,
+              charIdx: ci,
+              tabId: tab.id,
+              groupName: row.group || 'Group',
+              romaji: row.chars[ci].romaji || ''
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    function removeCharFromScriptSet(langCode, glyph, filteredSnapshot = []) {
+      const g = String(glyph || '').trim();
+      if (!g) return;
+      if (langCode && SCRIPT_SETS[langCode]) {
+        pushScriptSetUndo(langCode);
+        let removed = 0;
+        (SCRIPT_SETS[langCode].tabs || []).forEach((tab) => {
+          (tab.rows || []).forEach((row) => {
+            const before = (row.chars || []).length;
+            row.chars = (row.chars || []).filter((c) => c.glyph !== g);
+            removed += before - row.chars.length;
+          });
+        });
+        persistScriptTabsForLang(langCode);
+        delete draft.characterStrokes[g];
+        adminEditedChars.delete(g);
+        saveDraft();
+        if (selectedStrokeChar === g) {
+          const idx = filteredSnapshot.indexOf(g);
+          const next = filteredSnapshot[idx + 1] || filteredSnapshot[idx - 1] || getScriptGlyphsForLang(langCode, adminStrokeTabId)[0]?.glyph || '';
+          selectedStrokeChar = next;
+          replacingStrokeIdx = null;
+          pendingPenNodes = [];
+          pendingWaypoints = [];
+          selectedPenIdx = -1;
+          selectedLayerIdx = -1;
+        }
+        showStatus(`Removed "${g}" from set${removed > 1 ? ` (${removed} places)` : ''} — click ↩ Undo Set to restore anytime.`);
+        render();
+        return;
+      }
+      // Fallback for non-script custom course draft
+      delete draft.characterStrokes[g];
+      adminEditedChars.delete(g);
+      if (selectedStrokeChar === g) {
+        selectedStrokeChar = Object.keys(draft.characterStrokes)[0] || '';
+      }
+      saveDraft();
+      showStatus(`Removed "${g}" from custom stroke list.`);
+      render();
+    }
+
+    function moveCharToGroup(langCode, glyph, destTabIdx, destRowIdx) {
+      const sc = SCRIPT_SETS[langCode];
+      if (!sc || !sc.tabs?.[destTabIdx]?.rows?.[destRowIdx]) return false;
+      const g = String(glyph || '').trim();
+      if (!g) return false;
+      const loc = findCharGroupLocation(langCode, g);
+      if (loc && loc.tabIdx === destTabIdx && loc.rowIdx === destRowIdx) return false;
+      pushScriptSetUndo(langCode);
+      const romaji = loc?.romaji || '';
+      // Remove from old group(s)
+      sc.tabs.forEach((tab) => {
+        (tab.rows || []).forEach((row) => {
+          row.chars = (row.chars || []).filter((c) => c.glyph !== g);
+        });
+      });
+      // Append into destination group
+      const destRow = sc.tabs[destTabIdx].rows[destRowIdx];
+      destRow.chars = Array.isArray(destRow.chars) ? destRow.chars : [];
+      destRow.chars.push({ glyph: g, romaji });
+      collapsedStrokeGroups.delete(`${destTabIdx}|${destRowIdx}`);
+      persistScriptTabsForLang(langCode);
+      showStatus(`Moved "${g}" → "${destRow.group}"!`);
+      render();
+      return true;
+    }
+
+    function createGroupInScriptSet(langCode, tabChoice, groupName) {
+      const sc = SCRIPT_SETS[langCode];
+      const name = String(groupName || '').trim();
+      if (!sc || !name) return false;
+      pushScriptSetUndo(langCode);
+      if (tabChoice === '__new_tab__') {
+        const slug = `${langCode}-custom-${Date.now().toString(36)}`;
+        sc.tabs.push({
+          id: slug,
+          label: name,
+          note: `Custom group: ${name}`,
+          rows: [{ group: name, chars: [] }]
+        });
+        adminStrokeTabId = slug;
+      } else {
+        let targetTab = sc.tabs.find((t) => t.id === tabChoice) || sc.tabs[0];
+        if (!targetTab) {
+          targetTab = { id: `${langCode}-custom`, label: name, note: '', rows: [] };
+          sc.tabs.push(targetTab);
+        }
+        targetTab.rows = Array.isArray(targetTab.rows) ? targetTab.rows : [];
+        targetTab.rows.push({ group: name, chars: [] });
+        if (adminStrokeTabId !== 'all' && adminStrokeTabId !== targetTab.id) {
+          adminStrokeTabId = targetTab.id;
+        }
+      }
+      persistScriptTabsForLang(langCode);
+      showNewGroupInline = false;
+      showStatus(`Created group "${name}" — drag characters onto it or use the Group dropdown to move them in!`);
+      render();
+      return true;
+    }
+
+    function renameGroupInScriptSet(langCode, tabIdx, rowIdx, nextName) {
+      const sc = SCRIPT_SETS[langCode];
+      const row = sc?.tabs?.[tabIdx]?.rows?.[rowIdx];
+      const clean = String(nextName || '').trim();
+      if (!row || !clean) return;
+      pushScriptSetUndo(langCode);
+      row.group = clean;
+      renamingGroupKey = '';
+      persistScriptTabsForLang(langCode);
+      showStatus(`Renamed group to "${clean}".`);
+      render();
+    }
+
+    function deleteGroupInScriptSet(langCode, tabIdx, rowIdx) {
+      const sc = SCRIPT_SETS[langCode];
+      const tab = sc?.tabs?.[tabIdx];
+      const row = tab?.rows?.[rowIdx];
+      if (!tab || !row) return;
+      pushScriptSetUndo(langCode);
+      const orphanChars = Array.isArray(row.chars) ? [...row.chars] : [];
+      tab.rows.splice(rowIdx, 1);
+      let movedMsg = '';
+      if (orphanChars.length) {
+        // Keep characters safe by moving them to the first remaining group in the tab (or first tab)
+        const fallbackRow = tab.rows[0] || sc.tabs.find((t) => t.rows?.length)?.rows?.[0];
+        if (fallbackRow) {
+          const existing = new Set((fallbackRow.chars || []).map((c) => c.glyph));
+          orphanChars.forEach((ch) => {
+            if (!existing.has(ch.glyph)) fallbackRow.chars.push(ch);
+          });
+          movedMsg = ` (moved ${orphanChars.length} char(s) safely to "${fallbackRow.group}")`;
+        }
+      }
+      if (!tab.rows.length && sc.tabs.length > 1) {
+        sc.tabs.splice(tabIdx, 1);
+        if (adminStrokeTabId === tab.id) adminStrokeTabId = 'all';
+      }
+      persistScriptTabsForLang(langCode);
+      showStatus(`Deleted group "${row.group}"${movedMsg}.`);
+      render();
+    }
 
     function saveStudioViewState() {
       try {
@@ -888,12 +1218,21 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!Object.keys(toPublish).length && selectedStrokeChar && Array.isArray(draft.characterStrokes?.[selectedStrokeChar]) && draft.characterStrokes[selectedStrokeChar].length) {
         toPublish[selectedStrokeChar] = draft.characterStrokes[selectedStrokeChar];
       }
+      const scriptOverridesToPublish = {};
+      const adminScriptOv = loadAdminScriptOverrides();
+      adminEditedScriptLangs.forEach((lc) => {
+        if (Array.isArray(adminScriptOv[lc]) && adminScriptOv[lc].length) {
+          scriptOverridesToPublish[lc] = adminScriptOv[lc];
+        }
+      });
+      const scriptLangCount = Object.keys(scriptOverridesToPublish).length;
+
       const keys = Object.keys(toPublish);
-      if (!keys.length) {
+      if (!keys.length && !scriptLangCount) {
         if (pendingPenNodes.length >= 2) {
           showStatus('Finish your current curve (Enter or ✓ Finish Curve) first, then click Publish Live to Web.');
         } else {
-          showStatus('Edit at least one character stroke first before publishing.');
+          showStatus('Edit at least one character stroke or script group first before publishing.');
         }
         return;
       }
@@ -918,7 +1257,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               'Content-Type': 'application/json',
               Authorization: `Bearer ${token}`
             },
-            body: JSON.stringify({ strokes: toPublish, strokeWidths: widthsToPublish })
+            body: JSON.stringify({
+              strokes: toPublish,
+              strokeWidths: widthsToPublish,
+              scriptOverrides: scriptOverridesToPublish
+            })
           });
 
         const curEmail = getCurrentGoogleUser()?.email || '';
@@ -964,7 +1307,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const overrides = { ...loadAdminStrokeOverrides(), ...toPublish };
         saveAdminStrokeOverrides(overrides);
         await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl);
-        showStatus(`🚀 Published ${data.savedCount} character(s) live to Web! (${data.totalCount} total live custom glyphs across all courses)`);
+        const parts = [];
+        if (data.savedCount) parts.push(`${data.savedCount} character stroke(s)`);
+        if (data.savedScripts) parts.push(`${data.savedScripts} script group layout(s)`);
+        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web! (${data.totalCount} total live custom glyphs)`);
       } catch (err) {
         showStatus(`Publish error: ${err?.message || 'Could not publish strokes.'}`);
       } finally {
@@ -2500,13 +2846,102 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         })));
 
         const activeMeta = scriptGlyphObjs.find((x) => x.glyph === selectedStrokeChar);
+        const allLangGroups = scriptLangObj ? getAllGroupsForLang(adminStrokeLang) : [];
+        const activeCharLoc = scriptLangObj ? findCharGroupLocation(adminStrokeLang, selectedStrokeChar) : null;
+        const rawDbForList = getRawStrokeDb();
+        const renderCharRowHtml = (g, romajiLabel = '') => {
+          const cnt = Array.isArray(draft.characterStrokes[g]) ? draft.characterStrokes[g].length : (rawDbForList[g]?.length || 0);
+          const isEdited = adminEditedChars.has(g);
+          return `
+            <div class="stroke-char-item" draggable="${scriptLangObj ? 'true' : 'false'}" data-drag-char="${esc(g)}">
+              <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}" title="${scriptLangObj ? 'Click to edit · Drag onto any group header to move' : 'Click to edit'}">
+                <span style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
+                  <span style="font-size:17px;font-weight:800;">${esc(g)}</span>
+                  ${romajiLabel ? `<span style="font-size:11px;opacity:0.72;overflow:hidden;text-overflow:ellipsis;">${esc(romajiLabel)}</span>` : ''}
+                </span>
+                <span style="font-size:11px;opacity:0.85;flex-shrink:0;">${isEdited ? '✓ ' : ''}${cnt}</span>
+              </button>
+              <button type="button" class="stroke-char-rm-btn" data-remove-script-char="${esc(g)}" title="Remove &quot;${esc(g)}&quot; from set">✕</button>
+            </div>
+          `;
+        };
+        const groupedCharListHtml = (() => {
+          if (!scriptLangObj) {
+            return filteredKeys.slice(0, 260).map((g) => renderCharRowHtml(g, '')).join('');
+          }
+          const blocks = [];
+          const seenInGroups = new Set();
+          let renderedCount = 0;
+          (scriptLangObj.tabs || []).forEach((tab, ti) => {
+            if (adminStrokeTabId !== 'all' && tab.id !== adminStrokeTabId) return;
+            (tab.rows || []).forEach((row, ri) => {
+              const gKey = `${ti}|${ri}`;
+              const matchingChars = (row.chars || []).filter((ch) => {
+                if (!q) return true;
+                return ch.glyph.toLowerCase().includes(q) || String(ch.romaji || '').toLowerCase().includes(q);
+              });
+              if (q && !matchingChars.length) return;
+              const isCollapsed = !q && collapsedStrokeGroups.has(gKey);
+              const isRenaming = renamingGroupKey === gKey;
+              let charsHtml = '';
+              if (!isCollapsed) {
+                charsHtml = matchingChars.length
+                  ? matchingChars.map((ch) => { seenInGroups.add(ch.glyph); return renderCharRowHtml(ch.glyph, ch.romaji || ''); }).join('')
+                  : `<div style="font-size:11px;color:var(--text-muted);padding:4px 8px;font-style:italic;">Empty group — drag a character onto this header or pick it in Group dropdown.</div>`;
+              } else {
+                matchingChars.forEach((ch) => seenInGroups.add(ch.glyph));
+              }
+              blocks.push(`
+                <div class="stroke-group-block" data-group-drop="${gKey}">
+                  <div class="stroke-group-hdr" data-group-drop-hdr="${gKey}" title="Drop a character here to move it into &quot;${esc(row.group)}&quot;">
+                    ${
+                      isRenaming
+                        ? `
+                          <input class="input" id="rename-group-input" value="${esc(row.group)}" style="flex:1;min-width:0;padding:2px 6px;font-size:11px;" />
+                          <button type="button" class="stroke-mini-icon-btn" id="save-rename-group-btn" data-rename-target="${gKey}" title="Save group name">✓</button>
+                          <button type="button" class="stroke-mini-icon-btn" id="cancel-rename-group-btn" title="Cancel">✕</button>
+                        `
+                        : `
+                          <button type="button" class="stroke-group-toggle" data-toggle-group="${gKey}">
+                            <span>${isCollapsed ? '▸' : '▾'}</span>
+                            <span class="stroke-group-title">${esc(row.group)}</span>
+                            <span style="opacity:0.7;flex-shrink:0;">(${matchingChars.length})</span>
+                          </button>
+                          <span class="stroke-group-hdr-btns">
+                            <button type="button" class="stroke-mini-icon-btn" data-start-rename-group="${gKey}" title="Rename group">✎</button>
+                            <button type="button" class="stroke-mini-icon-btn is-danger" data-delete-group="${gKey}" title="Delete group">✕</button>
+                          </span>
+                        `
+                    }
+                  </div>
+                  ${charsHtml}
+                </div>
+              `);
+            });
+          });
+          // Any custom draft characters not yet placed in a script group
+          const ungrouped = filteredKeys.filter((g) => !seenInGroups.has(g)).slice(0, 40);
+          if (ungrouped.length) {
+            blocks.push(`
+              <div class="stroke-group-block">
+                <div class="stroke-group-hdr"><span>Custom / Ungrouped (${ungrouped.length})</span></div>
+                ${ungrouped.map((g) => renderCharRowHtml(g, '')).join('')}
+              </div>
+            `);
+          }
+          return blocks.join('');
+        })();
+
         root.innerHTML = `
           <div class="stroke-workbench ${strokeCanvasExpanded ? 'is-expanded' : ''}">
-            <!-- LEFT PANE: Language & Character Browser -->
+            <!-- LEFT PANE: Language & Grouped Character Organizer -->
             <aside class="stroke-pane stroke-pane-left">
               <div class="inspector-label">
                 <span>Characters (${filteredKeys.length})</span>
-                ${isAdmin && adminEditedChars.size ? `<span class="pill accent" style="font-size:10px;padding:2px 6px;">${adminEditedChars.size} edited</span>` : ''}
+                <div style="display:flex;align-items:center;gap:4px;">
+                  ${scriptSetUndoStack.length ? `<button type="button" class="btn btn-sm" id="undo-script-set-btn" style="padding:2px 6px;font-size:10px;" title="Undo last character/group edit">↩ Undo Set</button>` : ''}
+                  ${scriptLangObj ? `<button type="button" class="btn btn-sm ${showNewGroupInline ? 'btn-primary' : ''}" id="toggle-new-group-btn" style="padding:2px 7px;font-size:10.5px;" title="Create a new character group">+ Group</button>` : ''}
+                </div>
               </div>
               ${
                 isAdmin
@@ -2523,35 +2958,35 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 scriptLangObj && (scriptLangObj.tabs || []).length > 1
                   ? `
                     <select class="input" id="admin-stroke-tab-select" style="padding:6px 10px;font-size:12px;">
-                      <option value="all" ${adminStrokeTabId === 'all' ? 'selected' : ''}>All Groups</option>
+                      <option value="all" ${adminStrokeTabId === 'all' ? 'selected' : ''}>All Sections (${scriptLangObj.tabs.length})</option>
                       ${scriptLangObj.tabs.map((tb) => `<option value="${esc(tb.id)}" ${tb.id === adminStrokeTabId ? 'selected' : ''}>${esc(tb.label)}</option>`).join('')}
                     </select>
                   `
                   : ''
               }
+              ${
+                scriptLangObj && showNewGroupInline
+                  ? `
+                    <div style="display:grid;gap:5px;padding:8px;border-radius:11px;background:var(--surface-elevated);border:1.5px solid var(--accent-border);flex-shrink:0;">
+                      <input class="input" id="new-group-name-input" placeholder="New group name..." style="padding:6px 8px;font-size:12px;" />
+                      <select class="input" id="new-group-tab-select" style="padding:5px 8px;font-size:11.5px;">
+                        ${(scriptLangObj.tabs || []).map((tb) => `<option value="${esc(tb.id)}" ${tb.id === adminStrokeTabId ? 'selected' : ''}>In: ${esc(tb.label)}</option>`).join('')}
+                        <option value="__new_tab__">+ Create as New Section Tab</option>
+                      </select>
+                      <div style="display:flex;gap:5px;">
+                        <button type="button" class="btn btn-primary btn-sm" id="create-group-confirm-btn" style="flex:1;justify-content:center;padding:5px 8px;">Create Group</button>
+                        <button type="button" class="btn btn-sm" id="create-group-cancel-btn" style="padding:5px 8px;">✕</button>
+                      </div>
+                    </div>
+                  `
+                  : ''
+              }
               <div class="stroke-char-scroll">
-                ${filteredKeys
-                  .slice(0, 260)
-                  .map((g) => {
-                    const rawDb = getRawStrokeDb();
-                    const cnt = Array.isArray(draft.characterStrokes[g]) ? draft.characterStrokes[g].length : (rawDb[g]?.length || 0);
-                    const meta = scriptGlyphObjs.find((x) => x.glyph === g);
-                    const isEdited = adminEditedChars.has(g);
-                    return `
-                      <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}">
-                        <span style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
-                          <span style="font-size:17px;font-weight:800;">${esc(g)}</span>
-                          ${meta?.romaji ? `<span style="font-size:11px;opacity:0.72;overflow:hidden;text-overflow:ellipsis;">${esc(meta.romaji)}</span>` : ''}
-                        </span>
-                        <span style="font-size:11px;opacity:0.85;flex-shrink:0;">${isEdited ? '✓ ' : ''}${cnt}</span>
-                      </button>
-                    `;
-                  })
-                  .join('')}
+                ${groupedCharListHtml}
               </div>
               <div style="display:flex;gap:5px;padding-top:6px;border-top:1.5px solid var(--border);flex-shrink:0;">
                 <input class="input" id="new-stroke-char-input" placeholder="Add char..." style="min-width:0;padding:6px 8px;font-size:12px;" />
-                <button type="button" class="btn btn-primary btn-sm" id="add-stroke-char-btn" style="padding:6px 10px;">+</button>
+                <button type="button" class="btn btn-primary btn-sm" id="add-stroke-char-btn" style="padding:6px 10px;" title="Add character into current group">+</button>
               </div>
             </aside>
 
@@ -2616,6 +3051,19 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     <button type="button" class="btn btn-sm" id="next-stroke-char-btn" ${curIdxInList < 0 || curIdxInList >= filteredKeys.length - 1 ? 'disabled' : ''} title="Next character" style="padding:5px 9px;">→</button>
                   </div>
                 </div>
+                ${
+                  scriptLangObj && allLangGroups.length
+                    ? `
+                      <div style="display:flex;align-items:center;gap:5px;margin-top:2px;">
+                        <select class="input" id="move-active-char-group-select" style="flex:1;min-width:0;padding:5px 8px;font-size:11.5px;" title="Move &quot;${esc(selectedStrokeChar)}&quot; to another group">
+                          ${!activeCharLoc ? `<option value="" selected>Assign to group...</option>` : ''}
+                          ${allLangGroups.map((gr) => `<option value="${gr.key}" ${activeCharLoc?.key === gr.key ? 'selected' : ''}>${esc(gr.groupName)} (${gr.count})</option>`).join('')}
+                        </select>
+                        <button type="button" class="btn btn-danger btn-sm" id="remove-active-char-btn" style="padding:5px 8px;font-size:11px;flex-shrink:0;" title="Remove &quot;${esc(selectedStrokeChar)}&quot; from this character set">✕ Remove</button>
+                      </div>
+                    `
+                    : ''
+                }
               </div>
 
               <div class="inspector-section">
@@ -2875,7 +3323,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     <div class="controls-cheat-row"><span>Reorder stroke drawing sequence</span><span class="controls-kbd">↑ / ↓ on Stroke Row</span></div>
                     <div class="controls-cheat-row"><span>Flip stroke start → end direction</span><span class="controls-kbd">⇄ Reverse</span></div>
                     <div class="controls-cheat-row"><span>Load auto-generated starting strokes</span><span class="controls-kbd">✨ Built-In</span></div>
-                    <div class="controls-cheat-row"><span>Push edited strokes &amp; widths live to Web</span><span class="controls-kbd">🚀 Publish Live to Web</span></div>
+                    <div class="controls-cheat-row"><span>Remove character / Create &amp; rename groups</span><span class="controls-kbd">✕ / + Group / ✎</span></div>
+                    <div class="controls-cheat-row"><span>Move character between groups</span><span class="controls-kbd">Drag onto Group / Dropdown</span></div>
+                    <div class="controls-cheat-row"><span>Push strokes, widths &amp; groups live to Web</span><span class="controls-kbd">🚀 Publish Live to Web</span></div>
                     <div class="controls-cheat-row"><span>Session stays logged in automatically</span><span class="controls-kbd">30-Day Admin Session</span></div>
                   </div>
                 </div>
@@ -4818,11 +5268,163 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const val = String(document.getElementById('new-stroke-char-input')?.value || '').trim();
           if (!val) return;
           if (!draft.characterStrokes[val]) draft.characterStrokes[val] = [];
+          if (adminStrokeLang && SCRIPT_SETS[adminStrokeLang]) {
+            const loc = findCharGroupLocation(adminStrokeLang, val);
+            if (!loc) {
+              const curLoc = findCharGroupLocation(adminStrokeLang, selectedStrokeChar);
+              const tabs = SCRIPT_SETS[adminStrokeLang].tabs || [];
+              let tIdx = curLoc?.tabIdx ?? tabs.findIndex((t) => t.id === adminStrokeTabId);
+              if (tIdx < 0) tIdx = 0;
+              let rIdx = curLoc?.rowIdx ?? 0;
+              if (tabs[tIdx]?.rows?.[rIdx]) {
+                pushScriptSetUndo(adminStrokeLang);
+                tabs[tIdx].rows[rIdx].chars.push({ glyph: val, romaji: '' });
+                persistScriptTabsForLang(adminStrokeLang);
+              }
+            }
+          }
           selectedStrokeChar = val;
           replacingStrokeIdx = null;
           pendingWaypoints = [];
           pendingPenNodes = [];
+          selectedPenIdx = -1;
+          selectedLayerIdx = -1;
+          saveDraft();
           render();
+        });
+        document.getElementById('new-stroke-char-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('add-stroke-char-btn')?.click();
+          }
+        });
+
+        // Character & Group Organizer bindings (Remove char, Create/Rename/Delete group, Move via dropdown or drag-and-drop)
+        document.getElementById('undo-script-set-btn')?.addEventListener('click', undoLastScriptSetEdit);
+        document.getElementById('toggle-new-group-btn')?.addEventListener('click', () => {
+          showNewGroupInline = !showNewGroupInline;
+          render();
+          if (showNewGroupInline) {
+            requestAnimationFrame(() => document.getElementById('new-group-name-input')?.focus());
+          }
+        });
+        document.getElementById('create-group-cancel-btn')?.addEventListener('click', () => {
+          showNewGroupInline = false;
+          render();
+        });
+        document.getElementById('create-group-confirm-btn')?.addEventListener('click', () => {
+          const name = document.getElementById('new-group-name-input')?.value || '';
+          const tabChoice = document.getElementById('new-group-tab-select')?.value || adminStrokeTabId;
+          if (!name.trim()) {
+            showStatus('Enter a group name first.');
+            return;
+          }
+          createGroupInScriptSet(adminStrokeLang, tabChoice, name);
+        });
+        document.getElementById('new-group-name-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('create-group-confirm-btn')?.click();
+          } else if (e.key === 'Escape') {
+            showNewGroupInline = false;
+            render();
+          }
+        });
+        document.querySelectorAll('[data-toggle-group]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const key = b.dataset.toggleGroup;
+            if (collapsedStrokeGroups.has(key)) collapsedStrokeGroups.delete(key);
+            else collapsedStrokeGroups.add(key);
+            render();
+          });
+        });
+        document.querySelectorAll('[data-start-rename-group]').forEach((b) => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            renamingGroupKey = b.dataset.startRenameGroup;
+            render();
+            requestAnimationFrame(() => {
+              const inp = document.getElementById('rename-group-input');
+              if (inp) { inp.focus(); inp.select(); }
+            });
+          });
+        });
+        document.getElementById('cancel-rename-group-btn')?.addEventListener('click', () => {
+          renamingGroupKey = '';
+          render();
+        });
+        document.getElementById('save-rename-group-btn')?.addEventListener('click', (e) => {
+          const [ti, ri] = String(e.currentTarget.dataset.renameTarget || '').split('|').map(Number);
+          const nextName = document.getElementById('rename-group-input')?.value || '';
+          renameGroupInScriptSet(adminStrokeLang, ti, ri, nextName);
+        });
+        document.getElementById('rename-group-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('save-rename-group-btn')?.click();
+          } else if (e.key === 'Escape') {
+            renamingGroupKey = '';
+            render();
+          }
+        });
+        document.querySelectorAll('[data-delete-group]').forEach((b) => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const [ti, ri] = String(b.dataset.deleteGroup || '').split('|').map(Number);
+            deleteGroupInScriptSet(adminStrokeLang, ti, ri);
+          });
+        });
+        document.querySelectorAll('[data-remove-script-char]').forEach((b) => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const targetGlyph = b.dataset.removeScriptChar;
+            const visibleList = [...document.querySelectorAll('[data-pick-stroke-char]')].map((el) => el.dataset.pickStrokeChar);
+            removeCharFromScriptSet(adminStrokeLang, targetGlyph, visibleList);
+          });
+        });
+        document.getElementById('remove-active-char-btn')?.addEventListener('click', () => {
+          const visibleList = [...document.querySelectorAll('[data-pick-stroke-char]')].map((el) => el.dataset.pickStrokeChar);
+          removeCharFromScriptSet(adminStrokeLang, selectedStrokeChar, visibleList);
+        });
+        document.getElementById('move-active-char-group-select')?.addEventListener('change', (e) => {
+          const val = String(e.target.value || '');
+          if (!val || !val.includes('|')) return;
+          const [ti, ri] = val.split('|').map(Number);
+          moveCharToGroup(adminStrokeLang, selectedStrokeChar, ti, ri);
+        });
+        // HTML5 Drag-and-Drop characters onto any group block/header to move between groups
+        let draggedScriptChar = '';
+        document.querySelectorAll('[data-drag-char]').forEach((item) => {
+          item.addEventListener('dragstart', (e) => {
+            draggedScriptChar = item.dataset.dragChar || '';
+            item.classList.add('is-dragging');
+            try { e.dataTransfer.setData('text/plain', draggedScriptChar); e.dataTransfer.effectAllowed = 'move'; } catch {}
+          });
+          item.addEventListener('dragend', () => {
+            draggedScriptChar = '';
+            item.classList.remove('is-dragging');
+            document.querySelectorAll('.stroke-group-hdr.is-drop-target').forEach((el) => el.classList.remove('is-drop-target'));
+          });
+        });
+        document.querySelectorAll('[data-group-drop]').forEach((blk) => {
+          const gKey = blk.dataset.groupDrop;
+          const hdr = blk.querySelector('.stroke-group-hdr');
+          blk.addEventListener('dragover', (e) => {
+            if (!draggedScriptChar) return;
+            e.preventDefault();
+            if (hdr) hdr.classList.add('is-drop-target');
+          });
+          blk.addEventListener('dragleave', (e) => {
+            if (!blk.contains(e.relatedTarget) && hdr) hdr.classList.remove('is-drop-target');
+          });
+          blk.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (hdr) hdr.classList.remove('is-drop-target');
+            const ch = draggedScriptChar || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+            if (!ch || !gKey) return;
+            const [ti, ri] = gKey.split('|').map(Number);
+            moveCharToGroup(adminStrokeLang, ch, ti, ri);
+          });
         });
         document.querySelectorAll('[data-pick-stroke-char]').forEach((b) => {
           b.addEventListener('click', () => {
