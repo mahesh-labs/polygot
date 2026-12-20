@@ -1340,6 +1340,62 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let ghostDragLiveLayers = null; // In-memory layers during pointer drag (avoids localStorage + getImageData thrash!)
     let _thumbSyncRaf = 0;
     let ghostHistoryByGlyph = {}; // { [glyph]: { undo: layersJson[], redo: layersJson[] } }
+    let globalDraftHistory = { undo: [], redo: [] };
+    let _lastGlobalDraftSnap = '';
+    let _isRestoringGlobalDraft = false;
+    function captureGlobalDraftUndo(prevSnap = null) {
+      if (_isRestoringGlobalDraft) return;
+      try {
+        const snap = prevSnap !== null ? prevSnap : JSON.stringify(draft);
+        if (!snap || snap === _lastGlobalDraftSnap) return;
+        if (_lastGlobalDraftSnap) {
+          globalDraftHistory.undo.push(_lastGlobalDraftSnap);
+          if (globalDraftHistory.undo.length > 80) globalDraftHistory.undo.shift();
+          globalDraftHistory.redo = [];
+        }
+        _lastGlobalDraftSnap = snap;
+      } catch {}
+    }
+    function performGlobalDraftUndo() {
+      if (!globalDraftHistory.undo.length) {
+        showStatus('Nothing to undo.');
+        return;
+      }
+      try {
+        const cur = JSON.stringify(draft);
+        globalDraftHistory.redo.push(cur);
+        const prev = globalDraftHistory.undo.pop();
+        _isRestoringGlobalDraft = true;
+        draft = JSON.parse(prev);
+        _lastGlobalDraftSnap = prev;
+        saveDraft();
+        _isRestoringGlobalDraft = false;
+        showStatus(`Undid last change (${globalDraftHistory.undo.length} left).`);
+        render();
+      } catch {
+        _isRestoringGlobalDraft = false;
+      }
+    }
+    function performGlobalDraftRedo() {
+      if (!globalDraftHistory.redo.length) {
+        showStatus('Nothing to redo.');
+        return;
+      }
+      try {
+        const cur = JSON.stringify(draft);
+        globalDraftHistory.undo.push(cur);
+        const next = globalDraftHistory.redo.pop();
+        _isRestoringGlobalDraft = true;
+        draft = JSON.parse(next);
+        _lastGlobalDraftSnap = next;
+        saveDraft();
+        _isRestoringGlobalDraft = false;
+        showStatus(`Redid change (${globalDraftHistory.redo.length} left).`);
+        render();
+      } catch {
+        _isRestoringGlobalDraft = false;
+      }
+    }
     function getGhostHistory(g) {
       if (!g) return { undo: [], redo: [] };
       if (!ghostHistoryByGlyph[g]) ghostHistoryByGlyph[g] = { undo: [], redo: [] };
@@ -3357,7 +3413,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     })();
 
     function saveDraft() {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {}
+      try {
+        const json = JSON.stringify(draft);
+        localStorage.setItem(DRAFT_KEY, json);
+        if (!_isRestoringGlobalDraft && activeTab !== 'strokes') {
+          captureGlobalDraftUndo(json);
+        }
+      } catch {}
     }
 
     function esc(s) {
@@ -8087,14 +8149,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             const pt = ptFromEvent(e);
-            // Alt + drag moves Top (cyan) or Base (coral) writing line immediately
-            if (e.altKey && strokeVisibility.lines) {
-              const hitGuideAlt = hitTestGuideLine(pt, { ignoreLock: true, pickNearest: true });
-              if (hitGuideAlt) {
+            // Ctrl + drag (or Cmd + drag) moves Top (cyan) or Base (coral) writing line immediately
+            // (Frees Alt for Photoshop-style symmetric transform!)
+            if ((e.ctrlKey || e.metaKey) && strokeVisibility.lines) {
+              const hitGuideCtrl = hitTestGuideLine(pt, { ignoreLock: true, pickNearest: true });
+              if (hitGuideCtrl) {
                 e.preventDefault();
                 try { canvas.setPointerCapture(e.pointerId); } catch {}
-                guideLineDragState = hitGuideAlt;
-                guideLineHover = hitGuideAlt;
+                guideLineDragState = hitGuideCtrl;
+                guideLineHover = hitGuideCtrl;
                 canvas.style.cursor = 'ns-resize';
                 drawStudioCanvas();
                 return;
@@ -8364,6 +8427,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           canvas.addEventListener('pointermove', (e) => {
             const [sx, sy] = screenPtFromEvent(e);
+            // Ctrl hover cursor for Top/Base writing lines
+            if (!ghostDragState && !layerDragState && !guideLineDragState && (e.ctrlKey || e.metaKey) && strokeVisibility.lines) {
+              const hitG = hitTestGuideLine(ptFromEvent(e), { ignoreLock: true, pickNearest: true });
+              if (hitG) { canvas.style.cursor = 'ns-resize'; }
+            }
             // Hover cursor feedback for Shape transform handles (scale, rotate, move)
             if (!ghostDragState && showGhostEditor && ghostEditMode === 'move' && !spaceKeyHeld && !strokePanMode) {
               const ptHover = ptFromEvent(e);
@@ -8409,24 +8477,31 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 if (ghostDragState.kind === 'scale') {
                   const unscaledPt = canvasPxToGhostLayerUnscaled(pt, gs, ly);
                   const clampS = (v) => Math.max(0.2, Math.min(3.0, +v.toFixed(3)));
-                  if (ghostDragState.axis === 'both') {
+                  let fX = ghostDragState.axis === 'y' ? 1 : (Math.max(4, Math.abs(unscaledPt[0] - ghostDragState.cx)) / ghostDragState.startDistX);
+                  let fY = ghostDragState.axis === 'x' ? 1 : (Math.max(4, Math.abs(unscaledPt[1] - ghostDragState.cy)) / ghostDragState.startDistY);
+                  if (e.shiftKey) {
+                    // Shift = Photoshop proportional (uniform aspect-ratio) scale
                     const curD = Math.max(4, Math.hypot(unscaledPt[0] - ghostDragState.cx, unscaledPt[1] - ghostDragState.cy));
-                    const f = curD / ghostDragState.startDist;
-                    ly.scaleX = clampS(ghostDragState.origScaleX * f);
-                    ly.scaleY = clampS(ghostDragState.origScaleY * f);
-                  } else if (ghostDragState.axis === 'x') {
-                    const curX = Math.max(4, Math.abs(unscaledPt[0] - ghostDragState.cx));
-                    ly.scaleX = clampS(ghostDragState.origScaleX * (curX / ghostDragState.startDistX));
-                  } else if (ghostDragState.axis === 'y') {
-                    const curY = Math.max(4, Math.abs(unscaledPt[1] - ghostDragState.cy));
-                    ly.scaleY = clampS(ghostDragState.origScaleY * (curY / ghostDragState.startDistY));
+                    const uni = ghostDragState.axis === 'both'
+                      ? curD / ghostDragState.startDist
+                      : (ghostDragState.axis === 'x' ? fX : fY);
+                    fX = uni;
+                    fY = uni;
                   }
+                  // Alt = symmetric scaling from center pivot (Shape pivot is center; both axes mirror cleanly)
+                  ly.scaleX = clampS(ghostDragState.origScaleX * fX);
+                  ly.scaleY = clampS(ghostDragState.origScaleY * fY);
                   drawStudioCanvas();
                   return;
                 }
                 if (ghostDragState.kind === 'move') {
-                  const ddx = (pt[0] - ghostDragState.startPt[0]) / size;
-                  const ddy = (pt[1] - ghostDragState.startPt[1]) / size;
+                  let ddx = (pt[0] - ghostDragState.startPt[0]) / size;
+                  let ddy = (pt[1] - ghostDragState.startPt[1]) / size;
+                  if (e.shiftKey) {
+                    // Shift = Photoshop ortho axis constraint
+                    if (Math.abs(ddx) >= Math.abs(ddy)) ddy = 0;
+                    else ddx = 0;
+                  }
                   const items = Array.isArray(ghostDragState.items) && ghostDragState.items.length
                     ? ghostDragState.items
                     : [{ idx: ghostDragState.layerIdx, origDx: ghostDragState.origDx, origDy: ghostDragState.origDy }];
@@ -8515,23 +8590,34 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 if (dist >= 2 / strokeView.zoom) layerDragState.moved = true;
                 let mapFn = null;
                 if (layerDragState.kind === 'move') {
-                  const dx = pt[0] - layerDragState.startPt[0];
-                  const dy = pt[1] - layerDragState.startPt[1];
+                  let dx = pt[0] - layerDragState.startPt[0];
+                  let dy = pt[1] - layerDragState.startPt[1];
+                  if (e.shiftKey) {
+                    // Shift = Photoshop ortho axis constraint
+                    if (Math.abs(dx) >= Math.abs(dy)) dy = 0;
+                    else dx = 0;
+                  }
                   mapFn = ([x, y]) => [x + dx, y + dy];
                 } else if (layerDragState.kind === 'scale') {
-                  const { handle } = layerDragState;
-                  const origDx = handle.x - handle.ax;
-                  const origDy = handle.y - handle.ay;
-                  let sxF = handle.axis === 'y' ? 1 : (Math.abs(origDx) > 4 ? (pt[0] - handle.ax) / origDx : 1);
-                  let syF = handle.axis === 'x' ? 1 : (Math.abs(origDy) > 4 ? (pt[1] - handle.ay) / origDy : 1);
+                  const { handle, origBounds } = layerDragState;
+                  // Alt = Photoshop symmetric scale from center pivot!
+                  const ancX = e.altKey ? origBounds.cx : handle.ax;
+                  const ancY = e.altKey ? origBounds.cy : handle.ay;
+                  const origDx = handle.x - ancX;
+                  const origDy = handle.y - ancY;
+                  let sxF = handle.axis === 'y' ? 1 : (Math.abs(origDx) > 4 ? (pt[0] - ancX) / origDx : 1);
+                  let syF = handle.axis === 'x' ? 1 : (Math.abs(origDy) > 4 ? (pt[1] - ancY) / origDy : 1);
                   sxF = Math.max(0.12, Math.min(4.5, sxF));
                   syF = Math.max(0.12, Math.min(4.5, syF));
-                  if (e.shiftKey && handle.axis === 'both') {
-                    const uni = Math.abs(sxF - 1) >= Math.abs(syF - 1) ? sxF : syF;
+                  if (e.shiftKey) {
+                    // Shift = Photoshop proportional scale (both corners & edges!)
+                    const uni = handle.axis === 'both'
+                      ? (Math.abs(sxF - 1) >= Math.abs(syF - 1) ? sxF : syF)
+                      : (handle.axis === 'x' ? sxF : syF);
                     sxF = uni;
                     syF = uni;
                   }
-                  mapFn = ([x, y]) => [handle.ax + (x - handle.ax) * sxF, handle.ay + (y - handle.ay) * syF];
+                  mapFn = ([x, y]) => [ancX + (x - ancX) * sxF, ancY + (y - ancY) * syF];
                 } else if (layerDragState.kind === 'rotate') {
                   const { origBounds } = layerDragState;
                   const curAngle = Math.atan2(pt[1] - origBounds.cy, pt[0] - origBounds.cx);
@@ -9549,14 +9635,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const k = (e.key || '').toLowerCase();
             if (k === 'z' && !e.shiftKey) {
               e.preventDefault();
-              if (showGhostEditor) performGhostUndo();
-              else performStrokeUndo();
+              if (activeTab === 'strokes') {
+                if (showGhostEditor) performGhostUndo();
+                else performStrokeUndo();
+              } else {
+                performGlobalDraftUndo();
+              }
               return;
             }
             if (k === 'y' || (k === 'z' && e.shiftKey)) {
               e.preventDefault();
-              if (showGhostEditor) performGhostRedo();
-              else performStrokeRedo();
+              if (activeTab === 'strokes') {
+                if (showGhostEditor) performGhostRedo();
+                else performStrokeRedo();
+              } else {
+                performGlobalDraftRedo();
+              }
               return;
             }
             if (k === 'c') {
