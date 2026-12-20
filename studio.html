@@ -5001,7 +5001,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 </div>
                 <span class="stroke-dock-sep" aria-hidden="true"></span>
                 <div class="stroke-toolbar-group" aria-label="Playback and sound">
-                  <button type="button" class="btn btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Animate strokes (${strokeAnimSpeed}×)" style="padding:4px 9px;">▶ Animate (${strokeAnimSpeed}×)</button>
+                  <span class="stroke-split-pill" title="Animate strokes with playback speed">
+                    <button type="button" class="stroke-vis-btn" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'} style="padding:4px 9px;color:var(--text);">▶ Animate</button>
+                    <select id="stroke-anim-speed-select" aria-label="Animation playback speed" style="border:none;border-left:1px solid var(--border);background:var(--surface-elevated);color:var(--accent-text);font-size:11px;font-weight:800;padding:3px 5px;cursor:pointer;outline:none;">
+                      ${[0.25, 0.5, 1, 1.5, 2].map((spd) => `<option value="${spd}" ${strokeAnimSpeed === spd ? 'selected' : ''}>${spd}×</option>`).join('')}
+                    </select>
+                  </span>
                   <button type="button" class="btn btn-sm" id="hear-stroke-char-btn" title="Hear pronunciation" style="padding:4px 9px;">${uiT('hear')}</button>
                 </div>
                 <span class="stroke-dock-sep" aria-hidden="true"></span>
@@ -5065,6 +5070,58 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     `
                     : ''
                 }
+              </div>
+
+              <div class="inspector-section" style="flex:1;">
+                <div class="inspector-v2-tabs" role="tablist" aria-label="Layer panel switcher">
+                  <button type="button" class="${!showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="strokes">Strokes (${curStrokes.length})</button>
+                  <button type="button" class="${showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="ghost">Shape (${(getGhostShape(selectedStrokeChar).layers || []).length})</button>
+                </div>
+                <div class="inspector-label">
+                  <span>Strokes (${curStrokes.length})</span>
+                  <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10px;">Reset Glyph</button>
+                </div>
+                <div class="inspector-btn-grid">
+                  <button type="button" class="btn btn-sm" id="copy-all-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Copy all strokes of this letter (Ctrl+C)">📋 Copy All</button>
+                  <button type="button" class="btn btn-sm ${studioStrokeClipboard ? 'btn-primary' : ''}" id="paste-strokes-btn" ${studioStrokeClipboard ? '' : 'disabled'} title="Paste copied stroke(s) onto this letter (Ctrl+V)">${studioStrokeClipboard ? `📥 Paste ${esc(studioStrokeClipboard.label || '')}` : '📥 Paste'}</button>
+                </div>
+                <div style="display:grid;align-content:start;gap:7px;">
+                  ${
+                    curStrokes.length
+                      ? curStrokes
+                          .map((st, idx) => {
+                            const col = pal[idx % pal.length];
+                            const isRep = replacingStrokeIdx === idx;
+                            const isSelLayer = strokeInputMode === 'move' && (selectedLayerIndices.includes(idx) || selectedLayerIdx === idx);
+                            const isDot = isDotStroke(st);
+                            return `
+                              <div class="stroke-row" draggable="true" data-stroke-row-select="${idx}" title="Click to select · Shift+click multi-select · Drag to reorder" style="cursor:grab;${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+                                <div class="stroke-row-top">
+                                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                                    <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
+                                    <span style="font-weight:800;font-size:12.5px;">${isDot ? '• Dot' : `Stroke ${idx + 1}`}${isRep ? ' · Curve' : isSelLayer ? ' · Layer' : ''}</span>
+                                  </div>
+                                  <span style="font-size:11px;color:var(--text-muted);">${isDot ? 'dot' : `${st.length} pts`}</span>
+                                </div>
+                                <div class="stroke-row-actions">
+                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles" ${isDot ? 'disabled' : ''}>✒</button>
+                                  <button type="button" class="btn btn-sm ${isSelLayer ? 'btn-primary' : ''}" data-stroke-layer="${idx}" title="Move / Scale layer">✥</button>
+                                  <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
+                                  ${idx < curStrokes.length - 1 ? `<button type="button" class="btn btn-sm" data-stroke-merge="${idx}" title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}">🔗</button>` : ''}
+                                  <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
+                                  <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
+                                  <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction" ${isDot ? 'disabled' : ''}>⇄</button>
+                                  <button type="button" class="btn btn-danger btn-sm" data-stroke-del="${idx}" title="Delete stroke">✕</button>
+                                </div>
+                              </div>
+                            `;
+                          })
+                          .join('')
+                      : `<div style="padding:14px 10px;border-radius:12px;border:1.5px dashed var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.45;">
+                           No strokes yet.<br/>Draw on the canvas, paste a copied stroke, or click <strong>✨ Built-In</strong>.
+                         </div>`
+                  }
+                </div>
               </div>
 
               <div class="inspector-section">
@@ -5249,15 +5306,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 </div>
                 <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
 
-                <div class="inspector-label" style="margin-top:2px;"><span>Playback &amp; Thickness</span></div>
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                  <span style="font-size:11px;font-weight:800;color:var(--text-muted);">Speed</span>
-                  <div style="display:flex;gap:3px;flex-wrap:wrap;">
-                    ${[0.25, 0.5, 1, 1.5, 2]
-                      .map((spd) => `<button type="button" class="stroke-vis-btn ${strokeAnimSpeed === spd ? 'is-on' : ''}" data-anim-speed="${spd}" style="padding:2px 7px;font-size:11px;">${spd}×</button>`)
-                      .join('')}
-                  </div>
-                </div>
+                <div class="inspector-label" style="margin-top:2px;"><span>Pace &amp; Thickness</span></div>
                 <div class="inspector-seg inspector-seg-2" title="Choose how animation paces along the stroke (does not alter your saved curve)">
                   <button type="button" class="${strokeAnimPace === 'smooth_arc' ? 'is-active' : ''}" data-anim-pace="smooth_arc" title="Equal-distance animation sampling with ease-in/out around sharp corners & ends">Smooth + Corners</button>
                   <button type="button" class="${strokeAnimPace === 'segment_pace' ? 'is-active' : ''}" data-anim-pace="segment_pace" title="Linear pace based directly on distance between consecutive points">Point Pace</button>
@@ -5282,58 +5331,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     </div>
                   `;
                 })()}
-              </div>
-
-              <div class="inspector-section" style="flex:1;">
-                <div class="inspector-v2-tabs" role="tablist" aria-label="Layer panel switcher">
-                  <button type="button" class="${!showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="strokes">Strokes (${curStrokes.length})</button>
-                  <button type="button" class="${showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="ghost">Shape (${(getGhostShape(selectedStrokeChar).layers || []).length})</button>
-                </div>
-                <div class="inspector-label">
-                  <span>Strokes (${curStrokes.length})</span>
-                  <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10px;">Reset Glyph</button>
-                </div>
-                <div class="inspector-btn-grid">
-                  <button type="button" class="btn btn-sm" id="copy-all-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Copy all strokes of this letter (Ctrl+C)">📋 Copy All</button>
-                  <button type="button" class="btn btn-sm ${studioStrokeClipboard ? 'btn-primary' : ''}" id="paste-strokes-btn" ${studioStrokeClipboard ? '' : 'disabled'} title="Paste copied stroke(s) onto this letter (Ctrl+V)">${studioStrokeClipboard ? `📥 Paste ${esc(studioStrokeClipboard.label || '')}` : '📥 Paste'}</button>
-                </div>
-                <div style="display:grid;align-content:start;gap:7px;">
-                  ${
-                    curStrokes.length
-                      ? curStrokes
-                          .map((st, idx) => {
-                            const col = pal[idx % pal.length];
-                            const isRep = replacingStrokeIdx === idx;
-                            const isSelLayer = strokeInputMode === 'move' && (selectedLayerIndices.includes(idx) || selectedLayerIdx === idx);
-                            const isDot = isDotStroke(st);
-                            return `
-                              <div class="stroke-row" draggable="true" data-stroke-row-select="${idx}" title="Click to select · Shift+click multi-select · Drag to reorder" style="cursor:grab;${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
-                                <div class="stroke-row-top">
-                                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                                    <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
-                                    <span style="font-weight:800;font-size:12.5px;">${isDot ? '• Dot' : `Stroke ${idx + 1}`}${isRep ? ' · Curve' : isSelLayer ? ' · Layer' : ''}</span>
-                                  </div>
-                                  <span style="font-size:11px;color:var(--text-muted);">${isDot ? 'dot' : `${st.length} pts`}</span>
-                                </div>
-                                <div class="stroke-row-actions">
-                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles" ${isDot ? 'disabled' : ''}>✒</button>
-                                  <button type="button" class="btn btn-sm ${isSelLayer ? 'btn-primary' : ''}" data-stroke-layer="${idx}" title="Move / Scale layer">✥</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
-                                  ${idx < curStrokes.length - 1 ? `<button type="button" class="btn btn-sm" data-stroke-merge="${idx}" title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}">🔗</button>` : ''}
-                                  <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction" ${isDot ? 'disabled' : ''}>⇄</button>
-                                  <button type="button" class="btn btn-danger btn-sm" data-stroke-del="${idx}" title="Delete stroke">✕</button>
-                                </div>
-                              </div>
-                            `;
-                          })
-                          .join('')
-                      : `<div style="padding:14px 10px;border-radius:12px;border:1.5px dashed var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.45;">
-                           No strokes yet.<br/>Draw on the canvas, paste a copied stroke, or click <strong>✨ Built-In</strong>.
-                         </div>`
-                  }
-                </div>
               </div>
 
               ${
@@ -9133,6 +9130,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             pendingPenNodes = [];
             render();
           });
+        });
+        document.getElementById('stroke-anim-speed-select')?.addEventListener('change', (e) => {
+          const spd = Number(e.currentTarget.value);
+          if (!Number.isFinite(spd) || spd <= 0) return;
+          strokeAnimSpeed = spd;
+          scheduleSaveStudioViewState();
+          showStatus(`Animation speed: ${spd}×`);
         });
         document.querySelectorAll('[data-anim-speed]').forEach((b) => {
           b.addEventListener('click', () => {
