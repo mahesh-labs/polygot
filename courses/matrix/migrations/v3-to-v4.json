@@ -1,0 +1,410 @@
+{
+  "fromVersion": "3.0.0",
+  "toVersion": "4.0.0",
+  "schemaVersion": 4,
+  "includeInterleavedDepthUpToAnchor": true,
+  "coreUnitMap": {
+    "u1": [
+      "core-u1",
+      "core-u2"
+    ],
+    "u2": [
+      "core-u3"
+    ],
+    "u3": [
+      "core-u4",
+      "core-u5"
+    ],
+    "u4": [
+      "core-u6"
+    ],
+    "u5": [
+      "core-u7",
+      "core-u8"
+    ],
+    "u6": [
+      "core-u9",
+      "core-u10"
+    ],
+    "u7": [
+      "core-u11"
+    ],
+    "u8": [
+      "core-u12",
+      "core-u13"
+    ],
+    "u9": [
+      "core-u14"
+    ],
+    "u10": [
+      "core-u15",
+      "core-u16"
+    ],
+    "u11": [
+      "core-u17",
+      "core-u18"
+    ],
+    "u12": [
+      "core-u19"
+    ],
+    "u13": [
+      "core-u20",
+      "core-u21"
+    ],
+    "u14": [
+      "core-u22"
+    ],
+    "u15": [
+      "core-u23",
+      "core-u24"
+    ],
+    "u16": [
+      "core-u25",
+      "core-u26"
+    ],
+    "u17": [
+      "core-u27"
+    ],
+    "u18": [
+      "core-u28",
+      "core-u29"
+    ],
+    "u19": [
+      "core-u30"
+    ],
+    "u20": [
+      "core-u31",
+      "core-u32"
+    ],
+    "u21": [
+      "core-u33",
+      "core-u34"
+    ],
+    "u22": [
+      "core-u35"
+    ],
+    "u23": [
+      "core-u36",
+      "core-u37"
+    ],
+    "u24": [
+      "core-u38"
+    ],
+    "u25": [
+      "core-u39",
+      "core-u40"
+    ]
+  },
+  "coreLessonMap": {
+    "u1-l1": [
+      "core-u1-l1",
+      "core-u1-l2",
+      "core-u1-l3"
+    ],
+    "u1-l2": [
+      "core-u1-l4",
+      "core-u2-l1"
+    ],
+    "u1-l3": [
+      "core-u2-l2",
+      "core-u2-l3",
+      "core-u2-l4"
+    ],
+    "u2-l1": [
+      "core-u3-l1"
+    ],
+    "u2-l2": [
+      "core-u3-l2",
+      "core-u3-l3"
+    ],
+    "u2-l3": [
+      "core-u3-l4"
+    ],
+    "u3-l1": [
+      "core-u4-l1",
+      "core-u4-l2",
+      "core-u4-l3"
+    ],
+    "u3-l2": [
+      "core-u4-l4",
+      "core-u5-l1"
+    ],
+    "u3-l3": [
+      "core-u5-l2",
+      "core-u5-l3",
+      "core-u5-l4"
+    ],
+    "u4-l1": [
+      "core-u6-l1"
+    ],
+    "u4-l2": [
+      "core-u6-l2",
+      "core-u6-l3"
+    ],
+    "u4-l3": [
+      "core-u6-l4"
+    ],
+    "u5-l1": [
+      "core-u7-l1",
+      "core-u7-l2",
+      "core-u7-l3"
+    ],
+    "u5-l2": [
+      "core-u7-l4",
+      "core-u8-l1"
+    ],
+    "u5-l3": [
+      "core-u8-l2",
+      "core-u8-l3",
+      "core-u8-l4"
+    ],
+    "u6-l1": [
+      "core-u9-l1",
+      "core-u9-l2",
+      "core-u9-l3"
+    ],
+    "u6-l2": [
+      "core-u9-l4",
+      "core-u10-l1"
+    ],
+    "u6-l3": [
+      "core-u10-l2",
+      "core-u10-l3",
+      "core-u10-l4"
+    ],
+    "u7-l1": [
+      "core-u11-l1"
+    ],
+    "u7-l2": [
+      "core-u11-l2",
+      "core-u11-l3"
+    ],
+    "u7-l3": [
+      "core-u11-l4"
+    ],
+    "u8-l1": [
+      "core-u12-l1",
+      "core-u12-l2",
+      "core-u12-l3"
+    ],
+    "u8-l2": [
+      "core-u12-l4",
+      "core-u13-l1"
+    ],
+    "u8-l3": [
+      "core-u13-l2",
+      "core-u13-l3",
+      "core-u13-l4"
+    ],
+    "u9-l1": [
+      "core-u14-l1"
+    ],
+    "u9-l2": [
+      "core-u14-l2",
+      "core-u14-l3"
+    ],
+    "u9-l3": [
+      "core-u14-l4"
+    ],
+    "u10-l1": [
+      "core-u15-l1",
+      "core-u15-l2",
+      "core-u15-l3"
+    ],
+    "u10-l2": [
+      "core-u15-l4",
+      "core-u16-l1"
+    ],
+    "u10-l3": [
+      "core-u16-l2",
+      "core-u16-l3",
+      "core-u16-l4"
+    ],
+    "u11-l1": [
+      "core-u17-l1",
+      "core-u17-l2",
+      "core-u17-l3"
+    ],
+    "u11-l2": [
+      "core-u17-l4",
+      "core-u18-l1"
+    ],
+    "u11-l3": [
+      "core-u18-l2",
+      "core-u18-l3",
+      "core-u18-l4"
+    ],
+    "u12-l1": [
+      "core-u19-l1"
+    ],
+    "u12-l2": [
+      "core-u19-l2",
+      "core-u19-l3"
+    ],
+    "u12-l3": [
+      "core-u19-l4"
+    ],
+    "u13-l1": [
+      "core-u20-l1",
+      "core-u20-l2",
+      "core-u20-l3"
+    ],
+    "u13-l2": [
+      "core-u20-l4",
+      "core-u21-l1"
+    ],
+    "u13-l3": [
+      "core-u21-l2",
+      "core-u21-l3",
+      "core-u21-l4"
+    ],
+    "u14-l1": [
+      "core-u22-l1"
+    ],
+    "u14-l2": [
+      "core-u22-l2",
+      "core-u22-l3"
+    ],
+    "u14-l3": [
+      "core-u22-l4"
+    ],
+    "u15-l1": [
+      "core-u23-l1",
+      "core-u23-l2",
+      "core-u23-l3"
+    ],
+    "u15-l2": [
+      "core-u23-l4",
+      "core-u24-l1"
+    ],
+    "u15-l3": [
+      "core-u24-l2",
+      "core-u24-l3",
+      "core-u24-l4"
+    ],
+    "u16-l1": [
+      "core-u25-l1",
+      "core-u25-l2",
+      "core-u25-l3"
+    ],
+    "u16-l2": [
+      "core-u25-l4",
+      "core-u26-l1"
+    ],
+    "u16-l3": [
+      "core-u26-l2",
+      "core-u26-l3",
+      "core-u26-l4"
+    ],
+    "u17-l1": [
+      "core-u27-l1"
+    ],
+    "u17-l2": [
+      "core-u27-l2",
+      "core-u27-l3"
+    ],
+    "u17-l3": [
+      "core-u27-l4"
+    ],
+    "u18-l1": [
+      "core-u28-l1",
+      "core-u28-l2",
+      "core-u28-l3"
+    ],
+    "u18-l2": [
+      "core-u28-l4",
+      "core-u29-l1"
+    ],
+    "u18-l3": [
+      "core-u29-l2",
+      "core-u29-l3",
+      "core-u29-l4"
+    ],
+    "u19-l1": [
+      "core-u30-l1"
+    ],
+    "u19-l2": [
+      "core-u30-l2",
+      "core-u30-l3"
+    ],
+    "u19-l3": [
+      "core-u30-l4"
+    ],
+    "u20-l1": [
+      "core-u31-l1",
+      "core-u31-l2",
+      "core-u31-l3"
+    ],
+    "u20-l2": [
+      "core-u31-l4",
+      "core-u32-l1"
+    ],
+    "u20-l3": [
+      "core-u32-l2",
+      "core-u32-l3",
+      "core-u32-l4"
+    ],
+    "u21-l1": [
+      "core-u33-l1",
+      "core-u33-l2",
+      "core-u33-l3"
+    ],
+    "u21-l2": [
+      "core-u33-l4",
+      "core-u34-l1"
+    ],
+    "u21-l3": [
+      "core-u34-l2",
+      "core-u34-l3",
+      "core-u34-l4"
+    ],
+    "u22-l1": [
+      "core-u35-l1"
+    ],
+    "u22-l2": [
+      "core-u35-l2",
+      "core-u35-l3"
+    ],
+    "u22-l3": [
+      "core-u35-l4"
+    ],
+    "u23-l1": [
+      "core-u36-l1",
+      "core-u36-l2",
+      "core-u36-l3"
+    ],
+    "u23-l2": [
+      "core-u36-l4",
+      "core-u37-l1"
+    ],
+    "u23-l3": [
+      "core-u37-l2",
+      "core-u37-l3",
+      "core-u37-l4"
+    ],
+    "u24-l1": [
+      "core-u38-l1"
+    ],
+    "u24-l2": [
+      "core-u38-l2",
+      "core-u38-l3"
+    ],
+    "u24-l3": [
+      "core-u38-l4"
+    ],
+    "u25-l1": [
+      "core-u39-l1",
+      "core-u39-l2",
+      "core-u39-l3"
+    ],
+    "u25-l2": [
+      "core-u39-l4",
+      "core-u40-l1"
+    ],
+    "u25-l3": [
+      "core-u40-l2",
+      "core-u40-l3",
+      "core-u40-l4"
+    ]
+  }
+}

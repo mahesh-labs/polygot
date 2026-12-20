@@ -2281,5 +2281,2229 @@
       "x": "భాషలపై పట్టు సాధించడం జీవితాంతం నేర్చుకునే ఆనందకరమైన యాత్ర.",
       "xr": "Bhaashalapai pattu saadhinchadam jeevitaantam nerchukune aanandakaramaina yaatra."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "te-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "script",
+      "title": "Telugu Vowels (Achulu)",
+      "subtitle": "TE depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x1-l1",
+          "title": "Telugu Vowels (Achulu) · Core Focus",
+          "objective": "Deepen script mastery through telugu vowels (achulu).",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "te-x1-l2",
+          "title": "Telugu Vowels (Achulu) · Pattern Lab",
+          "objective": "Deepen script mastery through telugu vowels (achulu).",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "te-x1-l3",
+          "title": "Telugu Vowels (Achulu) · Applied Drill",
+          "objective": "Deepen script mastery through telugu vowels (achulu).",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "te-x1-l4",
+          "title": "Telugu Vowels (Achulu) · Context Practice",
+          "objective": "Deepen script mastery through telugu vowels (achulu).",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "te-x1-l5",
+          "title": "Telugu Vowels (Achulu) · Listening & Recall",
+          "objective": "Deepen script mastery through telugu vowels (achulu).",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "te-x1-l6",
+          "title": "Telugu Vowels (Achulu) · Speed Review",
+          "objective": "Deepen script mastery through telugu vowels (achulu).",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "te-x1-l7",
+          "title": "Telugu Vowels (Achulu) · Mastery Check",
+          "objective": "Deepen script mastery through telugu vowels (achulu).",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "script",
+      "title": "Telugu Consonants (Hallulu)",
+      "subtitle": "TE depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x2-l1",
+          "title": "Telugu Consonants (Hallulu) · Core Focus",
+          "objective": "Deepen script mastery through telugu consonants (hallulu).",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "te-x2-l2",
+          "title": "Telugu Consonants (Hallulu) · Pattern Lab",
+          "objective": "Deepen script mastery through telugu consonants (hallulu).",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "te-x2-l3",
+          "title": "Telugu Consonants (Hallulu) · Applied Drill",
+          "objective": "Deepen script mastery through telugu consonants (hallulu).",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "te-x2-l4",
+          "title": "Telugu Consonants (Hallulu) · Context Practice",
+          "objective": "Deepen script mastery through telugu consonants (hallulu).",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "te-x2-l5",
+          "title": "Telugu Consonants (Hallulu) · Listening & Recall",
+          "objective": "Deepen script mastery through telugu consonants (hallulu).",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "te-x2-l6",
+          "title": "Telugu Consonants (Hallulu) · Speed Review",
+          "objective": "Deepen script mastery through telugu consonants (hallulu).",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "te-x2-l7",
+          "title": "Telugu Consonants (Hallulu) · Mastery Check",
+          "objective": "Deepen script mastery through telugu consonants (hallulu).",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "script",
+      "title": "Gunintalu (Vowel Signs)",
+      "subtitle": "TE depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x3-l1",
+          "title": "Gunintalu (Vowel Signs) · Core Focus",
+          "objective": "Deepen script mastery through gunintalu (vowel signs).",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "te-x3-l2",
+          "title": "Gunintalu (Vowel Signs) · Pattern Lab",
+          "objective": "Deepen script mastery through gunintalu (vowel signs).",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "te-x3-l3",
+          "title": "Gunintalu (Vowel Signs) · Applied Drill",
+          "objective": "Deepen script mastery through gunintalu (vowel signs).",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "te-x3-l4",
+          "title": "Gunintalu (Vowel Signs) · Context Practice",
+          "objective": "Deepen script mastery through gunintalu (vowel signs).",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "te-x3-l5",
+          "title": "Gunintalu (Vowel Signs) · Listening & Recall",
+          "objective": "Deepen script mastery through gunintalu (vowel signs).",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "te-x3-l6",
+          "title": "Gunintalu (Vowel Signs) · Speed Review",
+          "objective": "Deepen script mastery through gunintalu (vowel signs).",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "te-x3-l7",
+          "title": "Gunintalu (Vowel Signs) · Mastery Check",
+          "objective": "Deepen script mastery through gunintalu (vowel signs).",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x4",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
+      "focus": "script",
+      "title": "Ottulu (Subscript Conjuncts I)",
+      "subtitle": "TE depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x4-l1",
+          "title": "Ottulu (Subscript Conjuncts I) · Core Focus",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts i).",
+          "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "te-x4-l2",
+          "title": "Ottulu (Subscript Conjuncts I) · Pattern Lab",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts i).",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "te-x4-l3",
+          "title": "Ottulu (Subscript Conjuncts I) · Applied Drill",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts i).",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "te-x4-l4",
+          "title": "Ottulu (Subscript Conjuncts I) · Context Practice",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts i).",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "te-x4-l5",
+          "title": "Ottulu (Subscript Conjuncts I) · Listening & Recall",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts i).",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "te-x4-l6",
+          "title": "Ottulu (Subscript Conjuncts I) · Speed Review",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts i).",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "te-x4-l7",
+          "title": "Ottulu (Subscript Conjuncts I) · Mastery Check",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts i).",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x5",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u5",
+      "focus": "script",
+      "title": "Ottulu (Subscript Conjuncts II)",
+      "subtitle": "TE depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x5-l1",
+          "title": "Ottulu (Subscript Conjuncts II) · Core Focus",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts ii).",
+          "concepts": [
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017"
+          ]
+        },
+        {
+          "id": "te-x5-l2",
+          "title": "Ottulu (Subscript Conjuncts II) · Pattern Lab",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts ii).",
+          "concepts": [
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022"
+          ]
+        },
+        {
+          "id": "te-x5-l3",
+          "title": "Ottulu (Subscript Conjuncts II) · Applied Drill",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts ii).",
+          "concepts": [
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027"
+          ]
+        },
+        {
+          "id": "te-x5-l4",
+          "title": "Ottulu (Subscript Conjuncts II) · Context Practice",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts ii).",
+          "concepts": [
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
+          ]
+        },
+        {
+          "id": "te-x5-l5",
+          "title": "Ottulu (Subscript Conjuncts II) · Listening & Recall",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts ii).",
+          "concepts": [
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
+          ]
+        },
+        {
+          "id": "te-x5-l6",
+          "title": "Ottulu (Subscript Conjuncts II) · Speed Review",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts ii).",
+          "concepts": [
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
+          ]
+        },
+        {
+          "id": "te-x5-l7",
+          "title": "Ottulu (Subscript Conjuncts II) · Mastery Check",
+          "objective": "Deepen script mastery through ottulu (subscript conjuncts ii).",
+          "concepts": [
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x6",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "phonetics",
+      "title": "Vowel Harmony & Sandhi Basics",
+      "subtitle": "TE depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x6-l1",
+          "title": "Vowel Harmony & Sandhi Basics · Core Focus",
+          "objective": "Deepen phonetics mastery through vowel harmony & sandhi basics.",
+          "concepts": [
+            "c091",
+            "c092",
+            "c093",
+            "c094",
+            "c095"
+          ]
+        },
+        {
+          "id": "te-x6-l2",
+          "title": "Vowel Harmony & Sandhi Basics · Pattern Lab",
+          "objective": "Deepen phonetics mastery through vowel harmony & sandhi basics.",
+          "concepts": [
+            "c096",
+            "c097",
+            "c098",
+            "c099",
+            "c100"
+          ]
+        },
+        {
+          "id": "te-x6-l3",
+          "title": "Vowel Harmony & Sandhi Basics · Applied Drill",
+          "objective": "Deepen phonetics mastery through vowel harmony & sandhi basics.",
+          "concepts": [
+            "c101",
+            "c102",
+            "c103",
+            "c104",
+            "c105"
+          ]
+        },
+        {
+          "id": "te-x6-l4",
+          "title": "Vowel Harmony & Sandhi Basics · Context Practice",
+          "objective": "Deepen phonetics mastery through vowel harmony & sandhi basics.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "te-x6-l5",
+          "title": "Vowel Harmony & Sandhi Basics · Listening & Recall",
+          "objective": "Deepen phonetics mastery through vowel harmony & sandhi basics.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "te-x6-l6",
+          "title": "Vowel Harmony & Sandhi Basics · Speed Review",
+          "objective": "Deepen phonetics mastery through vowel harmony & sandhi basics.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "te-x6-l7",
+          "title": "Vowel Harmony & Sandhi Basics · Mastery Check",
+          "objective": "Deepen phonetics mastery through vowel harmony & sandhi basics.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x7",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "cases",
+      "title": "Case Suffixes & Postpositions",
+      "subtitle": "TE depth module · Cases (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x7-l1",
+          "title": "Case Suffixes & Postpositions · Core Focus",
+          "objective": "Deepen cases mastery through case suffixes & postpositions.",
+          "concepts": [
+            "c094",
+            "c095",
+            "c096",
+            "c097",
+            "c098"
+          ]
+        },
+        {
+          "id": "te-x7-l2",
+          "title": "Case Suffixes & Postpositions · Pattern Lab",
+          "objective": "Deepen cases mastery through case suffixes & postpositions.",
+          "concepts": [
+            "c099",
+            "c100",
+            "c101",
+            "c102",
+            "c103"
+          ]
+        },
+        {
+          "id": "te-x7-l3",
+          "title": "Case Suffixes & Postpositions · Applied Drill",
+          "objective": "Deepen cases mastery through case suffixes & postpositions.",
+          "concepts": [
+            "c104",
+            "c105",
+            "c106",
+            "c107",
+            "c108"
+          ]
+        },
+        {
+          "id": "te-x7-l4",
+          "title": "Case Suffixes & Postpositions · Context Practice",
+          "objective": "Deepen cases mastery through case suffixes & postpositions.",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "te-x7-l5",
+          "title": "Case Suffixes & Postpositions · Listening & Recall",
+          "objective": "Deepen cases mastery through case suffixes & postpositions.",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "te-x7-l6",
+          "title": "Case Suffixes & Postpositions · Speed Review",
+          "objective": "Deepen cases mastery through case suffixes & postpositions.",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "te-x7-l7",
+          "title": "Case Suffixes & Postpositions · Mastery Check",
+          "objective": "Deepen cases mastery through case suffixes & postpositions.",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x8",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "register",
+      "title": "Pronouns & Polite Forms (మీరు/నువ్వు)",
+      "subtitle": "TE depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x8-l1",
+          "title": "Pronouns & Polite Forms (మీరు/నువ్వు) · Core Focus",
+          "objective": "Deepen register mastery through pronouns & polite forms (మీరు/నువ్వు).",
+          "concepts": [
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101"
+          ]
+        },
+        {
+          "id": "te-x8-l2",
+          "title": "Pronouns & Polite Forms (మీరు/నువ్వు) · Pattern Lab",
+          "objective": "Deepen register mastery through pronouns & polite forms (మీరు/నువ్వు).",
+          "concepts": [
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106"
+          ]
+        },
+        {
+          "id": "te-x8-l3",
+          "title": "Pronouns & Polite Forms (మీరు/నువ్వు) · Applied Drill",
+          "objective": "Deepen register mastery through pronouns & polite forms (మీరు/నువ్వు).",
+          "concepts": [
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111"
+          ]
+        },
+        {
+          "id": "te-x8-l4",
+          "title": "Pronouns & Polite Forms (మీరు/నువ్వు) · Context Practice",
+          "objective": "Deepen register mastery through pronouns & polite forms (మీరు/నువ్వు).",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "te-x8-l5",
+          "title": "Pronouns & Polite Forms (మీరు/నువ్వు) · Listening & Recall",
+          "objective": "Deepen register mastery through pronouns & polite forms (మీరు/నువ్వు).",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "te-x8-l6",
+          "title": "Pronouns & Polite Forms (మీరు/నువ్వు) · Speed Review",
+          "objective": "Deepen register mastery through pronouns & polite forms (మీరు/నువ్వు).",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "te-x8-l7",
+          "title": "Pronouns & Polite Forms (మీరు/నువ్వు) · Mastery Check",
+          "objective": "Deepen register mastery through pronouns & polite forms (మీరు/నువ్వు).",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x9",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "morphology",
+      "title": "Agglutinative Verb Conjugation",
+      "subtitle": "TE depth module · Morphology (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x9-l1",
+          "title": "Agglutinative Verb Conjugation · Core Focus",
+          "objective": "Deepen morphology mastery through agglutinative verb conjugation.",
+          "concepts": [
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104"
+          ]
+        },
+        {
+          "id": "te-x9-l2",
+          "title": "Agglutinative Verb Conjugation · Pattern Lab",
+          "objective": "Deepen morphology mastery through agglutinative verb conjugation.",
+          "concepts": [
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109"
+          ]
+        },
+        {
+          "id": "te-x9-l3",
+          "title": "Agglutinative Verb Conjugation · Applied Drill",
+          "objective": "Deepen morphology mastery through agglutinative verb conjugation.",
+          "concepts": [
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114"
+          ]
+        },
+        {
+          "id": "te-x9-l4",
+          "title": "Agglutinative Verb Conjugation · Context Practice",
+          "objective": "Deepen morphology mastery through agglutinative verb conjugation.",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        },
+        {
+          "id": "te-x9-l5",
+          "title": "Agglutinative Verb Conjugation · Listening & Recall",
+          "objective": "Deepen morphology mastery through agglutinative verb conjugation.",
+          "concepts": [
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
+          ]
+        },
+        {
+          "id": "te-x9-l6",
+          "title": "Agglutinative Verb Conjugation · Speed Review",
+          "objective": "Deepen morphology mastery through agglutinative verb conjugation.",
+          "concepts": [
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
+          ]
+        },
+        {
+          "id": "te-x9-l7",
+          "title": "Agglutinative Verb Conjugation · Mastery Check",
+          "objective": "Deepen morphology mastery through agglutinative verb conjugation.",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x10",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
+      "focus": "tenses",
+      "title": "Tense & Aspect Markers",
+      "subtitle": "TE depth module · Tenses (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x10-l1",
+          "title": "Tense & Aspect Markers · Core Focus",
+          "objective": "Deepen tenses mastery through tense & aspect markers.",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "te-x10-l2",
+          "title": "Tense & Aspect Markers · Pattern Lab",
+          "objective": "Deepen tenses mastery through tense & aspect markers.",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "te-x10-l3",
+          "title": "Tense & Aspect Markers · Applied Drill",
+          "objective": "Deepen tenses mastery through tense & aspect markers.",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "te-x10-l4",
+          "title": "Tense & Aspect Markers · Context Practice",
+          "objective": "Deepen tenses mastery through tense & aspect markers.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "te-x10-l5",
+          "title": "Tense & Aspect Markers · Listening & Recall",
+          "objective": "Deepen tenses mastery through tense & aspect markers.",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "te-x10-l6",
+          "title": "Tense & Aspect Markers · Speed Review",
+          "objective": "Deepen tenses mastery through tense & aspect markers.",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "te-x10-l7",
+          "title": "Tense & Aspect Markers · Mastery Check",
+          "objective": "Deepen tenses mastery through tense & aspect markers.",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x11",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "grammar",
+      "title": "Negation & Interrogative Suffixes",
+      "subtitle": "TE depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x11-l1",
+          "title": "Negation & Interrogative Suffixes · Core Focus",
+          "objective": "Deepen grammar mastery through negation & interrogative suffixes.",
+          "concepts": [
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
+          ]
+        },
+        {
+          "id": "te-x11-l2",
+          "title": "Negation & Interrogative Suffixes · Pattern Lab",
+          "objective": "Deepen grammar mastery through negation & interrogative suffixes.",
+          "concepts": [
+            "c186",
+            "c187",
+            "c188",
+            "c189",
+            "c190"
+          ]
+        },
+        {
+          "id": "te-x11-l3",
+          "title": "Negation & Interrogative Suffixes · Applied Drill",
+          "objective": "Deepen grammar mastery through negation & interrogative suffixes.",
+          "concepts": [
+            "c191",
+            "c192",
+            "c193",
+            "c194",
+            "c195"
+          ]
+        },
+        {
+          "id": "te-x11-l4",
+          "title": "Negation & Interrogative Suffixes · Context Practice",
+          "objective": "Deepen grammar mastery through negation & interrogative suffixes.",
+          "concepts": [
+            "c196",
+            "c197",
+            "c198",
+            "c199",
+            "c200"
+          ]
+        },
+        {
+          "id": "te-x11-l5",
+          "title": "Negation & Interrogative Suffixes · Listening & Recall",
+          "objective": "Deepen grammar mastery through negation & interrogative suffixes.",
+          "concepts": [
+            "c201",
+            "c202",
+            "c203",
+            "c204",
+            "c205"
+          ]
+        },
+        {
+          "id": "te-x11-l6",
+          "title": "Negation & Interrogative Suffixes · Speed Review",
+          "objective": "Deepen grammar mastery through negation & interrogative suffixes.",
+          "concepts": [
+            "c206",
+            "c207",
+            "c208",
+            "c209",
+            "c210"
+          ]
+        },
+        {
+          "id": "te-x11-l7",
+          "title": "Negation & Interrogative Suffixes · Mastery Check",
+          "objective": "Deepen grammar mastery through negation & interrogative suffixes.",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x12",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "syntax",
+      "title": "Relative Participles & Clauses",
+      "subtitle": "TE depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x12-l1",
+          "title": "Relative Participles & Clauses · Core Focus",
+          "objective": "Deepen syntax mastery through relative participles & clauses.",
+          "concepts": [
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
+          ]
+        },
+        {
+          "id": "te-x12-l2",
+          "title": "Relative Participles & Clauses · Pattern Lab",
+          "objective": "Deepen syntax mastery through relative participles & clauses.",
+          "concepts": [
+            "c189",
+            "c190",
+            "c191",
+            "c192",
+            "c193"
+          ]
+        },
+        {
+          "id": "te-x12-l3",
+          "title": "Relative Participles & Clauses · Applied Drill",
+          "objective": "Deepen syntax mastery through relative participles & clauses.",
+          "concepts": [
+            "c194",
+            "c195",
+            "c196",
+            "c197",
+            "c198"
+          ]
+        },
+        {
+          "id": "te-x12-l4",
+          "title": "Relative Participles & Clauses · Context Practice",
+          "objective": "Deepen syntax mastery through relative participles & clauses.",
+          "concepts": [
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203"
+          ]
+        },
+        {
+          "id": "te-x12-l5",
+          "title": "Relative Participles & Clauses · Listening & Recall",
+          "objective": "Deepen syntax mastery through relative participles & clauses.",
+          "concepts": [
+            "c204",
+            "c205",
+            "c206",
+            "c207",
+            "c208"
+          ]
+        },
+        {
+          "id": "te-x12-l6",
+          "title": "Relative Participles & Clauses · Speed Review",
+          "objective": "Deepen syntax mastery through relative participles & clauses.",
+          "concepts": [
+            "c209",
+            "c210",
+            "c211",
+            "c212",
+            "c213"
+          ]
+        },
+        {
+          "id": "te-x12-l7",
+          "title": "Relative Participles & Clauses · Mastery Check",
+          "objective": "Deepen syntax mastery through relative participles & clauses.",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x13",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "verbs",
+      "title": "Compound & Auxiliary Verbs",
+      "subtitle": "TE depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x13-l1",
+          "title": "Compound & Auxiliary Verbs · Core Focus",
+          "objective": "Deepen verbs mastery through compound & auxiliary verbs.",
+          "concepts": [
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191"
+          ]
+        },
+        {
+          "id": "te-x13-l2",
+          "title": "Compound & Auxiliary Verbs · Pattern Lab",
+          "objective": "Deepen verbs mastery through compound & auxiliary verbs.",
+          "concepts": [
+            "c192",
+            "c193",
+            "c194",
+            "c195",
+            "c196"
+          ]
+        },
+        {
+          "id": "te-x13-l3",
+          "title": "Compound & Auxiliary Verbs · Applied Drill",
+          "objective": "Deepen verbs mastery through compound & auxiliary verbs.",
+          "concepts": [
+            "c197",
+            "c198",
+            "c199",
+            "c200",
+            "c201"
+          ]
+        },
+        {
+          "id": "te-x13-l4",
+          "title": "Compound & Auxiliary Verbs · Context Practice",
+          "objective": "Deepen verbs mastery through compound & auxiliary verbs.",
+          "concepts": [
+            "c202",
+            "c203",
+            "c204",
+            "c205",
+            "c206"
+          ]
+        },
+        {
+          "id": "te-x13-l5",
+          "title": "Compound & Auxiliary Verbs · Listening & Recall",
+          "objective": "Deepen verbs mastery through compound & auxiliary verbs.",
+          "concepts": [
+            "c207",
+            "c208",
+            "c209",
+            "c210",
+            "c211"
+          ]
+        },
+        {
+          "id": "te-x13-l6",
+          "title": "Compound & Auxiliary Verbs · Speed Review",
+          "objective": "Deepen verbs mastery through compound & auxiliary verbs.",
+          "concepts": [
+            "c212",
+            "c213",
+            "c214",
+            "c215",
+            "c216"
+          ]
+        },
+        {
+          "id": "te-x13-l7",
+          "title": "Compound & Auxiliary Verbs · Mastery Check",
+          "objective": "Deepen verbs mastery through compound & auxiliary verbs.",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x14",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "verbs",
+      "title": "Causative & Passive Patterns",
+      "subtitle": "TE depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x14-l1",
+          "title": "Causative & Passive Patterns · Core Focus",
+          "objective": "Deepen verbs mastery through causative & passive patterns.",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        },
+        {
+          "id": "te-x14-l2",
+          "title": "Causative & Passive Patterns · Pattern Lab",
+          "objective": "Deepen verbs mastery through causative & passive patterns.",
+          "concepts": [
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199"
+          ]
+        },
+        {
+          "id": "te-x14-l3",
+          "title": "Causative & Passive Patterns · Applied Drill",
+          "objective": "Deepen verbs mastery through causative & passive patterns.",
+          "concepts": [
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204"
+          ]
+        },
+        {
+          "id": "te-x14-l4",
+          "title": "Causative & Passive Patterns · Context Practice",
+          "objective": "Deepen verbs mastery through causative & passive patterns.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        },
+        {
+          "id": "te-x14-l5",
+          "title": "Causative & Passive Patterns · Listening & Recall",
+          "objective": "Deepen verbs mastery through causative & passive patterns.",
+          "concepts": [
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214"
+          ]
+        },
+        {
+          "id": "te-x14-l6",
+          "title": "Causative & Passive Patterns · Speed Review",
+          "objective": "Deepen verbs mastery through causative & passive patterns.",
+          "concepts": [
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219"
+          ]
+        },
+        {
+          "id": "te-x14-l7",
+          "title": "Causative & Passive Patterns · Mastery Check",
+          "objective": "Deepen verbs mastery through causative & passive patterns.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x15",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
+      "focus": "numbers",
+      "title": "Numbers, Classifiers & Time",
+      "subtitle": "TE depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x15-l1",
+          "title": "Numbers, Classifiers & Time · Core Focus",
+          "objective": "Deepen numbers mastery through numbers, classifiers & time.",
+          "concepts": [
+            "c193",
+            "c194",
+            "c195",
+            "c196",
+            "c197"
+          ]
+        },
+        {
+          "id": "te-x15-l2",
+          "title": "Numbers, Classifiers & Time · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers, classifiers & time.",
+          "concepts": [
+            "c198",
+            "c199",
+            "c200",
+            "c201",
+            "c202"
+          ]
+        },
+        {
+          "id": "te-x15-l3",
+          "title": "Numbers, Classifiers & Time · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers, classifiers & time.",
+          "concepts": [
+            "c203",
+            "c204",
+            "c205",
+            "c206",
+            "c207"
+          ]
+        },
+        {
+          "id": "te-x15-l4",
+          "title": "Numbers, Classifiers & Time · Context Practice",
+          "objective": "Deepen numbers mastery through numbers, classifiers & time.",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "te-x15-l5",
+          "title": "Numbers, Classifiers & Time · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers, classifiers & time.",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "te-x15-l6",
+          "title": "Numbers, Classifiers & Time · Speed Review",
+          "objective": "Deepen numbers mastery through numbers, classifiers & time.",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "te-x15-l7",
+          "title": "Numbers, Classifiers & Time · Mastery Check",
+          "objective": "Deepen numbers mastery through numbers, classifiers & time.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x16",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "diglossia",
+      "title": "Spoken vs Literary Telugu",
+      "subtitle": "TE depth module · Diglossia (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x16-l1",
+          "title": "Spoken vs Literary Telugu · Core Focus",
+          "objective": "Deepen diglossia mastery through spoken vs literary telugu.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        },
+        {
+          "id": "te-x16-l2",
+          "title": "Spoken vs Literary Telugu · Pattern Lab",
+          "objective": "Deepen diglossia mastery through spoken vs literary telugu.",
+          "concepts": [
+            "c276",
+            "c277",
+            "c278",
+            "c279",
+            "c280"
+          ]
+        },
+        {
+          "id": "te-x16-l3",
+          "title": "Spoken vs Literary Telugu · Applied Drill",
+          "objective": "Deepen diglossia mastery through spoken vs literary telugu.",
+          "concepts": [
+            "c281",
+            "c282",
+            "c283",
+            "c284",
+            "c285"
+          ]
+        },
+        {
+          "id": "te-x16-l4",
+          "title": "Spoken vs Literary Telugu · Context Practice",
+          "objective": "Deepen diglossia mastery through spoken vs literary telugu.",
+          "concepts": [
+            "c286",
+            "c287",
+            "c288",
+            "c289",
+            "c290"
+          ]
+        },
+        {
+          "id": "te-x16-l5",
+          "title": "Spoken vs Literary Telugu · Listening & Recall",
+          "objective": "Deepen diglossia mastery through spoken vs literary telugu.",
+          "concepts": [
+            "c291",
+            "c292",
+            "c293",
+            "c294",
+            "c295"
+          ]
+        },
+        {
+          "id": "te-x16-l6",
+          "title": "Spoken vs Literary Telugu · Speed Review",
+          "objective": "Deepen diglossia mastery through spoken vs literary telugu.",
+          "concepts": [
+            "c296",
+            "c297",
+            "c298",
+            "c299",
+            "c300"
+          ]
+        },
+        {
+          "id": "te-x16-l7",
+          "title": "Spoken vs Literary Telugu · Mastery Check",
+          "objective": "Deepen diglossia mastery through spoken vs literary telugu.",
+          "concepts": [
+            "c226",
+            "c227",
+            "c228",
+            "c229",
+            "c230"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x17",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "regional",
+      "title": "Regional Accents & Idioms",
+      "subtitle": "TE depth module · Regional (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x17-l1",
+          "title": "Regional Accents & Idioms · Core Focus",
+          "objective": "Deepen regional mastery through regional accents & idioms.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        },
+        {
+          "id": "te-x17-l2",
+          "title": "Regional Accents & Idioms · Pattern Lab",
+          "objective": "Deepen regional mastery through regional accents & idioms.",
+          "concepts": [
+            "c279",
+            "c280",
+            "c281",
+            "c282",
+            "c283"
+          ]
+        },
+        {
+          "id": "te-x17-l3",
+          "title": "Regional Accents & Idioms · Applied Drill",
+          "objective": "Deepen regional mastery through regional accents & idioms.",
+          "concepts": [
+            "c284",
+            "c285",
+            "c286",
+            "c287",
+            "c288"
+          ]
+        },
+        {
+          "id": "te-x17-l4",
+          "title": "Regional Accents & Idioms · Context Practice",
+          "objective": "Deepen regional mastery through regional accents & idioms.",
+          "concepts": [
+            "c289",
+            "c290",
+            "c291",
+            "c292",
+            "c293"
+          ]
+        },
+        {
+          "id": "te-x17-l5",
+          "title": "Regional Accents & Idioms · Listening & Recall",
+          "objective": "Deepen regional mastery through regional accents & idioms.",
+          "concepts": [
+            "c294",
+            "c295",
+            "c296",
+            "c297",
+            "c298"
+          ]
+        },
+        {
+          "id": "te-x17-l6",
+          "title": "Regional Accents & Idioms · Speed Review",
+          "objective": "Deepen regional mastery through regional accents & idioms.",
+          "concepts": [
+            "c299",
+            "c300",
+            "c226",
+            "c227",
+            "c228"
+          ]
+        },
+        {
+          "id": "te-x17-l7",
+          "title": "Regional Accents & Idioms · Mastery Check",
+          "objective": "Deepen regional mastery through regional accents & idioms.",
+          "concepts": [
+            "c229",
+            "c230",
+            "c231",
+            "c232",
+            "c233"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x18",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "register",
+      "title": "Formal Honorific Discourse",
+      "subtitle": "TE depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x18-l1",
+          "title": "Formal Honorific Discourse · Core Focus",
+          "objective": "Deepen register mastery through formal honorific discourse.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        },
+        {
+          "id": "te-x18-l2",
+          "title": "Formal Honorific Discourse · Pattern Lab",
+          "objective": "Deepen register mastery through formal honorific discourse.",
+          "concepts": [
+            "c282",
+            "c283",
+            "c284",
+            "c285",
+            "c286"
+          ]
+        },
+        {
+          "id": "te-x18-l3",
+          "title": "Formal Honorific Discourse · Applied Drill",
+          "objective": "Deepen register mastery through formal honorific discourse.",
+          "concepts": [
+            "c287",
+            "c288",
+            "c289",
+            "c290",
+            "c291"
+          ]
+        },
+        {
+          "id": "te-x18-l4",
+          "title": "Formal Honorific Discourse · Context Practice",
+          "objective": "Deepen register mastery through formal honorific discourse.",
+          "concepts": [
+            "c292",
+            "c293",
+            "c294",
+            "c295",
+            "c296"
+          ]
+        },
+        {
+          "id": "te-x18-l5",
+          "title": "Formal Honorific Discourse · Listening & Recall",
+          "objective": "Deepen register mastery through formal honorific discourse.",
+          "concepts": [
+            "c297",
+            "c298",
+            "c299",
+            "c300",
+            "c226"
+          ]
+        },
+        {
+          "id": "te-x18-l6",
+          "title": "Formal Honorific Discourse · Speed Review",
+          "objective": "Deepen register mastery through formal honorific discourse.",
+          "concepts": [
+            "c227",
+            "c228",
+            "c229",
+            "c230",
+            "c231"
+          ]
+        },
+        {
+          "id": "te-x18-l7",
+          "title": "Formal Honorific Discourse · Mastery Check",
+          "objective": "Deepen register mastery through formal honorific discourse.",
+          "concepts": [
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x19",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "spoken",
+      "title": "Everyday Conversational Flow",
+      "subtitle": "TE depth module · Spoken (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x19-l1",
+          "title": "Everyday Conversational Flow · Core Focus",
+          "objective": "Deepen spoken mastery through everyday conversational flow.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        },
+        {
+          "id": "te-x19-l2",
+          "title": "Everyday Conversational Flow · Pattern Lab",
+          "objective": "Deepen spoken mastery through everyday conversational flow.",
+          "concepts": [
+            "c285",
+            "c286",
+            "c287",
+            "c288",
+            "c289"
+          ]
+        },
+        {
+          "id": "te-x19-l3",
+          "title": "Everyday Conversational Flow · Applied Drill",
+          "objective": "Deepen spoken mastery through everyday conversational flow.",
+          "concepts": [
+            "c290",
+            "c291",
+            "c292",
+            "c293",
+            "c294"
+          ]
+        },
+        {
+          "id": "te-x19-l4",
+          "title": "Everyday Conversational Flow · Context Practice",
+          "objective": "Deepen spoken mastery through everyday conversational flow.",
+          "concepts": [
+            "c295",
+            "c296",
+            "c297",
+            "c298",
+            "c299"
+          ]
+        },
+        {
+          "id": "te-x19-l5",
+          "title": "Everyday Conversational Flow · Listening & Recall",
+          "objective": "Deepen spoken mastery through everyday conversational flow.",
+          "concepts": [
+            "c300",
+            "c226",
+            "c227",
+            "c228",
+            "c229"
+          ]
+        },
+        {
+          "id": "te-x19-l6",
+          "title": "Everyday Conversational Flow · Speed Review",
+          "objective": "Deepen spoken mastery through everyday conversational flow.",
+          "concepts": [
+            "c230",
+            "c231",
+            "c232",
+            "c233",
+            "c234"
+          ]
+        },
+        {
+          "id": "te-x19-l7",
+          "title": "Everyday Conversational Flow · Mastery Check",
+          "objective": "Deepen spoken mastery through everyday conversational flow.",
+          "concepts": [
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x20",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "fluency",
+      "title": "Storytelling & Narration",
+      "subtitle": "TE depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x20-l1",
+          "title": "Storytelling & Narration · Core Focus",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        },
+        {
+          "id": "te-x20-l2",
+          "title": "Storytelling & Narration · Pattern Lab",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c288",
+            "c289",
+            "c290",
+            "c291",
+            "c292"
+          ]
+        },
+        {
+          "id": "te-x20-l3",
+          "title": "Storytelling & Narration · Applied Drill",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c293",
+            "c294",
+            "c295",
+            "c296",
+            "c297"
+          ]
+        },
+        {
+          "id": "te-x20-l4",
+          "title": "Storytelling & Narration · Context Practice",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c298",
+            "c299",
+            "c300",
+            "c226",
+            "c227"
+          ]
+        },
+        {
+          "id": "te-x20-l5",
+          "title": "Storytelling & Narration · Listening & Recall",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c228",
+            "c229",
+            "c230",
+            "c231",
+            "c232"
+          ]
+        },
+        {
+          "id": "te-x20-l6",
+          "title": "Storytelling & Narration · Speed Review",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c233",
+            "c234",
+            "c235",
+            "c236",
+            "c237"
+          ]
+        },
+        {
+          "id": "te-x20-l7",
+          "title": "Storytelling & Narration · Mastery Check",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x21",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "idioms",
+      "title": "Proverbs & Cultural Expressions",
+      "subtitle": "TE depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "te-x21-l1",
+          "title": "Proverbs & Cultural Expressions · Core Focus",
+          "objective": "Deepen idioms mastery through proverbs & cultural expressions.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "te-x21-l2",
+          "title": "Proverbs & Cultural Expressions · Pattern Lab",
+          "objective": "Deepen idioms mastery through proverbs & cultural expressions.",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "te-x21-l3",
+          "title": "Proverbs & Cultural Expressions · Applied Drill",
+          "objective": "Deepen idioms mastery through proverbs & cultural expressions.",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        },
+        {
+          "id": "te-x21-l4",
+          "title": "Proverbs & Cultural Expressions · Context Practice",
+          "objective": "Deepen idioms mastery through proverbs & cultural expressions.",
+          "concepts": [
+            "c301",
+            "c302",
+            "c303",
+            "c304",
+            "c305"
+          ]
+        },
+        {
+          "id": "te-x21-l5",
+          "title": "Proverbs & Cultural Expressions · Listening & Recall",
+          "objective": "Deepen idioms mastery through proverbs & cultural expressions.",
+          "concepts": [
+            "c306",
+            "c307",
+            "c308",
+            "c309",
+            "c310"
+          ]
+        },
+        {
+          "id": "te-x21-l6",
+          "title": "Proverbs & Cultural Expressions · Speed Review",
+          "objective": "Deepen idioms mastery through proverbs & cultural expressions.",
+          "concepts": [
+            "c311",
+            "c312",
+            "c313",
+            "c314",
+            "c315"
+          ]
+        },
+        {
+          "id": "te-x21-l7",
+          "title": "Proverbs & Cultural Expressions · Mastery Check",
+          "objective": "Deepen idioms mastery through proverbs & cultural expressions.",
+          "concepts": [
+            "c316",
+            "c317",
+            "c318",
+            "c319",
+            "c320"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x22",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "fluency",
+      "title": "News, Essays & Media Telugu",
+      "subtitle": "TE depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "te-x22-l1",
+          "title": "News, Essays & Media Telugu · Core Focus",
+          "objective": "Deepen fluency mastery through news, essays & media telugu.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "te-x22-l2",
+          "title": "News, Essays & Media Telugu · Pattern Lab",
+          "objective": "Deepen fluency mastery through news, essays & media telugu.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "te-x22-l3",
+          "title": "News, Essays & Media Telugu · Applied Drill",
+          "objective": "Deepen fluency mastery through news, essays & media telugu.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        },
+        {
+          "id": "te-x22-l4",
+          "title": "News, Essays & Media Telugu · Context Practice",
+          "objective": "Deepen fluency mastery through news, essays & media telugu.",
+          "concepts": [
+            "c304",
+            "c305",
+            "c306",
+            "c307",
+            "c308"
+          ]
+        },
+        {
+          "id": "te-x22-l5",
+          "title": "News, Essays & Media Telugu · Listening & Recall",
+          "objective": "Deepen fluency mastery through news, essays & media telugu.",
+          "concepts": [
+            "c309",
+            "c310",
+            "c311",
+            "c312",
+            "c313"
+          ]
+        },
+        {
+          "id": "te-x22-l6",
+          "title": "News, Essays & Media Telugu · Speed Review",
+          "objective": "Deepen fluency mastery through news, essays & media telugu.",
+          "concepts": [
+            "c314",
+            "c315",
+            "c316",
+            "c317",
+            "c318"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x23",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "Professional & Academic Register",
+      "subtitle": "TE depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "te-x23-l1",
+          "title": "Professional & Academic Register · Core Focus",
+          "objective": "Deepen fluency mastery through professional & academic register.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "te-x23-l2",
+          "title": "Professional & Academic Register · Pattern Lab",
+          "objective": "Deepen fluency mastery through professional & academic register.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "te-x23-l3",
+          "title": "Professional & Academic Register · Applied Drill",
+          "objective": "Deepen fluency mastery through professional & academic register.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        },
+        {
+          "id": "te-x23-l4",
+          "title": "Professional & Academic Register · Context Practice",
+          "objective": "Deepen fluency mastery through professional & academic register.",
+          "concepts": [
+            "c307",
+            "c308",
+            "c309",
+            "c310",
+            "c311"
+          ]
+        },
+        {
+          "id": "te-x23-l5",
+          "title": "Professional & Academic Register · Listening & Recall",
+          "objective": "Deepen fluency mastery through professional & academic register.",
+          "concepts": [
+            "c312",
+            "c313",
+            "c314",
+            "c315",
+            "c316"
+          ]
+        },
+        {
+          "id": "te-x23-l6",
+          "title": "Professional & Academic Register · Speed Review",
+          "objective": "Deepen fluency mastery through professional & academic register.",
+          "concepts": [
+            "c317",
+            "c318",
+            "c319",
+            "c320",
+            "c321"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "te-x24",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "fluency",
+      "title": "Mastery Debate & Synthesis",
+      "subtitle": "TE depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "te-x24-l1",
+          "title": "Mastery Debate & Synthesis · Core Focus",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c370",
+            "c371",
+            "c372",
+            "c373",
+            "c374"
+          ]
+        },
+        {
+          "id": "te-x24-l2",
+          "title": "Mastery Debate & Synthesis · Pattern Lab",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c375",
+            "c301",
+            "c302",
+            "c303",
+            "c304"
+          ]
+        },
+        {
+          "id": "te-x24-l3",
+          "title": "Mastery Debate & Synthesis · Applied Drill",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c305",
+            "c306",
+            "c307",
+            "c308",
+            "c309"
+          ]
+        },
+        {
+          "id": "te-x24-l4",
+          "title": "Mastery Debate & Synthesis · Context Practice",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c310",
+            "c311",
+            "c312",
+            "c313",
+            "c314"
+          ]
+        },
+        {
+          "id": "te-x24-l5",
+          "title": "Mastery Debate & Synthesis · Listening & Recall",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c315",
+            "c316",
+            "c317",
+            "c318",
+            "c319"
+          ]
+        },
+        {
+          "id": "te-x24-l6",
+          "title": "Mastery Debate & Synthesis · Speed Review",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c320",
+            "c321",
+            "c322",
+            "c323",
+            "c324"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 64,
+  "targetStageCount": 325
 }

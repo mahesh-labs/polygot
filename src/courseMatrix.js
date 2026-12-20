@@ -264,50 +264,113 @@ export async function buildMatrixCourse(sourceCode, targetCode, appLangCode = 'e
       title: `${levelTag} — ${localizedTier}`,
       description: tier.description,
       color: '#eab308',
-      units: tier.units.map((unit) => {
-        const locUnit = uiI18n?.units?.[unit.id];
-        const unitTitle = locUnit?.title || unit.title;
-        const unitSubtitle = locUnit?.subtitle || unit.subtitle;
-        const unitGrammar =
-          (uiCode !== 'en' && uiI18n?.grammarNotes?.[unit.id]) ||
-          tgtPack.grammarNotes?.[unit.id] ||
-          `${unitTitle}: ${unitSubtitle}`;
-        return {
-          id: unit.id,
-          title: unitTitle,
-          subtitle: unitSubtitle,
-          cefrLevel: levelTag,
-          color: '#eab308',
-          lessons: unit.lessons.map((lesson) => ({
-            id: lesson.id,
-            title: uiI18n?.lessons?.[lesson.id] || lesson.title,
-            objective: unitSubtitle,
-            grammarNote: unitGrammar,
-            items: lesson.concepts
-              .map((cid) => {
-                const s = srcPack.items?.[cid];
-                const t = tgtPack.items?.[cid];
-                if (!s || !t) return null;
-                return {
-                  id: `${sourceCode}_${targetCode}_${cid}`,
-                  conceptId: cid,
-                  term: t.t,
-                  reading: t.reading || t.t,
-                  transliteration: t.r || '',
-                  translation: s.t,
-                  sourceTransliteration: s.r || '',
-                  tags: [levelTag, unit.id],
-                  example: {
-                    term: t.x || '',
-                    transliteration: t.xr || '',
-                    translation: s.x || ''
-                  }
-                };
-              })
-              .filter(Boolean)
-          }))
+      units: (() => {
+        const builtUnits = [];
+        const extrasByAnchor = new Map();
+        const extrasByTierStart = [];
+        for (const xu of (tgtPack.extraUnits || [])) {
+          if (!xu || xu.tierId !== tier.id) continue;
+          if (xu.afterCoreUnit) {
+            if (!extrasByAnchor.has(xu.afterCoreUnit)) extrasByAnchor.set(xu.afterCoreUnit, []);
+            extrasByAnchor.get(xu.afterCoreUnit).push(xu);
+          } else {
+            extrasByTierStart.push(xu);
+          }
+        }
+        const mapConceptLessonItems = (lesson, unitId) => (lesson.concepts || [])
+          .map((cid) => {
+            const s = srcPack.items?.[cid];
+            const t = tgtPack.items?.[cid];
+            if (!s || !t) return null;
+            return {
+              id: `${sourceCode}_${targetCode}_${cid}`,
+              conceptId: cid,
+              term: t.t,
+              reading: t.reading || t.t,
+              transliteration: t.r || '',
+              translation: s.t,
+              sourceTransliteration: s.r || '',
+              tags: [levelTag, unitId],
+              example: {
+                term: t.x || '',
+                transliteration: t.xr || '',
+                translation: s.x || ''
+              }
+            };
+          })
+          .filter(Boolean);
+
+        const buildExtraUnit = (xu) => {
+          const xuGrammar = xu.grammarNote || tgtPack.grammarNotes?.[xu.id] || `${xu.title}: ${xu.subtitle || ''}`;
+          return {
+            id: xu.id,
+            title: xu.title,
+            subtitle: xu.subtitle || '',
+            cefrLevel: levelTag,
+            color: xu.color || '#6366f1',
+            isLanguageDepthUnit: true,
+            focus: xu.focus || 'depth',
+            lessons: (xu.lessons || []).map((xl) => {
+              const directItems = Array.isArray(xl.items)
+                ? xl.items.map((it, idx) => ({
+                    id: `${sourceCode}_${targetCode}_${xl.id}_${idx + 1}`,
+                    term: it.term || it.t || '',
+                    reading: it.reading || it.term || it.t || '',
+                    transliteration: it.transliteration || it.r || '',
+                    translation: it.translation || it.m || it.meaning || '',
+                    tags: [levelTag, xu.id, xu.focus || 'depth'],
+                    example: it.example || { term: '', transliteration: '', translation: '' }
+                  })).filter((it) => it.term && it.translation)
+                : mapConceptLessonItems(xl, xu.id);
+              return {
+                id: xl.id,
+                title: xl.title,
+                objective: xl.objective || xu.subtitle || '',
+                grammarNote: xl.grammarNote || xuGrammar,
+                items: directItems
+              };
+            }).filter((xl) => xl.items.length > 0)
+          };
         };
-      })
+
+        for (const xu of extrasByTierStart) {
+          const built = buildExtraUnit(xu);
+          if (built.lessons.length) builtUnits.push(built);
+        }
+
+        for (const unit of tier.units) {
+          const locUnit = uiI18n?.units?.[unit.id];
+          const unitTitle = locUnit?.title || unit.title;
+          const unitSubtitle = locUnit?.subtitle || unit.subtitle;
+          const gKey = unit.id;
+          const legacyGKey = unit.legacyUnitId || unit.id;
+          const unitGrammar =
+            (uiCode !== 'en' && (uiI18n?.grammarNotes?.[gKey] || uiI18n?.grammarNotes?.[legacyGKey])) ||
+            tgtPack.grammarNotes?.[gKey] ||
+            tgtPack.grammarNotes?.[legacyGKey] ||
+            `${unitTitle}: ${unitSubtitle}`;
+          builtUnits.push({
+            id: unit.id,
+            title: unitTitle,
+            subtitle: unitSubtitle,
+            cefrLevel: levelTag,
+            color: '#eab308',
+            lessons: unit.lessons.map((lesson) => ({
+              id: lesson.id,
+              title: uiI18n?.lessons?.[lesson.id] || lesson.title,
+              objective: unitSubtitle,
+              grammarNote: unitGrammar,
+              items: mapConceptLessonItems(lesson, unit.id)
+            }))
+          });
+          const anchored = extrasByAnchor.get(unit.id) || [];
+          for (const xu of anchored) {
+            const built = buildExtraUnit(xu);
+            if (built.lessons.length) builtUnits.push(built);
+          }
+        }
+        return builtUnits;
+      })()
     };
   });
 

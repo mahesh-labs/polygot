@@ -2281,5 +2281,689 @@
       "x": "Maîtriser des langues est une joyeuse aventure d'apprentissage tout au long de la vie.",
       "xr": ""
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "fr-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "phonetics",
+      "title": "Silent Letters & Liaisons",
+      "subtitle": "FR depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "fr-x1-l1",
+          "title": "Silent Letters & Liaisons · Core Focus",
+          "objective": "Deepen phonetics mastery through silent letters & liaisons.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "fr-x1-l2",
+          "title": "Silent Letters & Liaisons · Pattern Lab",
+          "objective": "Deepen phonetics mastery through silent letters & liaisons.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "fr-x1-l3",
+          "title": "Silent Letters & Liaisons · Applied Drill",
+          "objective": "Deepen phonetics mastery through silent letters & liaisons.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "fr-x1-l4",
+          "title": "Silent Letters & Liaisons · Context Practice",
+          "objective": "Deepen phonetics mastery through silent letters & liaisons.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "fr-x1-l5",
+          "title": "Silent Letters & Liaisons · Listening & Recall",
+          "objective": "Deepen phonetics mastery through silent letters & liaisons.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "fr-x1-l6",
+          "title": "Silent Letters & Liaisons · Speed Review",
+          "objective": "Deepen phonetics mastery through silent letters & liaisons.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "fr-x1-l7",
+          "title": "Silent Letters & Liaisons · Mastery Check",
+          "objective": "Deepen phonetics mastery through silent letters & liaisons.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "grammar",
+      "title": "Gender & Adjective Agreement",
+      "subtitle": "FR depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "fr-x2-l1",
+          "title": "Gender & Adjective Agreement · Core Focus",
+          "objective": "Deepen grammar mastery through gender & adjective agreement.",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "fr-x2-l2",
+          "title": "Gender & Adjective Agreement · Pattern Lab",
+          "objective": "Deepen grammar mastery through gender & adjective agreement.",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "fr-x2-l3",
+          "title": "Gender & Adjective Agreement · Applied Drill",
+          "objective": "Deepen grammar mastery through gender & adjective agreement.",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "fr-x2-l4",
+          "title": "Gender & Adjective Agreement · Context Practice",
+          "objective": "Deepen grammar mastery through gender & adjective agreement.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "fr-x2-l5",
+          "title": "Gender & Adjective Agreement · Listening & Recall",
+          "objective": "Deepen grammar mastery through gender & adjective agreement.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "fr-x2-l6",
+          "title": "Gender & Adjective Agreement · Speed Review",
+          "objective": "Deepen grammar mastery through gender & adjective agreement.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "fr-x2-l7",
+          "title": "Gender & Adjective Agreement · Mastery Check",
+          "objective": "Deepen grammar mastery through gender & adjective agreement.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-x3",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "grammar",
+      "title": "Contractions & Partitive Articles",
+      "subtitle": "FR depth module · Grammar (6 stages)",
+      "lessons": [
+        {
+          "id": "fr-x3-l1",
+          "title": "Contractions & Partitive Articles · Core Focus",
+          "objective": "Deepen grammar mastery through contractions & partitive articles.",
+          "concepts": [
+            "c082",
+            "c083",
+            "c084",
+            "c085",
+            "c086"
+          ]
+        },
+        {
+          "id": "fr-x3-l2",
+          "title": "Contractions & Partitive Articles · Pattern Lab",
+          "objective": "Deepen grammar mastery through contractions & partitive articles.",
+          "concepts": [
+            "c087",
+            "c088",
+            "c089",
+            "c090",
+            "c091"
+          ]
+        },
+        {
+          "id": "fr-x3-l3",
+          "title": "Contractions & Partitive Articles · Applied Drill",
+          "objective": "Deepen grammar mastery through contractions & partitive articles.",
+          "concepts": [
+            "c092",
+            "c093",
+            "c094",
+            "c095",
+            "c096"
+          ]
+        },
+        {
+          "id": "fr-x3-l4",
+          "title": "Contractions & Partitive Articles · Context Practice",
+          "objective": "Deepen grammar mastery through contractions & partitive articles.",
+          "concepts": [
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101"
+          ]
+        },
+        {
+          "id": "fr-x3-l5",
+          "title": "Contractions & Partitive Articles · Listening & Recall",
+          "objective": "Deepen grammar mastery through contractions & partitive articles.",
+          "concepts": [
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106"
+          ]
+        },
+        {
+          "id": "fr-x3-l6",
+          "title": "Contractions & Partitive Articles · Speed Review",
+          "objective": "Deepen grammar mastery through contractions & partitive articles.",
+          "concepts": [
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-x4",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "tenses",
+      "title": "Passé Composé vs Imparfait",
+      "subtitle": "FR depth module · Tenses (6 stages)",
+      "lessons": [
+        {
+          "id": "fr-x4-l1",
+          "title": "Passé Composé vs Imparfait · Core Focus",
+          "objective": "Deepen tenses mastery through passé composé vs imparfait.",
+          "concepts": [
+            "c085",
+            "c086",
+            "c087",
+            "c088",
+            "c089"
+          ]
+        },
+        {
+          "id": "fr-x4-l2",
+          "title": "Passé Composé vs Imparfait · Pattern Lab",
+          "objective": "Deepen tenses mastery through passé composé vs imparfait.",
+          "concepts": [
+            "c090",
+            "c091",
+            "c092",
+            "c093",
+            "c094"
+          ]
+        },
+        {
+          "id": "fr-x4-l3",
+          "title": "Passé Composé vs Imparfait · Applied Drill",
+          "objective": "Deepen tenses mastery through passé composé vs imparfait.",
+          "concepts": [
+            "c095",
+            "c096",
+            "c097",
+            "c098",
+            "c099"
+          ]
+        },
+        {
+          "id": "fr-x4-l4",
+          "title": "Passé Composé vs Imparfait · Context Practice",
+          "objective": "Deepen tenses mastery through passé composé vs imparfait.",
+          "concepts": [
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104"
+          ]
+        },
+        {
+          "id": "fr-x4-l5",
+          "title": "Passé Composé vs Imparfait · Listening & Recall",
+          "objective": "Deepen tenses mastery through passé composé vs imparfait.",
+          "concepts": [
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109"
+          ]
+        },
+        {
+          "id": "fr-x4-l6",
+          "title": "Passé Composé vs Imparfait · Speed Review",
+          "objective": "Deepen tenses mastery through passé composé vs imparfait.",
+          "concepts": [
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-x5",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "grammar",
+      "title": "Object Pronouns (y, en, lui, leur)",
+      "subtitle": "FR depth module · Grammar (6 stages)",
+      "lessons": [
+        {
+          "id": "fr-x5-l1",
+          "title": "Object Pronouns (y, en, lui, leur) · Core Focus",
+          "objective": "Deepen grammar mastery through object pronouns (y, en, lui, leur).",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        },
+        {
+          "id": "fr-x5-l2",
+          "title": "Object Pronouns (y, en, lui, leur) · Pattern Lab",
+          "objective": "Deepen grammar mastery through object pronouns (y, en, lui, leur).",
+          "concepts": [
+            "c168",
+            "c169",
+            "c170",
+            "c171",
+            "c172"
+          ]
+        },
+        {
+          "id": "fr-x5-l3",
+          "title": "Object Pronouns (y, en, lui, leur) · Applied Drill",
+          "objective": "Deepen grammar mastery through object pronouns (y, en, lui, leur).",
+          "concepts": [
+            "c173",
+            "c174",
+            "c175",
+            "c176",
+            "c177"
+          ]
+        },
+        {
+          "id": "fr-x5-l4",
+          "title": "Object Pronouns (y, en, lui, leur) · Context Practice",
+          "objective": "Deepen grammar mastery through object pronouns (y, en, lui, leur).",
+          "concepts": [
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182"
+          ]
+        },
+        {
+          "id": "fr-x5-l5",
+          "title": "Object Pronouns (y, en, lui, leur) · Listening & Recall",
+          "objective": "Deepen grammar mastery through object pronouns (y, en, lui, leur).",
+          "concepts": [
+            "c183",
+            "c184",
+            "c185",
+            "c186",
+            "c187"
+          ]
+        },
+        {
+          "id": "fr-x5-l6",
+          "title": "Object Pronouns (y, en, lui, leur) · Speed Review",
+          "objective": "Deepen grammar mastery through object pronouns (y, en, lui, leur).",
+          "concepts": [
+            "c188",
+            "c189",
+            "c190",
+            "c191",
+            "c192"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-x6",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "mood",
+      "title": "Subjunctive & Polite Conditionals",
+      "subtitle": "FR depth module · Mood (6 stages)",
+      "lessons": [
+        {
+          "id": "fr-x6-l1",
+          "title": "Subjunctive & Polite Conditionals · Core Focus",
+          "objective": "Deepen mood mastery through subjunctive & polite conditionals.",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "fr-x6-l2",
+          "title": "Subjunctive & Polite Conditionals · Pattern Lab",
+          "objective": "Deepen mood mastery through subjunctive & polite conditionals.",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "fr-x6-l3",
+          "title": "Subjunctive & Polite Conditionals · Applied Drill",
+          "objective": "Deepen mood mastery through subjunctive & polite conditionals.",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "fr-x6-l4",
+          "title": "Subjunctive & Polite Conditionals · Context Practice",
+          "objective": "Deepen mood mastery through subjunctive & polite conditionals.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "fr-x6-l5",
+          "title": "Subjunctive & Polite Conditionals · Listening & Recall",
+          "objective": "Deepen mood mastery through subjunctive & polite conditionals.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "fr-x6-l6",
+          "title": "Subjunctive & Polite Conditionals · Speed Review",
+          "objective": "Deepen mood mastery through subjunctive & polite conditionals.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-x7",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "register",
+      "title": "Spoken French Reductions",
+      "subtitle": "FR depth module · Register (6 stages)",
+      "lessons": [
+        {
+          "id": "fr-x7-l1",
+          "title": "Spoken French Reductions · Core Focus",
+          "objective": "Deepen register mastery through spoken french reductions.",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        },
+        {
+          "id": "fr-x7-l2",
+          "title": "Spoken French Reductions · Pattern Lab",
+          "objective": "Deepen register mastery through spoken french reductions.",
+          "concepts": [
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253"
+          ]
+        },
+        {
+          "id": "fr-x7-l3",
+          "title": "Spoken French Reductions · Applied Drill",
+          "objective": "Deepen register mastery through spoken french reductions.",
+          "concepts": [
+            "c254",
+            "c255",
+            "c256",
+            "c257",
+            "c258"
+          ]
+        },
+        {
+          "id": "fr-x7-l4",
+          "title": "Spoken French Reductions · Context Practice",
+          "objective": "Deepen register mastery through spoken french reductions.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "fr-x7-l5",
+          "title": "Spoken French Reductions · Listening & Recall",
+          "objective": "Deepen register mastery through spoken french reductions.",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "fr-x7-l6",
+          "title": "Spoken French Reductions · Speed Review",
+          "objective": "Deepen register mastery through spoken french reductions.",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-x8",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "fluency",
+      "title": "Nuance, Idioms & Debate Flow",
+      "subtitle": "FR depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "fr-x8-l1",
+          "title": "Nuance, Idioms & Debate Flow · Core Focus",
+          "objective": "Deepen fluency mastery through nuance, idioms & debate flow.",
+          "concepts": [
+            "c322",
+            "c323",
+            "c324",
+            "c325",
+            "c326"
+          ]
+        },
+        {
+          "id": "fr-x8-l2",
+          "title": "Nuance, Idioms & Debate Flow · Pattern Lab",
+          "objective": "Deepen fluency mastery through nuance, idioms & debate flow.",
+          "concepts": [
+            "c327",
+            "c328",
+            "c329",
+            "c330",
+            "c331"
+          ]
+        },
+        {
+          "id": "fr-x8-l3",
+          "title": "Nuance, Idioms & Debate Flow · Applied Drill",
+          "objective": "Deepen fluency mastery through nuance, idioms & debate flow.",
+          "concepts": [
+            "c332",
+            "c333",
+            "c334",
+            "c335",
+            "c336"
+          ]
+        },
+        {
+          "id": "fr-x8-l4",
+          "title": "Nuance, Idioms & Debate Flow · Context Practice",
+          "objective": "Deepen fluency mastery through nuance, idioms & debate flow.",
+          "concepts": [
+            "c337",
+            "c338",
+            "c339",
+            "c340",
+            "c341"
+          ]
+        },
+        {
+          "id": "fr-x8-l5",
+          "title": "Nuance, Idioms & Debate Flow · Listening & Recall",
+          "objective": "Deepen fluency mastery through nuance, idioms & debate flow.",
+          "concepts": [
+            "c342",
+            "c343",
+            "c344",
+            "c345",
+            "c346"
+          ]
+        },
+        {
+          "id": "fr-x8-l6",
+          "title": "Nuance, Idioms & Debate Flow · Speed Review",
+          "objective": "Deepen fluency mastery through nuance, idioms & debate flow.",
+          "concepts": [
+            "c347",
+            "c348",
+            "c349",
+            "c350",
+            "c351"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 48,
+  "targetStageCount": 210
 }

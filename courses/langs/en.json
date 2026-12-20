@@ -2281,5 +2281,269 @@
       "x": "Mastering languages is a joyful adventure of lifelong learning.",
       "xr": ""
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "en-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "verbs",
+      "title": "Phrasal Verbs & Prepositions",
+      "subtitle": "EN depth module · Verbs (10 stages)",
+      "lessons": [
+        {
+          "id": "en-x1-l1",
+          "title": "Phrasal Verbs & Prepositions · Core Focus",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "en-x1-l2",
+          "title": "Phrasal Verbs & Prepositions · Pattern Lab",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "en-x1-l3",
+          "title": "Phrasal Verbs & Prepositions · Applied Drill",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "en-x1-l4",
+          "title": "Phrasal Verbs & Prepositions · Context Practice",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "en-x1-l5",
+          "title": "Phrasal Verbs & Prepositions · Listening & Recall",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "en-x1-l6",
+          "title": "Phrasal Verbs & Prepositions · Speed Review",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "en-x1-l7",
+          "title": "Phrasal Verbs & Prepositions · Mastery Check",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        },
+        {
+          "id": "en-x1-l8",
+          "title": "Phrasal Verbs & Prepositions · Synthesis",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
+          ]
+        },
+        {
+          "id": "en-x1-l9",
+          "title": "Phrasal Verbs & Prepositions · Checkpoint",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045"
+          ]
+        },
+        {
+          "id": "en-x1-l10",
+          "title": "Phrasal Verbs & Prepositions · Core Focus",
+          "objective": "Deepen verbs mastery through phrasal verbs & prepositions.",
+          "concepts": [
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-x2",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "register",
+      "title": "Idioms, Collocations & Register Shifts",
+      "subtitle": "EN depth module · Register (10 stages)",
+      "lessons": [
+        {
+          "id": "en-x2-l1",
+          "title": "Idioms, Collocations & Register Shifts · Core Focus",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        },
+        {
+          "id": "en-x2-l2",
+          "title": "Idioms, Collocations & Register Shifts · Pattern Lab",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
+          ]
+        },
+        {
+          "id": "en-x2-l3",
+          "title": "Idioms, Collocations & Register Shifts · Applied Drill",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
+          ]
+        },
+        {
+          "id": "en-x2-l4",
+          "title": "Idioms, Collocations & Register Shifts · Context Practice",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        },
+        {
+          "id": "en-x2-l5",
+          "title": "Idioms, Collocations & Register Shifts · Listening & Recall",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c174",
+            "c175",
+            "c176",
+            "c177",
+            "c178"
+          ]
+        },
+        {
+          "id": "en-x2-l6",
+          "title": "Idioms, Collocations & Register Shifts · Speed Review",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c179",
+            "c180",
+            "c181",
+            "c182",
+            "c183"
+          ]
+        },
+        {
+          "id": "en-x2-l7",
+          "title": "Idioms, Collocations & Register Shifts · Mastery Check",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
+          ]
+        },
+        {
+          "id": "en-x2-l8",
+          "title": "Idioms, Collocations & Register Shifts · Synthesis",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c189",
+            "c190",
+            "c191",
+            "c192",
+            "c193"
+          ]
+        },
+        {
+          "id": "en-x2-l9",
+          "title": "Idioms, Collocations & Register Shifts · Checkpoint",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c194",
+            "c195",
+            "c196",
+            "c197",
+            "c198"
+          ]
+        },
+        {
+          "id": "en-x2-l10",
+          "title": "Idioms, Collocations & Register Shifts · Core Focus",
+          "objective": "Deepen register mastery through idioms, collocations & register shifts.",
+          "concepts": [
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 42,
+  "targetStageCount": 180
 }

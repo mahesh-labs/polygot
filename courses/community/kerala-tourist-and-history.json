@@ -4,7 +4,7 @@
   "title": "Kerala Tourist & History Starter (Reusable Nodes)",
   "subtitle": "A 7-day traveler mini-course combining guide cards, timeline, picture book, embedded Malayalam basics, and a Malayalam + Tamil combo.",
   "author": "Polygot Official",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "sourceLang": {
     "code": "en",
     "name": "English",
@@ -64,6 +64,170 @@
               "romaji": "Etra rūpa?",
               "meaning": "How much (rupees)?",
               "translation": "How much (rupees)?"
+            }
+          ]
+        },
+        {
+          "id": "kl-u1-l2",
+          "title": "Arrival & Essential Malayalam · Stage 2",
+          "items": [
+            {
+              "id": "kl-u1-l2-1",
+              "term": "അതെ",
+              "romaji": "Athe",
+              "meaning": "Yes",
+              "translation": "Yes"
+            },
+            {
+              "id": "kl-u1-l2-2",
+              "term": "അല്ല",
+              "romaji": "Alla",
+              "meaning": "No",
+              "translation": "No"
+            },
+            {
+              "id": "kl-u1-l2-3",
+              "term": "വിട",
+              "romaji": "Vida",
+              "meaning": "Goodbye",
+              "translation": "Goodbye"
+            },
+            {
+              "id": "kl-u1-l2-4",
+              "term": "എന്റെ പേര്",
+              "romaji": "Ente peru",
+              "meaning": "My name is",
+              "translation": "My name is"
+            },
+            {
+              "id": "kl-u1-l2-5",
+              "term": "സുഖമാണോ?",
+              "romaji": "Sukhamaano?",
+              "meaning": "How are you?",
+              "translation": "How are you?"
+            }
+          ]
+        },
+        {
+          "id": "kl-u1-l3",
+          "title": "Arrival & Essential Malayalam · Stage 3",
+          "items": [
+            {
+              "id": "kl-u1-l3-1",
+              "term": "ഞാൻ",
+              "romaji": "Njaan",
+              "meaning": "I",
+              "translation": "I"
+            },
+            {
+              "id": "kl-u1-l3-2",
+              "term": "നിങ്ങൾ",
+              "romaji": "Ningal",
+              "meaning": "You",
+              "translation": "You"
+            },
+            {
+              "id": "kl-u1-l3-3",
+              "term": "അവൻ",
+              "romaji": "Avan",
+              "meaning": "He",
+              "translation": "He"
+            },
+            {
+              "id": "kl-u1-l3-4",
+              "term": "അവൾ",
+              "romaji": "Aval",
+              "meaning": "She",
+              "translation": "She"
+            },
+            {
+              "id": "kl-u1-l3-5",
+              "term": "ഞങ്ങൾ",
+              "romaji": "Njangal",
+              "meaning": "We",
+              "translation": "We"
+            }
+          ]
+        },
+        {
+          "id": "kl-u1-l4",
+          "title": "Arrival & Essential Malayalam · Stage 4",
+          "items": [
+            {
+              "id": "kl-u1-l4-1",
+              "term": "അമ്മ",
+              "romaji": "Amma",
+              "meaning": "Mother",
+              "translation": "Mother"
+            },
+            {
+              "id": "kl-u1-l4-2",
+              "term": "അച്ഛൻ",
+              "romaji": "Achan",
+              "meaning": "Father",
+              "translation": "Father"
+            },
+            {
+              "id": "kl-u1-l4-3",
+              "term": "സഹോദരൻ",
+              "romaji": "Sahodaran",
+              "meaning": "Brother",
+              "translation": "Brother"
+            },
+            {
+              "id": "kl-u1-l4-4",
+              "term": "സഹോദരി",
+              "romaji": "Sahodari",
+              "meaning": "Sister",
+              "translation": "Sister"
+            },
+            {
+              "id": "kl-u1-l4-5",
+              "term": "കുടുംബം",
+              "romaji": "Kudumbam",
+              "meaning": "Family",
+              "translation": "Family"
+            }
+          ]
+        },
+        {
+          "id": "kl-u1-l5",
+          "title": "Arrival & Essential Malayalam · Stage 5",
+          "items": [
+            {
+              "id": "kl-u1-l5-1",
+              "term": "സുഹൃത്ത്",
+              "romaji": "Suhruthu",
+              "meaning": "Friend",
+              "translation": "Friend"
+            },
+            {
+              "id": "kl-u1-l5-2",
+              "term": "കുട്ടി",
+              "romaji": "Kutti",
+              "meaning": "Child",
+              "translation": "Child"
+            },
+            {
+              "id": "kl-u1-l5-3",
+              "term": "അധ്യാപകൻ",
+              "romaji": "Adhyaapakan",
+              "meaning": "Teacher",
+              "translation": "Teacher"
+            },
+            {
+              "id": "kl-u1-l5-4",
+              "term": "വിദ്യാർത്ഥി",
+              "romaji": "Vidyaarthi",
+              "meaning": "Student",
+              "translation": "Student"
+            },
+            {
+              "id": "kl-u1-l5-5",
+              "term": "അയൽക്കാരൻ",
+              "romaji": "Ayalkkaaran",
+              "meaning": "Neighbor",
+              "translation": "Neighbor"
             }
           ]
         }
@@ -151,6 +315,6437 @@
           ]
         }
       ]
+    },
+    {
+      "id": "kl-u2",
+      "title": "Kochi & Fort Kochi Heritage",
+      "description": "Kerala Tourist & History module: Kochi & Fort Kochi Heritage (5 stages).",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u2-l1",
+          "title": "Kochi & Fort Kochi Heritage · Stage 1",
+          "items": [
+            {
+              "id": "kl-u2-l1-1",
+              "term": "അല്ല",
+              "romaji": "Alla",
+              "meaning": "No",
+              "translation": "No"
+            },
+            {
+              "id": "kl-u2-l1-2",
+              "term": "വിട",
+              "romaji": "Vida",
+              "meaning": "Goodbye",
+              "translation": "Goodbye"
+            },
+            {
+              "id": "kl-u2-l1-3",
+              "term": "എന്റെ പേര്",
+              "romaji": "Ente peru",
+              "meaning": "My name is",
+              "translation": "My name is"
+            },
+            {
+              "id": "kl-u2-l1-4",
+              "term": "സുഖമാണോ?",
+              "romaji": "Sukhamaano?",
+              "meaning": "How are you?",
+              "translation": "How are you?"
+            },
+            {
+              "id": "kl-u2-l1-5",
+              "term": "ഞാൻ",
+              "romaji": "Njaan",
+              "meaning": "I",
+              "translation": "I"
+            }
+          ]
+        },
+        {
+          "id": "kl-u2-l2",
+          "title": "Kochi & Fort Kochi Heritage · Stage 2",
+          "items": [
+            {
+              "id": "kl-u2-l2-1",
+              "term": "ഞാൻ",
+              "romaji": "Njaan",
+              "meaning": "I",
+              "translation": "I"
+            },
+            {
+              "id": "kl-u2-l2-2",
+              "term": "നിങ്ങൾ",
+              "romaji": "Ningal",
+              "meaning": "You",
+              "translation": "You"
+            },
+            {
+              "id": "kl-u2-l2-3",
+              "term": "അവൻ",
+              "romaji": "Avan",
+              "meaning": "He",
+              "translation": "He"
+            },
+            {
+              "id": "kl-u2-l2-4",
+              "term": "അവൾ",
+              "romaji": "Aval",
+              "meaning": "She",
+              "translation": "She"
+            },
+            {
+              "id": "kl-u2-l2-5",
+              "term": "ഞങ്ങൾ",
+              "romaji": "Njangal",
+              "meaning": "We",
+              "translation": "We"
+            }
+          ]
+        },
+        {
+          "id": "kl-u2-l3",
+          "title": "Kochi & Fort Kochi Heritage · Stage 3",
+          "items": [
+            {
+              "id": "kl-u2-l3-1",
+              "term": "ഞങ്ങൾ",
+              "romaji": "Njangal",
+              "meaning": "We",
+              "translation": "We"
+            },
+            {
+              "id": "kl-u2-l3-2",
+              "term": "അമ്മ",
+              "romaji": "Amma",
+              "meaning": "Mother",
+              "translation": "Mother"
+            },
+            {
+              "id": "kl-u2-l3-3",
+              "term": "അച്ഛൻ",
+              "romaji": "Achan",
+              "meaning": "Father",
+              "translation": "Father"
+            },
+            {
+              "id": "kl-u2-l3-4",
+              "term": "സഹോദരൻ",
+              "romaji": "Sahodaran",
+              "meaning": "Brother",
+              "translation": "Brother"
+            },
+            {
+              "id": "kl-u2-l3-5",
+              "term": "സഹോദരി",
+              "romaji": "Sahodari",
+              "meaning": "Sister",
+              "translation": "Sister"
+            }
+          ]
+        },
+        {
+          "id": "kl-u2-l4",
+          "title": "Kochi & Fort Kochi Heritage · Stage 4",
+          "items": [
+            {
+              "id": "kl-u2-l4-1",
+              "term": "സഹോദരി",
+              "romaji": "Sahodari",
+              "meaning": "Sister",
+              "translation": "Sister"
+            },
+            {
+              "id": "kl-u2-l4-2",
+              "term": "കുടുംബം",
+              "romaji": "Kudumbam",
+              "meaning": "Family",
+              "translation": "Family"
+            },
+            {
+              "id": "kl-u2-l4-3",
+              "term": "സുഹൃത്ത്",
+              "romaji": "Suhruthu",
+              "meaning": "Friend",
+              "translation": "Friend"
+            },
+            {
+              "id": "kl-u2-l4-4",
+              "term": "കുട്ടി",
+              "romaji": "Kutti",
+              "meaning": "Child",
+              "translation": "Child"
+            },
+            {
+              "id": "kl-u2-l4-5",
+              "term": "അധ്യാപകൻ",
+              "romaji": "Adhyaapakan",
+              "meaning": "Teacher",
+              "translation": "Teacher"
+            }
+          ]
+        },
+        {
+          "id": "kl-u2-l5",
+          "title": "Kochi & Fort Kochi Heritage · Stage 5",
+          "items": [
+            {
+              "id": "kl-u2-l5-1",
+              "term": "അധ്യാപകൻ",
+              "romaji": "Adhyaapakan",
+              "meaning": "Teacher",
+              "translation": "Teacher"
+            },
+            {
+              "id": "kl-u2-l5-2",
+              "term": "വിദ്യാർത്ഥി",
+              "romaji": "Vidyaarthi",
+              "meaning": "Student",
+              "translation": "Student"
+            },
+            {
+              "id": "kl-u2-l5-3",
+              "term": "അയൽക്കാരൻ",
+              "romaji": "Ayalkkaaran",
+              "meaning": "Neighbor",
+              "translation": "Neighbor"
+            },
+            {
+              "id": "kl-u2-l5-4",
+              "term": "ഒന്ന്",
+              "romaji": "Onnu",
+              "meaning": "One",
+              "translation": "One"
+            },
+            {
+              "id": "kl-u2-l5-5",
+              "term": "രണ്ട്",
+              "romaji": "Randu",
+              "meaning": "Two",
+              "translation": "Two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u3",
+      "title": "Spice Trade & Muziris History",
+      "description": "Kerala Tourist & History module: Spice Trade & Muziris History (5 stages).",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u3-l1",
+          "title": "Spice Trade & Muziris History · Stage 1",
+          "items": [
+            {
+              "id": "kl-u3-l1-1",
+              "term": "അവൾ",
+              "romaji": "Aval",
+              "meaning": "She",
+              "translation": "She"
+            },
+            {
+              "id": "kl-u3-l1-2",
+              "term": "ഞങ്ങൾ",
+              "romaji": "Njangal",
+              "meaning": "We",
+              "translation": "We"
+            },
+            {
+              "id": "kl-u3-l1-3",
+              "term": "അമ്മ",
+              "romaji": "Amma",
+              "meaning": "Mother",
+              "translation": "Mother"
+            },
+            {
+              "id": "kl-u3-l1-4",
+              "term": "അച്ഛൻ",
+              "romaji": "Achan",
+              "meaning": "Father",
+              "translation": "Father"
+            },
+            {
+              "id": "kl-u3-l1-5",
+              "term": "സഹോദരൻ",
+              "romaji": "Sahodaran",
+              "meaning": "Brother",
+              "translation": "Brother"
+            }
+          ]
+        },
+        {
+          "id": "kl-u3-l2",
+          "title": "Spice Trade & Muziris History · Stage 2",
+          "items": [
+            {
+              "id": "kl-u3-l2-1",
+              "term": "സഹോദരൻ",
+              "romaji": "Sahodaran",
+              "meaning": "Brother",
+              "translation": "Brother"
+            },
+            {
+              "id": "kl-u3-l2-2",
+              "term": "സഹോദരി",
+              "romaji": "Sahodari",
+              "meaning": "Sister",
+              "translation": "Sister"
+            },
+            {
+              "id": "kl-u3-l2-3",
+              "term": "കുടുംബം",
+              "romaji": "Kudumbam",
+              "meaning": "Family",
+              "translation": "Family"
+            },
+            {
+              "id": "kl-u3-l2-4",
+              "term": "സുഹൃത്ത്",
+              "romaji": "Suhruthu",
+              "meaning": "Friend",
+              "translation": "Friend"
+            },
+            {
+              "id": "kl-u3-l2-5",
+              "term": "കുട്ടി",
+              "romaji": "Kutti",
+              "meaning": "Child",
+              "translation": "Child"
+            }
+          ]
+        },
+        {
+          "id": "kl-u3-l3",
+          "title": "Spice Trade & Muziris History · Stage 3",
+          "items": [
+            {
+              "id": "kl-u3-l3-1",
+              "term": "കുട്ടി",
+              "romaji": "Kutti",
+              "meaning": "Child",
+              "translation": "Child"
+            },
+            {
+              "id": "kl-u3-l3-2",
+              "term": "അധ്യാപകൻ",
+              "romaji": "Adhyaapakan",
+              "meaning": "Teacher",
+              "translation": "Teacher"
+            },
+            {
+              "id": "kl-u3-l3-3",
+              "term": "വിദ്യാർത്ഥി",
+              "romaji": "Vidyaarthi",
+              "meaning": "Student",
+              "translation": "Student"
+            },
+            {
+              "id": "kl-u3-l3-4",
+              "term": "അയൽക്കാരൻ",
+              "romaji": "Ayalkkaaran",
+              "meaning": "Neighbor",
+              "translation": "Neighbor"
+            },
+            {
+              "id": "kl-u3-l3-5",
+              "term": "ഒന്ന്",
+              "romaji": "Onnu",
+              "meaning": "One",
+              "translation": "One"
+            }
+          ]
+        },
+        {
+          "id": "kl-u3-l4",
+          "title": "Spice Trade & Muziris History · Stage 4",
+          "items": [
+            {
+              "id": "kl-u3-l4-1",
+              "term": "ഒന്ന്",
+              "romaji": "Onnu",
+              "meaning": "One",
+              "translation": "One"
+            },
+            {
+              "id": "kl-u3-l4-2",
+              "term": "രണ്ട്",
+              "romaji": "Randu",
+              "meaning": "Two",
+              "translation": "Two"
+            },
+            {
+              "id": "kl-u3-l4-3",
+              "term": "മൂന്ന്",
+              "romaji": "Moonnu",
+              "meaning": "Three",
+              "translation": "Three"
+            },
+            {
+              "id": "kl-u3-l4-4",
+              "term": "അഞ്ച്",
+              "romaji": "Anchu",
+              "meaning": "Five",
+              "translation": "Five"
+            },
+            {
+              "id": "kl-u3-l4-5",
+              "term": "പത്ത്",
+              "romaji": "Pathu",
+              "meaning": "Ten",
+              "translation": "Ten"
+            }
+          ]
+        },
+        {
+          "id": "kl-u3-l5",
+          "title": "Spice Trade & Muziris History · Stage 5",
+          "items": [
+            {
+              "id": "kl-u3-l5-1",
+              "term": "പത്ത്",
+              "romaji": "Pathu",
+              "meaning": "Ten",
+              "translation": "Ten"
+            },
+            {
+              "id": "kl-u3-l5-2",
+              "term": "ഇന്ന്",
+              "romaji": "Innu",
+              "meaning": "Today",
+              "translation": "Today"
+            },
+            {
+              "id": "kl-u3-l5-3",
+              "term": "നാളെ",
+              "romaji": "Naale",
+              "meaning": "Tomorrow",
+              "translation": "Tomorrow"
+            },
+            {
+              "id": "kl-u3-l5-4",
+              "term": "ഇന്നലെ",
+              "romaji": "Innale",
+              "meaning": "Yesterday",
+              "translation": "Yesterday"
+            },
+            {
+              "id": "kl-u3-l5-5",
+              "term": "ഇപ്പോൾ",
+              "romaji": "Ippol",
+              "meaning": "Now",
+              "translation": "Now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u4",
+      "title": "Malabar Coast & Kozhikode",
+      "description": "Kerala Tourist & History module: Malabar Coast & Kozhikode (5 stages).",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u4-l1",
+          "title": "Malabar Coast & Kozhikode · Stage 1",
+          "items": [
+            {
+              "id": "kl-u4-l1-1",
+              "term": "സുഹൃത്ത്",
+              "romaji": "Suhruthu",
+              "meaning": "Friend",
+              "translation": "Friend"
+            },
+            {
+              "id": "kl-u4-l1-2",
+              "term": "കുട്ടി",
+              "romaji": "Kutti",
+              "meaning": "Child",
+              "translation": "Child"
+            },
+            {
+              "id": "kl-u4-l1-3",
+              "term": "അധ്യാപകൻ",
+              "romaji": "Adhyaapakan",
+              "meaning": "Teacher",
+              "translation": "Teacher"
+            },
+            {
+              "id": "kl-u4-l1-4",
+              "term": "വിദ്യാർത്ഥി",
+              "romaji": "Vidyaarthi",
+              "meaning": "Student",
+              "translation": "Student"
+            },
+            {
+              "id": "kl-u4-l1-5",
+              "term": "അയൽക്കാരൻ",
+              "romaji": "Ayalkkaaran",
+              "meaning": "Neighbor",
+              "translation": "Neighbor"
+            }
+          ]
+        },
+        {
+          "id": "kl-u4-l2",
+          "title": "Malabar Coast & Kozhikode · Stage 2",
+          "items": [
+            {
+              "id": "kl-u4-l2-1",
+              "term": "അയൽക്കാരൻ",
+              "romaji": "Ayalkkaaran",
+              "meaning": "Neighbor",
+              "translation": "Neighbor"
+            },
+            {
+              "id": "kl-u4-l2-2",
+              "term": "ഒന്ന്",
+              "romaji": "Onnu",
+              "meaning": "One",
+              "translation": "One"
+            },
+            {
+              "id": "kl-u4-l2-3",
+              "term": "രണ്ട്",
+              "romaji": "Randu",
+              "meaning": "Two",
+              "translation": "Two"
+            },
+            {
+              "id": "kl-u4-l2-4",
+              "term": "മൂന്ന്",
+              "romaji": "Moonnu",
+              "meaning": "Three",
+              "translation": "Three"
+            },
+            {
+              "id": "kl-u4-l2-5",
+              "term": "അഞ്ച്",
+              "romaji": "Anchu",
+              "meaning": "Five",
+              "translation": "Five"
+            }
+          ]
+        },
+        {
+          "id": "kl-u4-l3",
+          "title": "Malabar Coast & Kozhikode · Stage 3",
+          "items": [
+            {
+              "id": "kl-u4-l3-1",
+              "term": "അഞ്ച്",
+              "romaji": "Anchu",
+              "meaning": "Five",
+              "translation": "Five"
+            },
+            {
+              "id": "kl-u4-l3-2",
+              "term": "പത്ത്",
+              "romaji": "Pathu",
+              "meaning": "Ten",
+              "translation": "Ten"
+            },
+            {
+              "id": "kl-u4-l3-3",
+              "term": "ഇന്ന്",
+              "romaji": "Innu",
+              "meaning": "Today",
+              "translation": "Today"
+            },
+            {
+              "id": "kl-u4-l3-4",
+              "term": "നാളെ",
+              "romaji": "Naale",
+              "meaning": "Tomorrow",
+              "translation": "Tomorrow"
+            },
+            {
+              "id": "kl-u4-l3-5",
+              "term": "ഇന്നലെ",
+              "romaji": "Innale",
+              "meaning": "Yesterday",
+              "translation": "Yesterday"
+            }
+          ]
+        },
+        {
+          "id": "kl-u4-l4",
+          "title": "Malabar Coast & Kozhikode · Stage 4",
+          "items": [
+            {
+              "id": "kl-u4-l4-1",
+              "term": "ഇന്നലെ",
+              "romaji": "Innale",
+              "meaning": "Yesterday",
+              "translation": "Yesterday"
+            },
+            {
+              "id": "kl-u4-l4-2",
+              "term": "ഇപ്പോൾ",
+              "romaji": "Ippol",
+              "meaning": "Now",
+              "translation": "Now"
+            },
+            {
+              "id": "kl-u4-l4-3",
+              "term": "പിന്നീട്",
+              "romaji": "Pinneedu",
+              "meaning": "Later",
+              "translation": "Later"
+            },
+            {
+              "id": "kl-u4-l4-4",
+              "term": "രാവിലെ",
+              "romaji": "Raavile",
+              "meaning": "Morning",
+              "translation": "Morning"
+            },
+            {
+              "id": "kl-u4-l4-5",
+              "term": "രാത്രി",
+              "romaji": "Raathri",
+              "meaning": "Night",
+              "translation": "Night"
+            }
+          ]
+        },
+        {
+          "id": "kl-u4-l5",
+          "title": "Malabar Coast & Kozhikode · Stage 5",
+          "items": [
+            {
+              "id": "kl-u4-l5-1",
+              "term": "രാത്രി",
+              "romaji": "Raathri",
+              "meaning": "Night",
+              "translation": "Night"
+            },
+            {
+              "id": "kl-u4-l5-2",
+              "term": "ആഴ്ച",
+              "romaji": "Aazhcha",
+              "meaning": "Week",
+              "translation": "Week"
+            },
+            {
+              "id": "kl-u4-l5-3",
+              "term": "മാസം",
+              "romaji": "Maasam",
+              "meaning": "Month",
+              "translation": "Month"
+            },
+            {
+              "id": "kl-u4-l5-4",
+              "term": "വർഷം",
+              "romaji": "Varsham",
+              "meaning": "Year",
+              "translation": "Year"
+            },
+            {
+              "id": "kl-u4-l5-5",
+              "term": "വെള്ളം",
+              "romaji": "Vellam",
+              "meaning": "Water",
+              "translation": "Water"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u5",
+      "title": "Getting Around: Auto, Bus & Ferry",
+      "description": "Kerala Tourist & History module: Getting Around: Auto, Bus & Ferry (5 stages).",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u5-l1",
+          "title": "Getting Around: Auto, Bus & Ferry · Stage 1",
+          "items": [
+            {
+              "id": "kl-u5-l1-1",
+              "term": "മൂന്ന്",
+              "romaji": "Moonnu",
+              "meaning": "Three",
+              "translation": "Three"
+            },
+            {
+              "id": "kl-u5-l1-2",
+              "term": "അഞ്ച്",
+              "romaji": "Anchu",
+              "meaning": "Five",
+              "translation": "Five"
+            },
+            {
+              "id": "kl-u5-l1-3",
+              "term": "പത്ത്",
+              "romaji": "Pathu",
+              "meaning": "Ten",
+              "translation": "Ten"
+            },
+            {
+              "id": "kl-u5-l1-4",
+              "term": "ഇന്ന്",
+              "romaji": "Innu",
+              "meaning": "Today",
+              "translation": "Today"
+            },
+            {
+              "id": "kl-u5-l1-5",
+              "term": "നാളെ",
+              "romaji": "Naale",
+              "meaning": "Tomorrow",
+              "translation": "Tomorrow"
+            }
+          ]
+        },
+        {
+          "id": "kl-u5-l2",
+          "title": "Getting Around: Auto, Bus & Ferry · Stage 2",
+          "items": [
+            {
+              "id": "kl-u5-l2-1",
+              "term": "നാളെ",
+              "romaji": "Naale",
+              "meaning": "Tomorrow",
+              "translation": "Tomorrow"
+            },
+            {
+              "id": "kl-u5-l2-2",
+              "term": "ഇന്നലെ",
+              "romaji": "Innale",
+              "meaning": "Yesterday",
+              "translation": "Yesterday"
+            },
+            {
+              "id": "kl-u5-l2-3",
+              "term": "ഇപ്പോൾ",
+              "romaji": "Ippol",
+              "meaning": "Now",
+              "translation": "Now"
+            },
+            {
+              "id": "kl-u5-l2-4",
+              "term": "പിന്നീട്",
+              "romaji": "Pinneedu",
+              "meaning": "Later",
+              "translation": "Later"
+            },
+            {
+              "id": "kl-u5-l2-5",
+              "term": "രാവിലെ",
+              "romaji": "Raavile",
+              "meaning": "Morning",
+              "translation": "Morning"
+            }
+          ]
+        },
+        {
+          "id": "kl-u5-l3",
+          "title": "Getting Around: Auto, Bus & Ferry · Stage 3",
+          "items": [
+            {
+              "id": "kl-u5-l3-1",
+              "term": "രാവിലെ",
+              "romaji": "Raavile",
+              "meaning": "Morning",
+              "translation": "Morning"
+            },
+            {
+              "id": "kl-u5-l3-2",
+              "term": "രാത്രി",
+              "romaji": "Raathri",
+              "meaning": "Night",
+              "translation": "Night"
+            },
+            {
+              "id": "kl-u5-l3-3",
+              "term": "ആഴ്ച",
+              "romaji": "Aazhcha",
+              "meaning": "Week",
+              "translation": "Week"
+            },
+            {
+              "id": "kl-u5-l3-4",
+              "term": "മാസം",
+              "romaji": "Maasam",
+              "meaning": "Month",
+              "translation": "Month"
+            },
+            {
+              "id": "kl-u5-l3-5",
+              "term": "വർഷം",
+              "romaji": "Varsham",
+              "meaning": "Year",
+              "translation": "Year"
+            }
+          ]
+        },
+        {
+          "id": "kl-u5-l4",
+          "title": "Getting Around: Auto, Bus & Ferry · Stage 4",
+          "items": [
+            {
+              "id": "kl-u5-l4-1",
+              "term": "വർഷം",
+              "romaji": "Varsham",
+              "meaning": "Year",
+              "translation": "Year"
+            },
+            {
+              "id": "kl-u5-l4-2",
+              "term": "വെള്ളം",
+              "romaji": "Vellam",
+              "meaning": "Water",
+              "translation": "Water"
+            },
+            {
+              "id": "kl-u5-l4-3",
+              "term": "ചോറ്",
+              "romaji": "Choru",
+              "meaning": "Rice",
+              "translation": "Rice"
+            },
+            {
+              "id": "kl-u5-l4-4",
+              "term": "റൊട്ടി",
+              "romaji": "Rotti",
+              "meaning": "Bread",
+              "translation": "Bread"
+            },
+            {
+              "id": "kl-u5-l4-5",
+              "term": "പഴം",
+              "romaji": "Pazham",
+              "meaning": "Fruit",
+              "translation": "Fruit"
+            }
+          ]
+        },
+        {
+          "id": "kl-u5-l5",
+          "title": "Getting Around: Auto, Bus & Ferry · Stage 5",
+          "items": [
+            {
+              "id": "kl-u5-l5-1",
+              "term": "പഴം",
+              "romaji": "Pazham",
+              "meaning": "Fruit",
+              "translation": "Fruit"
+            },
+            {
+              "id": "kl-u5-l5-2",
+              "term": "പാൽ",
+              "romaji": "Paal",
+              "meaning": "Milk",
+              "translation": "Milk"
+            },
+            {
+              "id": "kl-u5-l5-3",
+              "term": "ചായ",
+              "romaji": "Chaaya",
+              "meaning": "Tea",
+              "translation": "Tea"
+            },
+            {
+              "id": "kl-u5-l5-4",
+              "term": "കാപ്പി",
+              "romaji": "Kaappi",
+              "meaning": "Coffee",
+              "translation": "Coffee"
+            },
+            {
+              "id": "kl-u5-l5-5",
+              "term": "പ്രഭാതഭക്ഷണം",
+              "romaji": "Prabhaathabhakshanam",
+              "meaning": "Breakfast",
+              "translation": "Breakfast"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u6",
+      "title": "Homestays & Warm Hospitality",
+      "description": "Kerala Tourist & History module: Homestays & Warm Hospitality (5 stages).",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u6-l1",
+          "title": "Homestays & Warm Hospitality · Stage 1",
+          "items": [
+            {
+              "id": "kl-u6-l1-1",
+              "term": "പിന്നീട്",
+              "romaji": "Pinneedu",
+              "meaning": "Later",
+              "translation": "Later"
+            },
+            {
+              "id": "kl-u6-l1-2",
+              "term": "രാവിലെ",
+              "romaji": "Raavile",
+              "meaning": "Morning",
+              "translation": "Morning"
+            },
+            {
+              "id": "kl-u6-l1-3",
+              "term": "രാത്രി",
+              "romaji": "Raathri",
+              "meaning": "Night",
+              "translation": "Night"
+            },
+            {
+              "id": "kl-u6-l1-4",
+              "term": "ആഴ്ച",
+              "romaji": "Aazhcha",
+              "meaning": "Week",
+              "translation": "Week"
+            },
+            {
+              "id": "kl-u6-l1-5",
+              "term": "മാസം",
+              "romaji": "Maasam",
+              "meaning": "Month",
+              "translation": "Month"
+            }
+          ]
+        },
+        {
+          "id": "kl-u6-l2",
+          "title": "Homestays & Warm Hospitality · Stage 2",
+          "items": [
+            {
+              "id": "kl-u6-l2-1",
+              "term": "മാസം",
+              "romaji": "Maasam",
+              "meaning": "Month",
+              "translation": "Month"
+            },
+            {
+              "id": "kl-u6-l2-2",
+              "term": "വർഷം",
+              "romaji": "Varsham",
+              "meaning": "Year",
+              "translation": "Year"
+            },
+            {
+              "id": "kl-u6-l2-3",
+              "term": "വെള്ളം",
+              "romaji": "Vellam",
+              "meaning": "Water",
+              "translation": "Water"
+            },
+            {
+              "id": "kl-u6-l2-4",
+              "term": "ചോറ്",
+              "romaji": "Choru",
+              "meaning": "Rice",
+              "translation": "Rice"
+            },
+            {
+              "id": "kl-u6-l2-5",
+              "term": "റൊട്ടി",
+              "romaji": "Rotti",
+              "meaning": "Bread",
+              "translation": "Bread"
+            }
+          ]
+        },
+        {
+          "id": "kl-u6-l3",
+          "title": "Homestays & Warm Hospitality · Stage 3",
+          "items": [
+            {
+              "id": "kl-u6-l3-1",
+              "term": "റൊട്ടി",
+              "romaji": "Rotti",
+              "meaning": "Bread",
+              "translation": "Bread"
+            },
+            {
+              "id": "kl-u6-l3-2",
+              "term": "പഴം",
+              "romaji": "Pazham",
+              "meaning": "Fruit",
+              "translation": "Fruit"
+            },
+            {
+              "id": "kl-u6-l3-3",
+              "term": "പാൽ",
+              "romaji": "Paal",
+              "meaning": "Milk",
+              "translation": "Milk"
+            },
+            {
+              "id": "kl-u6-l3-4",
+              "term": "ചായ",
+              "romaji": "Chaaya",
+              "meaning": "Tea",
+              "translation": "Tea"
+            },
+            {
+              "id": "kl-u6-l3-5",
+              "term": "കാപ്പി",
+              "romaji": "Kaappi",
+              "meaning": "Coffee",
+              "translation": "Coffee"
+            }
+          ]
+        },
+        {
+          "id": "kl-u6-l4",
+          "title": "Homestays & Warm Hospitality · Stage 4",
+          "items": [
+            {
+              "id": "kl-u6-l4-1",
+              "term": "കാപ്പി",
+              "romaji": "Kaappi",
+              "meaning": "Coffee",
+              "translation": "Coffee"
+            },
+            {
+              "id": "kl-u6-l4-2",
+              "term": "പ്രഭാതഭക്ഷണം",
+              "romaji": "Prabhaathabhakshanam",
+              "meaning": "Breakfast",
+              "translation": "Breakfast"
+            },
+            {
+              "id": "kl-u6-l4-3",
+              "term": "ഉച്ചഭക്ഷണം",
+              "romaji": "Uchabhakshanam",
+              "meaning": "Lunch",
+              "translation": "Lunch"
+            },
+            {
+              "id": "kl-u6-l4-4",
+              "term": "അത്താഴം",
+              "romaji": "Athaazham",
+              "meaning": "Dinner",
+              "translation": "Dinner"
+            },
+            {
+              "id": "kl-u6-l4-5",
+              "term": "രുചികരം",
+              "romaji": "Ruchikaram",
+              "meaning": "Delicious",
+              "translation": "Delicious"
+            }
+          ]
+        },
+        {
+          "id": "kl-u6-l5",
+          "title": "Homestays & Warm Hospitality · Stage 5",
+          "items": [
+            {
+              "id": "kl-u6-l5-1",
+              "term": "രുചികരം",
+              "romaji": "Ruchikaram",
+              "meaning": "Delicious",
+              "translation": "Delicious"
+            },
+            {
+              "id": "kl-u6-l5-2",
+              "term": "വിശക്കുന്നു",
+              "romaji": "Vishakkunnu",
+              "meaning": "Hungry",
+              "translation": "Hungry"
+            },
+            {
+              "id": "kl-u6-l5-3",
+              "term": "ദാഹിക്കുന്നു",
+              "romaji": "Daahikkunnu",
+              "meaning": "Thirsty",
+              "translation": "Thirsty"
+            },
+            {
+              "id": "kl-u6-l5-4",
+              "term": "മെനു",
+              "romaji": "Menu",
+              "meaning": "Menu",
+              "translation": "Menu"
+            },
+            {
+              "id": "kl-u6-l5-5",
+              "term": "ബിൽ",
+              "romaji": "Bil",
+              "meaning": "Bill",
+              "translation": "Bill"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u7",
+      "title": "Markets, Bargaining & Currency",
+      "description": "Kerala Tourist & History module: Markets, Bargaining & Currency (5 stages).",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u7-l1",
+          "title": "Markets, Bargaining & Currency · Stage 1",
+          "items": [
+            {
+              "id": "kl-u7-l1-1",
+              "term": "ചോറ്",
+              "romaji": "Choru",
+              "meaning": "Rice",
+              "translation": "Rice"
+            },
+            {
+              "id": "kl-u7-l1-2",
+              "term": "റൊട്ടി",
+              "romaji": "Rotti",
+              "meaning": "Bread",
+              "translation": "Bread"
+            },
+            {
+              "id": "kl-u7-l1-3",
+              "term": "പഴം",
+              "romaji": "Pazham",
+              "meaning": "Fruit",
+              "translation": "Fruit"
+            },
+            {
+              "id": "kl-u7-l1-4",
+              "term": "പാൽ",
+              "romaji": "Paal",
+              "meaning": "Milk",
+              "translation": "Milk"
+            },
+            {
+              "id": "kl-u7-l1-5",
+              "term": "ചായ",
+              "romaji": "Chaaya",
+              "meaning": "Tea",
+              "translation": "Tea"
+            }
+          ]
+        },
+        {
+          "id": "kl-u7-l2",
+          "title": "Markets, Bargaining & Currency · Stage 2",
+          "items": [
+            {
+              "id": "kl-u7-l2-1",
+              "term": "ചായ",
+              "romaji": "Chaaya",
+              "meaning": "Tea",
+              "translation": "Tea"
+            },
+            {
+              "id": "kl-u7-l2-2",
+              "term": "കാപ്പി",
+              "romaji": "Kaappi",
+              "meaning": "Coffee",
+              "translation": "Coffee"
+            },
+            {
+              "id": "kl-u7-l2-3",
+              "term": "പ്രഭാതഭക്ഷണം",
+              "romaji": "Prabhaathabhakshanam",
+              "meaning": "Breakfast",
+              "translation": "Breakfast"
+            },
+            {
+              "id": "kl-u7-l2-4",
+              "term": "ഉച്ചഭക്ഷണം",
+              "romaji": "Uchabhakshanam",
+              "meaning": "Lunch",
+              "translation": "Lunch"
+            },
+            {
+              "id": "kl-u7-l2-5",
+              "term": "അത്താഴം",
+              "romaji": "Athaazham",
+              "meaning": "Dinner",
+              "translation": "Dinner"
+            }
+          ]
+        },
+        {
+          "id": "kl-u7-l3",
+          "title": "Markets, Bargaining & Currency · Stage 3",
+          "items": [
+            {
+              "id": "kl-u7-l3-1",
+              "term": "അത്താഴം",
+              "romaji": "Athaazham",
+              "meaning": "Dinner",
+              "translation": "Dinner"
+            },
+            {
+              "id": "kl-u7-l3-2",
+              "term": "രുചികരം",
+              "romaji": "Ruchikaram",
+              "meaning": "Delicious",
+              "translation": "Delicious"
+            },
+            {
+              "id": "kl-u7-l3-3",
+              "term": "വിശക്കുന്നു",
+              "romaji": "Vishakkunnu",
+              "meaning": "Hungry",
+              "translation": "Hungry"
+            },
+            {
+              "id": "kl-u7-l3-4",
+              "term": "ദാഹിക്കുന്നു",
+              "romaji": "Daahikkunnu",
+              "meaning": "Thirsty",
+              "translation": "Thirsty"
+            },
+            {
+              "id": "kl-u7-l3-5",
+              "term": "മെനു",
+              "romaji": "Menu",
+              "meaning": "Menu",
+              "translation": "Menu"
+            }
+          ]
+        },
+        {
+          "id": "kl-u7-l4",
+          "title": "Markets, Bargaining & Currency · Stage 4",
+          "items": [
+            {
+              "id": "kl-u7-l4-1",
+              "term": "മെനു",
+              "romaji": "Menu",
+              "meaning": "Menu",
+              "translation": "Menu"
+            },
+            {
+              "id": "kl-u7-l4-2",
+              "term": "ബിൽ",
+              "romaji": "Bil",
+              "meaning": "Bill",
+              "translation": "Bill"
+            },
+            {
+              "id": "kl-u7-l4-3",
+              "term": "വീട്",
+              "romaji": "Veedu",
+              "meaning": "House",
+              "translation": "House"
+            },
+            {
+              "id": "kl-u7-l4-4",
+              "term": "മുറി",
+              "romaji": "Muri",
+              "meaning": "Room",
+              "translation": "Room"
+            },
+            {
+              "id": "kl-u7-l4-5",
+              "term": "മേശ",
+              "romaji": "Mesha",
+              "meaning": "Table",
+              "translation": "Table"
+            }
+          ]
+        },
+        {
+          "id": "kl-u7-l5",
+          "title": "Markets, Bargaining & Currency · Stage 5",
+          "items": [
+            {
+              "id": "kl-u7-l5-1",
+              "term": "മേശ",
+              "romaji": "Mesha",
+              "meaning": "Table",
+              "translation": "Table"
+            },
+            {
+              "id": "kl-u7-l5-2",
+              "term": "പുസ്തകം",
+              "romaji": "Pusthakam",
+              "meaning": "Book",
+              "translation": "Book"
+            },
+            {
+              "id": "kl-u7-l5-3",
+              "term": "വാതിൽ",
+              "romaji": "Vaathil",
+              "meaning": "Door",
+              "translation": "Door"
+            },
+            {
+              "id": "kl-u7-l5-4",
+              "term": "ചുവപ്പ്",
+              "romaji": "Chuvappu",
+              "meaning": "Red",
+              "translation": "Red"
+            },
+            {
+              "id": "kl-u7-l5-5",
+              "term": "നീല",
+              "romaji": "Neela",
+              "meaning": "Blue",
+              "translation": "Blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u8",
+      "title": "Emergency, Health & Safety Phrases",
+      "description": "Kerala Tourist & History module: Emergency, Health & Safety Phrases (5 stages).",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u8-l1",
+          "title": "Emergency, Health & Safety Phrases · Stage 1",
+          "items": [
+            {
+              "id": "kl-u8-l1-1",
+              "term": "ഉച്ചഭക്ഷണം",
+              "romaji": "Uchabhakshanam",
+              "meaning": "Lunch",
+              "translation": "Lunch"
+            },
+            {
+              "id": "kl-u8-l1-2",
+              "term": "അത്താഴം",
+              "romaji": "Athaazham",
+              "meaning": "Dinner",
+              "translation": "Dinner"
+            },
+            {
+              "id": "kl-u8-l1-3",
+              "term": "രുചികരം",
+              "romaji": "Ruchikaram",
+              "meaning": "Delicious",
+              "translation": "Delicious"
+            },
+            {
+              "id": "kl-u8-l1-4",
+              "term": "വിശക്കുന്നു",
+              "romaji": "Vishakkunnu",
+              "meaning": "Hungry",
+              "translation": "Hungry"
+            },
+            {
+              "id": "kl-u8-l1-5",
+              "term": "ദാഹിക്കുന്നു",
+              "romaji": "Daahikkunnu",
+              "meaning": "Thirsty",
+              "translation": "Thirsty"
+            }
+          ]
+        },
+        {
+          "id": "kl-u8-l2",
+          "title": "Emergency, Health & Safety Phrases · Stage 2",
+          "items": [
+            {
+              "id": "kl-u8-l2-1",
+              "term": "ദാഹിക്കുന്നു",
+              "romaji": "Daahikkunnu",
+              "meaning": "Thirsty",
+              "translation": "Thirsty"
+            },
+            {
+              "id": "kl-u8-l2-2",
+              "term": "മെനു",
+              "romaji": "Menu",
+              "meaning": "Menu",
+              "translation": "Menu"
+            },
+            {
+              "id": "kl-u8-l2-3",
+              "term": "ബിൽ",
+              "romaji": "Bil",
+              "meaning": "Bill",
+              "translation": "Bill"
+            },
+            {
+              "id": "kl-u8-l2-4",
+              "term": "വീട്",
+              "romaji": "Veedu",
+              "meaning": "House",
+              "translation": "House"
+            },
+            {
+              "id": "kl-u8-l2-5",
+              "term": "മുറി",
+              "romaji": "Muri",
+              "meaning": "Room",
+              "translation": "Room"
+            }
+          ]
+        },
+        {
+          "id": "kl-u8-l3",
+          "title": "Emergency, Health & Safety Phrases · Stage 3",
+          "items": [
+            {
+              "id": "kl-u8-l3-1",
+              "term": "മുറി",
+              "romaji": "Muri",
+              "meaning": "Room",
+              "translation": "Room"
+            },
+            {
+              "id": "kl-u8-l3-2",
+              "term": "മേശ",
+              "romaji": "Mesha",
+              "meaning": "Table",
+              "translation": "Table"
+            },
+            {
+              "id": "kl-u8-l3-3",
+              "term": "പുസ്തകം",
+              "romaji": "Pusthakam",
+              "meaning": "Book",
+              "translation": "Book"
+            },
+            {
+              "id": "kl-u8-l3-4",
+              "term": "വാതിൽ",
+              "romaji": "Vaathil",
+              "meaning": "Door",
+              "translation": "Door"
+            },
+            {
+              "id": "kl-u8-l3-5",
+              "term": "ചുവപ്പ്",
+              "romaji": "Chuvappu",
+              "meaning": "Red",
+              "translation": "Red"
+            }
+          ]
+        },
+        {
+          "id": "kl-u8-l4",
+          "title": "Emergency, Health & Safety Phrases · Stage 4",
+          "items": [
+            {
+              "id": "kl-u8-l4-1",
+              "term": "ചുവപ്പ്",
+              "romaji": "Chuvappu",
+              "meaning": "Red",
+              "translation": "Red"
+            },
+            {
+              "id": "kl-u8-l4-2",
+              "term": "നീല",
+              "romaji": "Neela",
+              "meaning": "Blue",
+              "translation": "Blue"
+            },
+            {
+              "id": "kl-u8-l4-3",
+              "term": "വെള്ള",
+              "romaji": "Vella",
+              "meaning": "White",
+              "translation": "White"
+            },
+            {
+              "id": "kl-u8-l4-4",
+              "term": "വലിയ",
+              "romaji": "Valiya",
+              "meaning": "Big",
+              "translation": "Big"
+            },
+            {
+              "id": "kl-u8-l4-5",
+              "term": "ചെറിയ",
+              "romaji": "Cheriya",
+              "meaning": "Small",
+              "translation": "Small"
+            }
+          ]
+        },
+        {
+          "id": "kl-u8-l5",
+          "title": "Emergency, Health & Safety Phrases · Stage 5",
+          "items": [
+            {
+              "id": "kl-u8-l5-1",
+              "term": "ചെറിയ",
+              "romaji": "Cheriya",
+              "meaning": "Small",
+              "translation": "Small"
+            },
+            {
+              "id": "kl-u8-l5-2",
+              "term": "പോകുക",
+              "romaji": "Pokuka",
+              "meaning": "To go",
+              "translation": "To go"
+            },
+            {
+              "id": "kl-u8-l5-3",
+              "term": "വരിക",
+              "romaji": "Varika",
+              "meaning": "To come",
+              "translation": "To come"
+            },
+            {
+              "id": "kl-u8-l5-4",
+              "term": "കഴിക്കുക",
+              "romaji": "Kazhikkuka",
+              "meaning": "To eat",
+              "translation": "To eat"
+            },
+            {
+              "id": "kl-u8-l5-5",
+              "term": "കുടിക്കുക",
+              "romaji": "Kudikkuka",
+              "meaning": "To drink",
+              "translation": "To drink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u9",
+      "title": "Sadhya & Traditional Cuisine",
+      "description": "Kerala Tourist & History module: Sadhya & Traditional Cuisine (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u9-l1",
+          "title": "Sadhya & Traditional Cuisine · Stage 1",
+          "items": [
+            {
+              "id": "kl-u9-l1-1",
+              "term": "വീട്",
+              "romaji": "Veedu",
+              "meaning": "House",
+              "translation": "House"
+            },
+            {
+              "id": "kl-u9-l1-2",
+              "term": "മുറി",
+              "romaji": "Muri",
+              "meaning": "Room",
+              "translation": "Room"
+            },
+            {
+              "id": "kl-u9-l1-3",
+              "term": "മേശ",
+              "romaji": "Mesha",
+              "meaning": "Table",
+              "translation": "Table"
+            },
+            {
+              "id": "kl-u9-l1-4",
+              "term": "പുസ്തകം",
+              "romaji": "Pusthakam",
+              "meaning": "Book",
+              "translation": "Book"
+            },
+            {
+              "id": "kl-u9-l1-5",
+              "term": "വാതിൽ",
+              "romaji": "Vaathil",
+              "meaning": "Door",
+              "translation": "Door"
+            }
+          ]
+        },
+        {
+          "id": "kl-u9-l2",
+          "title": "Sadhya & Traditional Cuisine · Stage 2",
+          "items": [
+            {
+              "id": "kl-u9-l2-1",
+              "term": "വാതിൽ",
+              "romaji": "Vaathil",
+              "meaning": "Door",
+              "translation": "Door"
+            },
+            {
+              "id": "kl-u9-l2-2",
+              "term": "ചുവപ്പ്",
+              "romaji": "Chuvappu",
+              "meaning": "Red",
+              "translation": "Red"
+            },
+            {
+              "id": "kl-u9-l2-3",
+              "term": "നീല",
+              "romaji": "Neela",
+              "meaning": "Blue",
+              "translation": "Blue"
+            },
+            {
+              "id": "kl-u9-l2-4",
+              "term": "വെള്ള",
+              "romaji": "Vella",
+              "meaning": "White",
+              "translation": "White"
+            },
+            {
+              "id": "kl-u9-l2-5",
+              "term": "വലിയ",
+              "romaji": "Valiya",
+              "meaning": "Big",
+              "translation": "Big"
+            }
+          ]
+        },
+        {
+          "id": "kl-u9-l3",
+          "title": "Sadhya & Traditional Cuisine · Stage 3",
+          "items": [
+            {
+              "id": "kl-u9-l3-1",
+              "term": "വലിയ",
+              "romaji": "Valiya",
+              "meaning": "Big",
+              "translation": "Big"
+            },
+            {
+              "id": "kl-u9-l3-2",
+              "term": "ചെറിയ",
+              "romaji": "Cheriya",
+              "meaning": "Small",
+              "translation": "Small"
+            },
+            {
+              "id": "kl-u9-l3-3",
+              "term": "പോകുക",
+              "romaji": "Pokuka",
+              "meaning": "To go",
+              "translation": "To go"
+            },
+            {
+              "id": "kl-u9-l3-4",
+              "term": "വരിക",
+              "romaji": "Varika",
+              "meaning": "To come",
+              "translation": "To come"
+            },
+            {
+              "id": "kl-u9-l3-5",
+              "term": "കഴിക്കുക",
+              "romaji": "Kazhikkuka",
+              "meaning": "To eat",
+              "translation": "To eat"
+            }
+          ]
+        },
+        {
+          "id": "kl-u9-l4",
+          "title": "Sadhya & Traditional Cuisine · Stage 4",
+          "items": [
+            {
+              "id": "kl-u9-l4-1",
+              "term": "കഴിക്കുക",
+              "romaji": "Kazhikkuka",
+              "meaning": "To eat",
+              "translation": "To eat"
+            },
+            {
+              "id": "kl-u9-l4-2",
+              "term": "കുടിക്കുക",
+              "romaji": "Kudikkuka",
+              "meaning": "To drink",
+              "translation": "To drink"
+            },
+            {
+              "id": "kl-u9-l4-3",
+              "term": "ഉറങ്ങുക",
+              "romaji": "Uranguka",
+              "meaning": "To sleep",
+              "translation": "To sleep"
+            },
+            {
+              "id": "kl-u9-l4-4",
+              "term": "തീവണ്ടി",
+              "romaji": "Theevandi",
+              "meaning": "Train",
+              "translation": "Train"
+            },
+            {
+              "id": "kl-u9-l4-5",
+              "term": "ബസ്",
+              "romaji": "Bas",
+              "meaning": "Bus",
+              "translation": "Bus"
+            }
+          ]
+        },
+        {
+          "id": "kl-u9-l5",
+          "title": "Sadhya & Traditional Cuisine · Stage 5",
+          "items": [
+            {
+              "id": "kl-u9-l5-1",
+              "term": "ബസ്",
+              "romaji": "Bas",
+              "meaning": "Bus",
+              "translation": "Bus"
+            },
+            {
+              "id": "kl-u9-l5-2",
+              "term": "വിമാനത്താവളം",
+              "romaji": "Vimaanathaavalam",
+              "meaning": "Airport",
+              "translation": "Airport"
+            },
+            {
+              "id": "kl-u9-l5-3",
+              "term": "ടിക്കറ്റ്",
+              "romaji": "Tikkatu",
+              "meaning": "Ticket",
+              "translation": "Ticket"
+            },
+            {
+              "id": "kl-u9-l5-4",
+              "term": "സ്റ്റേഷൻ",
+              "romaji": "Steshan",
+              "meaning": "Station",
+              "translation": "Station"
+            },
+            {
+              "id": "kl-u9-l5-5",
+              "term": "ഇടത്",
+              "romaji": "Idathu",
+              "meaning": "Left",
+              "translation": "Left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u10",
+      "title": "Tea, Coffee & Street Snacks",
+      "description": "Kerala Tourist & History module: Tea, Coffee & Street Snacks (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u10-l1",
+          "title": "Tea, Coffee & Street Snacks · Stage 1",
+          "items": [
+            {
+              "id": "kl-u10-l1-1",
+              "term": "വെള്ള",
+              "romaji": "Vella",
+              "meaning": "White",
+              "translation": "White"
+            },
+            {
+              "id": "kl-u10-l1-2",
+              "term": "വലിയ",
+              "romaji": "Valiya",
+              "meaning": "Big",
+              "translation": "Big"
+            },
+            {
+              "id": "kl-u10-l1-3",
+              "term": "ചെറിയ",
+              "romaji": "Cheriya",
+              "meaning": "Small",
+              "translation": "Small"
+            },
+            {
+              "id": "kl-u10-l1-4",
+              "term": "പോകുക",
+              "romaji": "Pokuka",
+              "meaning": "To go",
+              "translation": "To go"
+            },
+            {
+              "id": "kl-u10-l1-5",
+              "term": "വരിക",
+              "romaji": "Varika",
+              "meaning": "To come",
+              "translation": "To come"
+            }
+          ]
+        },
+        {
+          "id": "kl-u10-l2",
+          "title": "Tea, Coffee & Street Snacks · Stage 2",
+          "items": [
+            {
+              "id": "kl-u10-l2-1",
+              "term": "വരിക",
+              "romaji": "Varika",
+              "meaning": "To come",
+              "translation": "To come"
+            },
+            {
+              "id": "kl-u10-l2-2",
+              "term": "കഴിക്കുക",
+              "romaji": "Kazhikkuka",
+              "meaning": "To eat",
+              "translation": "To eat"
+            },
+            {
+              "id": "kl-u10-l2-3",
+              "term": "കുടിക്കുക",
+              "romaji": "Kudikkuka",
+              "meaning": "To drink",
+              "translation": "To drink"
+            },
+            {
+              "id": "kl-u10-l2-4",
+              "term": "ഉറങ്ങുക",
+              "romaji": "Uranguka",
+              "meaning": "To sleep",
+              "translation": "To sleep"
+            },
+            {
+              "id": "kl-u10-l2-5",
+              "term": "തീവണ്ടി",
+              "romaji": "Theevandi",
+              "meaning": "Train",
+              "translation": "Train"
+            }
+          ]
+        },
+        {
+          "id": "kl-u10-l3",
+          "title": "Tea, Coffee & Street Snacks · Stage 3",
+          "items": [
+            {
+              "id": "kl-u10-l3-1",
+              "term": "തീവണ്ടി",
+              "romaji": "Theevandi",
+              "meaning": "Train",
+              "translation": "Train"
+            },
+            {
+              "id": "kl-u10-l3-2",
+              "term": "ബസ്",
+              "romaji": "Bas",
+              "meaning": "Bus",
+              "translation": "Bus"
+            },
+            {
+              "id": "kl-u10-l3-3",
+              "term": "വിമാനത്താവളം",
+              "romaji": "Vimaanathaavalam",
+              "meaning": "Airport",
+              "translation": "Airport"
+            },
+            {
+              "id": "kl-u10-l3-4",
+              "term": "ടിക്കറ്റ്",
+              "romaji": "Tikkatu",
+              "meaning": "Ticket",
+              "translation": "Ticket"
+            },
+            {
+              "id": "kl-u10-l3-5",
+              "term": "സ്റ്റേഷൻ",
+              "romaji": "Steshan",
+              "meaning": "Station",
+              "translation": "Station"
+            }
+          ]
+        },
+        {
+          "id": "kl-u10-l4",
+          "title": "Tea, Coffee & Street Snacks · Stage 4",
+          "items": [
+            {
+              "id": "kl-u10-l4-1",
+              "term": "സ്റ്റേഷൻ",
+              "romaji": "Steshan",
+              "meaning": "Station",
+              "translation": "Station"
+            },
+            {
+              "id": "kl-u10-l4-2",
+              "term": "ഇടത്",
+              "romaji": "Idathu",
+              "meaning": "Left",
+              "translation": "Left"
+            },
+            {
+              "id": "kl-u10-l4-3",
+              "term": "വലത്",
+              "romaji": "Valathu",
+              "meaning": "Right",
+              "translation": "Right"
+            },
+            {
+              "id": "kl-u10-l4-4",
+              "term": "നേരെ",
+              "romaji": "Nere",
+              "meaning": "Straight",
+              "translation": "Straight"
+            },
+            {
+              "id": "kl-u10-l4-5",
+              "term": "അടുത്ത്",
+              "romaji": "Aduthu",
+              "meaning": "Near",
+              "translation": "Near"
+            }
+          ]
+        },
+        {
+          "id": "kl-u10-l5",
+          "title": "Tea, Coffee & Street Snacks · Stage 5",
+          "items": [
+            {
+              "id": "kl-u10-l5-1",
+              "term": "അടുത്ത്",
+              "romaji": "Aduthu",
+              "meaning": "Near",
+              "translation": "Near"
+            },
+            {
+              "id": "kl-u10-l5-2",
+              "term": "ദൂരെ",
+              "romaji": "Doore",
+              "meaning": "Far",
+              "translation": "Far"
+            },
+            {
+              "id": "kl-u10-l5-3",
+              "term": "ഭൂപടം",
+              "romaji": "Bhoopadam",
+              "meaning": "Map",
+              "translation": "Map"
+            },
+            {
+              "id": "kl-u10-l5-4",
+              "term": "ഹോട്ടൽ",
+              "romaji": "Hottal",
+              "meaning": "Hotel",
+              "translation": "Hotel"
+            },
+            {
+              "id": "kl-u10-l5-5",
+              "term": "പാസ്പോർട്ട്",
+              "romaji": "Paasporttu",
+              "meaning": "Passport",
+              "translation": "Passport"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u11",
+      "title": "Alleppey Backwaters & Houseboats",
+      "description": "Kerala Tourist & History module: Alleppey Backwaters & Houseboats (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u11-l1",
+          "title": "Alleppey Backwaters & Houseboats · Stage 1",
+          "items": [
+            {
+              "id": "kl-u11-l1-1",
+              "term": "ഉറങ്ങുക",
+              "romaji": "Uranguka",
+              "meaning": "To sleep",
+              "translation": "To sleep"
+            },
+            {
+              "id": "kl-u11-l1-2",
+              "term": "തീവണ്ടി",
+              "romaji": "Theevandi",
+              "meaning": "Train",
+              "translation": "Train"
+            },
+            {
+              "id": "kl-u11-l1-3",
+              "term": "ബസ്",
+              "romaji": "Bas",
+              "meaning": "Bus",
+              "translation": "Bus"
+            },
+            {
+              "id": "kl-u11-l1-4",
+              "term": "വിമാനത്താവളം",
+              "romaji": "Vimaanathaavalam",
+              "meaning": "Airport",
+              "translation": "Airport"
+            },
+            {
+              "id": "kl-u11-l1-5",
+              "term": "ടിക്കറ്റ്",
+              "romaji": "Tikkatu",
+              "meaning": "Ticket",
+              "translation": "Ticket"
+            }
+          ]
+        },
+        {
+          "id": "kl-u11-l2",
+          "title": "Alleppey Backwaters & Houseboats · Stage 2",
+          "items": [
+            {
+              "id": "kl-u11-l2-1",
+              "term": "ടിക്കറ്റ്",
+              "romaji": "Tikkatu",
+              "meaning": "Ticket",
+              "translation": "Ticket"
+            },
+            {
+              "id": "kl-u11-l2-2",
+              "term": "സ്റ്റേഷൻ",
+              "romaji": "Steshan",
+              "meaning": "Station",
+              "translation": "Station"
+            },
+            {
+              "id": "kl-u11-l2-3",
+              "term": "ഇടത്",
+              "romaji": "Idathu",
+              "meaning": "Left",
+              "translation": "Left"
+            },
+            {
+              "id": "kl-u11-l2-4",
+              "term": "വലത്",
+              "romaji": "Valathu",
+              "meaning": "Right",
+              "translation": "Right"
+            },
+            {
+              "id": "kl-u11-l2-5",
+              "term": "നേരെ",
+              "romaji": "Nere",
+              "meaning": "Straight",
+              "translation": "Straight"
+            }
+          ]
+        },
+        {
+          "id": "kl-u11-l3",
+          "title": "Alleppey Backwaters & Houseboats · Stage 3",
+          "items": [
+            {
+              "id": "kl-u11-l3-1",
+              "term": "നേരെ",
+              "romaji": "Nere",
+              "meaning": "Straight",
+              "translation": "Straight"
+            },
+            {
+              "id": "kl-u11-l3-2",
+              "term": "അടുത്ത്",
+              "romaji": "Aduthu",
+              "meaning": "Near",
+              "translation": "Near"
+            },
+            {
+              "id": "kl-u11-l3-3",
+              "term": "ദൂരെ",
+              "romaji": "Doore",
+              "meaning": "Far",
+              "translation": "Far"
+            },
+            {
+              "id": "kl-u11-l3-4",
+              "term": "ഭൂപടം",
+              "romaji": "Bhoopadam",
+              "meaning": "Map",
+              "translation": "Map"
+            },
+            {
+              "id": "kl-u11-l3-5",
+              "term": "ഹോട്ടൽ",
+              "romaji": "Hottal",
+              "meaning": "Hotel",
+              "translation": "Hotel"
+            }
+          ]
+        },
+        {
+          "id": "kl-u11-l4",
+          "title": "Alleppey Backwaters & Houseboats · Stage 4",
+          "items": [
+            {
+              "id": "kl-u11-l4-1",
+              "term": "ഹോട്ടൽ",
+              "romaji": "Hottal",
+              "meaning": "Hotel",
+              "translation": "Hotel"
+            },
+            {
+              "id": "kl-u11-l4-2",
+              "term": "പാസ്പോർട്ട്",
+              "romaji": "Paasporttu",
+              "meaning": "Passport",
+              "translation": "Passport"
+            },
+            {
+              "id": "kl-u11-l4-3",
+              "term": "ലഗേജ്",
+              "romaji": "Lageju",
+              "meaning": "Luggage",
+              "translation": "Luggage"
+            },
+            {
+              "id": "kl-u11-l4-4",
+              "term": "എവിടെയാണ്?",
+              "romaji": "Evideyaanu?",
+              "meaning": "Where is?",
+              "translation": "Where is?"
+            },
+            {
+              "id": "kl-u11-l4-5",
+              "term": "പണം",
+              "romaji": "Panam",
+              "meaning": "Money",
+              "translation": "Money"
+            }
+          ]
+        },
+        {
+          "id": "kl-u11-l5",
+          "title": "Alleppey Backwaters & Houseboats · Stage 5",
+          "items": [
+            {
+              "id": "kl-u11-l5-1",
+              "term": "പണം",
+              "romaji": "Panam",
+              "meaning": "Money",
+              "translation": "Money"
+            },
+            {
+              "id": "kl-u11-l5-2",
+              "term": "വില",
+              "romaji": "Vila",
+              "meaning": "Price",
+              "translation": "Price"
+            },
+            {
+              "id": "kl-u11-l5-3",
+              "term": "വിലകുറഞ്ഞ",
+              "romaji": "Vilakuranja",
+              "meaning": "Cheap",
+              "translation": "Cheap"
+            },
+            {
+              "id": "kl-u11-l5-4",
+              "term": "വിലകൂടിയ",
+              "romaji": "Vilakoodiya",
+              "meaning": "Expensive",
+              "translation": "Expensive"
+            },
+            {
+              "id": "kl-u11-l5-5",
+              "term": "കിഴിവ്",
+              "romaji": "Kizhivu",
+              "meaning": "Discount",
+              "translation": "Discount"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u12",
+      "title": "Munnar Hills & Tea Plantations",
+      "description": "Kerala Tourist & History module: Munnar Hills & Tea Plantations (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u12-l1",
+          "title": "Munnar Hills & Tea Plantations · Stage 1",
+          "items": [
+            {
+              "id": "kl-u12-l1-1",
+              "term": "വലത്",
+              "romaji": "Valathu",
+              "meaning": "Right",
+              "translation": "Right"
+            },
+            {
+              "id": "kl-u12-l1-2",
+              "term": "നേരെ",
+              "romaji": "Nere",
+              "meaning": "Straight",
+              "translation": "Straight"
+            },
+            {
+              "id": "kl-u12-l1-3",
+              "term": "അടുത്ത്",
+              "romaji": "Aduthu",
+              "meaning": "Near",
+              "translation": "Near"
+            },
+            {
+              "id": "kl-u12-l1-4",
+              "term": "ദൂരെ",
+              "romaji": "Doore",
+              "meaning": "Far",
+              "translation": "Far"
+            },
+            {
+              "id": "kl-u12-l1-5",
+              "term": "ഭൂപടം",
+              "romaji": "Bhoopadam",
+              "meaning": "Map",
+              "translation": "Map"
+            }
+          ]
+        },
+        {
+          "id": "kl-u12-l2",
+          "title": "Munnar Hills & Tea Plantations · Stage 2",
+          "items": [
+            {
+              "id": "kl-u12-l2-1",
+              "term": "ഭൂപടം",
+              "romaji": "Bhoopadam",
+              "meaning": "Map",
+              "translation": "Map"
+            },
+            {
+              "id": "kl-u12-l2-2",
+              "term": "ഹോട്ടൽ",
+              "romaji": "Hottal",
+              "meaning": "Hotel",
+              "translation": "Hotel"
+            },
+            {
+              "id": "kl-u12-l2-3",
+              "term": "പാസ്പോർട്ട്",
+              "romaji": "Paasporttu",
+              "meaning": "Passport",
+              "translation": "Passport"
+            },
+            {
+              "id": "kl-u12-l2-4",
+              "term": "ലഗേജ്",
+              "romaji": "Lageju",
+              "meaning": "Luggage",
+              "translation": "Luggage"
+            },
+            {
+              "id": "kl-u12-l2-5",
+              "term": "എവിടെയാണ്?",
+              "romaji": "Evideyaanu?",
+              "meaning": "Where is?",
+              "translation": "Where is?"
+            }
+          ]
+        },
+        {
+          "id": "kl-u12-l3",
+          "title": "Munnar Hills & Tea Plantations · Stage 3",
+          "items": [
+            {
+              "id": "kl-u12-l3-1",
+              "term": "എവിടെയാണ്?",
+              "romaji": "Evideyaanu?",
+              "meaning": "Where is?",
+              "translation": "Where is?"
+            },
+            {
+              "id": "kl-u12-l3-2",
+              "term": "പണം",
+              "romaji": "Panam",
+              "meaning": "Money",
+              "translation": "Money"
+            },
+            {
+              "id": "kl-u12-l3-3",
+              "term": "വില",
+              "romaji": "Vila",
+              "meaning": "Price",
+              "translation": "Price"
+            },
+            {
+              "id": "kl-u12-l3-4",
+              "term": "വിലകുറഞ്ഞ",
+              "romaji": "Vilakuranja",
+              "meaning": "Cheap",
+              "translation": "Cheap"
+            },
+            {
+              "id": "kl-u12-l3-5",
+              "term": "വിലകൂടിയ",
+              "romaji": "Vilakoodiya",
+              "meaning": "Expensive",
+              "translation": "Expensive"
+            }
+          ]
+        },
+        {
+          "id": "kl-u12-l4",
+          "title": "Munnar Hills & Tea Plantations · Stage 4",
+          "items": [
+            {
+              "id": "kl-u12-l4-1",
+              "term": "വിലകൂടിയ",
+              "romaji": "Vilakoodiya",
+              "meaning": "Expensive",
+              "translation": "Expensive"
+            },
+            {
+              "id": "kl-u12-l4-2",
+              "term": "കിഴിവ്",
+              "romaji": "Kizhivu",
+              "meaning": "Discount",
+              "translation": "Discount"
+            },
+            {
+              "id": "kl-u12-l4-3",
+              "term": "കട",
+              "romaji": "Kada",
+              "meaning": "Shop",
+              "translation": "Shop"
+            },
+            {
+              "id": "kl-u12-l4-4",
+              "term": "ചന്ത",
+              "romaji": "Chantha",
+              "meaning": "Market",
+              "translation": "Market"
+            },
+            {
+              "id": "kl-u12-l4-5",
+              "term": "വാങ്ങുക",
+              "romaji": "Vaanguka",
+              "meaning": "To buy",
+              "translation": "To buy"
+            }
+          ]
+        },
+        {
+          "id": "kl-u12-l5",
+          "title": "Munnar Hills & Tea Plantations · Stage 5",
+          "items": [
+            {
+              "id": "kl-u12-l5-1",
+              "term": "വാങ്ങുക",
+              "romaji": "Vaanguka",
+              "meaning": "To buy",
+              "translation": "To buy"
+            },
+            {
+              "id": "kl-u12-l5-2",
+              "term": "പണമടയ്ക്കുക",
+              "romaji": "Panamadaykkuka",
+              "meaning": "To pay",
+              "translation": "To pay"
+            },
+            {
+              "id": "kl-u12-l5-3",
+              "term": "രസീത്",
+              "romaji": "Raseethu",
+              "meaning": "Receipt",
+              "translation": "Receipt"
+            },
+            {
+              "id": "kl-u12-l5-4",
+              "term": "ഷർട്ട്",
+              "romaji": "Sharttu",
+              "meaning": "Shirt",
+              "translation": "Shirt"
+            },
+            {
+              "id": "kl-u12-l5-5",
+              "term": "ഷൂസ്",
+              "romaji": "Shoos",
+              "meaning": "Shoes",
+              "translation": "Shoes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u13",
+      "title": "Wayanad Forests & Wildlife",
+      "description": "Kerala Tourist & History module: Wayanad Forests & Wildlife (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u13-l1",
+          "title": "Wayanad Forests & Wildlife · Stage 1",
+          "items": [
+            {
+              "id": "kl-u13-l1-1",
+              "term": "ലഗേജ്",
+              "romaji": "Lageju",
+              "meaning": "Luggage",
+              "translation": "Luggage"
+            },
+            {
+              "id": "kl-u13-l1-2",
+              "term": "എവിടെയാണ്?",
+              "romaji": "Evideyaanu?",
+              "meaning": "Where is?",
+              "translation": "Where is?"
+            },
+            {
+              "id": "kl-u13-l1-3",
+              "term": "പണം",
+              "romaji": "Panam",
+              "meaning": "Money",
+              "translation": "Money"
+            },
+            {
+              "id": "kl-u13-l1-4",
+              "term": "വില",
+              "romaji": "Vila",
+              "meaning": "Price",
+              "translation": "Price"
+            },
+            {
+              "id": "kl-u13-l1-5",
+              "term": "വിലകുറഞ്ഞ",
+              "romaji": "Vilakuranja",
+              "meaning": "Cheap",
+              "translation": "Cheap"
+            }
+          ]
+        },
+        {
+          "id": "kl-u13-l2",
+          "title": "Wayanad Forests & Wildlife · Stage 2",
+          "items": [
+            {
+              "id": "kl-u13-l2-1",
+              "term": "വിലകുറഞ്ഞ",
+              "romaji": "Vilakuranja",
+              "meaning": "Cheap",
+              "translation": "Cheap"
+            },
+            {
+              "id": "kl-u13-l2-2",
+              "term": "വിലകൂടിയ",
+              "romaji": "Vilakoodiya",
+              "meaning": "Expensive",
+              "translation": "Expensive"
+            },
+            {
+              "id": "kl-u13-l2-3",
+              "term": "കിഴിവ്",
+              "romaji": "Kizhivu",
+              "meaning": "Discount",
+              "translation": "Discount"
+            },
+            {
+              "id": "kl-u13-l2-4",
+              "term": "കട",
+              "romaji": "Kada",
+              "meaning": "Shop",
+              "translation": "Shop"
+            },
+            {
+              "id": "kl-u13-l2-5",
+              "term": "ചന്ത",
+              "romaji": "Chantha",
+              "meaning": "Market",
+              "translation": "Market"
+            }
+          ]
+        },
+        {
+          "id": "kl-u13-l3",
+          "title": "Wayanad Forests & Wildlife · Stage 3",
+          "items": [
+            {
+              "id": "kl-u13-l3-1",
+              "term": "ചന്ത",
+              "romaji": "Chantha",
+              "meaning": "Market",
+              "translation": "Market"
+            },
+            {
+              "id": "kl-u13-l3-2",
+              "term": "വാങ്ങുക",
+              "romaji": "Vaanguka",
+              "meaning": "To buy",
+              "translation": "To buy"
+            },
+            {
+              "id": "kl-u13-l3-3",
+              "term": "പണമടയ്ക്കുക",
+              "romaji": "Panamadaykkuka",
+              "meaning": "To pay",
+              "translation": "To pay"
+            },
+            {
+              "id": "kl-u13-l3-4",
+              "term": "രസീത്",
+              "romaji": "Raseethu",
+              "meaning": "Receipt",
+              "translation": "Receipt"
+            },
+            {
+              "id": "kl-u13-l3-5",
+              "term": "ഷർട്ട്",
+              "romaji": "Sharttu",
+              "meaning": "Shirt",
+              "translation": "Shirt"
+            }
+          ]
+        },
+        {
+          "id": "kl-u13-l4",
+          "title": "Wayanad Forests & Wildlife · Stage 4",
+          "items": [
+            {
+              "id": "kl-u13-l4-1",
+              "term": "ഷർട്ട്",
+              "romaji": "Sharttu",
+              "meaning": "Shirt",
+              "translation": "Shirt"
+            },
+            {
+              "id": "kl-u13-l4-2",
+              "term": "ഷൂസ്",
+              "romaji": "Shoos",
+              "meaning": "Shoes",
+              "translation": "Shoes"
+            },
+            {
+              "id": "kl-u13-l4-3",
+              "term": "ബാഗ്",
+              "romaji": "Baagu",
+              "meaning": "Bag",
+              "translation": "Bag"
+            },
+            {
+              "id": "kl-u13-l4-4",
+              "term": "പുതിയ",
+              "romaji": "Puthiya",
+              "meaning": "New",
+              "translation": "New"
+            },
+            {
+              "id": "kl-u13-l4-5",
+              "term": "അളവ്",
+              "romaji": "Alavu",
+              "meaning": "Size",
+              "translation": "Size"
+            }
+          ]
+        },
+        {
+          "id": "kl-u13-l5",
+          "title": "Wayanad Forests & Wildlife · Stage 5",
+          "items": [
+            {
+              "id": "kl-u13-l5-1",
+              "term": "അളവ്",
+              "romaji": "Alavu",
+              "meaning": "Size",
+              "translation": "Size"
+            },
+            {
+              "id": "kl-u13-l5-2",
+              "term": "സൂര്യൻ",
+              "romaji": "Sooryan",
+              "meaning": "Sun",
+              "translation": "Sun"
+            },
+            {
+              "id": "kl-u13-l5-3",
+              "term": "മഴ",
+              "romaji": "Mazha",
+              "meaning": "Rain",
+              "translation": "Rain"
+            },
+            {
+              "id": "kl-u13-l5-4",
+              "term": "കാറ്റ്",
+              "romaji": "Kaattu",
+              "meaning": "Wind",
+              "translation": "Wind"
+            },
+            {
+              "id": "kl-u13-l5-5",
+              "term": "ചൂട്",
+              "romaji": "Choodu",
+              "meaning": "Hot",
+              "translation": "Hot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u14",
+      "title": "Thiruvananthapuram & Padmanabhaswamy",
+      "description": "Kerala Tourist & History module: Thiruvananthapuram & Padmanabhaswamy (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u14-l1",
+          "title": "Thiruvananthapuram & Padmanabhaswamy · Stage 1",
+          "items": [
+            {
+              "id": "kl-u14-l1-1",
+              "term": "കട",
+              "romaji": "Kada",
+              "meaning": "Shop",
+              "translation": "Shop"
+            },
+            {
+              "id": "kl-u14-l1-2",
+              "term": "ചന്ത",
+              "romaji": "Chantha",
+              "meaning": "Market",
+              "translation": "Market"
+            },
+            {
+              "id": "kl-u14-l1-3",
+              "term": "വാങ്ങുക",
+              "romaji": "Vaanguka",
+              "meaning": "To buy",
+              "translation": "To buy"
+            },
+            {
+              "id": "kl-u14-l1-4",
+              "term": "പണമടയ്ക്കുക",
+              "romaji": "Panamadaykkuka",
+              "meaning": "To pay",
+              "translation": "To pay"
+            },
+            {
+              "id": "kl-u14-l1-5",
+              "term": "രസീത്",
+              "romaji": "Raseethu",
+              "meaning": "Receipt",
+              "translation": "Receipt"
+            }
+          ]
+        },
+        {
+          "id": "kl-u14-l2",
+          "title": "Thiruvananthapuram & Padmanabhaswamy · Stage 2",
+          "items": [
+            {
+              "id": "kl-u14-l2-1",
+              "term": "രസീത്",
+              "romaji": "Raseethu",
+              "meaning": "Receipt",
+              "translation": "Receipt"
+            },
+            {
+              "id": "kl-u14-l2-2",
+              "term": "ഷർട്ട്",
+              "romaji": "Sharttu",
+              "meaning": "Shirt",
+              "translation": "Shirt"
+            },
+            {
+              "id": "kl-u14-l2-3",
+              "term": "ഷൂസ്",
+              "romaji": "Shoos",
+              "meaning": "Shoes",
+              "translation": "Shoes"
+            },
+            {
+              "id": "kl-u14-l2-4",
+              "term": "ബാഗ്",
+              "romaji": "Baagu",
+              "meaning": "Bag",
+              "translation": "Bag"
+            },
+            {
+              "id": "kl-u14-l2-5",
+              "term": "പുതിയ",
+              "romaji": "Puthiya",
+              "meaning": "New",
+              "translation": "New"
+            }
+          ]
+        },
+        {
+          "id": "kl-u14-l3",
+          "title": "Thiruvananthapuram & Padmanabhaswamy · Stage 3",
+          "items": [
+            {
+              "id": "kl-u14-l3-1",
+              "term": "പുതിയ",
+              "romaji": "Puthiya",
+              "meaning": "New",
+              "translation": "New"
+            },
+            {
+              "id": "kl-u14-l3-2",
+              "term": "അളവ്",
+              "romaji": "Alavu",
+              "meaning": "Size",
+              "translation": "Size"
+            },
+            {
+              "id": "kl-u14-l3-3",
+              "term": "സൂര്യൻ",
+              "romaji": "Sooryan",
+              "meaning": "Sun",
+              "translation": "Sun"
+            },
+            {
+              "id": "kl-u14-l3-4",
+              "term": "മഴ",
+              "romaji": "Mazha",
+              "meaning": "Rain",
+              "translation": "Rain"
+            },
+            {
+              "id": "kl-u14-l3-5",
+              "term": "കാറ്റ്",
+              "romaji": "Kaattu",
+              "meaning": "Wind",
+              "translation": "Wind"
+            }
+          ]
+        },
+        {
+          "id": "kl-u14-l4",
+          "title": "Thiruvananthapuram & Padmanabhaswamy · Stage 4",
+          "items": [
+            {
+              "id": "kl-u14-l4-1",
+              "term": "കാറ്റ്",
+              "romaji": "Kaattu",
+              "meaning": "Wind",
+              "translation": "Wind"
+            },
+            {
+              "id": "kl-u14-l4-2",
+              "term": "ചൂട്",
+              "romaji": "Choodu",
+              "meaning": "Hot",
+              "translation": "Hot"
+            },
+            {
+              "id": "kl-u14-l4-3",
+              "term": "തണുപ്പ്",
+              "romaji": "Thanuppu",
+              "meaning": "Cold",
+              "translation": "Cold"
+            },
+            {
+              "id": "kl-u14-l4-4",
+              "term": "വേനൽക്കാലം",
+              "romaji": "Venalkkaalam",
+              "meaning": "Summer",
+              "translation": "Summer"
+            },
+            {
+              "id": "kl-u14-l4-5",
+              "term": "ശൈത്യകാലം",
+              "romaji": "Shaithyakaalam",
+              "meaning": "Winter",
+              "translation": "Winter"
+            }
+          ]
+        },
+        {
+          "id": "kl-u14-l5",
+          "title": "Thiruvananthapuram & Padmanabhaswamy · Stage 5",
+          "items": [
+            {
+              "id": "kl-u14-l5-1",
+              "term": "ശൈത്യകാലം",
+              "romaji": "Shaithyakaalam",
+              "meaning": "Winter",
+              "translation": "Winter"
+            },
+            {
+              "id": "kl-u14-l5-2",
+              "term": "വസന്തകാലം",
+              "romaji": "Vasanthakaalam",
+              "meaning": "Spring",
+              "translation": "Spring"
+            },
+            {
+              "id": "kl-u14-l5-3",
+              "term": "മേഘം",
+              "romaji": "Megham",
+              "meaning": "Cloud",
+              "translation": "Cloud"
+            },
+            {
+              "id": "kl-u14-l5-4",
+              "term": "മഞ്ഞ്",
+              "romaji": "Manju",
+              "meaning": "Snow",
+              "translation": "Snow"
+            },
+            {
+              "id": "kl-u14-l5-5",
+              "term": "മല",
+              "romaji": "Mala",
+              "meaning": "Mountain",
+              "translation": "Mountain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u15",
+      "title": "Varkala Cliffs & Beach Etiquette",
+      "description": "Kerala Tourist & History module: Varkala Cliffs & Beach Etiquette (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u15-l1",
+          "title": "Varkala Cliffs & Beach Etiquette · Stage 1",
+          "items": [
+            {
+              "id": "kl-u15-l1-1",
+              "term": "ബാഗ്",
+              "romaji": "Baagu",
+              "meaning": "Bag",
+              "translation": "Bag"
+            },
+            {
+              "id": "kl-u15-l1-2",
+              "term": "പുതിയ",
+              "romaji": "Puthiya",
+              "meaning": "New",
+              "translation": "New"
+            },
+            {
+              "id": "kl-u15-l1-3",
+              "term": "അളവ്",
+              "romaji": "Alavu",
+              "meaning": "Size",
+              "translation": "Size"
+            },
+            {
+              "id": "kl-u15-l1-4",
+              "term": "സൂര്യൻ",
+              "romaji": "Sooryan",
+              "meaning": "Sun",
+              "translation": "Sun"
+            },
+            {
+              "id": "kl-u15-l1-5",
+              "term": "മഴ",
+              "romaji": "Mazha",
+              "meaning": "Rain",
+              "translation": "Rain"
+            }
+          ]
+        },
+        {
+          "id": "kl-u15-l2",
+          "title": "Varkala Cliffs & Beach Etiquette · Stage 2",
+          "items": [
+            {
+              "id": "kl-u15-l2-1",
+              "term": "മഴ",
+              "romaji": "Mazha",
+              "meaning": "Rain",
+              "translation": "Rain"
+            },
+            {
+              "id": "kl-u15-l2-2",
+              "term": "കാറ്റ്",
+              "romaji": "Kaattu",
+              "meaning": "Wind",
+              "translation": "Wind"
+            },
+            {
+              "id": "kl-u15-l2-3",
+              "term": "ചൂട്",
+              "romaji": "Choodu",
+              "meaning": "Hot",
+              "translation": "Hot"
+            },
+            {
+              "id": "kl-u15-l2-4",
+              "term": "തണുപ്പ്",
+              "romaji": "Thanuppu",
+              "meaning": "Cold",
+              "translation": "Cold"
+            },
+            {
+              "id": "kl-u15-l2-5",
+              "term": "വേനൽക്കാലം",
+              "romaji": "Venalkkaalam",
+              "meaning": "Summer",
+              "translation": "Summer"
+            }
+          ]
+        },
+        {
+          "id": "kl-u15-l3",
+          "title": "Varkala Cliffs & Beach Etiquette · Stage 3",
+          "items": [
+            {
+              "id": "kl-u15-l3-1",
+              "term": "വേനൽക്കാലം",
+              "romaji": "Venalkkaalam",
+              "meaning": "Summer",
+              "translation": "Summer"
+            },
+            {
+              "id": "kl-u15-l3-2",
+              "term": "ശൈത്യകാലം",
+              "romaji": "Shaithyakaalam",
+              "meaning": "Winter",
+              "translation": "Winter"
+            },
+            {
+              "id": "kl-u15-l3-3",
+              "term": "വസന്തകാലം",
+              "romaji": "Vasanthakaalam",
+              "meaning": "Spring",
+              "translation": "Spring"
+            },
+            {
+              "id": "kl-u15-l3-4",
+              "term": "മേഘം",
+              "romaji": "Megham",
+              "meaning": "Cloud",
+              "translation": "Cloud"
+            },
+            {
+              "id": "kl-u15-l3-5",
+              "term": "മഞ്ഞ്",
+              "romaji": "Manju",
+              "meaning": "Snow",
+              "translation": "Snow"
+            }
+          ]
+        },
+        {
+          "id": "kl-u15-l4",
+          "title": "Varkala Cliffs & Beach Etiquette · Stage 4",
+          "items": [
+            {
+              "id": "kl-u15-l4-1",
+              "term": "മഞ്ഞ്",
+              "romaji": "Manju",
+              "meaning": "Snow",
+              "translation": "Snow"
+            },
+            {
+              "id": "kl-u15-l4-2",
+              "term": "മല",
+              "romaji": "Mala",
+              "meaning": "Mountain",
+              "translation": "Mountain"
+            },
+            {
+              "id": "kl-u15-l4-3",
+              "term": "നദി",
+              "romaji": "Nadi",
+              "meaning": "River",
+              "translation": "River"
+            },
+            {
+              "id": "kl-u15-l4-4",
+              "term": "കടൽ",
+              "romaji": "Kadal",
+              "meaning": "Sea",
+              "translation": "Sea"
+            },
+            {
+              "id": "kl-u15-l4-5",
+              "term": "മരം",
+              "romaji": "Maram",
+              "meaning": "Tree",
+              "translation": "Tree"
+            }
+          ]
+        },
+        {
+          "id": "kl-u15-l5",
+          "title": "Varkala Cliffs & Beach Etiquette · Stage 5",
+          "items": [
+            {
+              "id": "kl-u15-l5-1",
+              "term": "മരം",
+              "romaji": "Maram",
+              "meaning": "Tree",
+              "translation": "Tree"
+            },
+            {
+              "id": "kl-u15-l5-2",
+              "term": "പൂവ്",
+              "romaji": "Poovu",
+              "meaning": "Flower",
+              "translation": "Flower"
+            },
+            {
+              "id": "kl-u15-l5-3",
+              "term": "തല",
+              "romaji": "Thala",
+              "meaning": "Head",
+              "translation": "Head"
+            },
+            {
+              "id": "kl-u15-l5-4",
+              "term": "കൈ",
+              "romaji": "Kai",
+              "meaning": "Hand",
+              "translation": "Hand"
+            },
+            {
+              "id": "kl-u15-l5-5",
+              "term": "കണ്ണ്",
+              "romaji": "Kannu",
+              "meaning": "Eye",
+              "translation": "Eye"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u16",
+      "title": "Thrissur Pooram & Temple Festivals",
+      "description": "Kerala Tourist & History module: Thrissur Pooram & Temple Festivals (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u16-l1",
+          "title": "Thrissur Pooram & Temple Festivals · Stage 1",
+          "items": [
+            {
+              "id": "kl-u16-l1-1",
+              "term": "തണുപ്പ്",
+              "romaji": "Thanuppu",
+              "meaning": "Cold",
+              "translation": "Cold"
+            },
+            {
+              "id": "kl-u16-l1-2",
+              "term": "വേനൽക്കാലം",
+              "romaji": "Venalkkaalam",
+              "meaning": "Summer",
+              "translation": "Summer"
+            },
+            {
+              "id": "kl-u16-l1-3",
+              "term": "ശൈത്യകാലം",
+              "romaji": "Shaithyakaalam",
+              "meaning": "Winter",
+              "translation": "Winter"
+            },
+            {
+              "id": "kl-u16-l1-4",
+              "term": "വസന്തകാലം",
+              "romaji": "Vasanthakaalam",
+              "meaning": "Spring",
+              "translation": "Spring"
+            },
+            {
+              "id": "kl-u16-l1-5",
+              "term": "മേഘം",
+              "romaji": "Megham",
+              "meaning": "Cloud",
+              "translation": "Cloud"
+            }
+          ]
+        },
+        {
+          "id": "kl-u16-l2",
+          "title": "Thrissur Pooram & Temple Festivals · Stage 2",
+          "items": [
+            {
+              "id": "kl-u16-l2-1",
+              "term": "മേഘം",
+              "romaji": "Megham",
+              "meaning": "Cloud",
+              "translation": "Cloud"
+            },
+            {
+              "id": "kl-u16-l2-2",
+              "term": "മഞ്ഞ്",
+              "romaji": "Manju",
+              "meaning": "Snow",
+              "translation": "Snow"
+            },
+            {
+              "id": "kl-u16-l2-3",
+              "term": "മല",
+              "romaji": "Mala",
+              "meaning": "Mountain",
+              "translation": "Mountain"
+            },
+            {
+              "id": "kl-u16-l2-4",
+              "term": "നദി",
+              "romaji": "Nadi",
+              "meaning": "River",
+              "translation": "River"
+            },
+            {
+              "id": "kl-u16-l2-5",
+              "term": "കടൽ",
+              "romaji": "Kadal",
+              "meaning": "Sea",
+              "translation": "Sea"
+            }
+          ]
+        },
+        {
+          "id": "kl-u16-l3",
+          "title": "Thrissur Pooram & Temple Festivals · Stage 3",
+          "items": [
+            {
+              "id": "kl-u16-l3-1",
+              "term": "കടൽ",
+              "romaji": "Kadal",
+              "meaning": "Sea",
+              "translation": "Sea"
+            },
+            {
+              "id": "kl-u16-l3-2",
+              "term": "മരം",
+              "romaji": "Maram",
+              "meaning": "Tree",
+              "translation": "Tree"
+            },
+            {
+              "id": "kl-u16-l3-3",
+              "term": "പൂവ്",
+              "romaji": "Poovu",
+              "meaning": "Flower",
+              "translation": "Flower"
+            },
+            {
+              "id": "kl-u16-l3-4",
+              "term": "തല",
+              "romaji": "Thala",
+              "meaning": "Head",
+              "translation": "Head"
+            },
+            {
+              "id": "kl-u16-l3-5",
+              "term": "കൈ",
+              "romaji": "Kai",
+              "meaning": "Hand",
+              "translation": "Hand"
+            }
+          ]
+        },
+        {
+          "id": "kl-u16-l4",
+          "title": "Thrissur Pooram & Temple Festivals · Stage 4",
+          "items": [
+            {
+              "id": "kl-u16-l4-1",
+              "term": "കൈ",
+              "romaji": "Kai",
+              "meaning": "Hand",
+              "translation": "Hand"
+            },
+            {
+              "id": "kl-u16-l4-2",
+              "term": "കണ്ണ്",
+              "romaji": "Kannu",
+              "meaning": "Eye",
+              "translation": "Eye"
+            },
+            {
+              "id": "kl-u16-l4-3",
+              "term": "ഹൃദയം",
+              "romaji": "Hridayam",
+              "meaning": "Heart",
+              "translation": "Heart"
+            },
+            {
+              "id": "kl-u16-l4-4",
+              "term": "വയറ്",
+              "romaji": "Vayaru",
+              "meaning": "Stomach",
+              "translation": "Stomach"
+            },
+            {
+              "id": "kl-u16-l4-5",
+              "term": "ഡോക്ടർ",
+              "romaji": "Doktar",
+              "meaning": "Doctor",
+              "translation": "Doctor"
+            }
+          ]
+        },
+        {
+          "id": "kl-u16-l5",
+          "title": "Thrissur Pooram & Temple Festivals · Stage 5",
+          "items": [
+            {
+              "id": "kl-u16-l5-1",
+              "term": "ഡോക്ടർ",
+              "romaji": "Doktar",
+              "meaning": "Doctor",
+              "translation": "Doctor"
+            },
+            {
+              "id": "kl-u16-l5-2",
+              "term": "ആശുപത്രി",
+              "romaji": "Aashupathri",
+              "meaning": "Hospital",
+              "translation": "Hospital"
+            },
+            {
+              "id": "kl-u16-l5-3",
+              "term": "മരുന്ന്",
+              "romaji": "Marunnu",
+              "meaning": "Medicine",
+              "translation": "Medicine"
+            },
+            {
+              "id": "kl-u16-l5-4",
+              "term": "വേദന",
+              "romaji": "Vedana",
+              "meaning": "Pain",
+              "translation": "Pain"
+            },
+            {
+              "id": "kl-u16-l5-5",
+              "term": "പനി",
+              "romaji": "Pani",
+              "meaning": "Fever",
+              "translation": "Fever"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u17",
+      "title": "Onam: History, Pookalam & Boat Races",
+      "description": "Kerala Tourist & History module: Onam: History, Pookalam & Boat Races (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u17-l1",
+          "title": "Onam: History, Pookalam & Boat Races · Stage 1",
+          "items": [
+            {
+              "id": "kl-u17-l1-1",
+              "term": "നദി",
+              "romaji": "Nadi",
+              "meaning": "River",
+              "translation": "River"
+            },
+            {
+              "id": "kl-u17-l1-2",
+              "term": "കടൽ",
+              "romaji": "Kadal",
+              "meaning": "Sea",
+              "translation": "Sea"
+            },
+            {
+              "id": "kl-u17-l1-3",
+              "term": "മരം",
+              "romaji": "Maram",
+              "meaning": "Tree",
+              "translation": "Tree"
+            },
+            {
+              "id": "kl-u17-l1-4",
+              "term": "പൂവ്",
+              "romaji": "Poovu",
+              "meaning": "Flower",
+              "translation": "Flower"
+            },
+            {
+              "id": "kl-u17-l1-5",
+              "term": "തല",
+              "romaji": "Thala",
+              "meaning": "Head",
+              "translation": "Head"
+            }
+          ]
+        },
+        {
+          "id": "kl-u17-l2",
+          "title": "Onam: History, Pookalam & Boat Races · Stage 2",
+          "items": [
+            {
+              "id": "kl-u17-l2-1",
+              "term": "തല",
+              "romaji": "Thala",
+              "meaning": "Head",
+              "translation": "Head"
+            },
+            {
+              "id": "kl-u17-l2-2",
+              "term": "കൈ",
+              "romaji": "Kai",
+              "meaning": "Hand",
+              "translation": "Hand"
+            },
+            {
+              "id": "kl-u17-l2-3",
+              "term": "കണ്ണ്",
+              "romaji": "Kannu",
+              "meaning": "Eye",
+              "translation": "Eye"
+            },
+            {
+              "id": "kl-u17-l2-4",
+              "term": "ഹൃദയം",
+              "romaji": "Hridayam",
+              "meaning": "Heart",
+              "translation": "Heart"
+            },
+            {
+              "id": "kl-u17-l2-5",
+              "term": "വയറ്",
+              "romaji": "Vayaru",
+              "meaning": "Stomach",
+              "translation": "Stomach"
+            }
+          ]
+        },
+        {
+          "id": "kl-u17-l3",
+          "title": "Onam: History, Pookalam & Boat Races · Stage 3",
+          "items": [
+            {
+              "id": "kl-u17-l3-1",
+              "term": "വയറ്",
+              "romaji": "Vayaru",
+              "meaning": "Stomach",
+              "translation": "Stomach"
+            },
+            {
+              "id": "kl-u17-l3-2",
+              "term": "ഡോക്ടർ",
+              "romaji": "Doktar",
+              "meaning": "Doctor",
+              "translation": "Doctor"
+            },
+            {
+              "id": "kl-u17-l3-3",
+              "term": "ആശുപത്രി",
+              "romaji": "Aashupathri",
+              "meaning": "Hospital",
+              "translation": "Hospital"
+            },
+            {
+              "id": "kl-u17-l3-4",
+              "term": "മരുന്ന്",
+              "romaji": "Marunnu",
+              "meaning": "Medicine",
+              "translation": "Medicine"
+            },
+            {
+              "id": "kl-u17-l3-5",
+              "term": "വേദന",
+              "romaji": "Vedana",
+              "meaning": "Pain",
+              "translation": "Pain"
+            }
+          ]
+        },
+        {
+          "id": "kl-u17-l4",
+          "title": "Onam: History, Pookalam & Boat Races · Stage 4",
+          "items": [
+            {
+              "id": "kl-u17-l4-1",
+              "term": "വേദന",
+              "romaji": "Vedana",
+              "meaning": "Pain",
+              "translation": "Pain"
+            },
+            {
+              "id": "kl-u17-l4-2",
+              "term": "പനി",
+              "romaji": "Pani",
+              "meaning": "Fever",
+              "translation": "Fever"
+            },
+            {
+              "id": "kl-u17-l4-3",
+              "term": "സഹായം",
+              "romaji": "Sahaayam",
+              "meaning": "Help",
+              "translation": "Help"
+            },
+            {
+              "id": "kl-u17-l4-4",
+              "term": "പോലീസ്",
+              "romaji": "Polees",
+              "meaning": "Police",
+              "translation": "Police"
+            },
+            {
+              "id": "kl-u17-l4-5",
+              "term": "അടിയന്തരാവസ്ഥ",
+              "romaji": "Adiyantharaavastha",
+              "meaning": "Emergency",
+              "translation": "Emergency"
+            }
+          ]
+        },
+        {
+          "id": "kl-u17-l5",
+          "title": "Onam: History, Pookalam & Boat Races · Stage 5",
+          "items": [
+            {
+              "id": "kl-u17-l5-1",
+              "term": "അടിയന്തരാവസ്ഥ",
+              "romaji": "Adiyantharaavastha",
+              "meaning": "Emergency",
+              "translation": "Emergency"
+            },
+            {
+              "id": "kl-u17-l5-2",
+              "term": "വിശ്രമം",
+              "romaji": "Vishramam",
+              "meaning": "Rest",
+              "translation": "Rest"
+            },
+            {
+              "id": "kl-u17-l5-3",
+              "term": "ആരോഗ്യമുള്ള",
+              "romaji": "Aarogyamulla",
+              "meaning": "Healthy",
+              "translation": "Healthy"
+            },
+            {
+              "id": "kl-u17-l5-4",
+              "term": "സ്കൂൾ",
+              "romaji": "Skool",
+              "meaning": "School",
+              "translation": "School"
+            },
+            {
+              "id": "kl-u17-l5-5",
+              "term": "സർവ്വകലാശാല",
+              "romaji": "Sarvakalaashaala",
+              "meaning": "University",
+              "translation": "University"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u18",
+      "title": "Kathakali, Mohiniyattam & Theyyam",
+      "description": "Kerala Tourist & History module: Kathakali, Mohiniyattam & Theyyam (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u18-l1",
+          "title": "Kathakali, Mohiniyattam & Theyyam · Stage 1",
+          "items": [
+            {
+              "id": "kl-u18-l1-1",
+              "term": "ഹൃദയം",
+              "romaji": "Hridayam",
+              "meaning": "Heart",
+              "translation": "Heart"
+            },
+            {
+              "id": "kl-u18-l1-2",
+              "term": "വയറ്",
+              "romaji": "Vayaru",
+              "meaning": "Stomach",
+              "translation": "Stomach"
+            },
+            {
+              "id": "kl-u18-l1-3",
+              "term": "ഡോക്ടർ",
+              "romaji": "Doktar",
+              "meaning": "Doctor",
+              "translation": "Doctor"
+            },
+            {
+              "id": "kl-u18-l1-4",
+              "term": "ആശുപത്രി",
+              "romaji": "Aashupathri",
+              "meaning": "Hospital",
+              "translation": "Hospital"
+            },
+            {
+              "id": "kl-u18-l1-5",
+              "term": "മരുന്ന്",
+              "romaji": "Marunnu",
+              "meaning": "Medicine",
+              "translation": "Medicine"
+            }
+          ]
+        },
+        {
+          "id": "kl-u18-l2",
+          "title": "Kathakali, Mohiniyattam & Theyyam · Stage 2",
+          "items": [
+            {
+              "id": "kl-u18-l2-1",
+              "term": "മരുന്ന്",
+              "romaji": "Marunnu",
+              "meaning": "Medicine",
+              "translation": "Medicine"
+            },
+            {
+              "id": "kl-u18-l2-2",
+              "term": "വേദന",
+              "romaji": "Vedana",
+              "meaning": "Pain",
+              "translation": "Pain"
+            },
+            {
+              "id": "kl-u18-l2-3",
+              "term": "പനി",
+              "romaji": "Pani",
+              "meaning": "Fever",
+              "translation": "Fever"
+            },
+            {
+              "id": "kl-u18-l2-4",
+              "term": "സഹായം",
+              "romaji": "Sahaayam",
+              "meaning": "Help",
+              "translation": "Help"
+            },
+            {
+              "id": "kl-u18-l2-5",
+              "term": "പോലീസ്",
+              "romaji": "Polees",
+              "meaning": "Police",
+              "translation": "Police"
+            }
+          ]
+        },
+        {
+          "id": "kl-u18-l3",
+          "title": "Kathakali, Mohiniyattam & Theyyam · Stage 3",
+          "items": [
+            {
+              "id": "kl-u18-l3-1",
+              "term": "പോലീസ്",
+              "romaji": "Polees",
+              "meaning": "Police",
+              "translation": "Police"
+            },
+            {
+              "id": "kl-u18-l3-2",
+              "term": "അടിയന്തരാവസ്ഥ",
+              "romaji": "Adiyantharaavastha",
+              "meaning": "Emergency",
+              "translation": "Emergency"
+            },
+            {
+              "id": "kl-u18-l3-3",
+              "term": "വിശ്രമം",
+              "romaji": "Vishramam",
+              "meaning": "Rest",
+              "translation": "Rest"
+            },
+            {
+              "id": "kl-u18-l3-4",
+              "term": "ആരോഗ്യമുള്ള",
+              "romaji": "Aarogyamulla",
+              "meaning": "Healthy",
+              "translation": "Healthy"
+            },
+            {
+              "id": "kl-u18-l3-5",
+              "term": "സ്കൂൾ",
+              "romaji": "Skool",
+              "meaning": "School",
+              "translation": "School"
+            }
+          ]
+        },
+        {
+          "id": "kl-u18-l4",
+          "title": "Kathakali, Mohiniyattam & Theyyam · Stage 4",
+          "items": [
+            {
+              "id": "kl-u18-l4-1",
+              "term": "സ്കൂൾ",
+              "romaji": "Skool",
+              "meaning": "School",
+              "translation": "School"
+            },
+            {
+              "id": "kl-u18-l4-2",
+              "term": "സർവ്വകലാശാല",
+              "romaji": "Sarvakalaashaala",
+              "meaning": "University",
+              "translation": "University"
+            },
+            {
+              "id": "kl-u18-l4-3",
+              "term": "പരീക്ഷ",
+              "romaji": "Pareeksha",
+              "meaning": "Exam",
+              "translation": "Exam"
+            },
+            {
+              "id": "kl-u18-l4-4",
+              "term": "ഭാഷ",
+              "romaji": "Bhaasha",
+              "meaning": "Language",
+              "translation": "Language"
+            },
+            {
+              "id": "kl-u18-l4-5",
+              "term": "ചോദ്യം",
+              "romaji": "Chodyam",
+              "meaning": "Question",
+              "translation": "Question"
+            }
+          ]
+        },
+        {
+          "id": "kl-u18-l5",
+          "title": "Kathakali, Mohiniyattam & Theyyam · Stage 5",
+          "items": [
+            {
+              "id": "kl-u18-l5-1",
+              "term": "ചോദ്യം",
+              "romaji": "Chodyam",
+              "meaning": "Question",
+              "translation": "Question"
+            },
+            {
+              "id": "kl-u18-l5-2",
+              "term": "ജോലി",
+              "romaji": "Joli",
+              "meaning": "Work",
+              "translation": "Work"
+            },
+            {
+              "id": "kl-u18-l5-3",
+              "term": "ഓഫീസ്",
+              "romaji": "Ofees",
+              "meaning": "Office",
+              "translation": "Office"
+            },
+            {
+              "id": "kl-u18-l5-4",
+              "term": "യോഗം",
+              "romaji": "Yogam",
+              "meaning": "Meeting",
+              "translation": "Meeting"
+            },
+            {
+              "id": "kl-u18-l5-5",
+              "term": "സഹപ്രവർത്തകൻ",
+              "romaji": "Sahapravarthakan",
+              "meaning": "Colleague",
+              "translation": "Colleague"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u19",
+      "title": "Kalaripayattu Martial Heritage",
+      "description": "Kerala Tourist & History module: Kalaripayattu Martial Heritage (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u19-l1",
+          "title": "Kalaripayattu Martial Heritage · Stage 1",
+          "items": [
+            {
+              "id": "kl-u19-l1-1",
+              "term": "സഹായം",
+              "romaji": "Sahaayam",
+              "meaning": "Help",
+              "translation": "Help"
+            },
+            {
+              "id": "kl-u19-l1-2",
+              "term": "പോലീസ്",
+              "romaji": "Polees",
+              "meaning": "Police",
+              "translation": "Police"
+            },
+            {
+              "id": "kl-u19-l1-3",
+              "term": "അടിയന്തരാവസ്ഥ",
+              "romaji": "Adiyantharaavastha",
+              "meaning": "Emergency",
+              "translation": "Emergency"
+            },
+            {
+              "id": "kl-u19-l1-4",
+              "term": "വിശ്രമം",
+              "romaji": "Vishramam",
+              "meaning": "Rest",
+              "translation": "Rest"
+            },
+            {
+              "id": "kl-u19-l1-5",
+              "term": "ആരോഗ്യമുള്ള",
+              "romaji": "Aarogyamulla",
+              "meaning": "Healthy",
+              "translation": "Healthy"
+            }
+          ]
+        },
+        {
+          "id": "kl-u19-l2",
+          "title": "Kalaripayattu Martial Heritage · Stage 2",
+          "items": [
+            {
+              "id": "kl-u19-l2-1",
+              "term": "ആരോഗ്യമുള്ള",
+              "romaji": "Aarogyamulla",
+              "meaning": "Healthy",
+              "translation": "Healthy"
+            },
+            {
+              "id": "kl-u19-l2-2",
+              "term": "സ്കൂൾ",
+              "romaji": "Skool",
+              "meaning": "School",
+              "translation": "School"
+            },
+            {
+              "id": "kl-u19-l2-3",
+              "term": "സർവ്വകലാശാല",
+              "romaji": "Sarvakalaashaala",
+              "meaning": "University",
+              "translation": "University"
+            },
+            {
+              "id": "kl-u19-l2-4",
+              "term": "പരീക്ഷ",
+              "romaji": "Pareeksha",
+              "meaning": "Exam",
+              "translation": "Exam"
+            },
+            {
+              "id": "kl-u19-l2-5",
+              "term": "ഭാഷ",
+              "romaji": "Bhaasha",
+              "meaning": "Language",
+              "translation": "Language"
+            }
+          ]
+        },
+        {
+          "id": "kl-u19-l3",
+          "title": "Kalaripayattu Martial Heritage · Stage 3",
+          "items": [
+            {
+              "id": "kl-u19-l3-1",
+              "term": "ഭാഷ",
+              "romaji": "Bhaasha",
+              "meaning": "Language",
+              "translation": "Language"
+            },
+            {
+              "id": "kl-u19-l3-2",
+              "term": "ചോദ്യം",
+              "romaji": "Chodyam",
+              "meaning": "Question",
+              "translation": "Question"
+            },
+            {
+              "id": "kl-u19-l3-3",
+              "term": "ജോലി",
+              "romaji": "Joli",
+              "meaning": "Work",
+              "translation": "Work"
+            },
+            {
+              "id": "kl-u19-l3-4",
+              "term": "ഓഫീസ്",
+              "romaji": "Ofees",
+              "meaning": "Office",
+              "translation": "Office"
+            },
+            {
+              "id": "kl-u19-l3-5",
+              "term": "യോഗം",
+              "romaji": "Yogam",
+              "meaning": "Meeting",
+              "translation": "Meeting"
+            }
+          ]
+        },
+        {
+          "id": "kl-u19-l4",
+          "title": "Kalaripayattu Martial Heritage · Stage 4",
+          "items": [
+            {
+              "id": "kl-u19-l4-1",
+              "term": "യോഗം",
+              "romaji": "Yogam",
+              "meaning": "Meeting",
+              "translation": "Meeting"
+            },
+            {
+              "id": "kl-u19-l4-2",
+              "term": "സഹപ്രവർത്തകൻ",
+              "romaji": "Sahapravarthakan",
+              "meaning": "Colleague",
+              "translation": "Colleague"
+            },
+            {
+              "id": "kl-u19-l4-3",
+              "term": "തിരക്കുള്ള",
+              "romaji": "Thirakkulla",
+              "meaning": "Busy",
+              "translation": "Busy"
+            },
+            {
+              "id": "kl-u19-l4-4",
+              "term": "സംഗീതം",
+              "romaji": "Sangeetham",
+              "meaning": "Music",
+              "translation": "Music"
+            },
+            {
+              "id": "kl-u19-l4-5",
+              "term": "സിനിമ",
+              "romaji": "Sinima",
+              "meaning": "Movie",
+              "translation": "Movie"
+            }
+          ]
+        },
+        {
+          "id": "kl-u19-l5",
+          "title": "Kalaripayattu Martial Heritage · Stage 5",
+          "items": [
+            {
+              "id": "kl-u19-l5-1",
+              "term": "സിനിമ",
+              "romaji": "Sinima",
+              "meaning": "Movie",
+              "translation": "Movie"
+            },
+            {
+              "id": "kl-u19-l5-2",
+              "term": "കായികം",
+              "romaji": "Kaayikam",
+              "meaning": "Sport",
+              "translation": "Sport"
+            },
+            {
+              "id": "kl-u19-l5-3",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Travel",
+              "translation": "Travel"
+            },
+            {
+              "id": "kl-u19-l5-4",
+              "term": "വിനോദം",
+              "romaji": "Vinodam",
+              "meaning": "Hobby",
+              "translation": "Hobby"
+            },
+            {
+              "id": "kl-u19-l5-5",
+              "term": "സന്തോഷം",
+              "romaji": "Santhosham",
+              "meaning": "Happy",
+              "translation": "Happy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u20",
+      "title": "Travancore, Cochin & Malabar Kingdoms",
+      "description": "Kerala Tourist & History module: Travancore, Cochin & Malabar Kingdoms (5 stages).",
+      "level": "Day 3–5",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u20-l1",
+          "title": "Travancore, Cochin & Malabar Kingdoms · Stage 1",
+          "items": [
+            {
+              "id": "kl-u20-l1-1",
+              "term": "പരീക്ഷ",
+              "romaji": "Pareeksha",
+              "meaning": "Exam",
+              "translation": "Exam"
+            },
+            {
+              "id": "kl-u20-l1-2",
+              "term": "ഭാഷ",
+              "romaji": "Bhaasha",
+              "meaning": "Language",
+              "translation": "Language"
+            },
+            {
+              "id": "kl-u20-l1-3",
+              "term": "ചോദ്യം",
+              "romaji": "Chodyam",
+              "meaning": "Question",
+              "translation": "Question"
+            },
+            {
+              "id": "kl-u20-l1-4",
+              "term": "ജോലി",
+              "romaji": "Joli",
+              "meaning": "Work",
+              "translation": "Work"
+            },
+            {
+              "id": "kl-u20-l1-5",
+              "term": "ഓഫീസ്",
+              "romaji": "Ofees",
+              "meaning": "Office",
+              "translation": "Office"
+            }
+          ]
+        },
+        {
+          "id": "kl-u20-l2",
+          "title": "Travancore, Cochin & Malabar Kingdoms · Stage 2",
+          "items": [
+            {
+              "id": "kl-u20-l2-1",
+              "term": "ഓഫീസ്",
+              "romaji": "Ofees",
+              "meaning": "Office",
+              "translation": "Office"
+            },
+            {
+              "id": "kl-u20-l2-2",
+              "term": "യോഗം",
+              "romaji": "Yogam",
+              "meaning": "Meeting",
+              "translation": "Meeting"
+            },
+            {
+              "id": "kl-u20-l2-3",
+              "term": "സഹപ്രവർത്തകൻ",
+              "romaji": "Sahapravarthakan",
+              "meaning": "Colleague",
+              "translation": "Colleague"
+            },
+            {
+              "id": "kl-u20-l2-4",
+              "term": "തിരക്കുള്ള",
+              "romaji": "Thirakkulla",
+              "meaning": "Busy",
+              "translation": "Busy"
+            },
+            {
+              "id": "kl-u20-l2-5",
+              "term": "സംഗീതം",
+              "romaji": "Sangeetham",
+              "meaning": "Music",
+              "translation": "Music"
+            }
+          ]
+        },
+        {
+          "id": "kl-u20-l3",
+          "title": "Travancore, Cochin & Malabar Kingdoms · Stage 3",
+          "items": [
+            {
+              "id": "kl-u20-l3-1",
+              "term": "സംഗീതം",
+              "romaji": "Sangeetham",
+              "meaning": "Music",
+              "translation": "Music"
+            },
+            {
+              "id": "kl-u20-l3-2",
+              "term": "സിനിമ",
+              "romaji": "Sinima",
+              "meaning": "Movie",
+              "translation": "Movie"
+            },
+            {
+              "id": "kl-u20-l3-3",
+              "term": "കായികം",
+              "romaji": "Kaayikam",
+              "meaning": "Sport",
+              "translation": "Sport"
+            },
+            {
+              "id": "kl-u20-l3-4",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Travel",
+              "translation": "Travel"
+            },
+            {
+              "id": "kl-u20-l3-5",
+              "term": "വിനോദം",
+              "romaji": "Vinodam",
+              "meaning": "Hobby",
+              "translation": "Hobby"
+            }
+          ]
+        },
+        {
+          "id": "kl-u20-l4",
+          "title": "Travancore, Cochin & Malabar Kingdoms · Stage 4",
+          "items": [
+            {
+              "id": "kl-u20-l4-1",
+              "term": "വിനോദം",
+              "romaji": "Vinodam",
+              "meaning": "Hobby",
+              "translation": "Hobby"
+            },
+            {
+              "id": "kl-u20-l4-2",
+              "term": "സന്തോഷം",
+              "romaji": "Santhosham",
+              "meaning": "Happy",
+              "translation": "Happy"
+            },
+            {
+              "id": "kl-u20-l4-3",
+              "term": "സങ്കടം",
+              "romaji": "Sankadam",
+              "meaning": "Sad",
+              "translation": "Sad"
+            },
+            {
+              "id": "kl-u20-l4-4",
+              "term": "ദേഷ്യം",
+              "romaji": "Deshyam",
+              "meaning": "Angry",
+              "translation": "Angry"
+            },
+            {
+              "id": "kl-u20-l4-5",
+              "term": "അത്ഭുതപ്പെട്ടു",
+              "romaji": "Athbhuthappettu",
+              "meaning": "Surprised",
+              "translation": "Surprised"
+            }
+          ]
+        },
+        {
+          "id": "kl-u20-l5",
+          "title": "Travancore, Cochin & Malabar Kingdoms · Stage 5",
+          "items": [
+            {
+              "id": "kl-u20-l5-1",
+              "term": "അത്ഭുതപ്പെട്ടു",
+              "romaji": "Athbhuthappettu",
+              "meaning": "Surprised",
+              "translation": "Surprised"
+            },
+            {
+              "id": "kl-u20-l5-2",
+              "term": "ആശങ്ക",
+              "romaji": "Aashanka",
+              "meaning": "Worried",
+              "translation": "Worried"
+            },
+            {
+              "id": "kl-u20-l5-3",
+              "term": "ദയയുള്ള",
+              "romaji": "Dayayulla",
+              "meaning": "Kind",
+              "translation": "Kind"
+            },
+            {
+              "id": "kl-u20-l5-4",
+              "term": "സത്യസന്ധമായ",
+              "romaji": "Sathyasandhamaaya",
+              "meaning": "Honest",
+              "translation": "Honest"
+            },
+            {
+              "id": "kl-u20-l5-5",
+              "term": "ക്ഷമയുള്ള",
+              "romaji": "Kshamayulla",
+              "meaning": "Patient",
+              "translation": "Patient"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u21",
+      "title": "Renaissance Leaders & Social Reform",
+      "description": "Kerala Tourist & History module: Renaissance Leaders & Social Reform (5 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u21-l1",
+          "title": "Renaissance Leaders & Social Reform · Stage 1",
+          "items": [
+            {
+              "id": "kl-u21-l1-1",
+              "term": "തിരക്കുള്ള",
+              "romaji": "Thirakkulla",
+              "meaning": "Busy",
+              "translation": "Busy"
+            },
+            {
+              "id": "kl-u21-l1-2",
+              "term": "സംഗീതം",
+              "romaji": "Sangeetham",
+              "meaning": "Music",
+              "translation": "Music"
+            },
+            {
+              "id": "kl-u21-l1-3",
+              "term": "സിനിമ",
+              "romaji": "Sinima",
+              "meaning": "Movie",
+              "translation": "Movie"
+            },
+            {
+              "id": "kl-u21-l1-4",
+              "term": "കായികം",
+              "romaji": "Kaayikam",
+              "meaning": "Sport",
+              "translation": "Sport"
+            },
+            {
+              "id": "kl-u21-l1-5",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Travel",
+              "translation": "Travel"
+            }
+          ]
+        },
+        {
+          "id": "kl-u21-l2",
+          "title": "Renaissance Leaders & Social Reform · Stage 2",
+          "items": [
+            {
+              "id": "kl-u21-l2-1",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Travel",
+              "translation": "Travel"
+            },
+            {
+              "id": "kl-u21-l2-2",
+              "term": "വിനോദം",
+              "romaji": "Vinodam",
+              "meaning": "Hobby",
+              "translation": "Hobby"
+            },
+            {
+              "id": "kl-u21-l2-3",
+              "term": "സന്തോഷം",
+              "romaji": "Santhosham",
+              "meaning": "Happy",
+              "translation": "Happy"
+            },
+            {
+              "id": "kl-u21-l2-4",
+              "term": "സങ്കടം",
+              "romaji": "Sankadam",
+              "meaning": "Sad",
+              "translation": "Sad"
+            },
+            {
+              "id": "kl-u21-l2-5",
+              "term": "ദേഷ്യം",
+              "romaji": "Deshyam",
+              "meaning": "Angry",
+              "translation": "Angry"
+            }
+          ]
+        },
+        {
+          "id": "kl-u21-l3",
+          "title": "Renaissance Leaders & Social Reform · Stage 3",
+          "items": [
+            {
+              "id": "kl-u21-l3-1",
+              "term": "ദേഷ്യം",
+              "romaji": "Deshyam",
+              "meaning": "Angry",
+              "translation": "Angry"
+            },
+            {
+              "id": "kl-u21-l3-2",
+              "term": "അത്ഭുതപ്പെട്ടു",
+              "romaji": "Athbhuthappettu",
+              "meaning": "Surprised",
+              "translation": "Surprised"
+            },
+            {
+              "id": "kl-u21-l3-3",
+              "term": "ആശങ്ക",
+              "romaji": "Aashanka",
+              "meaning": "Worried",
+              "translation": "Worried"
+            },
+            {
+              "id": "kl-u21-l3-4",
+              "term": "ദയയുള്ള",
+              "romaji": "Dayayulla",
+              "meaning": "Kind",
+              "translation": "Kind"
+            },
+            {
+              "id": "kl-u21-l3-5",
+              "term": "സത്യസന്ധമായ",
+              "romaji": "Sathyasandhamaaya",
+              "meaning": "Honest",
+              "translation": "Honest"
+            }
+          ]
+        },
+        {
+          "id": "kl-u21-l4",
+          "title": "Renaissance Leaders & Social Reform · Stage 4",
+          "items": [
+            {
+              "id": "kl-u21-l4-1",
+              "term": "സത്യസന്ധമായ",
+              "romaji": "Sathyasandhamaaya",
+              "meaning": "Honest",
+              "translation": "Honest"
+            },
+            {
+              "id": "kl-u21-l4-2",
+              "term": "ക്ഷമയുള്ള",
+              "romaji": "Kshamayulla",
+              "meaning": "Patient",
+              "translation": "Patient"
+            },
+            {
+              "id": "kl-u21-l4-3",
+              "term": "ധൈര്യമുള്ള",
+              "romaji": "Dhairyamulla",
+              "meaning": "Brave",
+              "translation": "Brave"
+            },
+            {
+              "id": "kl-u21-l4-4",
+              "term": "ജിജ്ഞാസയുള്ള",
+              "romaji": "Jijnaasayulla",
+              "meaning": "Curious",
+              "translation": "Curious"
+            },
+            {
+              "id": "kl-u21-l4-5",
+              "term": "ഞാൻ കരുതുന്നു",
+              "romaji": "Njaan karuthunnu",
+              "meaning": "I think",
+              "translation": "I think"
+            }
+          ]
+        },
+        {
+          "id": "kl-u21-l5",
+          "title": "Renaissance Leaders & Social Reform · Stage 5",
+          "items": [
+            {
+              "id": "kl-u21-l5-1",
+              "term": "ഞാൻ കരുതുന്നു",
+              "romaji": "Njaan karuthunnu",
+              "meaning": "I think",
+              "translation": "I think"
+            },
+            {
+              "id": "kl-u21-l5-2",
+              "term": "ഞാൻ യോജിക്കുന്നു",
+              "romaji": "Njaan yojikkunnu",
+              "meaning": "I agree",
+              "translation": "I agree"
+            },
+            {
+              "id": "kl-u21-l5-3",
+              "term": "അഭിപ്രായം",
+              "romaji": "Abhipraayam",
+              "meaning": "Opinion",
+              "translation": "Opinion"
+            },
+            {
+              "id": "kl-u21-l5-4",
+              "term": "പ്രധാനപ്പെട്ട",
+              "romaji": "Pradhaanappetta",
+              "meaning": "Important",
+              "translation": "Important"
+            },
+            {
+              "id": "kl-u21-l5-5",
+              "term": "സാധ്യമായ",
+              "romaji": "Saadhyamaaya",
+              "meaning": "Possible",
+              "translation": "Possible"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u22",
+      "title": "Ayurveda & Wellness Traditions",
+      "description": "Kerala Tourist & History module: Ayurveda & Wellness Traditions (5 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u22-l1",
+          "title": "Ayurveda & Wellness Traditions · Stage 1",
+          "items": [
+            {
+              "id": "kl-u22-l1-1",
+              "term": "സങ്കടം",
+              "romaji": "Sankadam",
+              "meaning": "Sad",
+              "translation": "Sad"
+            },
+            {
+              "id": "kl-u22-l1-2",
+              "term": "ദേഷ്യം",
+              "romaji": "Deshyam",
+              "meaning": "Angry",
+              "translation": "Angry"
+            },
+            {
+              "id": "kl-u22-l1-3",
+              "term": "അത്ഭുതപ്പെട്ടു",
+              "romaji": "Athbhuthappettu",
+              "meaning": "Surprised",
+              "translation": "Surprised"
+            },
+            {
+              "id": "kl-u22-l1-4",
+              "term": "ആശങ്ക",
+              "romaji": "Aashanka",
+              "meaning": "Worried",
+              "translation": "Worried"
+            },
+            {
+              "id": "kl-u22-l1-5",
+              "term": "ദയയുള്ള",
+              "romaji": "Dayayulla",
+              "meaning": "Kind",
+              "translation": "Kind"
+            }
+          ]
+        },
+        {
+          "id": "kl-u22-l2",
+          "title": "Ayurveda & Wellness Traditions · Stage 2",
+          "items": [
+            {
+              "id": "kl-u22-l2-1",
+              "term": "ദയയുള്ള",
+              "romaji": "Dayayulla",
+              "meaning": "Kind",
+              "translation": "Kind"
+            },
+            {
+              "id": "kl-u22-l2-2",
+              "term": "സത്യസന്ധമായ",
+              "romaji": "Sathyasandhamaaya",
+              "meaning": "Honest",
+              "translation": "Honest"
+            },
+            {
+              "id": "kl-u22-l2-3",
+              "term": "ക്ഷമയുള്ള",
+              "romaji": "Kshamayulla",
+              "meaning": "Patient",
+              "translation": "Patient"
+            },
+            {
+              "id": "kl-u22-l2-4",
+              "term": "ധൈര്യമുള്ള",
+              "romaji": "Dhairyamulla",
+              "meaning": "Brave",
+              "translation": "Brave"
+            },
+            {
+              "id": "kl-u22-l2-5",
+              "term": "ജിജ്ഞാസയുള്ള",
+              "romaji": "Jijnaasayulla",
+              "meaning": "Curious",
+              "translation": "Curious"
+            }
+          ]
+        },
+        {
+          "id": "kl-u22-l3",
+          "title": "Ayurveda & Wellness Traditions · Stage 3",
+          "items": [
+            {
+              "id": "kl-u22-l3-1",
+              "term": "ജിജ്ഞാസയുള്ള",
+              "romaji": "Jijnaasayulla",
+              "meaning": "Curious",
+              "translation": "Curious"
+            },
+            {
+              "id": "kl-u22-l3-2",
+              "term": "ഞാൻ കരുതുന്നു",
+              "romaji": "Njaan karuthunnu",
+              "meaning": "I think",
+              "translation": "I think"
+            },
+            {
+              "id": "kl-u22-l3-3",
+              "term": "ഞാൻ യോജിക്കുന്നു",
+              "romaji": "Njaan yojikkunnu",
+              "meaning": "I agree",
+              "translation": "I agree"
+            },
+            {
+              "id": "kl-u22-l3-4",
+              "term": "അഭിപ്രായം",
+              "romaji": "Abhipraayam",
+              "meaning": "Opinion",
+              "translation": "Opinion"
+            },
+            {
+              "id": "kl-u22-l3-5",
+              "term": "പ്രധാനപ്പെട്ട",
+              "romaji": "Pradhaanappetta",
+              "meaning": "Important",
+              "translation": "Important"
+            }
+          ]
+        },
+        {
+          "id": "kl-u22-l4",
+          "title": "Ayurveda & Wellness Traditions · Stage 4",
+          "items": [
+            {
+              "id": "kl-u22-l4-1",
+              "term": "പ്രധാനപ്പെട്ട",
+              "romaji": "Pradhaanappetta",
+              "meaning": "Important",
+              "translation": "Important"
+            },
+            {
+              "id": "kl-u22-l4-2",
+              "term": "സാധ്യമായ",
+              "romaji": "Saadhyamaaya",
+              "meaning": "Possible",
+              "translation": "Possible"
+            },
+            {
+              "id": "kl-u22-l4-3",
+              "term": "ക്ഷണം",
+              "romaji": "Kshanam",
+              "meaning": "Invitation",
+              "translation": "Invitation"
+            },
+            {
+              "id": "kl-u22-l4-4",
+              "term": "ആഘോഷം",
+              "romaji": "Aaghosham",
+              "meaning": "Celebration",
+              "translation": "Celebration"
+            },
+            {
+              "id": "kl-u22-l4-5",
+              "term": "വാഗ്ദാനം",
+              "romaji": "Vaagdaanam",
+              "meaning": "Promise",
+              "translation": "Promise"
+            }
+          ]
+        },
+        {
+          "id": "kl-u22-l5",
+          "title": "Ayurveda & Wellness Traditions · Stage 5",
+          "items": [
+            {
+              "id": "kl-u22-l5-1",
+              "term": "വാഗ്ദാനം",
+              "romaji": "Vaagdaanam",
+              "meaning": "Promise",
+              "translation": "Promise"
+            },
+            {
+              "id": "kl-u22-l5-2",
+              "term": "അപ്പോയിന്റ്മെന്റ്",
+              "romaji": "Appoyintment",
+              "meaning": "Appointment",
+              "translation": "Appointment"
+            },
+            {
+              "id": "kl-u22-l5-3",
+              "term": "അത്ഭുതസമ്മാനം",
+              "romaji": "Athbhuthasammaanam",
+              "meaning": "Surprise",
+              "translation": "Surprise"
+            },
+            {
+              "id": "kl-u22-l5-4",
+              "term": "ഓർമ്മ",
+              "romaji": "Ormma",
+              "meaning": "Memory",
+              "translation": "Memory"
+            },
+            {
+              "id": "kl-u22-l5-5",
+              "term": "അനുഭവം",
+              "romaji": "Anubhavam",
+              "meaning": "Experience",
+              "translation": "Experience"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u23",
+      "title": "Architecture: Nalukettu & Churches",
+      "description": "Kerala Tourist & History module: Architecture: Nalukettu & Churches (5 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u23-l1",
+          "title": "Architecture: Nalukettu & Churches · Stage 1",
+          "items": [
+            {
+              "id": "kl-u23-l1-1",
+              "term": "ധൈര്യമുള്ള",
+              "romaji": "Dhairyamulla",
+              "meaning": "Brave",
+              "translation": "Brave"
+            },
+            {
+              "id": "kl-u23-l1-2",
+              "term": "ജിജ്ഞാസയുള്ള",
+              "romaji": "Jijnaasayulla",
+              "meaning": "Curious",
+              "translation": "Curious"
+            },
+            {
+              "id": "kl-u23-l1-3",
+              "term": "ഞാൻ കരുതുന്നു",
+              "romaji": "Njaan karuthunnu",
+              "meaning": "I think",
+              "translation": "I think"
+            },
+            {
+              "id": "kl-u23-l1-4",
+              "term": "ഞാൻ യോജിക്കുന്നു",
+              "romaji": "Njaan yojikkunnu",
+              "meaning": "I agree",
+              "translation": "I agree"
+            },
+            {
+              "id": "kl-u23-l1-5",
+              "term": "അഭിപ്രായം",
+              "romaji": "Abhipraayam",
+              "meaning": "Opinion",
+              "translation": "Opinion"
+            }
+          ]
+        },
+        {
+          "id": "kl-u23-l2",
+          "title": "Architecture: Nalukettu & Churches · Stage 2",
+          "items": [
+            {
+              "id": "kl-u23-l2-1",
+              "term": "അഭിപ്രായം",
+              "romaji": "Abhipraayam",
+              "meaning": "Opinion",
+              "translation": "Opinion"
+            },
+            {
+              "id": "kl-u23-l2-2",
+              "term": "പ്രധാനപ്പെട്ട",
+              "romaji": "Pradhaanappetta",
+              "meaning": "Important",
+              "translation": "Important"
+            },
+            {
+              "id": "kl-u23-l2-3",
+              "term": "സാധ്യമായ",
+              "romaji": "Saadhyamaaya",
+              "meaning": "Possible",
+              "translation": "Possible"
+            },
+            {
+              "id": "kl-u23-l2-4",
+              "term": "ക്ഷണം",
+              "romaji": "Kshanam",
+              "meaning": "Invitation",
+              "translation": "Invitation"
+            },
+            {
+              "id": "kl-u23-l2-5",
+              "term": "ആഘോഷം",
+              "romaji": "Aaghosham",
+              "meaning": "Celebration",
+              "translation": "Celebration"
+            }
+          ]
+        },
+        {
+          "id": "kl-u23-l3",
+          "title": "Architecture: Nalukettu & Churches · Stage 3",
+          "items": [
+            {
+              "id": "kl-u23-l3-1",
+              "term": "ആഘോഷം",
+              "romaji": "Aaghosham",
+              "meaning": "Celebration",
+              "translation": "Celebration"
+            },
+            {
+              "id": "kl-u23-l3-2",
+              "term": "വാഗ്ദാനം",
+              "romaji": "Vaagdaanam",
+              "meaning": "Promise",
+              "translation": "Promise"
+            },
+            {
+              "id": "kl-u23-l3-3",
+              "term": "അപ്പോയിന്റ്മെന്റ്",
+              "romaji": "Appoyintment",
+              "meaning": "Appointment",
+              "translation": "Appointment"
+            },
+            {
+              "id": "kl-u23-l3-4",
+              "term": "അത്ഭുതസമ്മാനം",
+              "romaji": "Athbhuthasammaanam",
+              "meaning": "Surprise",
+              "translation": "Surprise"
+            },
+            {
+              "id": "kl-u23-l3-5",
+              "term": "ഓർമ്മ",
+              "romaji": "Ormma",
+              "meaning": "Memory",
+              "translation": "Memory"
+            }
+          ]
+        },
+        {
+          "id": "kl-u23-l4",
+          "title": "Architecture: Nalukettu & Churches · Stage 4",
+          "items": [
+            {
+              "id": "kl-u23-l4-1",
+              "term": "ഓർമ്മ",
+              "romaji": "Ormma",
+              "meaning": "Memory",
+              "translation": "Memory"
+            },
+            {
+              "id": "kl-u23-l4-2",
+              "term": "അനുഭവം",
+              "romaji": "Anubhavam",
+              "meaning": "Experience",
+              "translation": "Experience"
+            },
+            {
+              "id": "kl-u23-l4-3",
+              "term": "കഥ",
+              "romaji": "Katha",
+              "meaning": "Story",
+              "translation": "Story"
+            },
+            {
+              "id": "kl-u23-l4-4",
+              "term": "സ്വപ്നം",
+              "romaji": "Swapnam",
+              "meaning": "Dream",
+              "translation": "Dream"
+            },
+            {
+              "id": "kl-u23-l4-5",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Journey",
+              "translation": "Journey"
+            }
+          ]
+        },
+        {
+          "id": "kl-u23-l5",
+          "title": "Architecture: Nalukettu & Churches · Stage 5",
+          "items": [
+            {
+              "id": "kl-u23-l5-1",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Journey",
+              "translation": "Journey"
+            },
+            {
+              "id": "kl-u23-l5-2",
+              "term": "വിശ്വാസം",
+              "romaji": "Vishwaasam",
+              "meaning": "Trust",
+              "translation": "Trust"
+            },
+            {
+              "id": "kl-u23-l5-3",
+              "term": "ബഹുമാനം",
+              "romaji": "Bahumaanam",
+              "meaning": "Respect",
+              "translation": "Respect"
+            },
+            {
+              "id": "kl-u23-l5-4",
+              "term": "ഉപദേശം",
+              "romaji": "Upadesham",
+              "meaning": "Advice",
+              "translation": "Advice"
+            },
+            {
+              "id": "kl-u23-l5-5",
+              "term": "പിന്തുണ",
+              "romaji": "Pinthuna",
+              "meaning": "Support",
+              "translation": "Support"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u24",
+      "title": "Malayalam Literature & Cinema",
+      "description": "Kerala Tourist & History module: Malayalam Literature & Cinema (5 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u24-l1",
+          "title": "Malayalam Literature & Cinema · Stage 1",
+          "items": [
+            {
+              "id": "kl-u24-l1-1",
+              "term": "ക്ഷണം",
+              "romaji": "Kshanam",
+              "meaning": "Invitation",
+              "translation": "Invitation"
+            },
+            {
+              "id": "kl-u24-l1-2",
+              "term": "ആഘോഷം",
+              "romaji": "Aaghosham",
+              "meaning": "Celebration",
+              "translation": "Celebration"
+            },
+            {
+              "id": "kl-u24-l1-3",
+              "term": "വാഗ്ദാനം",
+              "romaji": "Vaagdaanam",
+              "meaning": "Promise",
+              "translation": "Promise"
+            },
+            {
+              "id": "kl-u24-l1-4",
+              "term": "അപ്പോയിന്റ്മെന്റ്",
+              "romaji": "Appoyintment",
+              "meaning": "Appointment",
+              "translation": "Appointment"
+            },
+            {
+              "id": "kl-u24-l1-5",
+              "term": "അത്ഭുതസമ്മാനം",
+              "romaji": "Athbhuthasammaanam",
+              "meaning": "Surprise",
+              "translation": "Surprise"
+            }
+          ]
+        },
+        {
+          "id": "kl-u24-l2",
+          "title": "Malayalam Literature & Cinema · Stage 2",
+          "items": [
+            {
+              "id": "kl-u24-l2-1",
+              "term": "അത്ഭുതസമ്മാനം",
+              "romaji": "Athbhuthasammaanam",
+              "meaning": "Surprise",
+              "translation": "Surprise"
+            },
+            {
+              "id": "kl-u24-l2-2",
+              "term": "ഓർമ്മ",
+              "romaji": "Ormma",
+              "meaning": "Memory",
+              "translation": "Memory"
+            },
+            {
+              "id": "kl-u24-l2-3",
+              "term": "അനുഭവം",
+              "romaji": "Anubhavam",
+              "meaning": "Experience",
+              "translation": "Experience"
+            },
+            {
+              "id": "kl-u24-l2-4",
+              "term": "കഥ",
+              "romaji": "Katha",
+              "meaning": "Story",
+              "translation": "Story"
+            },
+            {
+              "id": "kl-u24-l2-5",
+              "term": "സ്വപ്നം",
+              "romaji": "Swapnam",
+              "meaning": "Dream",
+              "translation": "Dream"
+            }
+          ]
+        },
+        {
+          "id": "kl-u24-l3",
+          "title": "Malayalam Literature & Cinema · Stage 3",
+          "items": [
+            {
+              "id": "kl-u24-l3-1",
+              "term": "സ്വപ്നം",
+              "romaji": "Swapnam",
+              "meaning": "Dream",
+              "translation": "Dream"
+            },
+            {
+              "id": "kl-u24-l3-2",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Journey",
+              "translation": "Journey"
+            },
+            {
+              "id": "kl-u24-l3-3",
+              "term": "വിശ്വാസം",
+              "romaji": "Vishwaasam",
+              "meaning": "Trust",
+              "translation": "Trust"
+            },
+            {
+              "id": "kl-u24-l3-4",
+              "term": "ബഹുമാനം",
+              "romaji": "Bahumaanam",
+              "meaning": "Respect",
+              "translation": "Respect"
+            },
+            {
+              "id": "kl-u24-l3-5",
+              "term": "ഉപദേശം",
+              "romaji": "Upadesham",
+              "meaning": "Advice",
+              "translation": "Advice"
+            }
+          ]
+        },
+        {
+          "id": "kl-u24-l4",
+          "title": "Malayalam Literature & Cinema · Stage 4",
+          "items": [
+            {
+              "id": "kl-u24-l4-1",
+              "term": "ഉപദേശം",
+              "romaji": "Upadesham",
+              "meaning": "Advice",
+              "translation": "Advice"
+            },
+            {
+              "id": "kl-u24-l4-2",
+              "term": "പിന്തുണ",
+              "romaji": "Pinthuna",
+              "meaning": "Support",
+              "translation": "Support"
+            },
+            {
+              "id": "kl-u24-l4-3",
+              "term": "ക്ഷമിക്കുക",
+              "romaji": "Kshamikkuka",
+              "meaning": "Forgive",
+              "translation": "Forgive"
+            },
+            {
+              "id": "kl-u24-l4-4",
+              "term": "കമ്പ്യൂട്ടർ",
+              "romaji": "Kampyoottar",
+              "meaning": "Computer",
+              "translation": "Computer"
+            },
+            {
+              "id": "kl-u24-l4-5",
+              "term": "ഇന്റർനെറ്റ്",
+              "romaji": "Intarnettu",
+              "meaning": "Internet",
+              "translation": "Internet"
+            }
+          ]
+        },
+        {
+          "id": "kl-u24-l5",
+          "title": "Malayalam Literature & Cinema · Stage 5",
+          "items": [
+            {
+              "id": "kl-u24-l5-1",
+              "term": "ഇന്റർനെറ്റ്",
+              "romaji": "Intarnettu",
+              "meaning": "Internet",
+              "translation": "Internet"
+            },
+            {
+              "id": "kl-u24-l5-2",
+              "term": "ഫോൺ",
+              "romaji": "Fon",
+              "meaning": "Phone",
+              "translation": "Phone"
+            },
+            {
+              "id": "kl-u24-l5-3",
+              "term": "പാസ്‌വേഡ്",
+              "romaji": "Paasvedu",
+              "meaning": "Password",
+              "translation": "Password"
+            },
+            {
+              "id": "kl-u24-l5-4",
+              "term": "ഡൗൺലോഡ്",
+              "romaji": "Daunlodu",
+              "meaning": "Download",
+              "translation": "Download"
+            },
+            {
+              "id": "kl-u24-l5-5",
+              "term": "സന്ദേശം",
+              "romaji": "Sandesham",
+              "meaning": "Message",
+              "translation": "Message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u25",
+      "title": "Everyday Small Talk & Humor",
+      "description": "Kerala Tourist & History module: Everyday Small Talk & Humor (5 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u25-l1",
+          "title": "Everyday Small Talk & Humor · Stage 1",
+          "items": [
+            {
+              "id": "kl-u25-l1-1",
+              "term": "കഥ",
+              "romaji": "Katha",
+              "meaning": "Story",
+              "translation": "Story"
+            },
+            {
+              "id": "kl-u25-l1-2",
+              "term": "സ്വപ്നം",
+              "romaji": "Swapnam",
+              "meaning": "Dream",
+              "translation": "Dream"
+            },
+            {
+              "id": "kl-u25-l1-3",
+              "term": "യാത്ര",
+              "romaji": "Yaathra",
+              "meaning": "Journey",
+              "translation": "Journey"
+            },
+            {
+              "id": "kl-u25-l1-4",
+              "term": "വിശ്വാസം",
+              "romaji": "Vishwaasam",
+              "meaning": "Trust",
+              "translation": "Trust"
+            },
+            {
+              "id": "kl-u25-l1-5",
+              "term": "ബഹുമാനം",
+              "romaji": "Bahumaanam",
+              "meaning": "Respect",
+              "translation": "Respect"
+            }
+          ]
+        },
+        {
+          "id": "kl-u25-l2",
+          "title": "Everyday Small Talk & Humor · Stage 2",
+          "items": [
+            {
+              "id": "kl-u25-l2-1",
+              "term": "ബഹുമാനം",
+              "romaji": "Bahumaanam",
+              "meaning": "Respect",
+              "translation": "Respect"
+            },
+            {
+              "id": "kl-u25-l2-2",
+              "term": "ഉപദേശം",
+              "romaji": "Upadesham",
+              "meaning": "Advice",
+              "translation": "Advice"
+            },
+            {
+              "id": "kl-u25-l2-3",
+              "term": "പിന്തുണ",
+              "romaji": "Pinthuna",
+              "meaning": "Support",
+              "translation": "Support"
+            },
+            {
+              "id": "kl-u25-l2-4",
+              "term": "ക്ഷമിക്കുക",
+              "romaji": "Kshamikkuka",
+              "meaning": "Forgive",
+              "translation": "Forgive"
+            },
+            {
+              "id": "kl-u25-l2-5",
+              "term": "കമ്പ്യൂട്ടർ",
+              "romaji": "Kampyoottar",
+              "meaning": "Computer",
+              "translation": "Computer"
+            }
+          ]
+        },
+        {
+          "id": "kl-u25-l3",
+          "title": "Everyday Small Talk & Humor · Stage 3",
+          "items": [
+            {
+              "id": "kl-u25-l3-1",
+              "term": "കമ്പ്യൂട്ടർ",
+              "romaji": "Kampyoottar",
+              "meaning": "Computer",
+              "translation": "Computer"
+            },
+            {
+              "id": "kl-u25-l3-2",
+              "term": "ഇന്റർനെറ്റ്",
+              "romaji": "Intarnettu",
+              "meaning": "Internet",
+              "translation": "Internet"
+            },
+            {
+              "id": "kl-u25-l3-3",
+              "term": "ഫോൺ",
+              "romaji": "Fon",
+              "meaning": "Phone",
+              "translation": "Phone"
+            },
+            {
+              "id": "kl-u25-l3-4",
+              "term": "പാസ്‌വേഡ്",
+              "romaji": "Paasvedu",
+              "meaning": "Password",
+              "translation": "Password"
+            },
+            {
+              "id": "kl-u25-l3-5",
+              "term": "ഡൗൺലോഡ്",
+              "romaji": "Daunlodu",
+              "meaning": "Download",
+              "translation": "Download"
+            }
+          ]
+        },
+        {
+          "id": "kl-u25-l4",
+          "title": "Everyday Small Talk & Humor · Stage 4",
+          "items": [
+            {
+              "id": "kl-u25-l4-1",
+              "term": "ഡൗൺലോഡ്",
+              "romaji": "Daunlodu",
+              "meaning": "Download",
+              "translation": "Download"
+            },
+            {
+              "id": "kl-u25-l4-2",
+              "term": "സന്ദേശം",
+              "romaji": "Sandesham",
+              "meaning": "Message",
+              "translation": "Message"
+            },
+            {
+              "id": "kl-u25-l4-3",
+              "term": "തിരയുക",
+              "romaji": "Thirayuka",
+              "meaning": "Search",
+              "translation": "Search"
+            },
+            {
+              "id": "kl-u25-l4-4",
+              "term": "ആപ്ലിക്കേഷൻ",
+              "romaji": "Aaplikkeshan",
+              "meaning": "Application",
+              "translation": "Application"
+            },
+            {
+              "id": "kl-u25-l4-5",
+              "term": "സ്വകാര്യത",
+              "romaji": "Swakaaryatha",
+              "meaning": "Privacy",
+              "translation": "Privacy"
+            }
+          ]
+        },
+        {
+          "id": "kl-u25-l5",
+          "title": "Everyday Small Talk & Humor · Stage 5",
+          "items": [
+            {
+              "id": "kl-u25-l5-1",
+              "term": "സ്വകാര്യത",
+              "romaji": "Swakaaryatha",
+              "meaning": "Privacy",
+              "translation": "Privacy"
+            },
+            {
+              "id": "kl-u25-l5-2",
+              "term": "അപ്‌ഡേറ്റ്",
+              "romaji": "Apdettu",
+              "meaning": "Update",
+              "translation": "Update"
+            },
+            {
+              "id": "kl-u25-l5-3",
+              "term": "വാർത്ത",
+              "romaji": "Vaartha",
+              "meaning": "News",
+              "translation": "News"
+            },
+            {
+              "id": "kl-u25-l5-4",
+              "term": "ലേഖനം",
+              "romaji": "Lekhanam",
+              "meaning": "Article",
+              "translation": "Article"
+            },
+            {
+              "id": "kl-u25-l5-5",
+              "term": "വിവരം",
+              "romaji": "Vivaram",
+              "meaning": "Information",
+              "translation": "Information"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u26",
+      "title": "Malayalam + Tamil Border Travel Combo",
+      "description": "Kerala Tourist & History module: Malayalam + Tamil Border Travel Combo (5 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u26-l1",
+          "title": "Malayalam + Tamil Border Travel Combo · Stage 1",
+          "items": [
+            {
+              "id": "kl-u26-l1-1",
+              "term": "ക്ഷമിക്കുക",
+              "romaji": "Kshamikkuka",
+              "meaning": "Forgive",
+              "translation": "Forgive"
+            },
+            {
+              "id": "kl-u26-l1-2",
+              "term": "കമ്പ്യൂട്ടർ",
+              "romaji": "Kampyoottar",
+              "meaning": "Computer",
+              "translation": "Computer"
+            },
+            {
+              "id": "kl-u26-l1-3",
+              "term": "ഇന്റർനെറ്റ്",
+              "romaji": "Intarnettu",
+              "meaning": "Internet",
+              "translation": "Internet"
+            },
+            {
+              "id": "kl-u26-l1-4",
+              "term": "ഫോൺ",
+              "romaji": "Fon",
+              "meaning": "Phone",
+              "translation": "Phone"
+            },
+            {
+              "id": "kl-u26-l1-5",
+              "term": "പാസ്‌വേഡ്",
+              "romaji": "Paasvedu",
+              "meaning": "Password",
+              "translation": "Password"
+            }
+          ]
+        },
+        {
+          "id": "kl-u26-l2",
+          "title": "Malayalam + Tamil Border Travel Combo · Stage 2",
+          "items": [
+            {
+              "id": "kl-u26-l2-1",
+              "term": "പാസ്‌വേഡ്",
+              "romaji": "Paasvedu",
+              "meaning": "Password",
+              "translation": "Password"
+            },
+            {
+              "id": "kl-u26-l2-2",
+              "term": "ഡൗൺലോഡ്",
+              "romaji": "Daunlodu",
+              "meaning": "Download",
+              "translation": "Download"
+            },
+            {
+              "id": "kl-u26-l2-3",
+              "term": "സന്ദേശം",
+              "romaji": "Sandesham",
+              "meaning": "Message",
+              "translation": "Message"
+            },
+            {
+              "id": "kl-u26-l2-4",
+              "term": "തിരയുക",
+              "romaji": "Thirayuka",
+              "meaning": "Search",
+              "translation": "Search"
+            },
+            {
+              "id": "kl-u26-l2-5",
+              "term": "ആപ്ലിക്കേഷൻ",
+              "romaji": "Aaplikkeshan",
+              "meaning": "Application",
+              "translation": "Application"
+            }
+          ]
+        },
+        {
+          "id": "kl-u26-l3",
+          "title": "Malayalam + Tamil Border Travel Combo · Stage 3",
+          "items": [
+            {
+              "id": "kl-u26-l3-1",
+              "term": "ആപ്ലിക്കേഷൻ",
+              "romaji": "Aaplikkeshan",
+              "meaning": "Application",
+              "translation": "Application"
+            },
+            {
+              "id": "kl-u26-l3-2",
+              "term": "സ്വകാര്യത",
+              "romaji": "Swakaaryatha",
+              "meaning": "Privacy",
+              "translation": "Privacy"
+            },
+            {
+              "id": "kl-u26-l3-3",
+              "term": "അപ്‌ഡേറ്റ്",
+              "romaji": "Apdettu",
+              "meaning": "Update",
+              "translation": "Update"
+            },
+            {
+              "id": "kl-u26-l3-4",
+              "term": "വാർത്ത",
+              "romaji": "Vaartha",
+              "meaning": "News",
+              "translation": "News"
+            },
+            {
+              "id": "kl-u26-l3-5",
+              "term": "ലേഖനം",
+              "romaji": "Lekhanam",
+              "meaning": "Article",
+              "translation": "Article"
+            }
+          ]
+        },
+        {
+          "id": "kl-u26-l4",
+          "title": "Malayalam + Tamil Border Travel Combo · Stage 4",
+          "items": [
+            {
+              "id": "kl-u26-l4-1",
+              "term": "ലേഖനം",
+              "romaji": "Lekhanam",
+              "meaning": "Article",
+              "translation": "Article"
+            },
+            {
+              "id": "kl-u26-l4-2",
+              "term": "വിവരം",
+              "romaji": "Vivaram",
+              "meaning": "Information",
+              "translation": "Information"
+            },
+            {
+              "id": "kl-u26-l4-3",
+              "term": "ക്യാമറ",
+              "romaji": "Kyaamara",
+              "meaning": "Camera",
+              "translation": "Camera"
+            },
+            {
+              "id": "kl-u26-l4-4",
+              "term": "സ്ക്രീൻ",
+              "romaji": "Skreen",
+              "meaning": "Screen",
+              "translation": "Screen"
+            },
+            {
+              "id": "kl-u26-l4-5",
+              "term": "സംസ്കാരം",
+              "romaji": "Samskaaram",
+              "meaning": "Culture",
+              "translation": "Culture"
+            }
+          ]
+        },
+        {
+          "id": "kl-u26-l5",
+          "title": "Malayalam + Tamil Border Travel Combo · Stage 5",
+          "items": [
+            {
+              "id": "kl-u26-l5-1",
+              "term": "സംസ്കാരം",
+              "romaji": "Samskaaram",
+              "meaning": "Culture",
+              "translation": "Culture"
+            },
+            {
+              "id": "kl-u26-l5-2",
+              "term": "പാരമ്പര്യം",
+              "romaji": "Paaramparyam",
+              "meaning": "Tradition",
+              "translation": "Tradition"
+            },
+            {
+              "id": "kl-u26-l5-3",
+              "term": "ഉത്സവം",
+              "romaji": "Uthsavam",
+              "meaning": "Festival",
+              "translation": "Festival"
+            },
+            {
+              "id": "kl-u26-l5-4",
+              "term": "ചരിത്രം",
+              "romaji": "Charithram",
+              "meaning": "History",
+              "translation": "History"
+            },
+            {
+              "id": "kl-u26-l5-5",
+              "term": "പൈതൃകം",
+              "romaji": "Paithrikam",
+              "meaning": "Heritage",
+              "translation": "Heritage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u27",
+      "title": "Monsoon Season & Weather Talk",
+      "description": "Kerala Tourist & History module: Monsoon Season & Weather Talk (5 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u27-l1",
+          "title": "Monsoon Season & Weather Talk · Stage 1",
+          "items": [
+            {
+              "id": "kl-u27-l1-1",
+              "term": "തിരയുക",
+              "romaji": "Thirayuka",
+              "meaning": "Search",
+              "translation": "Search"
+            },
+            {
+              "id": "kl-u27-l1-2",
+              "term": "ആപ്ലിക്കേഷൻ",
+              "romaji": "Aaplikkeshan",
+              "meaning": "Application",
+              "translation": "Application"
+            },
+            {
+              "id": "kl-u27-l1-3",
+              "term": "സ്വകാര്യത",
+              "romaji": "Swakaaryatha",
+              "meaning": "Privacy",
+              "translation": "Privacy"
+            },
+            {
+              "id": "kl-u27-l1-4",
+              "term": "അപ്‌ഡേറ്റ്",
+              "romaji": "Apdettu",
+              "meaning": "Update",
+              "translation": "Update"
+            },
+            {
+              "id": "kl-u27-l1-5",
+              "term": "വാർത്ത",
+              "romaji": "Vaartha",
+              "meaning": "News",
+              "translation": "News"
+            }
+          ]
+        },
+        {
+          "id": "kl-u27-l2",
+          "title": "Monsoon Season & Weather Talk · Stage 2",
+          "items": [
+            {
+              "id": "kl-u27-l2-1",
+              "term": "വാർത്ത",
+              "romaji": "Vaartha",
+              "meaning": "News",
+              "translation": "News"
+            },
+            {
+              "id": "kl-u27-l2-2",
+              "term": "ലേഖനം",
+              "romaji": "Lekhanam",
+              "meaning": "Article",
+              "translation": "Article"
+            },
+            {
+              "id": "kl-u27-l2-3",
+              "term": "വിവരം",
+              "romaji": "Vivaram",
+              "meaning": "Information",
+              "translation": "Information"
+            },
+            {
+              "id": "kl-u27-l2-4",
+              "term": "ക്യാമറ",
+              "romaji": "Kyaamara",
+              "meaning": "Camera",
+              "translation": "Camera"
+            },
+            {
+              "id": "kl-u27-l2-5",
+              "term": "സ്ക്രീൻ",
+              "romaji": "Skreen",
+              "meaning": "Screen",
+              "translation": "Screen"
+            }
+          ]
+        },
+        {
+          "id": "kl-u27-l3",
+          "title": "Monsoon Season & Weather Talk · Stage 3",
+          "items": [
+            {
+              "id": "kl-u27-l3-1",
+              "term": "സ്ക്രീൻ",
+              "romaji": "Skreen",
+              "meaning": "Screen",
+              "translation": "Screen"
+            },
+            {
+              "id": "kl-u27-l3-2",
+              "term": "സംസ്കാരം",
+              "romaji": "Samskaaram",
+              "meaning": "Culture",
+              "translation": "Culture"
+            },
+            {
+              "id": "kl-u27-l3-3",
+              "term": "പാരമ്പര്യം",
+              "romaji": "Paaramparyam",
+              "meaning": "Tradition",
+              "translation": "Tradition"
+            },
+            {
+              "id": "kl-u27-l3-4",
+              "term": "ഉത്സവം",
+              "romaji": "Uthsavam",
+              "meaning": "Festival",
+              "translation": "Festival"
+            },
+            {
+              "id": "kl-u27-l3-5",
+              "term": "ചരിത്രം",
+              "romaji": "Charithram",
+              "meaning": "History",
+              "translation": "History"
+            }
+          ]
+        },
+        {
+          "id": "kl-u27-l4",
+          "title": "Monsoon Season & Weather Talk · Stage 4",
+          "items": [
+            {
+              "id": "kl-u27-l4-1",
+              "term": "ചരിത്രം",
+              "romaji": "Charithram",
+              "meaning": "History",
+              "translation": "History"
+            },
+            {
+              "id": "kl-u27-l4-2",
+              "term": "പൈതൃകം",
+              "romaji": "Paithrikam",
+              "meaning": "Heritage",
+              "translation": "Heritage"
+            },
+            {
+              "id": "kl-u27-l4-3",
+              "term": "കല",
+              "romaji": "Kala",
+              "meaning": "Art",
+              "translation": "Art"
+            },
+            {
+              "id": "kl-u27-l4-4",
+              "term": "നൃത്തം",
+              "romaji": "Nritham",
+              "meaning": "Dance",
+              "translation": "Dance"
+            },
+            {
+              "id": "kl-u27-l4-5",
+              "term": "പാട്ട്",
+              "romaji": "Paattu",
+              "meaning": "Song",
+              "translation": "Song"
+            }
+          ]
+        },
+        {
+          "id": "kl-u27-l5",
+          "title": "Monsoon Season & Weather Talk · Stage 5",
+          "items": [
+            {
+              "id": "kl-u27-l5-1",
+              "term": "പാട്ട്",
+              "romaji": "Paattu",
+              "meaning": "Song",
+              "translation": "Song"
+            },
+            {
+              "id": "kl-u27-l5-2",
+              "term": "വാസ്തുവിദ്യ",
+              "romaji": "Vaasthuvidya",
+              "meaning": "Architecture",
+              "translation": "Architecture"
+            },
+            {
+              "id": "kl-u27-l5-3",
+              "term": "കവിത",
+              "romaji": "Kavitha",
+              "meaning": "Poetry",
+              "translation": "Poetry"
+            },
+            {
+              "id": "kl-u27-l5-4",
+              "term": "അതിഥി",
+              "romaji": "Athithi",
+              "meaning": "Guest",
+              "translation": "Guest"
+            },
+            {
+              "id": "kl-u27-l5-5",
+              "term": "സമ്മാനം",
+              "romaji": "Sammaanam",
+              "meaning": "Gift",
+              "translation": "Gift"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u28",
+      "title": "Shopping: Kasavu, Crafts & Souvenirs",
+      "description": "Kerala Tourist & History module: Shopping: Kasavu, Crafts & Souvenirs (4 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u28-l1",
+          "title": "Shopping: Kasavu, Crafts & Souvenirs · Stage 1",
+          "items": [
+            {
+              "id": "kl-u28-l1-1",
+              "term": "ക്യാമറ",
+              "romaji": "Kyaamara",
+              "meaning": "Camera",
+              "translation": "Camera"
+            },
+            {
+              "id": "kl-u28-l1-2",
+              "term": "സ്ക്രീൻ",
+              "romaji": "Skreen",
+              "meaning": "Screen",
+              "translation": "Screen"
+            },
+            {
+              "id": "kl-u28-l1-3",
+              "term": "സംസ്കാരം",
+              "romaji": "Samskaaram",
+              "meaning": "Culture",
+              "translation": "Culture"
+            },
+            {
+              "id": "kl-u28-l1-4",
+              "term": "പാരമ്പര്യം",
+              "romaji": "Paaramparyam",
+              "meaning": "Tradition",
+              "translation": "Tradition"
+            },
+            {
+              "id": "kl-u28-l1-5",
+              "term": "ഉത്സവം",
+              "romaji": "Uthsavam",
+              "meaning": "Festival",
+              "translation": "Festival"
+            }
+          ]
+        },
+        {
+          "id": "kl-u28-l2",
+          "title": "Shopping: Kasavu, Crafts & Souvenirs · Stage 2",
+          "items": [
+            {
+              "id": "kl-u28-l2-1",
+              "term": "ഉത്സവം",
+              "romaji": "Uthsavam",
+              "meaning": "Festival",
+              "translation": "Festival"
+            },
+            {
+              "id": "kl-u28-l2-2",
+              "term": "ചരിത്രം",
+              "romaji": "Charithram",
+              "meaning": "History",
+              "translation": "History"
+            },
+            {
+              "id": "kl-u28-l2-3",
+              "term": "പൈതൃകം",
+              "romaji": "Paithrikam",
+              "meaning": "Heritage",
+              "translation": "Heritage"
+            },
+            {
+              "id": "kl-u28-l2-4",
+              "term": "കല",
+              "romaji": "Kala",
+              "meaning": "Art",
+              "translation": "Art"
+            },
+            {
+              "id": "kl-u28-l2-5",
+              "term": "നൃത്തം",
+              "romaji": "Nritham",
+              "meaning": "Dance",
+              "translation": "Dance"
+            }
+          ]
+        },
+        {
+          "id": "kl-u28-l3",
+          "title": "Shopping: Kasavu, Crafts & Souvenirs · Stage 3",
+          "items": [
+            {
+              "id": "kl-u28-l3-1",
+              "term": "നൃത്തം",
+              "romaji": "Nritham",
+              "meaning": "Dance",
+              "translation": "Dance"
+            },
+            {
+              "id": "kl-u28-l3-2",
+              "term": "പാട്ട്",
+              "romaji": "Paattu",
+              "meaning": "Song",
+              "translation": "Song"
+            },
+            {
+              "id": "kl-u28-l3-3",
+              "term": "വാസ്തുവിദ്യ",
+              "romaji": "Vaasthuvidya",
+              "meaning": "Architecture",
+              "translation": "Architecture"
+            },
+            {
+              "id": "kl-u28-l3-4",
+              "term": "കവിത",
+              "romaji": "Kavitha",
+              "meaning": "Poetry",
+              "translation": "Poetry"
+            },
+            {
+              "id": "kl-u28-l3-5",
+              "term": "അതിഥി",
+              "romaji": "Athithi",
+              "meaning": "Guest",
+              "translation": "Guest"
+            }
+          ]
+        },
+        {
+          "id": "kl-u28-l4",
+          "title": "Shopping: Kasavu, Crafts & Souvenirs · Stage 4",
+          "items": [
+            {
+              "id": "kl-u28-l4-1",
+              "term": "അതിഥി",
+              "romaji": "Athithi",
+              "meaning": "Guest",
+              "translation": "Guest"
+            },
+            {
+              "id": "kl-u28-l4-2",
+              "term": "സമ്മാനം",
+              "romaji": "Sammaanam",
+              "meaning": "Gift",
+              "translation": "Gift"
+            },
+            {
+              "id": "kl-u28-l4-3",
+              "term": "ആചാരം",
+              "romaji": "Aachaaram",
+              "meaning": "Custom",
+              "translation": "Custom"
+            },
+            {
+              "id": "kl-u28-l4-4",
+              "term": "ചടങ്ങ്",
+              "romaji": "Chadangu",
+              "meaning": "Ceremony",
+              "translation": "Ceremony"
+            },
+            {
+              "id": "kl-u28-l4-5",
+              "term": "അനുഗ്രഹം",
+              "romaji": "Anugraham",
+              "meaning": "Blessing",
+              "translation": "Blessing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u29",
+      "title": "Nature Reserves & Responsible Travel",
+      "description": "Kerala Tourist & History module: Nature Reserves & Responsible Travel (4 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u29-l1",
+          "title": "Nature Reserves & Responsible Travel · Stage 1",
+          "items": [
+            {
+              "id": "kl-u29-l1-1",
+              "term": "കല",
+              "romaji": "Kala",
+              "meaning": "Art",
+              "translation": "Art"
+            },
+            {
+              "id": "kl-u29-l1-2",
+              "term": "നൃത്തം",
+              "romaji": "Nritham",
+              "meaning": "Dance",
+              "translation": "Dance"
+            },
+            {
+              "id": "kl-u29-l1-3",
+              "term": "പാട്ട്",
+              "romaji": "Paattu",
+              "meaning": "Song",
+              "translation": "Song"
+            },
+            {
+              "id": "kl-u29-l1-4",
+              "term": "വാസ്തുവിദ്യ",
+              "romaji": "Vaasthuvidya",
+              "meaning": "Architecture",
+              "translation": "Architecture"
+            },
+            {
+              "id": "kl-u29-l1-5",
+              "term": "കവിത",
+              "romaji": "Kavitha",
+              "meaning": "Poetry",
+              "translation": "Poetry"
+            }
+          ]
+        },
+        {
+          "id": "kl-u29-l2",
+          "title": "Nature Reserves & Responsible Travel · Stage 2",
+          "items": [
+            {
+              "id": "kl-u29-l2-1",
+              "term": "കവിത",
+              "romaji": "Kavitha",
+              "meaning": "Poetry",
+              "translation": "Poetry"
+            },
+            {
+              "id": "kl-u29-l2-2",
+              "term": "അതിഥി",
+              "romaji": "Athithi",
+              "meaning": "Guest",
+              "translation": "Guest"
+            },
+            {
+              "id": "kl-u29-l2-3",
+              "term": "സമ്മാനം",
+              "romaji": "Sammaanam",
+              "meaning": "Gift",
+              "translation": "Gift"
+            },
+            {
+              "id": "kl-u29-l2-4",
+              "term": "ആചാരം",
+              "romaji": "Aachaaram",
+              "meaning": "Custom",
+              "translation": "Custom"
+            },
+            {
+              "id": "kl-u29-l2-5",
+              "term": "ചടങ്ങ്",
+              "romaji": "Chadangu",
+              "meaning": "Ceremony",
+              "translation": "Ceremony"
+            }
+          ]
+        },
+        {
+          "id": "kl-u29-l3",
+          "title": "Nature Reserves & Responsible Travel · Stage 3",
+          "items": [
+            {
+              "id": "kl-u29-l3-1",
+              "term": "ചടങ്ങ്",
+              "romaji": "Chadangu",
+              "meaning": "Ceremony",
+              "translation": "Ceremony"
+            },
+            {
+              "id": "kl-u29-l3-2",
+              "term": "അനുഗ്രഹം",
+              "romaji": "Anugraham",
+              "meaning": "Blessing",
+              "translation": "Blessing"
+            },
+            {
+              "id": "kl-u29-l3-3",
+              "term": "എന്തുകൊണ്ടെന്നാൽ",
+              "romaji": "Enthukondennaal",
+              "meaning": "Because",
+              "translation": "Because"
+            },
+            {
+              "id": "kl-u29-l3-4",
+              "term": "എന്നിരുന്നാലും",
+              "romaji": "Ennirunnaalum",
+              "meaning": "However",
+              "translation": "However"
+            },
+            {
+              "id": "kl-u29-l3-5",
+              "term": "എങ്കിലും",
+              "romaji": "Engilum",
+              "meaning": "Although",
+              "translation": "Although"
+            }
+          ]
+        },
+        {
+          "id": "kl-u29-l4",
+          "title": "Nature Reserves & Responsible Travel · Stage 4",
+          "items": [
+            {
+              "id": "kl-u29-l4-1",
+              "term": "എങ്കിലും",
+              "romaji": "Engilum",
+              "meaning": "Although",
+              "translation": "Although"
+            },
+            {
+              "id": "kl-u29-l4-2",
+              "term": "അതിനാൽ",
+              "romaji": "Athinaal",
+              "meaning": "Therefore",
+              "translation": "Therefore"
+            },
+            {
+              "id": "kl-u29-l4-3",
+              "term": "അതിനിടെ",
+              "romaji": "Athinide",
+              "meaning": "Meanwhile",
+              "translation": "Meanwhile"
+            },
+            {
+              "id": "kl-u29-l4-4",
+              "term": "പ്രശ്നം",
+              "romaji": "Prashnam",
+              "meaning": "Problem",
+              "translation": "Problem"
+            },
+            {
+              "id": "kl-u29-l4-5",
+              "term": "പരിഹാരം",
+              "romaji": "Parihaaram",
+              "meaning": "Solution",
+              "translation": "Solution"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u30",
+      "title": "Modern Kerala: Tech, Education & Life",
+      "description": "Kerala Tourist & History module: Modern Kerala: Tech, Education & Life (4 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u30-l1",
+          "title": "Modern Kerala: Tech, Education & Life · Stage 1",
+          "items": [
+            {
+              "id": "kl-u30-l1-1",
+              "term": "ആചാരം",
+              "romaji": "Aachaaram",
+              "meaning": "Custom",
+              "translation": "Custom"
+            },
+            {
+              "id": "kl-u30-l1-2",
+              "term": "ചടങ്ങ്",
+              "romaji": "Chadangu",
+              "meaning": "Ceremony",
+              "translation": "Ceremony"
+            },
+            {
+              "id": "kl-u30-l1-3",
+              "term": "അനുഗ്രഹം",
+              "romaji": "Anugraham",
+              "meaning": "Blessing",
+              "translation": "Blessing"
+            },
+            {
+              "id": "kl-u30-l1-4",
+              "term": "എന്തുകൊണ്ടെന്നാൽ",
+              "romaji": "Enthukondennaal",
+              "meaning": "Because",
+              "translation": "Because"
+            },
+            {
+              "id": "kl-u30-l1-5",
+              "term": "എന്നിരുന്നാലും",
+              "romaji": "Ennirunnaalum",
+              "meaning": "However",
+              "translation": "However"
+            }
+          ]
+        },
+        {
+          "id": "kl-u30-l2",
+          "title": "Modern Kerala: Tech, Education & Life · Stage 2",
+          "items": [
+            {
+              "id": "kl-u30-l2-1",
+              "term": "എന്നിരുന്നാലും",
+              "romaji": "Ennirunnaalum",
+              "meaning": "However",
+              "translation": "However"
+            },
+            {
+              "id": "kl-u30-l2-2",
+              "term": "എങ്കിലും",
+              "romaji": "Engilum",
+              "meaning": "Although",
+              "translation": "Although"
+            },
+            {
+              "id": "kl-u30-l2-3",
+              "term": "അതിനാൽ",
+              "romaji": "Athinaal",
+              "meaning": "Therefore",
+              "translation": "Therefore"
+            },
+            {
+              "id": "kl-u30-l2-4",
+              "term": "അതിനിടെ",
+              "romaji": "Athinide",
+              "meaning": "Meanwhile",
+              "translation": "Meanwhile"
+            },
+            {
+              "id": "kl-u30-l2-5",
+              "term": "പ്രശ്നം",
+              "romaji": "Prashnam",
+              "meaning": "Problem",
+              "translation": "Problem"
+            }
+          ]
+        },
+        {
+          "id": "kl-u30-l3",
+          "title": "Modern Kerala: Tech, Education & Life · Stage 3",
+          "items": [
+            {
+              "id": "kl-u30-l3-1",
+              "term": "പ്രശ്നം",
+              "romaji": "Prashnam",
+              "meaning": "Problem",
+              "translation": "Problem"
+            },
+            {
+              "id": "kl-u30-l3-2",
+              "term": "പരിഹാരം",
+              "romaji": "Parihaaram",
+              "meaning": "Solution",
+              "translation": "Solution"
+            },
+            {
+              "id": "kl-u30-l3-3",
+              "term": "തീരുമാനം",
+              "romaji": "Theerumaanam",
+              "meaning": "Decision",
+              "translation": "Decision"
+            },
+            {
+              "id": "kl-u30-l3-4",
+              "term": "തെറ്റ്",
+              "romaji": "Thettu",
+              "meaning": "Mistake",
+              "translation": "Mistake"
+            },
+            {
+              "id": "kl-u30-l3-5",
+              "term": "വിജയം",
+              "romaji": "Vijayam",
+              "meaning": "Success",
+              "translation": "Success"
+            }
+          ]
+        },
+        {
+          "id": "kl-u30-l4",
+          "title": "Modern Kerala: Tech, Education & Life · Stage 4",
+          "items": [
+            {
+              "id": "kl-u30-l4-1",
+              "term": "വിജയം",
+              "romaji": "Vijayam",
+              "meaning": "Success",
+              "translation": "Success"
+            },
+            {
+              "id": "kl-u30-l4-2",
+              "term": "എങ്കിൽ",
+              "romaji": "Engil",
+              "meaning": "If",
+              "translation": "If"
+            },
+            {
+              "id": "kl-u30-l4-3",
+              "term": "പകരം",
+              "romaji": "Pakaram",
+              "meaning": "Instead of",
+              "translation": "Instead of"
+            },
+            {
+              "id": "kl-u30-l4-4",
+              "term": "താരതമ്യം ചെയ്യുക",
+              "romaji": "Thaarathamyam cheyyuka",
+              "meaning": "Compare",
+              "translation": "Compare"
+            },
+            {
+              "id": "kl-u30-l4-5",
+              "term": "വ്യത്യാസം",
+              "romaji": "Vyathyaasam",
+              "meaning": "Difference",
+              "translation": "Difference"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u31",
+      "title": "7-Day Travel Recap & Roleplay",
+      "description": "Kerala Tourist & History module: 7-Day Travel Recap & Roleplay (4 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u31-l1",
+          "title": "7-Day Travel Recap & Roleplay · Stage 1",
+          "items": [
+            {
+              "id": "kl-u31-l1-1",
+              "term": "അതിനിടെ",
+              "romaji": "Athinide",
+              "meaning": "Meanwhile",
+              "translation": "Meanwhile"
+            },
+            {
+              "id": "kl-u31-l1-2",
+              "term": "പ്രശ്നം",
+              "romaji": "Prashnam",
+              "meaning": "Problem",
+              "translation": "Problem"
+            },
+            {
+              "id": "kl-u31-l1-3",
+              "term": "പരിഹാരം",
+              "romaji": "Parihaaram",
+              "meaning": "Solution",
+              "translation": "Solution"
+            },
+            {
+              "id": "kl-u31-l1-4",
+              "term": "തീരുമാനം",
+              "romaji": "Theerumaanam",
+              "meaning": "Decision",
+              "translation": "Decision"
+            },
+            {
+              "id": "kl-u31-l1-5",
+              "term": "തെറ്റ്",
+              "romaji": "Thettu",
+              "meaning": "Mistake",
+              "translation": "Mistake"
+            }
+          ]
+        },
+        {
+          "id": "kl-u31-l2",
+          "title": "7-Day Travel Recap & Roleplay · Stage 2",
+          "items": [
+            {
+              "id": "kl-u31-l2-1",
+              "term": "തെറ്റ്",
+              "romaji": "Thettu",
+              "meaning": "Mistake",
+              "translation": "Mistake"
+            },
+            {
+              "id": "kl-u31-l2-2",
+              "term": "വിജയം",
+              "romaji": "Vijayam",
+              "meaning": "Success",
+              "translation": "Success"
+            },
+            {
+              "id": "kl-u31-l2-3",
+              "term": "എങ്കിൽ",
+              "romaji": "Engil",
+              "meaning": "If",
+              "translation": "If"
+            },
+            {
+              "id": "kl-u31-l2-4",
+              "term": "പകരം",
+              "romaji": "Pakaram",
+              "meaning": "Instead of",
+              "translation": "Instead of"
+            },
+            {
+              "id": "kl-u31-l2-5",
+              "term": "താരതമ്യം ചെയ്യുക",
+              "romaji": "Thaarathamyam cheyyuka",
+              "meaning": "Compare",
+              "translation": "Compare"
+            }
+          ]
+        },
+        {
+          "id": "kl-u31-l3",
+          "title": "7-Day Travel Recap & Roleplay · Stage 3",
+          "items": [
+            {
+              "id": "kl-u31-l3-1",
+              "term": "താരതമ്യം ചെയ്യുക",
+              "romaji": "Thaarathamyam cheyyuka",
+              "meaning": "Compare",
+              "translation": "Compare"
+            },
+            {
+              "id": "kl-u31-l3-2",
+              "term": "വ്യത്യാസം",
+              "romaji": "Vyathyaasam",
+              "meaning": "Difference",
+              "translation": "Difference"
+            },
+            {
+              "id": "kl-u31-l3-3",
+              "term": "കാരണം",
+              "romaji": "Kaaranam",
+              "meaning": "Reason",
+              "translation": "Reason"
+            },
+            {
+              "id": "kl-u31-l3-4",
+              "term": "തന്ത്രം",
+              "romaji": "Thanthram",
+              "meaning": "Strategy",
+              "translation": "Strategy"
+            },
+            {
+              "id": "kl-u31-l3-5",
+              "term": "പദ്ധതി",
+              "romaji": "Paddhathi",
+              "meaning": "Project",
+              "translation": "Project"
+            }
+          ]
+        },
+        {
+          "id": "kl-u31-l4",
+          "title": "7-Day Travel Recap & Roleplay · Stage 4",
+          "items": [
+            {
+              "id": "kl-u31-l4-1",
+              "term": "പദ്ധതി",
+              "romaji": "Paddhathi",
+              "meaning": "Project",
+              "translation": "Project"
+            },
+            {
+              "id": "kl-u31-l4-2",
+              "term": "സമയപരിധി",
+              "romaji": "Samayaparidhi",
+              "meaning": "Deadline",
+              "translation": "Deadline"
+            },
+            {
+              "id": "kl-u31-l4-3",
+              "term": "ഉത്തരവാദിത്തം",
+              "romaji": "Utharavaaditham",
+              "meaning": "Responsibility",
+              "translation": "Responsibility"
+            },
+            {
+              "id": "kl-u31-l4-4",
+              "term": "സഹകരണം",
+              "romaji": "Sahakaranam",
+              "meaning": "Collaboration",
+              "translation": "Collaboration"
+            },
+            {
+              "id": "kl-u31-l4-5",
+              "term": "സമ്പദ്‌വ്യവസ്ഥ",
+              "romaji": "Sampadvyavastha",
+              "meaning": "Economy",
+              "translation": "Economy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kl-u32",
+      "title": "Kerala Cultural Mastery Quiz",
+      "description": "Kerala Tourist & History module: Kerala Cultural Mastery Quiz (4 stages).",
+      "level": "Day 6–7",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-u32-l1",
+          "title": "Kerala Cultural Mastery Quiz · Stage 1",
+          "items": [
+            {
+              "id": "kl-u32-l1-1",
+              "term": "പകരം",
+              "romaji": "Pakaram",
+              "meaning": "Instead of",
+              "translation": "Instead of"
+            },
+            {
+              "id": "kl-u32-l1-2",
+              "term": "താരതമ്യം ചെയ്യുക",
+              "romaji": "Thaarathamyam cheyyuka",
+              "meaning": "Compare",
+              "translation": "Compare"
+            },
+            {
+              "id": "kl-u32-l1-3",
+              "term": "വ്യത്യാസം",
+              "romaji": "Vyathyaasam",
+              "meaning": "Difference",
+              "translation": "Difference"
+            },
+            {
+              "id": "kl-u32-l1-4",
+              "term": "കാരണം",
+              "romaji": "Kaaranam",
+              "meaning": "Reason",
+              "translation": "Reason"
+            },
+            {
+              "id": "kl-u32-l1-5",
+              "term": "തന്ത്രം",
+              "romaji": "Thanthram",
+              "meaning": "Strategy",
+              "translation": "Strategy"
+            }
+          ]
+        },
+        {
+          "id": "kl-u32-l2",
+          "title": "Kerala Cultural Mastery Quiz · Stage 2",
+          "items": [
+            {
+              "id": "kl-u32-l2-1",
+              "term": "തന്ത്രം",
+              "romaji": "Thanthram",
+              "meaning": "Strategy",
+              "translation": "Strategy"
+            },
+            {
+              "id": "kl-u32-l2-2",
+              "term": "പദ്ധതി",
+              "romaji": "Paddhathi",
+              "meaning": "Project",
+              "translation": "Project"
+            },
+            {
+              "id": "kl-u32-l2-3",
+              "term": "സമയപരിധി",
+              "romaji": "Samayaparidhi",
+              "meaning": "Deadline",
+              "translation": "Deadline"
+            },
+            {
+              "id": "kl-u32-l2-4",
+              "term": "ഉത്തരവാദിത്തം",
+              "romaji": "Utharavaaditham",
+              "meaning": "Responsibility",
+              "translation": "Responsibility"
+            },
+            {
+              "id": "kl-u32-l2-5",
+              "term": "സഹകരണം",
+              "romaji": "Sahakaranam",
+              "meaning": "Collaboration",
+              "translation": "Collaboration"
+            }
+          ]
+        },
+        {
+          "id": "kl-u32-l3",
+          "title": "Kerala Cultural Mastery Quiz · Stage 3",
+          "items": [
+            {
+              "id": "kl-u32-l3-1",
+              "term": "സഹകരണം",
+              "romaji": "Sahakaranam",
+              "meaning": "Collaboration",
+              "translation": "Collaboration"
+            },
+            {
+              "id": "kl-u32-l3-2",
+              "term": "സമ്പദ്‌വ്യവസ്ഥ",
+              "romaji": "Sampadvyavastha",
+              "meaning": "Economy",
+              "translation": "Economy"
+            },
+            {
+              "id": "kl-u32-l3-3",
+              "term": "ബജറ്റ്",
+              "romaji": "Bajattu",
+              "meaning": "Budget",
+              "translation": "Budget"
+            },
+            {
+              "id": "kl-u32-l3-4",
+              "term": "നിക്ഷേപം",
+              "romaji": "Nikshepam",
+              "meaning": "Investment",
+              "translation": "Investment"
+            },
+            {
+              "id": "kl-u32-l3-5",
+              "term": "കരാർ",
+              "romaji": "Karaar",
+              "meaning": "Contract",
+              "translation": "Contract"
+            }
+          ]
+        },
+        {
+          "id": "kl-u32-l4",
+          "title": "Kerala Cultural Mastery Quiz · Stage 4",
+          "items": [
+            {
+              "id": "kl-u32-l4-1",
+              "term": "കരാർ",
+              "romaji": "Karaar",
+              "meaning": "Contract",
+              "translation": "Contract"
+            },
+            {
+              "id": "kl-u32-l4-2",
+              "term": "ലാഭം",
+              "romaji": "Laabham",
+              "meaning": "Profit",
+              "translation": "Profit"
+            },
+            {
+              "id": "kl-u32-l4-3",
+              "term": "നിർദ്ദേശം",
+              "romaji": "Nirddesham",
+              "meaning": "Proposal",
+              "translation": "Proposal"
+            },
+            {
+              "id": "kl-u32-l4-4",
+              "term": "ചർച്ച",
+              "romaji": "Charcha",
+              "meaning": "Negotiation",
+              "translation": "Negotiation"
+            },
+            {
+              "id": "kl-u32-l4-5",
+              "term": "ധാരണാപത്രം",
+              "romaji": "Dhaaranaapathram",
+              "meaning": "Agreement",
+              "translation": "Agreement"
+            }
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "unitCount": 32,
+  "lessonCount": 155
 }

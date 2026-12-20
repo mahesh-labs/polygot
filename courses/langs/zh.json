@@ -2281,5 +2281,3629 @@
       "x": "掌握语言是一场充满乐趣的终身学习之旅。",
       "xr": "Zhǎngwò yǔyán shì yī chǎng chōngmǎn lèqù de zhōngshēn xuéxí zhī lǚ."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "zh-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "phonetics",
+      "title": "Pinyin Initials & Finals",
+      "subtitle": "ZH depth module · Phonetics (8 stages)",
+      "lessons": [
+        {
+          "id": "zh-x1-l1",
+          "title": "Pinyin Initials & Finals · Core Focus",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "zh-x1-l2",
+          "title": "Pinyin Initials & Finals · Pattern Lab",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "zh-x1-l3",
+          "title": "Pinyin Initials & Finals · Applied Drill",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "zh-x1-l4",
+          "title": "Pinyin Initials & Finals · Context Practice",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "zh-x1-l5",
+          "title": "Pinyin Initials & Finals · Listening & Recall",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "zh-x1-l6",
+          "title": "Pinyin Initials & Finals · Speed Review",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "zh-x1-l7",
+          "title": "Pinyin Initials & Finals · Mastery Check",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        },
+        {
+          "id": "zh-x1-l8",
+          "title": "Pinyin Initials & Finals · Synthesis",
+          "objective": "Deepen phonetics mastery through pinyin initials & finals.",
+          "concepts": [
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "tones",
+      "title": "Four Tones & Neutral Tone",
+      "subtitle": "ZH depth module · Tones (8 stages)",
+      "lessons": [
+        {
+          "id": "zh-x2-l1",
+          "title": "Four Tones & Neutral Tone · Core Focus",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "zh-x2-l2",
+          "title": "Four Tones & Neutral Tone · Pattern Lab",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "zh-x2-l3",
+          "title": "Four Tones & Neutral Tone · Applied Drill",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "zh-x2-l4",
+          "title": "Four Tones & Neutral Tone · Context Practice",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "zh-x2-l5",
+          "title": "Four Tones & Neutral Tone · Listening & Recall",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "zh-x2-l6",
+          "title": "Four Tones & Neutral Tone · Speed Review",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "zh-x2-l7",
+          "title": "Four Tones & Neutral Tone · Mastery Check",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        },
+        {
+          "id": "zh-x2-l8",
+          "title": "Four Tones & Neutral Tone · Synthesis",
+          "objective": "Deepen tones mastery through four tones & neutral tone.",
+          "concepts": [
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "tones",
+      "title": "Tone Sandhi (不 · 一 · 3rd+3rd)",
+      "subtitle": "ZH depth module · Tones (8 stages)",
+      "lessons": [
+        {
+          "id": "zh-x3-l1",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Core Focus",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "zh-x3-l2",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Pattern Lab",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "zh-x3-l3",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Applied Drill",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "zh-x3-l4",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Context Practice",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "zh-x3-l5",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Listening & Recall",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "zh-x3-l6",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Speed Review",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "zh-x3-l7",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Mastery Check",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        },
+        {
+          "id": "zh-x3-l8",
+          "title": "Tone Sandhi (不 · 一 · 3rd+3rd) · Synthesis",
+          "objective": "Deepen tones mastery through tone sandhi (不 · 一 · 3rd+3rd).",
+          "concepts": [
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x4",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
+      "focus": "script",
+      "title": "Basic Strokes & Stroke Order",
+      "subtitle": "ZH depth module · Script (8 stages)",
+      "lessons": [
+        {
+          "id": "zh-x4-l1",
+          "title": "Basic Strokes & Stroke Order · Core Focus",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "zh-x4-l2",
+          "title": "Basic Strokes & Stroke Order · Pattern Lab",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "zh-x4-l3",
+          "title": "Basic Strokes & Stroke Order · Applied Drill",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "zh-x4-l4",
+          "title": "Basic Strokes & Stroke Order · Context Practice",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "zh-x4-l5",
+          "title": "Basic Strokes & Stroke Order · Listening & Recall",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "zh-x4-l6",
+          "title": "Basic Strokes & Stroke Order · Speed Review",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "zh-x4-l7",
+          "title": "Basic Strokes & Stroke Order · Mastery Check",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        },
+        {
+          "id": "zh-x4-l8",
+          "title": "Basic Strokes & Stroke Order · Synthesis",
+          "objective": "Deepen script mastery through basic strokes & stroke order.",
+          "concepts": [
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x5",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u5",
+      "focus": "radicals",
+      "title": "Core Radicals I (People & Nature)",
+      "subtitle": "ZH depth module · Radicals (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x5-l1",
+          "title": "Core Radicals I (People & Nature) · Core Focus",
+          "objective": "Deepen radicals mastery through core radicals i (people & nature).",
+          "concepts": [
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017"
+          ]
+        },
+        {
+          "id": "zh-x5-l2",
+          "title": "Core Radicals I (People & Nature) · Pattern Lab",
+          "objective": "Deepen radicals mastery through core radicals i (people & nature).",
+          "concepts": [
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022"
+          ]
+        },
+        {
+          "id": "zh-x5-l3",
+          "title": "Core Radicals I (People & Nature) · Applied Drill",
+          "objective": "Deepen radicals mastery through core radicals i (people & nature).",
+          "concepts": [
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027"
+          ]
+        },
+        {
+          "id": "zh-x5-l4",
+          "title": "Core Radicals I (People & Nature) · Context Practice",
+          "objective": "Deepen radicals mastery through core radicals i (people & nature).",
+          "concepts": [
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
+          ]
+        },
+        {
+          "id": "zh-x5-l5",
+          "title": "Core Radicals I (People & Nature) · Listening & Recall",
+          "objective": "Deepen radicals mastery through core radicals i (people & nature).",
+          "concepts": [
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
+          ]
+        },
+        {
+          "id": "zh-x5-l6",
+          "title": "Core Radicals I (People & Nature) · Speed Review",
+          "objective": "Deepen radicals mastery through core radicals i (people & nature).",
+          "concepts": [
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
+          ]
+        },
+        {
+          "id": "zh-x5-l7",
+          "title": "Core Radicals I (People & Nature) · Mastery Check",
+          "objective": "Deepen radicals mastery through core radicals i (people & nature).",
+          "concepts": [
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x6",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u6",
+      "focus": "radicals",
+      "title": "Core Radicals II (Actions & Objects)",
+      "subtitle": "ZH depth module · Radicals (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x6-l1",
+          "title": "Core Radicals II (Actions & Objects) · Core Focus",
+          "objective": "Deepen radicals mastery through core radicals ii (actions & objects).",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "zh-x6-l2",
+          "title": "Core Radicals II (Actions & Objects) · Pattern Lab",
+          "objective": "Deepen radicals mastery through core radicals ii (actions & objects).",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "zh-x6-l3",
+          "title": "Core Radicals II (Actions & Objects) · Applied Drill",
+          "objective": "Deepen radicals mastery through core radicals ii (actions & objects).",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "zh-x6-l4",
+          "title": "Core Radicals II (Actions & Objects) · Context Practice",
+          "objective": "Deepen radicals mastery through core radicals ii (actions & objects).",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        },
+        {
+          "id": "zh-x6-l5",
+          "title": "Core Radicals II (Actions & Objects) · Listening & Recall",
+          "objective": "Deepen radicals mastery through core radicals ii (actions & objects).",
+          "concepts": [
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
+          ]
+        },
+        {
+          "id": "zh-x6-l6",
+          "title": "Core Radicals II (Actions & Objects) · Speed Review",
+          "objective": "Deepen radicals mastery through core radicals ii (actions & objects).",
+          "concepts": [
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045"
+          ]
+        },
+        {
+          "id": "zh-x6-l7",
+          "title": "Core Radicals II (Actions & Objects) · Mastery Check",
+          "objective": "Deepen radicals mastery through core radicals ii (actions & objects).",
+          "concepts": [
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x7",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u7",
+      "focus": "hanzi",
+      "title": "HSK 1 High-Frequency Hanzi I",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x7-l1",
+          "title": "HSK 1 High-Frequency Hanzi I · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi i.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "zh-x7-l2",
+          "title": "HSK 1 High-Frequency Hanzi I · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi i.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "zh-x7-l3",
+          "title": "HSK 1 High-Frequency Hanzi I · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi i.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "zh-x7-l4",
+          "title": "HSK 1 High-Frequency Hanzi I · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi i.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        },
+        {
+          "id": "zh-x7-l5",
+          "title": "HSK 1 High-Frequency Hanzi I · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi i.",
+          "concepts": [
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
+          ]
+        },
+        {
+          "id": "zh-x7-l6",
+          "title": "HSK 1 High-Frequency Hanzi I · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi i.",
+          "concepts": [
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048"
+          ]
+        },
+        {
+          "id": "zh-x7-l7",
+          "title": "HSK 1 High-Frequency Hanzi I · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi i.",
+          "concepts": [
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x8",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u8",
+      "focus": "hanzi",
+      "title": "HSK 1 High-Frequency Hanzi II",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x8-l1",
+          "title": "HSK 1 High-Frequency Hanzi II · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi ii.",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "zh-x8-l2",
+          "title": "HSK 1 High-Frequency Hanzi II · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi ii.",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "zh-x8-l3",
+          "title": "HSK 1 High-Frequency Hanzi II · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi ii.",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "zh-x8-l4",
+          "title": "HSK 1 High-Frequency Hanzi II · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi ii.",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        },
+        {
+          "id": "zh-x8-l5",
+          "title": "HSK 1 High-Frequency Hanzi II · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi ii.",
+          "concepts": [
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046"
+          ]
+        },
+        {
+          "id": "zh-x8-l6",
+          "title": "HSK 1 High-Frequency Hanzi II · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi ii.",
+          "concepts": [
+            "c047",
+            "c048",
+            "c049",
+            "c050",
+            "c051"
+          ]
+        },
+        {
+          "id": "zh-x8-l7",
+          "title": "HSK 1 High-Frequency Hanzi II · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 1 high-frequency hanzi ii.",
+          "concepts": [
+            "c052",
+            "c053",
+            "c054",
+            "c055",
+            "c056"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x9",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "counters",
+      "title": "Measure Words I (个 · 本 · 杯 · 张)",
+      "subtitle": "ZH depth module · Counters (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x9-l1",
+          "title": "Measure Words I (个 · 本 · 杯 · 张) · Core Focus",
+          "objective": "Deepen counters mastery through measure words i (个 · 本 · 杯 · 张).",
+          "concepts": [
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104"
+          ]
+        },
+        {
+          "id": "zh-x9-l2",
+          "title": "Measure Words I (个 · 本 · 杯 · 张) · Pattern Lab",
+          "objective": "Deepen counters mastery through measure words i (个 · 本 · 杯 · 张).",
+          "concepts": [
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109"
+          ]
+        },
+        {
+          "id": "zh-x9-l3",
+          "title": "Measure Words I (个 · 本 · 杯 · 张) · Applied Drill",
+          "objective": "Deepen counters mastery through measure words i (个 · 本 · 杯 · 张).",
+          "concepts": [
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114"
+          ]
+        },
+        {
+          "id": "zh-x9-l4",
+          "title": "Measure Words I (个 · 本 · 杯 · 张) · Context Practice",
+          "objective": "Deepen counters mastery through measure words i (个 · 本 · 杯 · 张).",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        },
+        {
+          "id": "zh-x9-l5",
+          "title": "Measure Words I (个 · 本 · 杯 · 张) · Listening & Recall",
+          "objective": "Deepen counters mastery through measure words i (个 · 本 · 杯 · 张).",
+          "concepts": [
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
+          ]
+        },
+        {
+          "id": "zh-x9-l6",
+          "title": "Measure Words I (个 · 本 · 杯 · 张) · Speed Review",
+          "objective": "Deepen counters mastery through measure words i (个 · 本 · 杯 · 张).",
+          "concepts": [
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
+          ]
+        },
+        {
+          "id": "zh-x9-l7",
+          "title": "Measure Words I (个 · 本 · 杯 · 张) · Mastery Check",
+          "objective": "Deepen counters mastery through measure words i (个 · 本 · 杯 · 张).",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x10",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "counters",
+      "title": "Measure Words II (条 · 只 · 件 · 台)",
+      "subtitle": "ZH depth module · Counters (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x10-l1",
+          "title": "Measure Words II (条 · 只 · 件 · 台) · Core Focus",
+          "objective": "Deepen counters mastery through measure words ii (条 · 只 · 件 · 台).",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "zh-x10-l2",
+          "title": "Measure Words II (条 · 只 · 件 · 台) · Pattern Lab",
+          "objective": "Deepen counters mastery through measure words ii (条 · 只 · 件 · 台).",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "zh-x10-l3",
+          "title": "Measure Words II (条 · 只 · 件 · 台) · Applied Drill",
+          "objective": "Deepen counters mastery through measure words ii (条 · 只 · 件 · 台).",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "zh-x10-l4",
+          "title": "Measure Words II (条 · 只 · 件 · 台) · Context Practice",
+          "objective": "Deepen counters mastery through measure words ii (条 · 只 · 件 · 台).",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "zh-x10-l5",
+          "title": "Measure Words II (条 · 只 · 件 · 台) · Listening & Recall",
+          "objective": "Deepen counters mastery through measure words ii (条 · 只 · 件 · 台).",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "zh-x10-l6",
+          "title": "Measure Words II (条 · 只 · 件 · 台) · Speed Review",
+          "objective": "Deepen counters mastery through measure words ii (条 · 只 · 件 · 台).",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "zh-x10-l7",
+          "title": "Measure Words II (条 · 只 · 件 · 台) · Mastery Check",
+          "objective": "Deepen counters mastery through measure words ii (条 · 只 · 件 · 台).",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x11",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "syntax",
+      "title": "Word Order & Time-Place Rules",
+      "subtitle": "ZH depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x11-l1",
+          "title": "Word Order & Time-Place Rules · Core Focus",
+          "objective": "Deepen syntax mastery through word order & time-place rules.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "zh-x11-l2",
+          "title": "Word Order & Time-Place Rules · Pattern Lab",
+          "objective": "Deepen syntax mastery through word order & time-place rules.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "zh-x11-l3",
+          "title": "Word Order & Time-Place Rules · Applied Drill",
+          "objective": "Deepen syntax mastery through word order & time-place rules.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "zh-x11-l4",
+          "title": "Word Order & Time-Place Rules · Context Practice",
+          "objective": "Deepen syntax mastery through word order & time-place rules.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        },
+        {
+          "id": "zh-x11-l5",
+          "title": "Word Order & Time-Place Rules · Listening & Recall",
+          "objective": "Deepen syntax mastery through word order & time-place rules.",
+          "concepts": [
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
+          ]
+        },
+        {
+          "id": "zh-x11-l6",
+          "title": "Word Order & Time-Place Rules · Speed Review",
+          "objective": "Deepen syntax mastery through word order & time-place rules.",
+          "concepts": [
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
+          ]
+        },
+        {
+          "id": "zh-x11-l7",
+          "title": "Word Order & Time-Place Rules · Mastery Check",
+          "objective": "Deepen syntax mastery through word order & time-place rules.",
+          "concepts": [
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x12",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "grammar",
+      "title": "Aspect Particles (了 · 过 · 着)",
+      "subtitle": "ZH depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x12-l1",
+          "title": "Aspect Particles (了 · 过 · 着) · Core Focus",
+          "objective": "Deepen grammar mastery through aspect particles (了 · 过 · 着).",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "zh-x12-l2",
+          "title": "Aspect Particles (了 · 过 · 着) · Pattern Lab",
+          "objective": "Deepen grammar mastery through aspect particles (了 · 过 · 着).",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "zh-x12-l3",
+          "title": "Aspect Particles (了 · 过 · 着) · Applied Drill",
+          "objective": "Deepen grammar mastery through aspect particles (了 · 过 · 着).",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "zh-x12-l4",
+          "title": "Aspect Particles (了 · 过 · 着) · Context Practice",
+          "objective": "Deepen grammar mastery through aspect particles (了 · 过 · 着).",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        },
+        {
+          "id": "zh-x12-l5",
+          "title": "Aspect Particles (了 · 过 · 着) · Listening & Recall",
+          "objective": "Deepen grammar mastery through aspect particles (了 · 过 · 着).",
+          "concepts": [
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
+          ]
+        },
+        {
+          "id": "zh-x12-l6",
+          "title": "Aspect Particles (了 · 过 · 着) · Speed Review",
+          "objective": "Deepen grammar mastery through aspect particles (了 · 过 · 着).",
+          "concepts": [
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
+          ]
+        },
+        {
+          "id": "zh-x12-l7",
+          "title": "Aspect Particles (了 · 过 · 着) · Mastery Check",
+          "objective": "Deepen grammar mastery through aspect particles (了 · 过 · 着).",
+          "concepts": [
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x13",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
+      "focus": "grammar",
+      "title": "Question Forms & Modal Particles",
+      "subtitle": "ZH depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x13-l1",
+          "title": "Question Forms & Modal Particles · Core Focus",
+          "objective": "Deepen grammar mastery through question forms & modal particles.",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "zh-x13-l2",
+          "title": "Question Forms & Modal Particles · Pattern Lab",
+          "objective": "Deepen grammar mastery through question forms & modal particles.",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "zh-x13-l3",
+          "title": "Question Forms & Modal Particles · Applied Drill",
+          "objective": "Deepen grammar mastery through question forms & modal particles.",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "zh-x13-l4",
+          "title": "Question Forms & Modal Particles · Context Practice",
+          "objective": "Deepen grammar mastery through question forms & modal particles.",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        },
+        {
+          "id": "zh-x13-l5",
+          "title": "Question Forms & Modal Particles · Listening & Recall",
+          "objective": "Deepen grammar mastery through question forms & modal particles.",
+          "concepts": [
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
+          ]
+        },
+        {
+          "id": "zh-x13-l6",
+          "title": "Question Forms & Modal Particles · Speed Review",
+          "objective": "Deepen grammar mastery through question forms & modal particles.",
+          "concepts": [
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
+          ]
+        },
+        {
+          "id": "zh-x13-l7",
+          "title": "Question Forms & Modal Particles · Mastery Check",
+          "objective": "Deepen grammar mastery through question forms & modal particles.",
+          "concepts": [
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x14",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u14",
+      "focus": "hanzi",
+      "title": "HSK 2 Hanzi & Compounds I",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x14-l1",
+          "title": "HSK 2 Hanzi & Compounds I · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds i.",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        },
+        {
+          "id": "zh-x14-l2",
+          "title": "HSK 2 Hanzi & Compounds I · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds i.",
+          "concepts": [
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
+          ]
+        },
+        {
+          "id": "zh-x14-l3",
+          "title": "HSK 2 Hanzi & Compounds I · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds i.",
+          "concepts": [
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
+          ]
+        },
+        {
+          "id": "zh-x14-l4",
+          "title": "HSK 2 Hanzi & Compounds I · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds i.",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        },
+        {
+          "id": "zh-x14-l5",
+          "title": "HSK 2 Hanzi & Compounds I · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds i.",
+          "concepts": [
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139"
+          ]
+        },
+        {
+          "id": "zh-x14-l6",
+          "title": "HSK 2 Hanzi & Compounds I · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds i.",
+          "concepts": [
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144"
+          ]
+        },
+        {
+          "id": "zh-x14-l7",
+          "title": "HSK 2 Hanzi & Compounds I · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds i.",
+          "concepts": [
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x15",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u15",
+      "focus": "hanzi",
+      "title": "HSK 2 Hanzi & Compounds II",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x15-l1",
+          "title": "HSK 2 Hanzi & Compounds II · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds ii.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "zh-x15-l2",
+          "title": "HSK 2 Hanzi & Compounds II · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds ii.",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "zh-x15-l3",
+          "title": "HSK 2 Hanzi & Compounds II · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds ii.",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "zh-x15-l4",
+          "title": "HSK 2 Hanzi & Compounds II · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds ii.",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        },
+        {
+          "id": "zh-x15-l5",
+          "title": "HSK 2 Hanzi & Compounds II · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds ii.",
+          "concepts": [
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142"
+          ]
+        },
+        {
+          "id": "zh-x15-l6",
+          "title": "HSK 2 Hanzi & Compounds II · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds ii.",
+          "concepts": [
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147"
+          ]
+        },
+        {
+          "id": "zh-x15-l7",
+          "title": "HSK 2 Hanzi & Compounds II · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 2 hanzi & compounds ii.",
+          "concepts": [
+            "c148",
+            "c149",
+            "c150",
+            "c076",
+            "c077"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x16",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u16",
+      "focus": "verbs",
+      "title": "Resultative Complements",
+      "subtitle": "ZH depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x16-l1",
+          "title": "Resultative Complements · Core Focus",
+          "objective": "Deepen verbs mastery through resultative complements.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        },
+        {
+          "id": "zh-x16-l2",
+          "title": "Resultative Complements · Pattern Lab",
+          "objective": "Deepen verbs mastery through resultative complements.",
+          "concepts": [
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
+          ]
+        },
+        {
+          "id": "zh-x16-l3",
+          "title": "Resultative Complements · Applied Drill",
+          "objective": "Deepen verbs mastery through resultative complements.",
+          "concepts": [
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
+          ]
+        },
+        {
+          "id": "zh-x16-l4",
+          "title": "Resultative Complements · Context Practice",
+          "objective": "Deepen verbs mastery through resultative complements.",
+          "concepts": [
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
+          ]
+        },
+        {
+          "id": "zh-x16-l5",
+          "title": "Resultative Complements · Listening & Recall",
+          "objective": "Deepen verbs mastery through resultative complements.",
+          "concepts": [
+            "c141",
+            "c142",
+            "c143",
+            "c144",
+            "c145"
+          ]
+        },
+        {
+          "id": "zh-x16-l6",
+          "title": "Resultative Complements · Speed Review",
+          "objective": "Deepen verbs mastery through resultative complements.",
+          "concepts": [
+            "c146",
+            "c147",
+            "c148",
+            "c149",
+            "c150"
+          ]
+        },
+        {
+          "id": "zh-x16-l7",
+          "title": "Resultative Complements · Mastery Check",
+          "objective": "Deepen verbs mastery through resultative complements.",
+          "concepts": [
+            "c076",
+            "c077",
+            "c078",
+            "c079",
+            "c080"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x17",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "verbs",
+      "title": "Directional Complements (来/去)",
+      "subtitle": "ZH depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x17-l1",
+          "title": "Directional Complements (来/去) · Core Focus",
+          "objective": "Deepen verbs mastery through directional complements (来/去).",
+          "concepts": [
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203"
+          ]
+        },
+        {
+          "id": "zh-x17-l2",
+          "title": "Directional Complements (来/去) · Pattern Lab",
+          "objective": "Deepen verbs mastery through directional complements (来/去).",
+          "concepts": [
+            "c204",
+            "c205",
+            "c206",
+            "c207",
+            "c208"
+          ]
+        },
+        {
+          "id": "zh-x17-l3",
+          "title": "Directional Complements (来/去) · Applied Drill",
+          "objective": "Deepen verbs mastery through directional complements (来/去).",
+          "concepts": [
+            "c209",
+            "c210",
+            "c211",
+            "c212",
+            "c213"
+          ]
+        },
+        {
+          "id": "zh-x17-l4",
+          "title": "Directional Complements (来/去) · Context Practice",
+          "objective": "Deepen verbs mastery through directional complements (来/去).",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        },
+        {
+          "id": "zh-x17-l5",
+          "title": "Directional Complements (来/去) · Listening & Recall",
+          "objective": "Deepen verbs mastery through directional complements (来/去).",
+          "concepts": [
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223"
+          ]
+        },
+        {
+          "id": "zh-x17-l6",
+          "title": "Directional Complements (来/去) · Speed Review",
+          "objective": "Deepen verbs mastery through directional complements (来/去).",
+          "concepts": [
+            "c224",
+            "c225",
+            "c151",
+            "c152",
+            "c153"
+          ]
+        },
+        {
+          "id": "zh-x17-l7",
+          "title": "Directional Complements (来/去) · Mastery Check",
+          "objective": "Deepen verbs mastery through directional complements (来/去).",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x18",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "syntax",
+      "title": "The 把 (bǎ) Disposal Construction",
+      "subtitle": "ZH depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x18-l1",
+          "title": "The 把 (bǎ) Disposal Construction · Core Focus",
+          "objective": "Deepen syntax mastery through the 把 (bǎ) disposal construction.",
+          "concepts": [
+            "c202",
+            "c203",
+            "c204",
+            "c205",
+            "c206"
+          ]
+        },
+        {
+          "id": "zh-x18-l2",
+          "title": "The 把 (bǎ) Disposal Construction · Pattern Lab",
+          "objective": "Deepen syntax mastery through the 把 (bǎ) disposal construction.",
+          "concepts": [
+            "c207",
+            "c208",
+            "c209",
+            "c210",
+            "c211"
+          ]
+        },
+        {
+          "id": "zh-x18-l3",
+          "title": "The 把 (bǎ) Disposal Construction · Applied Drill",
+          "objective": "Deepen syntax mastery through the 把 (bǎ) disposal construction.",
+          "concepts": [
+            "c212",
+            "c213",
+            "c214",
+            "c215",
+            "c216"
+          ]
+        },
+        {
+          "id": "zh-x18-l4",
+          "title": "The 把 (bǎ) Disposal Construction · Context Practice",
+          "objective": "Deepen syntax mastery through the 把 (bǎ) disposal construction.",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        },
+        {
+          "id": "zh-x18-l5",
+          "title": "The 把 (bǎ) Disposal Construction · Listening & Recall",
+          "objective": "Deepen syntax mastery through the 把 (bǎ) disposal construction.",
+          "concepts": [
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c151"
+          ]
+        },
+        {
+          "id": "zh-x18-l6",
+          "title": "The 把 (bǎ) Disposal Construction · Speed Review",
+          "objective": "Deepen syntax mastery through the 把 (bǎ) disposal construction.",
+          "concepts": [
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156"
+          ]
+        },
+        {
+          "id": "zh-x18-l7",
+          "title": "The 把 (bǎ) Disposal Construction · Mastery Check",
+          "objective": "Deepen syntax mastery through the 把 (bǎ) disposal construction.",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x19",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "syntax",
+      "title": "The 被 (bèi) Passive Construction",
+      "subtitle": "ZH depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x19-l1",
+          "title": "The 被 (bèi) Passive Construction · Core Focus",
+          "objective": "Deepen syntax mastery through the 被 (bèi) passive construction.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        },
+        {
+          "id": "zh-x19-l2",
+          "title": "The 被 (bèi) Passive Construction · Pattern Lab",
+          "objective": "Deepen syntax mastery through the 被 (bèi) passive construction.",
+          "concepts": [
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214"
+          ]
+        },
+        {
+          "id": "zh-x19-l3",
+          "title": "The 被 (bèi) Passive Construction · Applied Drill",
+          "objective": "Deepen syntax mastery through the 被 (bèi) passive construction.",
+          "concepts": [
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219"
+          ]
+        },
+        {
+          "id": "zh-x19-l4",
+          "title": "The 被 (bèi) Passive Construction · Context Practice",
+          "objective": "Deepen syntax mastery through the 被 (bèi) passive construction.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        },
+        {
+          "id": "zh-x19-l5",
+          "title": "The 被 (bèi) Passive Construction · Listening & Recall",
+          "objective": "Deepen syntax mastery through the 被 (bèi) passive construction.",
+          "concepts": [
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
+          ]
+        },
+        {
+          "id": "zh-x19-l6",
+          "title": "The 被 (bèi) Passive Construction · Speed Review",
+          "objective": "Deepen syntax mastery through the 被 (bèi) passive construction.",
+          "concepts": [
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
+          ]
+        },
+        {
+          "id": "zh-x19-l7",
+          "title": "The 被 (bèi) Passive Construction · Mastery Check",
+          "objective": "Deepen syntax mastery through the 被 (bèi) passive construction.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x20",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "grammar",
+      "title": "Comparison Patterns (比 · 没有)",
+      "subtitle": "ZH depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x20-l1",
+          "title": "Comparison Patterns (比 · 没有) · Core Focus",
+          "objective": "Deepen grammar mastery through comparison patterns (比 · 没有).",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "zh-x20-l2",
+          "title": "Comparison Patterns (比 · 没有) · Pattern Lab",
+          "objective": "Deepen grammar mastery through comparison patterns (比 · 没有).",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "zh-x20-l3",
+          "title": "Comparison Patterns (比 · 没有) · Applied Drill",
+          "objective": "Deepen grammar mastery through comparison patterns (比 · 没有).",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "zh-x20-l4",
+          "title": "Comparison Patterns (比 · 没有) · Context Practice",
+          "objective": "Deepen grammar mastery through comparison patterns (比 · 没有).",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "zh-x20-l5",
+          "title": "Comparison Patterns (比 · 没有) · Listening & Recall",
+          "objective": "Deepen grammar mastery through comparison patterns (比 · 没有).",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "zh-x20-l6",
+          "title": "Comparison Patterns (比 · 没有) · Speed Review",
+          "objective": "Deepen grammar mastery through comparison patterns (比 · 没有).",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "zh-x20-l7",
+          "title": "Comparison Patterns (比 · 没有) · Mastery Check",
+          "objective": "Deepen grammar mastery through comparison patterns (比 · 没有).",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x21",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
+      "focus": "hanzi",
+      "title": "HSK 3 Hanzi & Compounds I",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x21-l1",
+          "title": "HSK 3 Hanzi & Compounds I · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds i.",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        },
+        {
+          "id": "zh-x21-l2",
+          "title": "HSK 3 Hanzi & Compounds I · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds i.",
+          "concepts": [
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220"
+          ]
+        },
+        {
+          "id": "zh-x21-l3",
+          "title": "HSK 3 Hanzi & Compounds I · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds i.",
+          "concepts": [
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225"
+          ]
+        },
+        {
+          "id": "zh-x21-l4",
+          "title": "HSK 3 Hanzi & Compounds I · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds i.",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        },
+        {
+          "id": "zh-x21-l5",
+          "title": "HSK 3 Hanzi & Compounds I · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds i.",
+          "concepts": [
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
+          ]
+        },
+        {
+          "id": "zh-x21-l6",
+          "title": "HSK 3 Hanzi & Compounds I · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds i.",
+          "concepts": [
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
+          ]
+        },
+        {
+          "id": "zh-x21-l7",
+          "title": "HSK 3 Hanzi & Compounds I · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds i.",
+          "concepts": [
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x22",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u22",
+      "focus": "hanzi",
+      "title": "HSK 3 Hanzi & Compounds II",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x22-l1",
+          "title": "HSK 3 Hanzi & Compounds II · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds ii.",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        },
+        {
+          "id": "zh-x22-l2",
+          "title": "HSK 3 Hanzi & Compounds II · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds ii.",
+          "concepts": [
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223"
+          ]
+        },
+        {
+          "id": "zh-x22-l3",
+          "title": "HSK 3 Hanzi & Compounds II · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds ii.",
+          "concepts": [
+            "c224",
+            "c225",
+            "c151",
+            "c152",
+            "c153"
+          ]
+        },
+        {
+          "id": "zh-x22-l4",
+          "title": "HSK 3 Hanzi & Compounds II · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds ii.",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        },
+        {
+          "id": "zh-x22-l5",
+          "title": "HSK 3 Hanzi & Compounds II · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds ii.",
+          "concepts": [
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
+          ]
+        },
+        {
+          "id": "zh-x22-l6",
+          "title": "HSK 3 Hanzi & Compounds II · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds ii.",
+          "concepts": [
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
+          ]
+        },
+        {
+          "id": "zh-x22-l7",
+          "title": "HSK 3 Hanzi & Compounds II · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 3 hanzi & compounds ii.",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x23",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u23",
+      "focus": "syntax",
+      "title": "Connectors & Logical Flow",
+      "subtitle": "ZH depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x23-l1",
+          "title": "Connectors & Logical Flow · Core Focus",
+          "objective": "Deepen syntax mastery through connectors & logical flow.",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        },
+        {
+          "id": "zh-x23-l2",
+          "title": "Connectors & Logical Flow · Pattern Lab",
+          "objective": "Deepen syntax mastery through connectors & logical flow.",
+          "concepts": [
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c151"
+          ]
+        },
+        {
+          "id": "zh-x23-l3",
+          "title": "Connectors & Logical Flow · Applied Drill",
+          "objective": "Deepen syntax mastery through connectors & logical flow.",
+          "concepts": [
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156"
+          ]
+        },
+        {
+          "id": "zh-x23-l4",
+          "title": "Connectors & Logical Flow · Context Practice",
+          "objective": "Deepen syntax mastery through connectors & logical flow.",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        },
+        {
+          "id": "zh-x23-l5",
+          "title": "Connectors & Logical Flow · Listening & Recall",
+          "objective": "Deepen syntax mastery through connectors & logical flow.",
+          "concepts": [
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
+          ]
+        },
+        {
+          "id": "zh-x23-l6",
+          "title": "Connectors & Logical Flow · Speed Review",
+          "objective": "Deepen syntax mastery through connectors & logical flow.",
+          "concepts": [
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
+          ]
+        },
+        {
+          "id": "zh-x23-l7",
+          "title": "Connectors & Logical Flow · Mastery Check",
+          "objective": "Deepen syntax mastery through connectors & logical flow.",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x24",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "hanzi",
+      "title": "HSK 4 Hanzi & Abstract Vocab I",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x24-l1",
+          "title": "HSK 4 Hanzi & Abstract Vocab I · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab i.",
+          "concepts": [
+            "c295",
+            "c296",
+            "c297",
+            "c298",
+            "c299"
+          ]
+        },
+        {
+          "id": "zh-x24-l2",
+          "title": "HSK 4 Hanzi & Abstract Vocab I · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab i.",
+          "concepts": [
+            "c300",
+            "c226",
+            "c227",
+            "c228",
+            "c229"
+          ]
+        },
+        {
+          "id": "zh-x24-l3",
+          "title": "HSK 4 Hanzi & Abstract Vocab I · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab i.",
+          "concepts": [
+            "c230",
+            "c231",
+            "c232",
+            "c233",
+            "c234"
+          ]
+        },
+        {
+          "id": "zh-x24-l4",
+          "title": "HSK 4 Hanzi & Abstract Vocab I · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab i.",
+          "concepts": [
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239"
+          ]
+        },
+        {
+          "id": "zh-x24-l5",
+          "title": "HSK 4 Hanzi & Abstract Vocab I · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab i.",
+          "concepts": [
+            "c240",
+            "c241",
+            "c242",
+            "c243",
+            "c244"
+          ]
+        },
+        {
+          "id": "zh-x24-l6",
+          "title": "HSK 4 Hanzi & Abstract Vocab I · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab i.",
+          "concepts": [
+            "c245",
+            "c246",
+            "c247",
+            "c248",
+            "c249"
+          ]
+        },
+        {
+          "id": "zh-x24-l7",
+          "title": "HSK 4 Hanzi & Abstract Vocab I · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab i.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x25",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "hanzi",
+      "title": "HSK 4 Hanzi & Abstract Vocab II",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x25-l1",
+          "title": "HSK 4 Hanzi & Abstract Vocab II · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab ii.",
+          "concepts": [
+            "c298",
+            "c299",
+            "c300",
+            "c226",
+            "c227"
+          ]
+        },
+        {
+          "id": "zh-x25-l2",
+          "title": "HSK 4 Hanzi & Abstract Vocab II · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab ii.",
+          "concepts": [
+            "c228",
+            "c229",
+            "c230",
+            "c231",
+            "c232"
+          ]
+        },
+        {
+          "id": "zh-x25-l3",
+          "title": "HSK 4 Hanzi & Abstract Vocab II · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab ii.",
+          "concepts": [
+            "c233",
+            "c234",
+            "c235",
+            "c236",
+            "c237"
+          ]
+        },
+        {
+          "id": "zh-x25-l4",
+          "title": "HSK 4 Hanzi & Abstract Vocab II · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab ii.",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        },
+        {
+          "id": "zh-x25-l5",
+          "title": "HSK 4 Hanzi & Abstract Vocab II · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab ii.",
+          "concepts": [
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247"
+          ]
+        },
+        {
+          "id": "zh-x25-l6",
+          "title": "HSK 4 Hanzi & Abstract Vocab II · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab ii.",
+          "concepts": [
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252"
+          ]
+        },
+        {
+          "id": "zh-x25-l7",
+          "title": "HSK 4 Hanzi & Abstract Vocab II · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 4 hanzi & abstract vocab ii.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x26",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "idioms",
+      "title": "Four-Character Idioms (Chengyu I)",
+      "subtitle": "ZH depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x26-l1",
+          "title": "Four-Character Idioms (Chengyu I) · Core Focus",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu i).",
+          "concepts": [
+            "c226",
+            "c227",
+            "c228",
+            "c229",
+            "c230"
+          ]
+        },
+        {
+          "id": "zh-x26-l2",
+          "title": "Four-Character Idioms (Chengyu I) · Pattern Lab",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu i).",
+          "concepts": [
+            "c231",
+            "c232",
+            "c233",
+            "c234",
+            "c235"
+          ]
+        },
+        {
+          "id": "zh-x26-l3",
+          "title": "Four-Character Idioms (Chengyu I) · Applied Drill",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu i).",
+          "concepts": [
+            "c236",
+            "c237",
+            "c238",
+            "c239",
+            "c240"
+          ]
+        },
+        {
+          "id": "zh-x26-l4",
+          "title": "Four-Character Idioms (Chengyu I) · Context Practice",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu i).",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "zh-x26-l5",
+          "title": "Four-Character Idioms (Chengyu I) · Listening & Recall",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu i).",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "zh-x26-l6",
+          "title": "Four-Character Idioms (Chengyu I) · Speed Review",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu i).",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "zh-x26-l7",
+          "title": "Four-Character Idioms (Chengyu I) · Mastery Check",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu i).",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x27",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "idioms",
+      "title": "Four-Character Idioms (Chengyu II)",
+      "subtitle": "ZH depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x27-l1",
+          "title": "Four-Character Idioms (Chengyu II) · Core Focus",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu ii).",
+          "concepts": [
+            "c229",
+            "c230",
+            "c231",
+            "c232",
+            "c233"
+          ]
+        },
+        {
+          "id": "zh-x27-l2",
+          "title": "Four-Character Idioms (Chengyu II) · Pattern Lab",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu ii).",
+          "concepts": [
+            "c234",
+            "c235",
+            "c236",
+            "c237",
+            "c238"
+          ]
+        },
+        {
+          "id": "zh-x27-l3",
+          "title": "Four-Character Idioms (Chengyu II) · Applied Drill",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu ii).",
+          "concepts": [
+            "c239",
+            "c240",
+            "c241",
+            "c242",
+            "c243"
+          ]
+        },
+        {
+          "id": "zh-x27-l4",
+          "title": "Four-Character Idioms (Chengyu II) · Context Practice",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu ii).",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        },
+        {
+          "id": "zh-x27-l5",
+          "title": "Four-Character Idioms (Chengyu II) · Listening & Recall",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu ii).",
+          "concepts": [
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253"
+          ]
+        },
+        {
+          "id": "zh-x27-l6",
+          "title": "Four-Character Idioms (Chengyu II) · Speed Review",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu ii).",
+          "concepts": [
+            "c254",
+            "c255",
+            "c256",
+            "c257",
+            "c258"
+          ]
+        },
+        {
+          "id": "zh-x27-l7",
+          "title": "Four-Character Idioms (Chengyu II) · Mastery Check",
+          "objective": "Deepen idioms mastery through four-character idioms (chengyu ii).",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x28",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "diglossia",
+      "title": "Spoken Colloquial vs Written (书面语)",
+      "subtitle": "ZH depth module · Diglossia (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x28-l1",
+          "title": "Spoken Colloquial vs Written (书面语) · Core Focus",
+          "objective": "Deepen diglossia mastery through spoken colloquial vs written (书面语).",
+          "concepts": [
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236"
+          ]
+        },
+        {
+          "id": "zh-x28-l2",
+          "title": "Spoken Colloquial vs Written (书面语) · Pattern Lab",
+          "objective": "Deepen diglossia mastery through spoken colloquial vs written (书面语).",
+          "concepts": [
+            "c237",
+            "c238",
+            "c239",
+            "c240",
+            "c241"
+          ]
+        },
+        {
+          "id": "zh-x28-l3",
+          "title": "Spoken Colloquial vs Written (书面语) · Applied Drill",
+          "objective": "Deepen diglossia mastery through spoken colloquial vs written (书面语).",
+          "concepts": [
+            "c242",
+            "c243",
+            "c244",
+            "c245",
+            "c246"
+          ]
+        },
+        {
+          "id": "zh-x28-l4",
+          "title": "Spoken Colloquial vs Written (书面语) · Context Practice",
+          "objective": "Deepen diglossia mastery through spoken colloquial vs written (书面语).",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        },
+        {
+          "id": "zh-x28-l5",
+          "title": "Spoken Colloquial vs Written (书面语) · Listening & Recall",
+          "objective": "Deepen diglossia mastery through spoken colloquial vs written (书面语).",
+          "concepts": [
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ]
+        },
+        {
+          "id": "zh-x28-l6",
+          "title": "Spoken Colloquial vs Written (书面语) · Speed Review",
+          "objective": "Deepen diglossia mastery through spoken colloquial vs written (书面语).",
+          "concepts": [
+            "c257",
+            "c258",
+            "c259",
+            "c260",
+            "c261"
+          ]
+        },
+        {
+          "id": "zh-x28-l7",
+          "title": "Spoken Colloquial vs Written (书面语) · Mastery Check",
+          "objective": "Deepen diglossia mastery through spoken colloquial vs written (书面语).",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x29",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u30",
+      "focus": "register",
+      "title": "Politeness & Business Etiquette",
+      "subtitle": "ZH depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x29-l1",
+          "title": "Politeness & Business Etiquette · Core Focus",
+          "objective": "Deepen register mastery through politeness & business etiquette.",
+          "concepts": [
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239"
+          ]
+        },
+        {
+          "id": "zh-x29-l2",
+          "title": "Politeness & Business Etiquette · Pattern Lab",
+          "objective": "Deepen register mastery through politeness & business etiquette.",
+          "concepts": [
+            "c240",
+            "c241",
+            "c242",
+            "c243",
+            "c244"
+          ]
+        },
+        {
+          "id": "zh-x29-l3",
+          "title": "Politeness & Business Etiquette · Applied Drill",
+          "objective": "Deepen register mastery through politeness & business etiquette.",
+          "concepts": [
+            "c245",
+            "c246",
+            "c247",
+            "c248",
+            "c249"
+          ]
+        },
+        {
+          "id": "zh-x29-l4",
+          "title": "Politeness & Business Etiquette · Context Practice",
+          "objective": "Deepen register mastery through politeness & business etiquette.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        },
+        {
+          "id": "zh-x29-l5",
+          "title": "Politeness & Business Etiquette · Listening & Recall",
+          "objective": "Deepen register mastery through politeness & business etiquette.",
+          "concepts": [
+            "c255",
+            "c256",
+            "c257",
+            "c258",
+            "c259"
+          ]
+        },
+        {
+          "id": "zh-x29-l6",
+          "title": "Politeness & Business Etiquette · Speed Review",
+          "objective": "Deepen register mastery through politeness & business etiquette.",
+          "concepts": [
+            "c260",
+            "c261",
+            "c262",
+            "c263",
+            "c264"
+          ]
+        },
+        {
+          "id": "zh-x29-l7",
+          "title": "Politeness & Business Etiquette · Mastery Check",
+          "objective": "Deepen register mastery through politeness & business etiquette.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x30",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u31",
+      "focus": "hanzi",
+      "title": "HSK 5 Hanzi & Formal Terms I",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x30-l1",
+          "title": "HSK 5 Hanzi & Formal Terms I · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms i.",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        },
+        {
+          "id": "zh-x30-l2",
+          "title": "HSK 5 Hanzi & Formal Terms I · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms i.",
+          "concepts": [
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247"
+          ]
+        },
+        {
+          "id": "zh-x30-l3",
+          "title": "HSK 5 Hanzi & Formal Terms I · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms i.",
+          "concepts": [
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252"
+          ]
+        },
+        {
+          "id": "zh-x30-l4",
+          "title": "HSK 5 Hanzi & Formal Terms I · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms i.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "zh-x30-l5",
+          "title": "HSK 5 Hanzi & Formal Terms I · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms i.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "zh-x30-l6",
+          "title": "HSK 5 Hanzi & Formal Terms I · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms i.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "zh-x30-l7",
+          "title": "HSK 5 Hanzi & Formal Terms I · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms i.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x31",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u32",
+      "focus": "hanzi",
+      "title": "HSK 5 Hanzi & Formal Terms II",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x31-l1",
+          "title": "HSK 5 Hanzi & Formal Terms II · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms ii.",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "zh-x31-l2",
+          "title": "HSK 5 Hanzi & Formal Terms II · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms ii.",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "zh-x31-l3",
+          "title": "HSK 5 Hanzi & Formal Terms II · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms ii.",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "zh-x31-l4",
+          "title": "HSK 5 Hanzi & Formal Terms II · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms ii.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "zh-x31-l5",
+          "title": "HSK 5 Hanzi & Formal Terms II · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms ii.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "zh-x31-l6",
+          "title": "HSK 5 Hanzi & Formal Terms II · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms ii.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "zh-x31-l7",
+          "title": "HSK 5 Hanzi & Formal Terms II · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 5 hanzi & formal terms ii.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x32",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "numbers",
+      "title": "Numbers, Large Units (万 · 亿) & Dates",
+      "subtitle": "ZH depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x32-l1",
+          "title": "Numbers, Large Units (万 · 亿) & Dates · Core Focus",
+          "objective": "Deepen numbers mastery through numbers, large units (万 · 亿) & dates.",
+          "concepts": [
+            "c319",
+            "c320",
+            "c321",
+            "c322",
+            "c323"
+          ]
+        },
+        {
+          "id": "zh-x32-l2",
+          "title": "Numbers, Large Units (万 · 亿) & Dates · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers, large units (万 · 亿) & dates.",
+          "concepts": [
+            "c324",
+            "c325",
+            "c326",
+            "c327",
+            "c328"
+          ]
+        },
+        {
+          "id": "zh-x32-l3",
+          "title": "Numbers, Large Units (万 · 亿) & Dates · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers, large units (万 · 亿) & dates.",
+          "concepts": [
+            "c329",
+            "c330",
+            "c331",
+            "c332",
+            "c333"
+          ]
+        },
+        {
+          "id": "zh-x32-l4",
+          "title": "Numbers, Large Units (万 · 亿) & Dates · Context Practice",
+          "objective": "Deepen numbers mastery through numbers, large units (万 · 亿) & dates.",
+          "concepts": [
+            "c334",
+            "c335",
+            "c336",
+            "c337",
+            "c338"
+          ]
+        },
+        {
+          "id": "zh-x32-l5",
+          "title": "Numbers, Large Units (万 · 亿) & Dates · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers, large units (万 · 亿) & dates.",
+          "concepts": [
+            "c339",
+            "c340",
+            "c341",
+            "c342",
+            "c343"
+          ]
+        },
+        {
+          "id": "zh-x32-l6",
+          "title": "Numbers, Large Units (万 · 亿) & Dates · Speed Review",
+          "objective": "Deepen numbers mastery through numbers, large units (万 · 亿) & dates.",
+          "concepts": [
+            "c344",
+            "c345",
+            "c346",
+            "c347",
+            "c348"
+          ]
+        },
+        {
+          "id": "zh-x32-l7",
+          "title": "Numbers, Large Units (万 · 亿) & Dates · Mastery Check",
+          "objective": "Deepen numbers mastery through numbers, large units (万 · 亿) & dates.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x33",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "fluency",
+      "title": "News & Broadcast Chinese",
+      "subtitle": "ZH depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x33-l1",
+          "title": "News & Broadcast Chinese · Core Focus",
+          "objective": "Deepen fluency mastery through news & broadcast chinese.",
+          "concepts": [
+            "c322",
+            "c323",
+            "c324",
+            "c325",
+            "c326"
+          ]
+        },
+        {
+          "id": "zh-x33-l2",
+          "title": "News & Broadcast Chinese · Pattern Lab",
+          "objective": "Deepen fluency mastery through news & broadcast chinese.",
+          "concepts": [
+            "c327",
+            "c328",
+            "c329",
+            "c330",
+            "c331"
+          ]
+        },
+        {
+          "id": "zh-x33-l3",
+          "title": "News & Broadcast Chinese · Applied Drill",
+          "objective": "Deepen fluency mastery through news & broadcast chinese.",
+          "concepts": [
+            "c332",
+            "c333",
+            "c334",
+            "c335",
+            "c336"
+          ]
+        },
+        {
+          "id": "zh-x33-l4",
+          "title": "News & Broadcast Chinese · Context Practice",
+          "objective": "Deepen fluency mastery through news & broadcast chinese.",
+          "concepts": [
+            "c337",
+            "c338",
+            "c339",
+            "c340",
+            "c341"
+          ]
+        },
+        {
+          "id": "zh-x33-l5",
+          "title": "News & Broadcast Chinese · Listening & Recall",
+          "objective": "Deepen fluency mastery through news & broadcast chinese.",
+          "concepts": [
+            "c342",
+            "c343",
+            "c344",
+            "c345",
+            "c346"
+          ]
+        },
+        {
+          "id": "zh-x33-l6",
+          "title": "News & Broadcast Chinese · Speed Review",
+          "objective": "Deepen fluency mastery through news & broadcast chinese.",
+          "concepts": [
+            "c347",
+            "c348",
+            "c349",
+            "c350",
+            "c351"
+          ]
+        },
+        {
+          "id": "zh-x33-l7",
+          "title": "News & Broadcast Chinese · Mastery Check",
+          "objective": "Deepen fluency mastery through news & broadcast chinese.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x34",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "Academic & Opinion Reading",
+      "subtitle": "ZH depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x34-l1",
+          "title": "Academic & Opinion Reading · Core Focus",
+          "objective": "Deepen fluency mastery through academic & opinion reading.",
+          "concepts": [
+            "c325",
+            "c326",
+            "c327",
+            "c328",
+            "c329"
+          ]
+        },
+        {
+          "id": "zh-x34-l2",
+          "title": "Academic & Opinion Reading · Pattern Lab",
+          "objective": "Deepen fluency mastery through academic & opinion reading.",
+          "concepts": [
+            "c330",
+            "c331",
+            "c332",
+            "c333",
+            "c334"
+          ]
+        },
+        {
+          "id": "zh-x34-l3",
+          "title": "Academic & Opinion Reading · Applied Drill",
+          "objective": "Deepen fluency mastery through academic & opinion reading.",
+          "concepts": [
+            "c335",
+            "c336",
+            "c337",
+            "c338",
+            "c339"
+          ]
+        },
+        {
+          "id": "zh-x34-l4",
+          "title": "Academic & Opinion Reading · Context Practice",
+          "objective": "Deepen fluency mastery through academic & opinion reading.",
+          "concepts": [
+            "c340",
+            "c341",
+            "c342",
+            "c343",
+            "c344"
+          ]
+        },
+        {
+          "id": "zh-x34-l5",
+          "title": "Academic & Opinion Reading · Listening & Recall",
+          "objective": "Deepen fluency mastery through academic & opinion reading.",
+          "concepts": [
+            "c345",
+            "c346",
+            "c347",
+            "c348",
+            "c349"
+          ]
+        },
+        {
+          "id": "zh-x34-l6",
+          "title": "Academic & Opinion Reading · Speed Review",
+          "objective": "Deepen fluency mastery through academic & opinion reading.",
+          "concepts": [
+            "c350",
+            "c351",
+            "c352",
+            "c353",
+            "c354"
+          ]
+        },
+        {
+          "id": "zh-x34-l7",
+          "title": "Academic & Opinion Reading · Mastery Check",
+          "objective": "Deepen fluency mastery through academic & opinion reading.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x35",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "hanzi",
+      "title": "HSK 6 High-Level Hanzi & Nuance I",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x35-l1",
+          "title": "HSK 6 High-Level Hanzi & Nuance I · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance i.",
+          "concepts": [
+            "c328",
+            "c329",
+            "c330",
+            "c331",
+            "c332"
+          ]
+        },
+        {
+          "id": "zh-x35-l2",
+          "title": "HSK 6 High-Level Hanzi & Nuance I · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance i.",
+          "concepts": [
+            "c333",
+            "c334",
+            "c335",
+            "c336",
+            "c337"
+          ]
+        },
+        {
+          "id": "zh-x35-l3",
+          "title": "HSK 6 High-Level Hanzi & Nuance I · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance i.",
+          "concepts": [
+            "c338",
+            "c339",
+            "c340",
+            "c341",
+            "c342"
+          ]
+        },
+        {
+          "id": "zh-x35-l4",
+          "title": "HSK 6 High-Level Hanzi & Nuance I · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance i.",
+          "concepts": [
+            "c343",
+            "c344",
+            "c345",
+            "c346",
+            "c347"
+          ]
+        },
+        {
+          "id": "zh-x35-l5",
+          "title": "HSK 6 High-Level Hanzi & Nuance I · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance i.",
+          "concepts": [
+            "c348",
+            "c349",
+            "c350",
+            "c351",
+            "c352"
+          ]
+        },
+        {
+          "id": "zh-x35-l6",
+          "title": "HSK 6 High-Level Hanzi & Nuance I · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance i.",
+          "concepts": [
+            "c353",
+            "c354",
+            "c355",
+            "c356",
+            "c357"
+          ]
+        },
+        {
+          "id": "zh-x35-l7",
+          "title": "HSK 6 High-Level Hanzi & Nuance I · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance i.",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x36",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u37",
+      "focus": "hanzi",
+      "title": "HSK 6 High-Level Hanzi & Nuance II",
+      "subtitle": "ZH depth module · Hanzi (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x36-l1",
+          "title": "HSK 6 High-Level Hanzi & Nuance II · Core Focus",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance ii.",
+          "concepts": [
+            "c331",
+            "c332",
+            "c333",
+            "c334",
+            "c335"
+          ]
+        },
+        {
+          "id": "zh-x36-l2",
+          "title": "HSK 6 High-Level Hanzi & Nuance II · Pattern Lab",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance ii.",
+          "concepts": [
+            "c336",
+            "c337",
+            "c338",
+            "c339",
+            "c340"
+          ]
+        },
+        {
+          "id": "zh-x36-l3",
+          "title": "HSK 6 High-Level Hanzi & Nuance II · Applied Drill",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance ii.",
+          "concepts": [
+            "c341",
+            "c342",
+            "c343",
+            "c344",
+            "c345"
+          ]
+        },
+        {
+          "id": "zh-x36-l4",
+          "title": "HSK 6 High-Level Hanzi & Nuance II · Context Practice",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance ii.",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        },
+        {
+          "id": "zh-x36-l5",
+          "title": "HSK 6 High-Level Hanzi & Nuance II · Listening & Recall",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance ii.",
+          "concepts": [
+            "c351",
+            "c352",
+            "c353",
+            "c354",
+            "c355"
+          ]
+        },
+        {
+          "id": "zh-x36-l6",
+          "title": "HSK 6 High-Level Hanzi & Nuance II · Speed Review",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance ii.",
+          "concepts": [
+            "c356",
+            "c357",
+            "c358",
+            "c359",
+            "c360"
+          ]
+        },
+        {
+          "id": "zh-x36-l7",
+          "title": "HSK 6 High-Level Hanzi & Nuance II · Mastery Check",
+          "objective": "Deepen hanzi mastery through hsk 6 high-level hanzi & nuance ii.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x37",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u38",
+      "focus": "culture",
+      "title": "Rhetoric, Humor & Regional Terms",
+      "subtitle": "ZH depth module · Culture (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x37-l1",
+          "title": "Rhetoric, Humor & Regional Terms · Core Focus",
+          "objective": "Deepen culture mastery through rhetoric, humor & regional terms.",
+          "concepts": [
+            "c334",
+            "c335",
+            "c336",
+            "c337",
+            "c338"
+          ]
+        },
+        {
+          "id": "zh-x37-l2",
+          "title": "Rhetoric, Humor & Regional Terms · Pattern Lab",
+          "objective": "Deepen culture mastery through rhetoric, humor & regional terms.",
+          "concepts": [
+            "c339",
+            "c340",
+            "c341",
+            "c342",
+            "c343"
+          ]
+        },
+        {
+          "id": "zh-x37-l3",
+          "title": "Rhetoric, Humor & Regional Terms · Applied Drill",
+          "objective": "Deepen culture mastery through rhetoric, humor & regional terms.",
+          "concepts": [
+            "c344",
+            "c345",
+            "c346",
+            "c347",
+            "c348"
+          ]
+        },
+        {
+          "id": "zh-x37-l4",
+          "title": "Rhetoric, Humor & Regional Terms · Context Practice",
+          "objective": "Deepen culture mastery through rhetoric, humor & regional terms.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "zh-x37-l5",
+          "title": "Rhetoric, Humor & Regional Terms · Listening & Recall",
+          "objective": "Deepen culture mastery through rhetoric, humor & regional terms.",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "zh-x37-l6",
+          "title": "Rhetoric, Humor & Regional Terms · Speed Review",
+          "objective": "Deepen culture mastery through rhetoric, humor & regional terms.",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "zh-x37-l7",
+          "title": "Rhetoric, Humor & Regional Terms · Mastery Check",
+          "objective": "Deepen culture mastery through rhetoric, humor & regional terms.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-x38",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u39",
+      "focus": "fluency",
+      "title": "Mastery Debate & Synthesis",
+      "subtitle": "ZH depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "zh-x38-l1",
+          "title": "Mastery Debate & Synthesis · Core Focus",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c337",
+            "c338",
+            "c339",
+            "c340",
+            "c341"
+          ]
+        },
+        {
+          "id": "zh-x38-l2",
+          "title": "Mastery Debate & Synthesis · Pattern Lab",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c342",
+            "c343",
+            "c344",
+            "c345",
+            "c346"
+          ]
+        },
+        {
+          "id": "zh-x38-l3",
+          "title": "Mastery Debate & Synthesis · Applied Drill",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c347",
+            "c348",
+            "c349",
+            "c350",
+            "c351"
+          ]
+        },
+        {
+          "id": "zh-x38-l4",
+          "title": "Mastery Debate & Synthesis · Context Practice",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "zh-x38-l5",
+          "title": "Mastery Debate & Synthesis · Listening & Recall",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "zh-x38-l6",
+          "title": "Mastery Debate & Synthesis · Speed Review",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "zh-x38-l7",
+          "title": "Mastery Debate & Synthesis · Mastery Check",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 78,
+  "targetStageCount": 430
 }

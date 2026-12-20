@@ -2281,5 +2281,2229 @@
       "x": "ಭಾಷೆಗಳನ್ನು ಕರಗತ ಮಾಡಿಕೊಳ್ಳುವುದು ಆಜೀವ ಕಲಿಕೆಯ ಆನಂದದಾಯಕ ಪಯಣವಾಗಿದೆ.",
       "xr": "Bhaashegalannu karagata maadikolluvudu aajeeva kalikeya aanandadaayaka payanavaagide."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "kn-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "script",
+      "title": "Kannada Vowels (Swaragalu)",
+      "subtitle": "KN depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x1-l1",
+          "title": "Kannada Vowels (Swaragalu) · Core Focus",
+          "objective": "Deepen script mastery through kannada vowels (swaragalu).",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "kn-x1-l2",
+          "title": "Kannada Vowels (Swaragalu) · Pattern Lab",
+          "objective": "Deepen script mastery through kannada vowels (swaragalu).",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "kn-x1-l3",
+          "title": "Kannada Vowels (Swaragalu) · Applied Drill",
+          "objective": "Deepen script mastery through kannada vowels (swaragalu).",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "kn-x1-l4",
+          "title": "Kannada Vowels (Swaragalu) · Context Practice",
+          "objective": "Deepen script mastery through kannada vowels (swaragalu).",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "kn-x1-l5",
+          "title": "Kannada Vowels (Swaragalu) · Listening & Recall",
+          "objective": "Deepen script mastery through kannada vowels (swaragalu).",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "kn-x1-l6",
+          "title": "Kannada Vowels (Swaragalu) · Speed Review",
+          "objective": "Deepen script mastery through kannada vowels (swaragalu).",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "kn-x1-l7",
+          "title": "Kannada Vowels (Swaragalu) · Mastery Check",
+          "objective": "Deepen script mastery through kannada vowels (swaragalu).",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "script",
+      "title": "Kannada Consonants (Vyanjanagalu)",
+      "subtitle": "KN depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x2-l1",
+          "title": "Kannada Consonants (Vyanjanagalu) · Core Focus",
+          "objective": "Deepen script mastery through kannada consonants (vyanjanagalu).",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "kn-x2-l2",
+          "title": "Kannada Consonants (Vyanjanagalu) · Pattern Lab",
+          "objective": "Deepen script mastery through kannada consonants (vyanjanagalu).",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "kn-x2-l3",
+          "title": "Kannada Consonants (Vyanjanagalu) · Applied Drill",
+          "objective": "Deepen script mastery through kannada consonants (vyanjanagalu).",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "kn-x2-l4",
+          "title": "Kannada Consonants (Vyanjanagalu) · Context Practice",
+          "objective": "Deepen script mastery through kannada consonants (vyanjanagalu).",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "kn-x2-l5",
+          "title": "Kannada Consonants (Vyanjanagalu) · Listening & Recall",
+          "objective": "Deepen script mastery through kannada consonants (vyanjanagalu).",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "kn-x2-l6",
+          "title": "Kannada Consonants (Vyanjanagalu) · Speed Review",
+          "objective": "Deepen script mastery through kannada consonants (vyanjanagalu).",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "kn-x2-l7",
+          "title": "Kannada Consonants (Vyanjanagalu) · Mastery Check",
+          "objective": "Deepen script mastery through kannada consonants (vyanjanagalu).",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "script",
+      "title": "Kagunita (Vowel-Consonant Grid)",
+      "subtitle": "KN depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x3-l1",
+          "title": "Kagunita (Vowel-Consonant Grid) · Core Focus",
+          "objective": "Deepen script mastery through kagunita (vowel-consonant grid).",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "kn-x3-l2",
+          "title": "Kagunita (Vowel-Consonant Grid) · Pattern Lab",
+          "objective": "Deepen script mastery through kagunita (vowel-consonant grid).",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "kn-x3-l3",
+          "title": "Kagunita (Vowel-Consonant Grid) · Applied Drill",
+          "objective": "Deepen script mastery through kagunita (vowel-consonant grid).",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "kn-x3-l4",
+          "title": "Kagunita (Vowel-Consonant Grid) · Context Practice",
+          "objective": "Deepen script mastery through kagunita (vowel-consonant grid).",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "kn-x3-l5",
+          "title": "Kagunita (Vowel-Consonant Grid) · Listening & Recall",
+          "objective": "Deepen script mastery through kagunita (vowel-consonant grid).",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "kn-x3-l6",
+          "title": "Kagunita (Vowel-Consonant Grid) · Speed Review",
+          "objective": "Deepen script mastery through kagunita (vowel-consonant grid).",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "kn-x3-l7",
+          "title": "Kagunita (Vowel-Consonant Grid) · Mastery Check",
+          "objective": "Deepen script mastery through kagunita (vowel-consonant grid).",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x4",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
+      "focus": "script",
+      "title": "Vattakshara (Conjuncts I)",
+      "subtitle": "KN depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x4-l1",
+          "title": "Vattakshara (Conjuncts I) · Core Focus",
+          "objective": "Deepen script mastery through vattakshara (conjuncts i).",
+          "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "kn-x4-l2",
+          "title": "Vattakshara (Conjuncts I) · Pattern Lab",
+          "objective": "Deepen script mastery through vattakshara (conjuncts i).",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "kn-x4-l3",
+          "title": "Vattakshara (Conjuncts I) · Applied Drill",
+          "objective": "Deepen script mastery through vattakshara (conjuncts i).",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "kn-x4-l4",
+          "title": "Vattakshara (Conjuncts I) · Context Practice",
+          "objective": "Deepen script mastery through vattakshara (conjuncts i).",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "kn-x4-l5",
+          "title": "Vattakshara (Conjuncts I) · Listening & Recall",
+          "objective": "Deepen script mastery through vattakshara (conjuncts i).",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "kn-x4-l6",
+          "title": "Vattakshara (Conjuncts I) · Speed Review",
+          "objective": "Deepen script mastery through vattakshara (conjuncts i).",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "kn-x4-l7",
+          "title": "Vattakshara (Conjuncts I) · Mastery Check",
+          "objective": "Deepen script mastery through vattakshara (conjuncts i).",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x5",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u5",
+      "focus": "script",
+      "title": "Vattakshara (Conjuncts II)",
+      "subtitle": "KN depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x5-l1",
+          "title": "Vattakshara (Conjuncts II) · Core Focus",
+          "objective": "Deepen script mastery through vattakshara (conjuncts ii).",
+          "concepts": [
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017"
+          ]
+        },
+        {
+          "id": "kn-x5-l2",
+          "title": "Vattakshara (Conjuncts II) · Pattern Lab",
+          "objective": "Deepen script mastery through vattakshara (conjuncts ii).",
+          "concepts": [
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022"
+          ]
+        },
+        {
+          "id": "kn-x5-l3",
+          "title": "Vattakshara (Conjuncts II) · Applied Drill",
+          "objective": "Deepen script mastery through vattakshara (conjuncts ii).",
+          "concepts": [
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027"
+          ]
+        },
+        {
+          "id": "kn-x5-l4",
+          "title": "Vattakshara (Conjuncts II) · Context Practice",
+          "objective": "Deepen script mastery through vattakshara (conjuncts ii).",
+          "concepts": [
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
+          ]
+        },
+        {
+          "id": "kn-x5-l5",
+          "title": "Vattakshara (Conjuncts II) · Listening & Recall",
+          "objective": "Deepen script mastery through vattakshara (conjuncts ii).",
+          "concepts": [
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
+          ]
+        },
+        {
+          "id": "kn-x5-l6",
+          "title": "Vattakshara (Conjuncts II) · Speed Review",
+          "objective": "Deepen script mastery through vattakshara (conjuncts ii).",
+          "concepts": [
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
+          ]
+        },
+        {
+          "id": "kn-x5-l7",
+          "title": "Vattakshara (Conjuncts II) · Mastery Check",
+          "objective": "Deepen script mastery through vattakshara (conjuncts ii).",
+          "concepts": [
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x6",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "phonetics",
+      "title": "Retroflex & Aspirated Contrasts",
+      "subtitle": "KN depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x6-l1",
+          "title": "Retroflex & Aspirated Contrasts · Core Focus",
+          "objective": "Deepen phonetics mastery through retroflex & aspirated contrasts.",
+          "concepts": [
+            "c091",
+            "c092",
+            "c093",
+            "c094",
+            "c095"
+          ]
+        },
+        {
+          "id": "kn-x6-l2",
+          "title": "Retroflex & Aspirated Contrasts · Pattern Lab",
+          "objective": "Deepen phonetics mastery through retroflex & aspirated contrasts.",
+          "concepts": [
+            "c096",
+            "c097",
+            "c098",
+            "c099",
+            "c100"
+          ]
+        },
+        {
+          "id": "kn-x6-l3",
+          "title": "Retroflex & Aspirated Contrasts · Applied Drill",
+          "objective": "Deepen phonetics mastery through retroflex & aspirated contrasts.",
+          "concepts": [
+            "c101",
+            "c102",
+            "c103",
+            "c104",
+            "c105"
+          ]
+        },
+        {
+          "id": "kn-x6-l4",
+          "title": "Retroflex & Aspirated Contrasts · Context Practice",
+          "objective": "Deepen phonetics mastery through retroflex & aspirated contrasts.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "kn-x6-l5",
+          "title": "Retroflex & Aspirated Contrasts · Listening & Recall",
+          "objective": "Deepen phonetics mastery through retroflex & aspirated contrasts.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "kn-x6-l6",
+          "title": "Retroflex & Aspirated Contrasts · Speed Review",
+          "objective": "Deepen phonetics mastery through retroflex & aspirated contrasts.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "kn-x6-l7",
+          "title": "Retroflex & Aspirated Contrasts · Mastery Check",
+          "objective": "Deepen phonetics mastery through retroflex & aspirated contrasts.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x7",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "cases",
+      "title": "Case Suffixes (Vibhakti)",
+      "subtitle": "KN depth module · Cases (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x7-l1",
+          "title": "Case Suffixes (Vibhakti) · Core Focus",
+          "objective": "Deepen cases mastery through case suffixes (vibhakti).",
+          "concepts": [
+            "c094",
+            "c095",
+            "c096",
+            "c097",
+            "c098"
+          ]
+        },
+        {
+          "id": "kn-x7-l2",
+          "title": "Case Suffixes (Vibhakti) · Pattern Lab",
+          "objective": "Deepen cases mastery through case suffixes (vibhakti).",
+          "concepts": [
+            "c099",
+            "c100",
+            "c101",
+            "c102",
+            "c103"
+          ]
+        },
+        {
+          "id": "kn-x7-l3",
+          "title": "Case Suffixes (Vibhakti) · Applied Drill",
+          "objective": "Deepen cases mastery through case suffixes (vibhakti).",
+          "concepts": [
+            "c104",
+            "c105",
+            "c106",
+            "c107",
+            "c108"
+          ]
+        },
+        {
+          "id": "kn-x7-l4",
+          "title": "Case Suffixes (Vibhakti) · Context Practice",
+          "objective": "Deepen cases mastery through case suffixes (vibhakti).",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "kn-x7-l5",
+          "title": "Case Suffixes (Vibhakti) · Listening & Recall",
+          "objective": "Deepen cases mastery through case suffixes (vibhakti).",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "kn-x7-l6",
+          "title": "Case Suffixes (Vibhakti) · Speed Review",
+          "objective": "Deepen cases mastery through case suffixes (vibhakti).",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "kn-x7-l7",
+          "title": "Case Suffixes (Vibhakti) · Mastery Check",
+          "objective": "Deepen cases mastery through case suffixes (vibhakti).",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x8",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "register",
+      "title": "Pronouns & Respect (ನೀವು/ನೀನು)",
+      "subtitle": "KN depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x8-l1",
+          "title": "Pronouns & Respect (ನೀವು/ನೀನು) · Core Focus",
+          "objective": "Deepen register mastery through pronouns & respect (ನೀವು/ನೀನು).",
+          "concepts": [
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101"
+          ]
+        },
+        {
+          "id": "kn-x8-l2",
+          "title": "Pronouns & Respect (ನೀವು/ನೀನು) · Pattern Lab",
+          "objective": "Deepen register mastery through pronouns & respect (ನೀವು/ನೀನು).",
+          "concepts": [
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106"
+          ]
+        },
+        {
+          "id": "kn-x8-l3",
+          "title": "Pronouns & Respect (ನೀವು/ನೀನು) · Applied Drill",
+          "objective": "Deepen register mastery through pronouns & respect (ನೀವು/ನೀನು).",
+          "concepts": [
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111"
+          ]
+        },
+        {
+          "id": "kn-x8-l4",
+          "title": "Pronouns & Respect (ನೀವು/ನೀನು) · Context Practice",
+          "objective": "Deepen register mastery through pronouns & respect (ನೀವು/ನೀನು).",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "kn-x8-l5",
+          "title": "Pronouns & Respect (ನೀವು/ನೀನು) · Listening & Recall",
+          "objective": "Deepen register mastery through pronouns & respect (ನೀವು/ನೀನು).",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "kn-x8-l6",
+          "title": "Pronouns & Respect (ನೀವು/ನೀನು) · Speed Review",
+          "objective": "Deepen register mastery through pronouns & respect (ನೀವು/ನೀನು).",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "kn-x8-l7",
+          "title": "Pronouns & Respect (ನೀವು/ನೀನು) · Mastery Check",
+          "objective": "Deepen register mastery through pronouns & respect (ನೀವು/ನೀನು).",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x9",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "morphology",
+      "title": "Agglutinative Verb Endings",
+      "subtitle": "KN depth module · Morphology (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x9-l1",
+          "title": "Agglutinative Verb Endings · Core Focus",
+          "objective": "Deepen morphology mastery through agglutinative verb endings.",
+          "concepts": [
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104"
+          ]
+        },
+        {
+          "id": "kn-x9-l2",
+          "title": "Agglutinative Verb Endings · Pattern Lab",
+          "objective": "Deepen morphology mastery through agglutinative verb endings.",
+          "concepts": [
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109"
+          ]
+        },
+        {
+          "id": "kn-x9-l3",
+          "title": "Agglutinative Verb Endings · Applied Drill",
+          "objective": "Deepen morphology mastery through agglutinative verb endings.",
+          "concepts": [
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114"
+          ]
+        },
+        {
+          "id": "kn-x9-l4",
+          "title": "Agglutinative Verb Endings · Context Practice",
+          "objective": "Deepen morphology mastery through agglutinative verb endings.",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        },
+        {
+          "id": "kn-x9-l5",
+          "title": "Agglutinative Verb Endings · Listening & Recall",
+          "objective": "Deepen morphology mastery through agglutinative verb endings.",
+          "concepts": [
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
+          ]
+        },
+        {
+          "id": "kn-x9-l6",
+          "title": "Agglutinative Verb Endings · Speed Review",
+          "objective": "Deepen morphology mastery through agglutinative verb endings.",
+          "concepts": [
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
+          ]
+        },
+        {
+          "id": "kn-x9-l7",
+          "title": "Agglutinative Verb Endings · Mastery Check",
+          "objective": "Deepen morphology mastery through agglutinative verb endings.",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x10",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
+      "focus": "tenses",
+      "title": "Tense & Aspect Patterns",
+      "subtitle": "KN depth module · Tenses (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x10-l1",
+          "title": "Tense & Aspect Patterns · Core Focus",
+          "objective": "Deepen tenses mastery through tense & aspect patterns.",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "kn-x10-l2",
+          "title": "Tense & Aspect Patterns · Pattern Lab",
+          "objective": "Deepen tenses mastery through tense & aspect patterns.",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "kn-x10-l3",
+          "title": "Tense & Aspect Patterns · Applied Drill",
+          "objective": "Deepen tenses mastery through tense & aspect patterns.",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "kn-x10-l4",
+          "title": "Tense & Aspect Patterns · Context Practice",
+          "objective": "Deepen tenses mastery through tense & aspect patterns.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "kn-x10-l5",
+          "title": "Tense & Aspect Patterns · Listening & Recall",
+          "objective": "Deepen tenses mastery through tense & aspect patterns.",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "kn-x10-l6",
+          "title": "Tense & Aspect Patterns · Speed Review",
+          "objective": "Deepen tenses mastery through tense & aspect patterns.",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "kn-x10-l7",
+          "title": "Tense & Aspect Patterns · Mastery Check",
+          "objective": "Deepen tenses mastery through tense & aspect patterns.",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x11",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "grammar",
+      "title": "Negation & Questions",
+      "subtitle": "KN depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x11-l1",
+          "title": "Negation & Questions · Core Focus",
+          "objective": "Deepen grammar mastery through negation & questions.",
+          "concepts": [
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
+          ]
+        },
+        {
+          "id": "kn-x11-l2",
+          "title": "Negation & Questions · Pattern Lab",
+          "objective": "Deepen grammar mastery through negation & questions.",
+          "concepts": [
+            "c186",
+            "c187",
+            "c188",
+            "c189",
+            "c190"
+          ]
+        },
+        {
+          "id": "kn-x11-l3",
+          "title": "Negation & Questions · Applied Drill",
+          "objective": "Deepen grammar mastery through negation & questions.",
+          "concepts": [
+            "c191",
+            "c192",
+            "c193",
+            "c194",
+            "c195"
+          ]
+        },
+        {
+          "id": "kn-x11-l4",
+          "title": "Negation & Questions · Context Practice",
+          "objective": "Deepen grammar mastery through negation & questions.",
+          "concepts": [
+            "c196",
+            "c197",
+            "c198",
+            "c199",
+            "c200"
+          ]
+        },
+        {
+          "id": "kn-x11-l5",
+          "title": "Negation & Questions · Listening & Recall",
+          "objective": "Deepen grammar mastery through negation & questions.",
+          "concepts": [
+            "c201",
+            "c202",
+            "c203",
+            "c204",
+            "c205"
+          ]
+        },
+        {
+          "id": "kn-x11-l6",
+          "title": "Negation & Questions · Speed Review",
+          "objective": "Deepen grammar mastery through negation & questions.",
+          "concepts": [
+            "c206",
+            "c207",
+            "c208",
+            "c209",
+            "c210"
+          ]
+        },
+        {
+          "id": "kn-x11-l7",
+          "title": "Negation & Questions · Mastery Check",
+          "objective": "Deepen grammar mastery through negation & questions.",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x12",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "syntax",
+      "title": "Participles & Relative Clauses",
+      "subtitle": "KN depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x12-l1",
+          "title": "Participles & Relative Clauses · Core Focus",
+          "objective": "Deepen syntax mastery through participles & relative clauses.",
+          "concepts": [
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
+          ]
+        },
+        {
+          "id": "kn-x12-l2",
+          "title": "Participles & Relative Clauses · Pattern Lab",
+          "objective": "Deepen syntax mastery through participles & relative clauses.",
+          "concepts": [
+            "c189",
+            "c190",
+            "c191",
+            "c192",
+            "c193"
+          ]
+        },
+        {
+          "id": "kn-x12-l3",
+          "title": "Participles & Relative Clauses · Applied Drill",
+          "objective": "Deepen syntax mastery through participles & relative clauses.",
+          "concepts": [
+            "c194",
+            "c195",
+            "c196",
+            "c197",
+            "c198"
+          ]
+        },
+        {
+          "id": "kn-x12-l4",
+          "title": "Participles & Relative Clauses · Context Practice",
+          "objective": "Deepen syntax mastery through participles & relative clauses.",
+          "concepts": [
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203"
+          ]
+        },
+        {
+          "id": "kn-x12-l5",
+          "title": "Participles & Relative Clauses · Listening & Recall",
+          "objective": "Deepen syntax mastery through participles & relative clauses.",
+          "concepts": [
+            "c204",
+            "c205",
+            "c206",
+            "c207",
+            "c208"
+          ]
+        },
+        {
+          "id": "kn-x12-l6",
+          "title": "Participles & Relative Clauses · Speed Review",
+          "objective": "Deepen syntax mastery through participles & relative clauses.",
+          "concepts": [
+            "c209",
+            "c210",
+            "c211",
+            "c212",
+            "c213"
+          ]
+        },
+        {
+          "id": "kn-x12-l7",
+          "title": "Participles & Relative Clauses · Mastery Check",
+          "objective": "Deepen syntax mastery through participles & relative clauses.",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x13",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "verbs",
+      "title": "Auxiliary & Modal Verbs",
+      "subtitle": "KN depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x13-l1",
+          "title": "Auxiliary & Modal Verbs · Core Focus",
+          "objective": "Deepen verbs mastery through auxiliary & modal verbs.",
+          "concepts": [
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191"
+          ]
+        },
+        {
+          "id": "kn-x13-l2",
+          "title": "Auxiliary & Modal Verbs · Pattern Lab",
+          "objective": "Deepen verbs mastery through auxiliary & modal verbs.",
+          "concepts": [
+            "c192",
+            "c193",
+            "c194",
+            "c195",
+            "c196"
+          ]
+        },
+        {
+          "id": "kn-x13-l3",
+          "title": "Auxiliary & Modal Verbs · Applied Drill",
+          "objective": "Deepen verbs mastery through auxiliary & modal verbs.",
+          "concepts": [
+            "c197",
+            "c198",
+            "c199",
+            "c200",
+            "c201"
+          ]
+        },
+        {
+          "id": "kn-x13-l4",
+          "title": "Auxiliary & Modal Verbs · Context Practice",
+          "objective": "Deepen verbs mastery through auxiliary & modal verbs.",
+          "concepts": [
+            "c202",
+            "c203",
+            "c204",
+            "c205",
+            "c206"
+          ]
+        },
+        {
+          "id": "kn-x13-l5",
+          "title": "Auxiliary & Modal Verbs · Listening & Recall",
+          "objective": "Deepen verbs mastery through auxiliary & modal verbs.",
+          "concepts": [
+            "c207",
+            "c208",
+            "c209",
+            "c210",
+            "c211"
+          ]
+        },
+        {
+          "id": "kn-x13-l6",
+          "title": "Auxiliary & Modal Verbs · Speed Review",
+          "objective": "Deepen verbs mastery through auxiliary & modal verbs.",
+          "concepts": [
+            "c212",
+            "c213",
+            "c214",
+            "c215",
+            "c216"
+          ]
+        },
+        {
+          "id": "kn-x13-l7",
+          "title": "Auxiliary & Modal Verbs · Mastery Check",
+          "objective": "Deepen verbs mastery through auxiliary & modal verbs.",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x14",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "verbs",
+      "title": "Causative & Reflexive Forms",
+      "subtitle": "KN depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x14-l1",
+          "title": "Causative & Reflexive Forms · Core Focus",
+          "objective": "Deepen verbs mastery through causative & reflexive forms.",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        },
+        {
+          "id": "kn-x14-l2",
+          "title": "Causative & Reflexive Forms · Pattern Lab",
+          "objective": "Deepen verbs mastery through causative & reflexive forms.",
+          "concepts": [
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199"
+          ]
+        },
+        {
+          "id": "kn-x14-l3",
+          "title": "Causative & Reflexive Forms · Applied Drill",
+          "objective": "Deepen verbs mastery through causative & reflexive forms.",
+          "concepts": [
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204"
+          ]
+        },
+        {
+          "id": "kn-x14-l4",
+          "title": "Causative & Reflexive Forms · Context Practice",
+          "objective": "Deepen verbs mastery through causative & reflexive forms.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        },
+        {
+          "id": "kn-x14-l5",
+          "title": "Causative & Reflexive Forms · Listening & Recall",
+          "objective": "Deepen verbs mastery through causative & reflexive forms.",
+          "concepts": [
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214"
+          ]
+        },
+        {
+          "id": "kn-x14-l6",
+          "title": "Causative & Reflexive Forms · Speed Review",
+          "objective": "Deepen verbs mastery through causative & reflexive forms.",
+          "concepts": [
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219"
+          ]
+        },
+        {
+          "id": "kn-x14-l7",
+          "title": "Causative & Reflexive Forms · Mastery Check",
+          "objective": "Deepen verbs mastery through causative & reflexive forms.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x15",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
+      "focus": "numbers",
+      "title": "Numbers, Dates & Measurements",
+      "subtitle": "KN depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x15-l1",
+          "title": "Numbers, Dates & Measurements · Core Focus",
+          "objective": "Deepen numbers mastery through numbers, dates & measurements.",
+          "concepts": [
+            "c193",
+            "c194",
+            "c195",
+            "c196",
+            "c197"
+          ]
+        },
+        {
+          "id": "kn-x15-l2",
+          "title": "Numbers, Dates & Measurements · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers, dates & measurements.",
+          "concepts": [
+            "c198",
+            "c199",
+            "c200",
+            "c201",
+            "c202"
+          ]
+        },
+        {
+          "id": "kn-x15-l3",
+          "title": "Numbers, Dates & Measurements · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers, dates & measurements.",
+          "concepts": [
+            "c203",
+            "c204",
+            "c205",
+            "c206",
+            "c207"
+          ]
+        },
+        {
+          "id": "kn-x15-l4",
+          "title": "Numbers, Dates & Measurements · Context Practice",
+          "objective": "Deepen numbers mastery through numbers, dates & measurements.",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "kn-x15-l5",
+          "title": "Numbers, Dates & Measurements · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers, dates & measurements.",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "kn-x15-l6",
+          "title": "Numbers, Dates & Measurements · Speed Review",
+          "objective": "Deepen numbers mastery through numbers, dates & measurements.",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "kn-x15-l7",
+          "title": "Numbers, Dates & Measurements · Mastery Check",
+          "objective": "Deepen numbers mastery through numbers, dates & measurements.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x16",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "diglossia",
+      "title": "Spoken vs Literary Kannada",
+      "subtitle": "KN depth module · Diglossia (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x16-l1",
+          "title": "Spoken vs Literary Kannada · Core Focus",
+          "objective": "Deepen diglossia mastery through spoken vs literary kannada.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        },
+        {
+          "id": "kn-x16-l2",
+          "title": "Spoken vs Literary Kannada · Pattern Lab",
+          "objective": "Deepen diglossia mastery through spoken vs literary kannada.",
+          "concepts": [
+            "c276",
+            "c277",
+            "c278",
+            "c279",
+            "c280"
+          ]
+        },
+        {
+          "id": "kn-x16-l3",
+          "title": "Spoken vs Literary Kannada · Applied Drill",
+          "objective": "Deepen diglossia mastery through spoken vs literary kannada.",
+          "concepts": [
+            "c281",
+            "c282",
+            "c283",
+            "c284",
+            "c285"
+          ]
+        },
+        {
+          "id": "kn-x16-l4",
+          "title": "Spoken vs Literary Kannada · Context Practice",
+          "objective": "Deepen diglossia mastery through spoken vs literary kannada.",
+          "concepts": [
+            "c286",
+            "c287",
+            "c288",
+            "c289",
+            "c290"
+          ]
+        },
+        {
+          "id": "kn-x16-l5",
+          "title": "Spoken vs Literary Kannada · Listening & Recall",
+          "objective": "Deepen diglossia mastery through spoken vs literary kannada.",
+          "concepts": [
+            "c291",
+            "c292",
+            "c293",
+            "c294",
+            "c295"
+          ]
+        },
+        {
+          "id": "kn-x16-l6",
+          "title": "Spoken vs Literary Kannada · Speed Review",
+          "objective": "Deepen diglossia mastery through spoken vs literary kannada.",
+          "concepts": [
+            "c296",
+            "c297",
+            "c298",
+            "c299",
+            "c300"
+          ]
+        },
+        {
+          "id": "kn-x16-l7",
+          "title": "Spoken vs Literary Kannada · Mastery Check",
+          "objective": "Deepen diglossia mastery through spoken vs literary kannada.",
+          "concepts": [
+            "c226",
+            "c227",
+            "c228",
+            "c229",
+            "c230"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x17",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "regional",
+      "title": "Mysuru vs Coastal vs North Idioms",
+      "subtitle": "KN depth module · Regional (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x17-l1",
+          "title": "Mysuru vs Coastal vs North Idioms · Core Focus",
+          "objective": "Deepen regional mastery through mysuru vs coastal vs north idioms.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        },
+        {
+          "id": "kn-x17-l2",
+          "title": "Mysuru vs Coastal vs North Idioms · Pattern Lab",
+          "objective": "Deepen regional mastery through mysuru vs coastal vs north idioms.",
+          "concepts": [
+            "c279",
+            "c280",
+            "c281",
+            "c282",
+            "c283"
+          ]
+        },
+        {
+          "id": "kn-x17-l3",
+          "title": "Mysuru vs Coastal vs North Idioms · Applied Drill",
+          "objective": "Deepen regional mastery through mysuru vs coastal vs north idioms.",
+          "concepts": [
+            "c284",
+            "c285",
+            "c286",
+            "c287",
+            "c288"
+          ]
+        },
+        {
+          "id": "kn-x17-l4",
+          "title": "Mysuru vs Coastal vs North Idioms · Context Practice",
+          "objective": "Deepen regional mastery through mysuru vs coastal vs north idioms.",
+          "concepts": [
+            "c289",
+            "c290",
+            "c291",
+            "c292",
+            "c293"
+          ]
+        },
+        {
+          "id": "kn-x17-l5",
+          "title": "Mysuru vs Coastal vs North Idioms · Listening & Recall",
+          "objective": "Deepen regional mastery through mysuru vs coastal vs north idioms.",
+          "concepts": [
+            "c294",
+            "c295",
+            "c296",
+            "c297",
+            "c298"
+          ]
+        },
+        {
+          "id": "kn-x17-l6",
+          "title": "Mysuru vs Coastal vs North Idioms · Speed Review",
+          "objective": "Deepen regional mastery through mysuru vs coastal vs north idioms.",
+          "concepts": [
+            "c299",
+            "c300",
+            "c226",
+            "c227",
+            "c228"
+          ]
+        },
+        {
+          "id": "kn-x17-l7",
+          "title": "Mysuru vs Coastal vs North Idioms · Mastery Check",
+          "objective": "Deepen regional mastery through mysuru vs coastal vs north idioms.",
+          "concepts": [
+            "c229",
+            "c230",
+            "c231",
+            "c232",
+            "c233"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x18",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "register",
+      "title": "Polite & Workplace Kannada",
+      "subtitle": "KN depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x18-l1",
+          "title": "Polite & Workplace Kannada · Core Focus",
+          "objective": "Deepen register mastery through polite & workplace kannada.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        },
+        {
+          "id": "kn-x18-l2",
+          "title": "Polite & Workplace Kannada · Pattern Lab",
+          "objective": "Deepen register mastery through polite & workplace kannada.",
+          "concepts": [
+            "c282",
+            "c283",
+            "c284",
+            "c285",
+            "c286"
+          ]
+        },
+        {
+          "id": "kn-x18-l3",
+          "title": "Polite & Workplace Kannada · Applied Drill",
+          "objective": "Deepen register mastery through polite & workplace kannada.",
+          "concepts": [
+            "c287",
+            "c288",
+            "c289",
+            "c290",
+            "c291"
+          ]
+        },
+        {
+          "id": "kn-x18-l4",
+          "title": "Polite & Workplace Kannada · Context Practice",
+          "objective": "Deepen register mastery through polite & workplace kannada.",
+          "concepts": [
+            "c292",
+            "c293",
+            "c294",
+            "c295",
+            "c296"
+          ]
+        },
+        {
+          "id": "kn-x18-l5",
+          "title": "Polite & Workplace Kannada · Listening & Recall",
+          "objective": "Deepen register mastery through polite & workplace kannada.",
+          "concepts": [
+            "c297",
+            "c298",
+            "c299",
+            "c300",
+            "c226"
+          ]
+        },
+        {
+          "id": "kn-x18-l6",
+          "title": "Polite & Workplace Kannada · Speed Review",
+          "objective": "Deepen register mastery through polite & workplace kannada.",
+          "concepts": [
+            "c227",
+            "c228",
+            "c229",
+            "c230",
+            "c231"
+          ]
+        },
+        {
+          "id": "kn-x18-l7",
+          "title": "Polite & Workplace Kannada · Mastery Check",
+          "objective": "Deepen register mastery through polite & workplace kannada.",
+          "concepts": [
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x19",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "spoken",
+      "title": "Natural Spoken Contractions",
+      "subtitle": "KN depth module · Spoken (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x19-l1",
+          "title": "Natural Spoken Contractions · Core Focus",
+          "objective": "Deepen spoken mastery through natural spoken contractions.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        },
+        {
+          "id": "kn-x19-l2",
+          "title": "Natural Spoken Contractions · Pattern Lab",
+          "objective": "Deepen spoken mastery through natural spoken contractions.",
+          "concepts": [
+            "c285",
+            "c286",
+            "c287",
+            "c288",
+            "c289"
+          ]
+        },
+        {
+          "id": "kn-x19-l3",
+          "title": "Natural Spoken Contractions · Applied Drill",
+          "objective": "Deepen spoken mastery through natural spoken contractions.",
+          "concepts": [
+            "c290",
+            "c291",
+            "c292",
+            "c293",
+            "c294"
+          ]
+        },
+        {
+          "id": "kn-x19-l4",
+          "title": "Natural Spoken Contractions · Context Practice",
+          "objective": "Deepen spoken mastery through natural spoken contractions.",
+          "concepts": [
+            "c295",
+            "c296",
+            "c297",
+            "c298",
+            "c299"
+          ]
+        },
+        {
+          "id": "kn-x19-l5",
+          "title": "Natural Spoken Contractions · Listening & Recall",
+          "objective": "Deepen spoken mastery through natural spoken contractions.",
+          "concepts": [
+            "c300",
+            "c226",
+            "c227",
+            "c228",
+            "c229"
+          ]
+        },
+        {
+          "id": "kn-x19-l6",
+          "title": "Natural Spoken Contractions · Speed Review",
+          "objective": "Deepen spoken mastery through natural spoken contractions.",
+          "concepts": [
+            "c230",
+            "c231",
+            "c232",
+            "c233",
+            "c234"
+          ]
+        },
+        {
+          "id": "kn-x19-l7",
+          "title": "Natural Spoken Contractions · Mastery Check",
+          "objective": "Deepen spoken mastery through natural spoken contractions.",
+          "concepts": [
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x20",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "fluency",
+      "title": "Narration & Storytelling",
+      "subtitle": "KN depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x20-l1",
+          "title": "Narration & Storytelling · Core Focus",
+          "objective": "Deepen fluency mastery through narration & storytelling.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        },
+        {
+          "id": "kn-x20-l2",
+          "title": "Narration & Storytelling · Pattern Lab",
+          "objective": "Deepen fluency mastery through narration & storytelling.",
+          "concepts": [
+            "c288",
+            "c289",
+            "c290",
+            "c291",
+            "c292"
+          ]
+        },
+        {
+          "id": "kn-x20-l3",
+          "title": "Narration & Storytelling · Applied Drill",
+          "objective": "Deepen fluency mastery through narration & storytelling.",
+          "concepts": [
+            "c293",
+            "c294",
+            "c295",
+            "c296",
+            "c297"
+          ]
+        },
+        {
+          "id": "kn-x20-l4",
+          "title": "Narration & Storytelling · Context Practice",
+          "objective": "Deepen fluency mastery through narration & storytelling.",
+          "concepts": [
+            "c298",
+            "c299",
+            "c300",
+            "c226",
+            "c227"
+          ]
+        },
+        {
+          "id": "kn-x20-l5",
+          "title": "Narration & Storytelling · Listening & Recall",
+          "objective": "Deepen fluency mastery through narration & storytelling.",
+          "concepts": [
+            "c228",
+            "c229",
+            "c230",
+            "c231",
+            "c232"
+          ]
+        },
+        {
+          "id": "kn-x20-l6",
+          "title": "Narration & Storytelling · Speed Review",
+          "objective": "Deepen fluency mastery through narration & storytelling.",
+          "concepts": [
+            "c233",
+            "c234",
+            "c235",
+            "c236",
+            "c237"
+          ]
+        },
+        {
+          "id": "kn-x20-l7",
+          "title": "Narration & Storytelling · Mastery Check",
+          "objective": "Deepen fluency mastery through narration & storytelling.",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x21",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "idioms",
+      "title": "Proverbs & Cultural Phrases",
+      "subtitle": "KN depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "kn-x21-l1",
+          "title": "Proverbs & Cultural Phrases · Core Focus",
+          "objective": "Deepen idioms mastery through proverbs & cultural phrases.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "kn-x21-l2",
+          "title": "Proverbs & Cultural Phrases · Pattern Lab",
+          "objective": "Deepen idioms mastery through proverbs & cultural phrases.",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "kn-x21-l3",
+          "title": "Proverbs & Cultural Phrases · Applied Drill",
+          "objective": "Deepen idioms mastery through proverbs & cultural phrases.",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        },
+        {
+          "id": "kn-x21-l4",
+          "title": "Proverbs & Cultural Phrases · Context Practice",
+          "objective": "Deepen idioms mastery through proverbs & cultural phrases.",
+          "concepts": [
+            "c301",
+            "c302",
+            "c303",
+            "c304",
+            "c305"
+          ]
+        },
+        {
+          "id": "kn-x21-l5",
+          "title": "Proverbs & Cultural Phrases · Listening & Recall",
+          "objective": "Deepen idioms mastery through proverbs & cultural phrases.",
+          "concepts": [
+            "c306",
+            "c307",
+            "c308",
+            "c309",
+            "c310"
+          ]
+        },
+        {
+          "id": "kn-x21-l6",
+          "title": "Proverbs & Cultural Phrases · Speed Review",
+          "objective": "Deepen idioms mastery through proverbs & cultural phrases.",
+          "concepts": [
+            "c311",
+            "c312",
+            "c313",
+            "c314",
+            "c315"
+          ]
+        },
+        {
+          "id": "kn-x21-l7",
+          "title": "Proverbs & Cultural Phrases · Mastery Check",
+          "objective": "Deepen idioms mastery through proverbs & cultural phrases.",
+          "concepts": [
+            "c316",
+            "c317",
+            "c318",
+            "c319",
+            "c320"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x22",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "fluency",
+      "title": "News & Media Reading",
+      "subtitle": "KN depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "kn-x22-l1",
+          "title": "News & Media Reading · Core Focus",
+          "objective": "Deepen fluency mastery through news & media reading.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "kn-x22-l2",
+          "title": "News & Media Reading · Pattern Lab",
+          "objective": "Deepen fluency mastery through news & media reading.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "kn-x22-l3",
+          "title": "News & Media Reading · Applied Drill",
+          "objective": "Deepen fluency mastery through news & media reading.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        },
+        {
+          "id": "kn-x22-l4",
+          "title": "News & Media Reading · Context Practice",
+          "objective": "Deepen fluency mastery through news & media reading.",
+          "concepts": [
+            "c304",
+            "c305",
+            "c306",
+            "c307",
+            "c308"
+          ]
+        },
+        {
+          "id": "kn-x22-l5",
+          "title": "News & Media Reading · Listening & Recall",
+          "objective": "Deepen fluency mastery through news & media reading.",
+          "concepts": [
+            "c309",
+            "c310",
+            "c311",
+            "c312",
+            "c313"
+          ]
+        },
+        {
+          "id": "kn-x22-l6",
+          "title": "News & Media Reading · Speed Review",
+          "objective": "Deepen fluency mastery through news & media reading.",
+          "concepts": [
+            "c314",
+            "c315",
+            "c316",
+            "c317",
+            "c318"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x23",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "Formal Presentations & Writing",
+      "subtitle": "KN depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "kn-x23-l1",
+          "title": "Formal Presentations & Writing · Core Focus",
+          "objective": "Deepen fluency mastery through formal presentations & writing.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "kn-x23-l2",
+          "title": "Formal Presentations & Writing · Pattern Lab",
+          "objective": "Deepen fluency mastery through formal presentations & writing.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "kn-x23-l3",
+          "title": "Formal Presentations & Writing · Applied Drill",
+          "objective": "Deepen fluency mastery through formal presentations & writing.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        },
+        {
+          "id": "kn-x23-l4",
+          "title": "Formal Presentations & Writing · Context Practice",
+          "objective": "Deepen fluency mastery through formal presentations & writing.",
+          "concepts": [
+            "c307",
+            "c308",
+            "c309",
+            "c310",
+            "c311"
+          ]
+        },
+        {
+          "id": "kn-x23-l5",
+          "title": "Formal Presentations & Writing · Listening & Recall",
+          "objective": "Deepen fluency mastery through formal presentations & writing.",
+          "concepts": [
+            "c312",
+            "c313",
+            "c314",
+            "c315",
+            "c316"
+          ]
+        },
+        {
+          "id": "kn-x23-l6",
+          "title": "Formal Presentations & Writing · Speed Review",
+          "objective": "Deepen fluency mastery through formal presentations & writing.",
+          "concepts": [
+            "c317",
+            "c318",
+            "c319",
+            "c320",
+            "c321"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kn-x24",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "fluency",
+      "title": "Mastery Debate & Synthesis",
+      "subtitle": "KN depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "kn-x24-l1",
+          "title": "Mastery Debate & Synthesis · Core Focus",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c370",
+            "c371",
+            "c372",
+            "c373",
+            "c374"
+          ]
+        },
+        {
+          "id": "kn-x24-l2",
+          "title": "Mastery Debate & Synthesis · Pattern Lab",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c375",
+            "c301",
+            "c302",
+            "c303",
+            "c304"
+          ]
+        },
+        {
+          "id": "kn-x24-l3",
+          "title": "Mastery Debate & Synthesis · Applied Drill",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c305",
+            "c306",
+            "c307",
+            "c308",
+            "c309"
+          ]
+        },
+        {
+          "id": "kn-x24-l4",
+          "title": "Mastery Debate & Synthesis · Context Practice",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c310",
+            "c311",
+            "c312",
+            "c313",
+            "c314"
+          ]
+        },
+        {
+          "id": "kn-x24-l5",
+          "title": "Mastery Debate & Synthesis · Listening & Recall",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c315",
+            "c316",
+            "c317",
+            "c318",
+            "c319"
+          ]
+        },
+        {
+          "id": "kn-x24-l6",
+          "title": "Mastery Debate & Synthesis · Speed Review",
+          "objective": "Deepen fluency mastery through mastery debate & synthesis.",
+          "concepts": [
+            "c320",
+            "c321",
+            "c322",
+            "c323",
+            "c324"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 64,
+  "targetStageCount": 325
 }

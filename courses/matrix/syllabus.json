@@ -1,8 +1,9 @@
 {
-  "version": "3.0.0",
+  "version": "4.0.0",
   "conceptCount": 375,
-  "unitCount": 25,
-  "lessonCount": 75,
+  "unitCount": 40,
+  "lessonCount": 160,
+  "migrationFromV3": "courses/matrix/migrations/v3-to-v4.json",
   "languages": [
     {
       "code": "en",
@@ -343,49 +344,107 @@
   ],
   "tiers": [
     {
-      "tierIndex": 0,
       "id": "sec-t1",
       "tier": "Beginner",
-      "title": "Foundations & Everyday Basics",
       "description": "Core greetings, family, numbers, time, food, home, and essential daily actions.",
-      "color": "#7c3aed",
       "units": [
         {
-          "id": "u1",
+          "id": "core-u1",
+          "legacyUnitId": "u1",
           "title": "First Steps & Greetings",
           "subtitle": "Polite greetings, gratitude, apologies & introductions",
           "lessons": [
             {
-              "id": "u1-l1",
-              "title": "Morning to Night Greetings",
-              "objective": "Greet people politely at any time of day.",
+              "id": "core-u1-l1",
+              "title": "Morning to Night Greetings · Core Vocab",
+              "objective": "Learn the essential terms for first steps & greetings.",
               "concepts": [
                 "c001",
                 "c002",
                 "c003",
-                "c004",
-                "c005"
+                "c004"
               ]
             },
             {
-              "id": "u1-l2",
-              "title": "Gratitude & Politeness",
-              "objective": "Say thank you, please, and excuse me naturally.",
+              "id": "core-u1-l2",
+              "title": "Gratitude & Politeness · Guided Patterns",
+              "objective": "Build short natural phrases using first steps & greetings.",
+              "concepts": [
+                "c003",
+                "c004",
+                "c005",
+                "c002"
+              ]
+            },
+            {
+              "id": "core-u1-l3",
+              "title": "Yes, No & Introductions · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for first steps & greetings.",
               "concepts": [
                 "c006",
                 "c007",
                 "c008",
-                "c009",
-                "c010"
+                "c003"
               ]
             },
             {
-              "id": "u1-l3",
-              "title": "Yes, No & Introductions",
-              "objective": "Confirm, decline, and introduce yourself.",
+              "id": "core-u1-l4",
+              "title": "First Steps & Greetings · Checkpoint Review",
+              "objective": "Spaced review locking in first steps & greetings and recent units.",
               "concepts": [
+                "c006",
+                "c007",
+                "c008"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u2",
+          "legacyUnitId": "u1",
+          "title": "First Steps & Greetings: Practice & Conversations",
+          "subtitle": "Apply and expand polite greetings, gratitude, apologies & introductions",
+          "lessons": [
+            {
+              "id": "core-u2-l1",
+              "title": "Morning to Night Greetings · Core Vocab",
+              "objective": "Learn the essential terms for first steps & greetings: practice & conversations.",
+              "concepts": [
+                "c006",
+                "c007",
+                "c008",
+                "c009"
+              ]
+            },
+            {
+              "id": "core-u2-l2",
+              "title": "Gratitude & Politeness · Guided Patterns",
+              "objective": "Build short natural phrases using first steps & greetings: practice & conversations.",
+              "concepts": [
+                "c009",
+                "c010",
                 "c011",
+                "c007"
+              ]
+            },
+            {
+              "id": "core-u2-l3",
+              "title": "Yes, No & Introductions · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for first steps & greetings: practice & conversations.",
+              "concepts": [
                 "c012",
+                "c013",
+                "c014",
+                "c015"
+              ]
+            },
+            {
+              "id": "core-u2-l4",
+              "title": "First Steps & Greetings: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in first steps & greetings: practice & conversations and recent units.",
+              "concepts": [
+                "c007",
+                "c008",
                 "c013",
                 "c014",
                 "c015"
@@ -394,14 +453,15 @@
           ]
         },
         {
-          "id": "u2",
+          "id": "core-u3",
+          "legacyUnitId": "u2",
           "title": "People, Family & Pronouns",
           "subtitle": "Pronouns, relatives, friends, and basic identities",
           "lessons": [
             {
-              "id": "u2-l1",
-              "title": "Personal Pronouns",
-              "objective": "Refer to yourself and others clearly.",
+              "id": "core-u3-l1",
+              "title": "Personal Pronouns · Core Vocab",
+              "objective": "Learn the essential terms for people, family & pronouns.",
               "concepts": [
                 "c016",
                 "c017",
@@ -411,9 +471,9 @@
               ]
             },
             {
-              "id": "u2-l2",
-              "title": "Immediate Family",
-              "objective": "Talk about parents, siblings, and family members.",
+              "id": "core-u3-l2",
+              "title": "Immediate Family · Guided Patterns",
+              "objective": "Build short natural phrases using people, family & pronouns.",
               "concepts": [
                 "c021",
                 "c022",
@@ -423,12 +483,24 @@
               ]
             },
             {
-              "id": "u2-l3",
-              "title": "Friends & Community",
-              "objective": "Describe people around you in everyday life.",
+              "id": "core-u3-l3",
+              "title": "Friends & Community · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for people, family & pronouns.",
               "concepts": [
                 "c026",
                 "c027",
+                "c028",
+                "c029",
+                "c030"
+              ]
+            },
+            {
+              "id": "core-u3-l4",
+              "title": "People, Family & Pronouns · Checkpoint Review",
+              "objective": "Spaced review locking in people, family & pronouns and recent units.",
+              "concepts": [
+                "c014",
+                "c015",
                 "c028",
                 "c029",
                 "c030"
@@ -437,41 +509,104 @@
           ]
         },
         {
-          "id": "u3",
+          "id": "core-u4",
+          "legacyUnitId": "u3",
           "title": "Numbers, Time & Calendar",
           "subtitle": "Counting, telling time, days, and schedules",
           "lessons": [
             {
-              "id": "u3-l1",
-              "title": "Core Numbers",
-              "objective": "Count accurately from one to one hundred.",
+              "id": "core-u4-l1",
+              "title": "Core Numbers · Core Vocab",
+              "objective": "Learn the essential terms for numbers, time & calendar.",
               "concepts": [
                 "c031",
                 "c032",
                 "c033",
-                "c034",
-                "c035"
+                "c034"
               ]
             },
             {
-              "id": "u3-l2",
-              "title": "Days & Relative Time",
-              "objective": "Talk about today, tomorrow, and yesterday.",
+              "id": "core-u4-l2",
+              "title": "Days & Relative Time · Guided Patterns",
+              "objective": "Build short natural phrases using numbers, time & calendar.",
+              "concepts": [
+                "c033",
+                "c034",
+                "c035",
+                "c032"
+              ]
+            },
+            {
+              "id": "core-u4-l3",
+              "title": "Clock & Calendar · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for numbers, time & calendar.",
               "concepts": [
                 "c036",
                 "c037",
                 "c038",
-                "c039",
-                "c040"
+                "c033"
               ]
             },
             {
-              "id": "u3-l3",
-              "title": "Clock & Calendar",
-              "objective": "Discuss hours, weeks, months, and years.",
+              "id": "core-u4-l4",
+              "title": "Numbers, Time & Calendar · Checkpoint Review",
+              "objective": "Spaced review locking in numbers, time & calendar and recent units.",
               "concepts": [
+                "c029",
+                "c030",
+                "c036",
+                "c037",
+                "c038"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u5",
+          "legacyUnitId": "u3",
+          "title": "Numbers, Time & Calendar: Practice & Conversations",
+          "subtitle": "Apply and expand counting, telling time, days, and schedules",
+          "lessons": [
+            {
+              "id": "core-u5-l1",
+              "title": "Core Numbers · Core Vocab",
+              "objective": "Learn the essential terms for numbers, time & calendar: practice & conversations.",
+              "concepts": [
+                "c036",
+                "c037",
+                "c038",
+                "c039"
+              ]
+            },
+            {
+              "id": "core-u5-l2",
+              "title": "Days & Relative Time · Guided Patterns",
+              "objective": "Build short natural phrases using numbers, time & calendar: practice & conversations.",
+              "concepts": [
+                "c039",
+                "c040",
                 "c041",
+                "c037"
+              ]
+            },
+            {
+              "id": "core-u5-l3",
+              "title": "Clock & Calendar · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for numbers, time & calendar: practice & conversations.",
+              "concepts": [
                 "c042",
+                "c043",
+                "c044",
+                "c045"
+              ]
+            },
+            {
+              "id": "core-u5-l4",
+              "title": "Numbers, Time & Calendar: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in numbers, time & calendar: practice & conversations and recent units.",
+              "concepts": [
+                "c037",
+                "c038",
                 "c043",
                 "c044",
                 "c045"
@@ -480,14 +615,15 @@
           ]
         },
         {
-          "id": "u4",
+          "id": "core-u6",
+          "legacyUnitId": "u4",
           "title": "Food, Drink & Dining",
           "subtitle": "Essential meals, ingredients, and restaurant phrases",
           "lessons": [
             {
-              "id": "u4-l1",
-              "title": "Staple Foods",
-              "objective": "Name basic foods and drinks.",
+              "id": "core-u6-l1",
+              "title": "Staple Foods · Core Vocab",
+              "objective": "Learn the essential terms for food, drink & dining.",
               "concepts": [
                 "c046",
                 "c047",
@@ -497,9 +633,9 @@
               ]
             },
             {
-              "id": "u4-l2",
-              "title": "Meals & Beverages",
-              "objective": "Order coffee, tea, and everyday meals.",
+              "id": "core-u6-l2",
+              "title": "Meals & Beverages · Guided Patterns",
+              "objective": "Build short natural phrases using food, drink & dining.",
               "concepts": [
                 "c051",
                 "c052",
@@ -509,12 +645,24 @@
               ]
             },
             {
-              "id": "u4-l3",
-              "title": "At the Restaurant",
-              "objective": "Express hunger, taste, and pay the bill.",
+              "id": "core-u6-l3",
+              "title": "At the Restaurant · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for food, drink & dining.",
               "concepts": [
                 "c056",
                 "c057",
+                "c058",
+                "c059",
+                "c060"
+              ]
+            },
+            {
+              "id": "core-u6-l4",
+              "title": "Food, Drink & Dining · Checkpoint Review",
+              "objective": "Spaced review locking in food, drink & dining and recent units.",
+              "concepts": [
+                "c044",
+                "c045",
                 "c058",
                 "c059",
                 "c060"
@@ -523,41 +671,104 @@
           ]
         },
         {
-          "id": "u5",
+          "id": "core-u7",
+          "legacyUnitId": "u5",
           "title": "Home, Colors & Daily Actions",
           "subtitle": "Rooms, everyday objects, colors, and core verbs",
           "lessons": [
             {
-              "id": "u5-l1",
-              "title": "Around the House",
-              "objective": "Name rooms and household essentials.",
+              "id": "core-u7-l1",
+              "title": "Around the House · Core Vocab",
+              "objective": "Learn the essential terms for home, colors & daily actions.",
               "concepts": [
                 "c061",
                 "c062",
                 "c063",
-                "c064",
-                "c065"
+                "c064"
               ]
             },
             {
-              "id": "u5-l2",
-              "title": "Essential Colors & Qualities",
-              "objective": "Describe size and color accurately.",
+              "id": "core-u7-l2",
+              "title": "Essential Colors & Qualities · Guided Patterns",
+              "objective": "Build short natural phrases using home, colors & daily actions.",
+              "concepts": [
+                "c063",
+                "c064",
+                "c065",
+                "c062"
+              ]
+            },
+            {
+              "id": "core-u7-l3",
+              "title": "Core Daily Verbs · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for home, colors & daily actions.",
               "concepts": [
                 "c066",
                 "c067",
                 "c068",
-                "c069",
-                "c070"
+                "c063"
               ]
             },
             {
-              "id": "u5-l3",
-              "title": "Core Daily Verbs",
-              "objective": "Use essential action verbs every day.",
+              "id": "core-u7-l4",
+              "title": "Home, Colors & Daily Actions · Checkpoint Review",
+              "objective": "Spaced review locking in home, colors & daily actions and recent units.",
               "concepts": [
+                "c059",
+                "c060",
+                "c066",
+                "c067",
+                "c068"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u8",
+          "legacyUnitId": "u5",
+          "title": "Home, Colors & Daily Actions: Practice & Conversations",
+          "subtitle": "Apply and expand rooms, everyday objects, colors, and core verbs",
+          "lessons": [
+            {
+              "id": "core-u8-l1",
+              "title": "Around the House · Core Vocab",
+              "objective": "Learn the essential terms for home, colors & daily actions: practice & conversations.",
+              "concepts": [
+                "c066",
+                "c067",
+                "c068",
+                "c069"
+              ]
+            },
+            {
+              "id": "core-u8-l2",
+              "title": "Essential Colors & Qualities · Guided Patterns",
+              "objective": "Build short natural phrases using home, colors & daily actions: practice & conversations.",
+              "concepts": [
+                "c069",
+                "c070",
                 "c071",
+                "c067"
+              ]
+            },
+            {
+              "id": "core-u8-l3",
+              "title": "Core Daily Verbs · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for home, colors & daily actions: practice & conversations.",
+              "concepts": [
                 "c072",
+                "c073",
+                "c074",
+                "c075"
+              ]
+            },
+            {
+              "id": "core-u8-l4",
+              "title": "Home, Colors & Daily Actions: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in home, colors & daily actions: practice & conversations and recent units.",
+              "concepts": [
+                "c067",
+                "c068",
                 "c073",
                 "c074",
                 "c075"
@@ -568,49 +779,107 @@
       ]
     },
     {
-      "tierIndex": 1,
       "id": "sec-t2",
       "tier": "Elementary",
-      "title": "Everyday Fluency & Navigation",
       "description": "Travel, shopping, weather, health, work, school, and daily routines.",
-      "color": "#6d28d9",
       "units": [
         {
-          "id": "u6",
+          "id": "core-u9",
+          "legacyUnitId": "u6",
           "title": "Travel, Transport & Directions",
           "subtitle": "Getting around cities, stations, and airports",
           "lessons": [
             {
-              "id": "u6-l1",
-              "title": "Public Transport",
-              "objective": "Navigate trains, buses, and flights.",
+              "id": "core-u9-l1",
+              "title": "Public Transport · Core Vocab",
+              "objective": "Learn the essential terms for travel, transport & directions.",
               "concepts": [
                 "c076",
                 "c077",
                 "c078",
-                "c079",
-                "c080"
+                "c079"
               ]
             },
             {
-              "id": "u6-l2",
-              "title": "Directions & Orientation",
-              "objective": "Ask for and follow spatial directions.",
+              "id": "core-u9-l2",
+              "title": "Directions & Orientation · Guided Patterns",
+              "objective": "Build short natural phrases using travel, transport & directions.",
+              "concepts": [
+                "c078",
+                "c079",
+                "c080",
+                "c077"
+              ]
+            },
+            {
+              "id": "core-u9-l3",
+              "title": "Navigating Places · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for travel, transport & directions.",
               "concepts": [
                 "c081",
                 "c082",
                 "c083",
-                "c084",
-                "c085"
+                "c078"
               ]
             },
             {
-              "id": "u6-l3",
-              "title": "Navigating Places",
-              "objective": "Use maps, passports, and hotel basics.",
+              "id": "core-u9-l4",
+              "title": "Travel, Transport & Directions · Checkpoint Review",
+              "objective": "Spaced review locking in travel, transport & directions and recent units.",
               "concepts": [
+                "c081",
+                "c082",
+                "c083"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u10",
+          "legacyUnitId": "u6",
+          "title": "Travel, Transport & Directions: Practice & Conversations",
+          "subtitle": "Apply and expand getting around cities, stations, and airports",
+          "lessons": [
+            {
+              "id": "core-u10-l1",
+              "title": "Public Transport · Core Vocab",
+              "objective": "Learn the essential terms for travel, transport & directions: practice & conversations.",
+              "concepts": [
+                "c081",
+                "c082",
+                "c083",
+                "c084"
+              ]
+            },
+            {
+              "id": "core-u10-l2",
+              "title": "Directions & Orientation · Guided Patterns",
+              "objective": "Build short natural phrases using travel, transport & directions: practice & conversations.",
+              "concepts": [
+                "c084",
+                "c085",
                 "c086",
+                "c082"
+              ]
+            },
+            {
+              "id": "core-u10-l3",
+              "title": "Navigating Places · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for travel, transport & directions: practice & conversations.",
+              "concepts": [
                 "c087",
+                "c088",
+                "c089",
+                "c090"
+              ]
+            },
+            {
+              "id": "core-u10-l4",
+              "title": "Travel, Transport & Directions: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in travel, transport & directions: practice & conversations and recent units.",
+              "concepts": [
+                "c082",
+                "c083",
                 "c088",
                 "c089",
                 "c090"
@@ -619,14 +888,15 @@
           ]
         },
         {
-          "id": "u7",
+          "id": "core-u11",
+          "legacyUnitId": "u7",
           "title": "Shopping, Money & Numbers",
           "subtitle": "Prices, stores, payments, and clothing",
           "lessons": [
             {
-              "id": "u7-l1",
-              "title": "Money & Prices",
-              "objective": "Ask prices and compare value.",
+              "id": "core-u11-l1",
+              "title": "Money & Prices · Core Vocab",
+              "objective": "Learn the essential terms for shopping, money & numbers.",
               "concepts": [
                 "c091",
                 "c092",
@@ -636,9 +906,9 @@
               ]
             },
             {
-              "id": "u7-l2",
-              "title": "At the Market",
-              "objective": "Buy, pay, and request receipts.",
+              "id": "core-u11-l2",
+              "title": "At the Market · Guided Patterns",
+              "objective": "Build short natural phrases using shopping, money & numbers.",
               "concepts": [
                 "c096",
                 "c097",
@@ -648,12 +918,24 @@
               ]
             },
             {
-              "id": "u7-l3",
-              "title": "Clothing & Sizes",
-              "objective": "Shop for clothes and check fit.",
+              "id": "core-u11-l3",
+              "title": "Clothing & Sizes · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for shopping, money & numbers.",
               "concepts": [
                 "c101",
                 "c102",
+                "c103",
+                "c104",
+                "c105"
+              ]
+            },
+            {
+              "id": "core-u11-l4",
+              "title": "Shopping, Money & Numbers · Checkpoint Review",
+              "objective": "Spaced review locking in shopping, money & numbers and recent units.",
+              "concepts": [
+                "c089",
+                "c090",
                 "c103",
                 "c104",
                 "c105"
@@ -662,41 +944,104 @@
           ]
         },
         {
-          "id": "u8",
+          "id": "core-u12",
+          "legacyUnitId": "u8",
           "title": "Weather, Seasons & Nature",
           "subtitle": "Forecasts, landscapes, and outdoor life",
           "lessons": [
             {
-              "id": "u8-l1",
-              "title": "Weather Conditions",
-              "objective": "Talk about sun, rain, wind, and temperature.",
+              "id": "core-u12-l1",
+              "title": "Weather Conditions · Core Vocab",
+              "objective": "Learn the essential terms for weather, seasons & nature.",
               "concepts": [
                 "c106",
                 "c107",
                 "c108",
-                "c109",
-                "c110"
+                "c109"
               ]
             },
             {
-              "id": "u8-l2",
-              "title": "Seasons & Sky",
-              "objective": "Describe seasonal changes and skies.",
+              "id": "core-u12-l2",
+              "title": "Seasons & Sky · Guided Patterns",
+              "objective": "Build short natural phrases using weather, seasons & nature.",
+              "concepts": [
+                "c108",
+                "c109",
+                "c110",
+                "c107"
+              ]
+            },
+            {
+              "id": "core-u12-l3",
+              "title": "Landscapes & Nature · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for weather, seasons & nature.",
               "concepts": [
                 "c111",
                 "c112",
                 "c113",
-                "c114",
-                "c115"
+                "c108"
               ]
             },
             {
-              "id": "u8-l3",
-              "title": "Landscapes & Nature",
-              "objective": "Name rivers, mountains, trees, and oceans.",
+              "id": "core-u12-l4",
+              "title": "Weather, Seasons & Nature · Checkpoint Review",
+              "objective": "Spaced review locking in weather, seasons & nature and recent units.",
               "concepts": [
+                "c104",
+                "c105",
+                "c111",
+                "c112",
+                "c113"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u13",
+          "legacyUnitId": "u8",
+          "title": "Weather, Seasons & Nature: Practice & Conversations",
+          "subtitle": "Apply and expand forecasts, landscapes, and outdoor life",
+          "lessons": [
+            {
+              "id": "core-u13-l1",
+              "title": "Weather Conditions · Core Vocab",
+              "objective": "Learn the essential terms for weather, seasons & nature: practice & conversations.",
+              "concepts": [
+                "c111",
+                "c112",
+                "c113",
+                "c114"
+              ]
+            },
+            {
+              "id": "core-u13-l2",
+              "title": "Seasons & Sky · Guided Patterns",
+              "objective": "Build short natural phrases using weather, seasons & nature: practice & conversations.",
+              "concepts": [
+                "c114",
+                "c115",
                 "c116",
+                "c112"
+              ]
+            },
+            {
+              "id": "core-u13-l3",
+              "title": "Landscapes & Nature · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for weather, seasons & nature: practice & conversations.",
+              "concepts": [
                 "c117",
+                "c118",
+                "c119",
+                "c120"
+              ]
+            },
+            {
+              "id": "core-u13-l4",
+              "title": "Weather, Seasons & Nature: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in weather, seasons & nature: practice & conversations and recent units.",
+              "concepts": [
+                "c112",
+                "c113",
                 "c118",
                 "c119",
                 "c120"
@@ -705,14 +1050,15 @@
           ]
         },
         {
-          "id": "u9",
+          "id": "core-u14",
+          "legacyUnitId": "u9",
           "title": "Health, Body & Emergencies",
           "subtitle": "Body parts, symptoms, clinics, and urgent help",
           "lessons": [
             {
-              "id": "u9-l1",
-              "title": "Body Parts",
-              "objective": "Identify essential parts of the body.",
+              "id": "core-u14-l1",
+              "title": "Body Parts · Core Vocab",
+              "objective": "Learn the essential terms for health, body & emergencies.",
               "concepts": [
                 "c121",
                 "c122",
@@ -722,9 +1068,9 @@
               ]
             },
             {
-              "id": "u9-l2",
-              "title": "Feeling Unwell",
-              "objective": "Explain pain, fever, and need for rest.",
+              "id": "core-u14-l2",
+              "title": "Feeling Unwell · Guided Patterns",
+              "objective": "Build short natural phrases using health, body & emergencies.",
               "concepts": [
                 "c126",
                 "c127",
@@ -734,12 +1080,24 @@
               ]
             },
             {
-              "id": "u9-l3",
-              "title": "Safety & Help",
-              "objective": "Call for urgent assistance clearly.",
+              "id": "core-u14-l3",
+              "title": "Safety & Help · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for health, body & emergencies.",
               "concepts": [
                 "c131",
                 "c132",
+                "c133",
+                "c134",
+                "c135"
+              ]
+            },
+            {
+              "id": "core-u14-l4",
+              "title": "Health, Body & Emergencies · Checkpoint Review",
+              "objective": "Spaced review locking in health, body & emergencies and recent units.",
+              "concepts": [
+                "c119",
+                "c120",
                 "c133",
                 "c134",
                 "c135"
@@ -748,41 +1106,104 @@
           ]
         },
         {
-          "id": "u10",
+          "id": "core-u15",
+          "legacyUnitId": "u10",
           "title": "Work, School & Hobbies",
           "subtitle": "Occupations, studying, music, and free time",
           "lessons": [
             {
-              "id": "u10-l1",
-              "title": "Education & Study",
-              "objective": "Talk about classes, exams, and learning.",
+              "id": "core-u15-l1",
+              "title": "Education & Study · Core Vocab",
+              "objective": "Learn the essential terms for work, school & hobbies.",
               "concepts": [
                 "c136",
                 "c137",
                 "c138",
-                "c139",
-                "c140"
+                "c139"
               ]
             },
             {
-              "id": "u10-l2",
-              "title": "Workplace Basics",
-              "objective": "Discuss jobs, offices, and schedules.",
+              "id": "core-u15-l2",
+              "title": "Workplace Basics · Guided Patterns",
+              "objective": "Build short natural phrases using work, school & hobbies.",
+              "concepts": [
+                "c138",
+                "c139",
+                "c140",
+                "c137"
+              ]
+            },
+            {
+              "id": "core-u15-l3",
+              "title": "Hobbies & Leisure · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for work, school & hobbies.",
               "concepts": [
                 "c141",
                 "c142",
                 "c143",
-                "c144",
-                "c145"
+                "c138"
               ]
             },
             {
-              "id": "u10-l3",
-              "title": "Hobbies & Leisure",
-              "objective": "Share what you enjoy in your free time.",
+              "id": "core-u15-l4",
+              "title": "Work, School & Hobbies · Checkpoint Review",
+              "objective": "Spaced review locking in work, school & hobbies and recent units.",
               "concepts": [
+                "c134",
+                "c135",
+                "c141",
+                "c142",
+                "c143"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u16",
+          "legacyUnitId": "u10",
+          "title": "Work, School & Hobbies: Practice & Conversations",
+          "subtitle": "Apply and expand occupations, studying, music, and free time",
+          "lessons": [
+            {
+              "id": "core-u16-l1",
+              "title": "Education & Study · Core Vocab",
+              "objective": "Learn the essential terms for work, school & hobbies: practice & conversations.",
+              "concepts": [
+                "c141",
+                "c142",
+                "c143",
+                "c144"
+              ]
+            },
+            {
+              "id": "core-u16-l2",
+              "title": "Workplace Basics · Guided Patterns",
+              "objective": "Build short natural phrases using work, school & hobbies: practice & conversations.",
+              "concepts": [
+                "c144",
+                "c145",
                 "c146",
+                "c142"
+              ]
+            },
+            {
+              "id": "core-u16-l3",
+              "title": "Hobbies & Leisure · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for work, school & hobbies: practice & conversations.",
+              "concepts": [
                 "c147",
+                "c148",
+                "c149",
+                "c150"
+              ]
+            },
+            {
+              "id": "core-u16-l4",
+              "title": "Work, School & Hobbies: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in work, school & hobbies: practice & conversations and recent units.",
+              "concepts": [
+                "c142",
+                "c143",
                 "c148",
                 "c149",
                 "c150"
@@ -793,49 +1214,107 @@
       ]
     },
     {
-      "tierIndex": 2,
       "id": "sec-t3",
       "tier": "Intermediate",
-      "title": "Independent Expression & Culture",
       "description": "Emotions, storytelling, technology, traditions, and complex sentence connectors.",
-      "color": "#5b21b6",
       "units": [
         {
-          "id": "u11",
+          "id": "core-u17",
+          "legacyUnitId": "u11",
           "title": "Emotions, Personality & Opinions",
           "subtitle": "Express feelings, traits, and viewpoints",
           "lessons": [
             {
-              "id": "u11-l1",
-              "title": "Core Feelings",
-              "objective": "Describe emotional states with nuance.",
+              "id": "core-u17-l1",
+              "title": "Core Feelings · Core Vocab",
+              "objective": "Learn the essential terms for emotions, personality & opinions.",
               "concepts": [
                 "c151",
                 "c152",
                 "c153",
-                "c154",
-                "c155"
+                "c154"
               ]
             },
             {
-              "id": "u11-l2",
-              "title": "Personality Traits",
-              "objective": "Describe character and personal qualities.",
+              "id": "core-u17-l2",
+              "title": "Personality Traits · Guided Patterns",
+              "objective": "Build short natural phrases using emotions, personality & opinions.",
+              "concepts": [
+                "c153",
+                "c154",
+                "c155",
+                "c152"
+              ]
+            },
+            {
+              "id": "core-u17-l3",
+              "title": "Sharing Opinions · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for emotions, personality & opinions.",
               "concepts": [
                 "c156",
                 "c157",
                 "c158",
-                "c159",
-                "c160"
+                "c153"
               ]
             },
             {
-              "id": "u11-l3",
-              "title": "Sharing Opinions",
-              "objective": "Agree, disagree, and explain what you think.",
+              "id": "core-u17-l4",
+              "title": "Emotions, Personality & Opinions · Checkpoint Review",
+              "objective": "Spaced review locking in emotions, personality & opinions and recent units.",
               "concepts": [
+                "c156",
+                "c157",
+                "c158"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u18",
+          "legacyUnitId": "u11",
+          "title": "Emotions, Personality & Opinions: Practice & Conversations",
+          "subtitle": "Apply and expand express feelings, traits, and viewpoints",
+          "lessons": [
+            {
+              "id": "core-u18-l1",
+              "title": "Core Feelings · Core Vocab",
+              "objective": "Learn the essential terms for emotions, personality & opinions: practice & conversations.",
+              "concepts": [
+                "c156",
+                "c157",
+                "c158",
+                "c159"
+              ]
+            },
+            {
+              "id": "core-u18-l2",
+              "title": "Personality Traits · Guided Patterns",
+              "objective": "Build short natural phrases using emotions, personality & opinions: practice & conversations.",
+              "concepts": [
+                "c159",
+                "c160",
                 "c161",
+                "c157"
+              ]
+            },
+            {
+              "id": "core-u18-l3",
+              "title": "Sharing Opinions · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for emotions, personality & opinions: practice & conversations.",
+              "concepts": [
                 "c162",
+                "c163",
+                "c164",
+                "c165"
+              ]
+            },
+            {
+              "id": "core-u18-l4",
+              "title": "Emotions, Personality & Opinions: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in emotions, personality & opinions: practice & conversations and recent units.",
+              "concepts": [
+                "c157",
+                "c158",
                 "c163",
                 "c164",
                 "c165"
@@ -844,14 +1323,15 @@
           ]
         },
         {
-          "id": "u12",
+          "id": "core-u19",
+          "legacyUnitId": "u12",
           "title": "Social Life & Storytelling",
           "subtitle": "Plans, invitations, memories, and experiences",
           "lessons": [
             {
-              "id": "u12-l1",
-              "title": "Invitations & Plans",
-              "objective": "Invite friends and coordinate events.",
+              "id": "core-u19-l1",
+              "title": "Invitations & Plans · Core Vocab",
+              "objective": "Learn the essential terms for social life & storytelling.",
               "concepts": [
                 "c166",
                 "c167",
@@ -861,9 +1341,9 @@
               ]
             },
             {
-              "id": "u12-l2",
-              "title": "Experiences & Memories",
-              "objective": "Narrate past adventures and personal milestones.",
+              "id": "core-u19-l2",
+              "title": "Experiences & Memories · Guided Patterns",
+              "objective": "Build short natural phrases using social life & storytelling.",
               "concepts": [
                 "c171",
                 "c172",
@@ -873,12 +1353,24 @@
               ]
             },
             {
-              "id": "u12-l3",
-              "title": "Relationships & Advice",
-              "objective": "Offer advice, trust, and mutual respect.",
+              "id": "core-u19-l3",
+              "title": "Relationships & Advice · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for social life & storytelling.",
               "concepts": [
                 "c176",
                 "c177",
+                "c178",
+                "c179",
+                "c180"
+              ]
+            },
+            {
+              "id": "core-u19-l4",
+              "title": "Social Life & Storytelling · Checkpoint Review",
+              "objective": "Spaced review locking in social life & storytelling and recent units.",
+              "concepts": [
+                "c164",
+                "c165",
                 "c178",
                 "c179",
                 "c180"
@@ -887,41 +1379,104 @@
           ]
         },
         {
-          "id": "u13",
+          "id": "core-u20",
+          "legacyUnitId": "u13",
           "title": "Technology, Internet & Media",
           "subtitle": "Digital life, software, privacy, and news",
           "lessons": [
             {
-              "id": "u13-l1",
-              "title": "Devices & Connectivity",
-              "objective": "Discuss computers, phones, and networks.",
+              "id": "core-u20-l1",
+              "title": "Devices & Connectivity · Core Vocab",
+              "objective": "Learn the essential terms for technology, internet & media.",
               "concepts": [
                 "c181",
                 "c182",
                 "c183",
-                "c184",
-                "c185"
+                "c184"
               ]
             },
             {
-              "id": "u13-l2",
-              "title": "Software & Communication",
-              "objective": "Talk about apps, messages, and search.",
+              "id": "core-u20-l2",
+              "title": "Software & Communication · Guided Patterns",
+              "objective": "Build short natural phrases using technology, internet & media.",
+              "concepts": [
+                "c183",
+                "c184",
+                "c185",
+                "c182"
+              ]
+            },
+            {
+              "id": "core-u20-l3",
+              "title": "News & Digital Media · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for technology, internet & media.",
               "concepts": [
                 "c186",
                 "c187",
                 "c188",
-                "c189",
-                "c190"
+                "c183"
               ]
             },
             {
-              "id": "u13-l3",
-              "title": "News & Digital Media",
-              "objective": "Discuss articles, podcasts, and journalism.",
+              "id": "core-u20-l4",
+              "title": "Technology, Internet & Media · Checkpoint Review",
+              "objective": "Spaced review locking in technology, internet & media and recent units.",
               "concepts": [
+                "c179",
+                "c180",
+                "c186",
+                "c187",
+                "c188"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u21",
+          "legacyUnitId": "u13",
+          "title": "Technology, Internet & Media: Practice & Conversations",
+          "subtitle": "Apply and expand digital life, software, privacy, and news",
+          "lessons": [
+            {
+              "id": "core-u21-l1",
+              "title": "Devices & Connectivity · Core Vocab",
+              "objective": "Learn the essential terms for technology, internet & media: practice & conversations.",
+              "concepts": [
+                "c186",
+                "c187",
+                "c188",
+                "c189"
+              ]
+            },
+            {
+              "id": "core-u21-l2",
+              "title": "Software & Communication · Guided Patterns",
+              "objective": "Build short natural phrases using technology, internet & media: practice & conversations.",
+              "concepts": [
+                "c189",
+                "c190",
                 "c191",
+                "c187"
+              ]
+            },
+            {
+              "id": "core-u21-l3",
+              "title": "News & Digital Media · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for technology, internet & media: practice & conversations.",
+              "concepts": [
                 "c192",
+                "c193",
+                "c194",
+                "c195"
+              ]
+            },
+            {
+              "id": "core-u21-l4",
+              "title": "Technology, Internet & Media: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in technology, internet & media: practice & conversations and recent units.",
+              "concepts": [
+                "c187",
+                "c188",
                 "c193",
                 "c194",
                 "c195"
@@ -930,14 +1485,15 @@
           ]
         },
         {
-          "id": "u14",
+          "id": "core-u22",
+          "legacyUnitId": "u14",
           "title": "Culture, Festivals & Traditions",
           "subtitle": "Heritage, arts, cuisine, and hospitality",
           "lessons": [
             {
-              "id": "u14-l1",
-              "title": "Heritage & Customs",
-              "objective": "Talk about history and cultural traditions.",
+              "id": "core-u22-l1",
+              "title": "Heritage & Customs · Core Vocab",
+              "objective": "Learn the essential terms for culture, festivals & traditions.",
               "concepts": [
                 "c196",
                 "c197",
@@ -947,9 +1503,9 @@
               ]
             },
             {
-              "id": "u14-l2",
-              "title": "Arts & Crafts",
-              "objective": "Discuss painting, dance, and architecture.",
+              "id": "core-u22-l2",
+              "title": "Arts & Crafts · Guided Patterns",
+              "objective": "Build short natural phrases using culture, festivals & traditions.",
               "concepts": [
                 "c201",
                 "c202",
@@ -959,12 +1515,24 @@
               ]
             },
             {
-              "id": "u14-l3",
-              "title": "Hospitality & Etiquette",
-              "objective": "Navigate social norms politely.",
+              "id": "core-u22-l3",
+              "title": "Hospitality & Etiquette · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for culture, festivals & traditions.",
               "concepts": [
                 "c206",
                 "c207",
+                "c208",
+                "c209",
+                "c210"
+              ]
+            },
+            {
+              "id": "core-u22-l4",
+              "title": "Culture, Festivals & Traditions · Checkpoint Review",
+              "objective": "Spaced review locking in culture, festivals & traditions and recent units.",
+              "concepts": [
+                "c194",
+                "c195",
                 "c208",
                 "c209",
                 "c210"
@@ -973,41 +1541,104 @@
           ]
         },
         {
-          "id": "u15",
+          "id": "core-u23",
+          "legacyUnitId": "u15",
           "title": "Problem Solving & Connectors",
           "subtitle": "Link ideas with cause, contrast, and condition",
           "lessons": [
             {
-              "id": "u15-l1",
-              "title": "Logical Connectors",
-              "objective": "Join clauses smoothly like a fluent speaker.",
+              "id": "core-u23-l1",
+              "title": "Logical Connectors · Core Vocab",
+              "objective": "Learn the essential terms for problem solving & connectors.",
               "concepts": [
                 "c211",
                 "c212",
                 "c213",
-                "c214",
-                "c215"
+                "c214"
               ]
             },
             {
-              "id": "u15-l2",
-              "title": "Solutions & Decisions",
-              "objective": "Analyze options and resolve issues.",
+              "id": "core-u23-l2",
+              "title": "Solutions & Decisions · Guided Patterns",
+              "objective": "Build short natural phrases using problem solving & connectors.",
+              "concepts": [
+                "c213",
+                "c214",
+                "c215",
+                "c212"
+              ]
+            },
+            {
+              "id": "core-u23-l3",
+              "title": "Conditionals & Comparison · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for problem solving & connectors.",
               "concepts": [
                 "c216",
                 "c217",
                 "c218",
-                "c219",
-                "c220"
+                "c213"
               ]
             },
             {
-              "id": "u15-l3",
-              "title": "Conditionals & Comparison",
-              "objective": "Compare choices and express conditions.",
+              "id": "core-u23-l4",
+              "title": "Problem Solving & Connectors · Checkpoint Review",
+              "objective": "Spaced review locking in problem solving & connectors and recent units.",
               "concepts": [
+                "c209",
+                "c210",
+                "c216",
+                "c217",
+                "c218"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u24",
+          "legacyUnitId": "u15",
+          "title": "Problem Solving & Connectors: Practice & Conversations",
+          "subtitle": "Apply and expand link ideas with cause, contrast, and condition",
+          "lessons": [
+            {
+              "id": "core-u24-l1",
+              "title": "Logical Connectors · Core Vocab",
+              "objective": "Learn the essential terms for problem solving & connectors: practice & conversations.",
+              "concepts": [
+                "c216",
+                "c217",
+                "c218",
+                "c219"
+              ]
+            },
+            {
+              "id": "core-u24-l2",
+              "title": "Solutions & Decisions · Guided Patterns",
+              "objective": "Build short natural phrases using problem solving & connectors: practice & conversations.",
+              "concepts": [
+                "c219",
+                "c220",
                 "c221",
+                "c217"
+              ]
+            },
+            {
+              "id": "core-u24-l3",
+              "title": "Conditionals & Comparison · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for problem solving & connectors: practice & conversations.",
+              "concepts": [
                 "c222",
+                "c223",
+                "c224",
+                "c225"
+              ]
+            },
+            {
+              "id": "core-u24-l4",
+              "title": "Problem Solving & Connectors: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in problem solving & connectors: practice & conversations and recent units.",
+              "concepts": [
+                "c217",
+                "c218",
                 "c223",
                 "c224",
                 "c225"
@@ -1018,49 +1649,107 @@
       ]
     },
     {
-      "tierIndex": 3,
       "id": "sec-t4",
       "tier": "Upper-Intermediate",
-      "title": "Professional, Scientific & Civic Fluency",
       "description": "Business, economics, science, environment, law, and structured debate.",
-      "color": "#4c1d95",
       "units": [
         {
-          "id": "u16",
+          "id": "core-u25",
+          "legacyUnitId": "u16",
           "title": "Career, Business & Negotiations",
           "subtitle": "Strategy, contracts, leadership, and finance",
           "lessons": [
             {
-              "id": "u16-l1",
-              "title": "Workplace Leadership",
-              "objective": "Lead projects and collaborate professionally.",
+              "id": "core-u25-l1",
+              "title": "Workplace Leadership · Core Vocab",
+              "objective": "Learn the essential terms for career, business & negotiations.",
               "concepts": [
                 "c226",
                 "c227",
                 "c228",
-                "c229",
-                "c230"
+                "c229"
               ]
             },
             {
-              "id": "u16-l2",
-              "title": "Economics & Finance",
-              "objective": "Discuss budgets, investments, and markets.",
+              "id": "core-u25-l2",
+              "title": "Economics & Finance · Guided Patterns",
+              "objective": "Build short natural phrases using career, business & negotiations.",
+              "concepts": [
+                "c228",
+                "c229",
+                "c230",
+                "c227"
+              ]
+            },
+            {
+              "id": "core-u25-l3",
+              "title": "Negotiations & Agreements · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for career, business & negotiations.",
               "concepts": [
                 "c231",
                 "c232",
                 "c233",
-                "c234",
-                "c235"
+                "c228"
               ]
             },
             {
-              "id": "u16-l3",
-              "title": "Negotiations & Agreements",
-              "objective": "Propose, negotiate, and reach consensus.",
+              "id": "core-u25-l4",
+              "title": "Career, Business & Negotiations · Checkpoint Review",
+              "objective": "Spaced review locking in career, business & negotiations and recent units.",
               "concepts": [
+                "c231",
+                "c232",
+                "c233"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u26",
+          "legacyUnitId": "u16",
+          "title": "Career, Business & Negotiations: Practice & Conversations",
+          "subtitle": "Apply and expand strategy, contracts, leadership, and finance",
+          "lessons": [
+            {
+              "id": "core-u26-l1",
+              "title": "Workplace Leadership · Core Vocab",
+              "objective": "Learn the essential terms for career, business & negotiations: practice & conversations.",
+              "concepts": [
+                "c231",
+                "c232",
+                "c233",
+                "c234"
+              ]
+            },
+            {
+              "id": "core-u26-l2",
+              "title": "Economics & Finance · Guided Patterns",
+              "objective": "Build short natural phrases using career, business & negotiations: practice & conversations.",
+              "concepts": [
+                "c234",
+                "c235",
                 "c236",
+                "c232"
+              ]
+            },
+            {
+              "id": "core-u26-l3",
+              "title": "Negotiations & Agreements · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for career, business & negotiations: practice & conversations.",
+              "concepts": [
                 "c237",
+                "c238",
+                "c239",
+                "c240"
+              ]
+            },
+            {
+              "id": "core-u26-l4",
+              "title": "Career, Business & Negotiations: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in career, business & negotiations: practice & conversations and recent units.",
+              "concepts": [
+                "c232",
+                "c233",
                 "c238",
                 "c239",
                 "c240"
@@ -1069,14 +1758,15 @@
           ]
         },
         {
-          "id": "u17",
+          "id": "core-u27",
+          "legacyUnitId": "u17",
           "title": "Science, Innovation & Space",
           "subtitle": "Research, hypotheses, medicine, and discovery",
           "lessons": [
             {
-              "id": "u17-l1",
-              "title": "Scientific Method",
-              "objective": "Discuss experiments, evidence, and theories.",
+              "id": "core-u27-l1",
+              "title": "Scientific Method · Core Vocab",
+              "objective": "Learn the essential terms for science, innovation & space.",
               "concepts": [
                 "c241",
                 "c242",
@@ -1086,9 +1776,9 @@
               ]
             },
             {
-              "id": "u17-l2",
-              "title": "Engineering & Innovation",
-              "objective": "Talk about artificial intelligence, robotics, and design.",
+              "id": "core-u27-l2",
+              "title": "Engineering & Innovation · Guided Patterns",
+              "objective": "Build short natural phrases using science, innovation & space.",
               "concepts": [
                 "c246",
                 "c247",
@@ -1098,12 +1788,24 @@
               ]
             },
             {
-              "id": "u17-l3",
-              "title": "Astronomy & Universe",
-              "objective": "Explore planets, galaxies, and physics.",
+              "id": "core-u27-l3",
+              "title": "Astronomy & Universe · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for science, innovation & space.",
               "concepts": [
                 "c251",
                 "c252",
+                "c253",
+                "c254",
+                "c255"
+              ]
+            },
+            {
+              "id": "core-u27-l4",
+              "title": "Science, Innovation & Space · Checkpoint Review",
+              "objective": "Spaced review locking in science, innovation & space and recent units.",
+              "concepts": [
+                "c239",
+                "c240",
                 "c253",
                 "c254",
                 "c255"
@@ -1112,41 +1814,104 @@
           ]
         },
         {
-          "id": "u18",
+          "id": "core-u28",
+          "legacyUnitId": "u18",
           "title": "Environment, Climate & Sustainability",
           "subtitle": "Ecology, conservation, and green transition",
           "lessons": [
             {
-              "id": "u18-l1",
-              "title": "Climate & Ecology",
-              "objective": "Discuss ecosystems and climate resilience.",
+              "id": "core-u28-l1",
+              "title": "Climate & Ecology · Core Vocab",
+              "objective": "Learn the essential terms for environment, climate & sustainability.",
               "concepts": [
                 "c256",
                 "c257",
                 "c258",
-                "c259",
-                "c260"
+                "c259"
               ]
             },
             {
-              "id": "u18-l2",
-              "title": "Sustainability & Conservation",
-              "objective": "Talk about renewable resources and recycling.",
+              "id": "core-u28-l2",
+              "title": "Sustainability & Conservation · Guided Patterns",
+              "objective": "Build short natural phrases using environment, climate & sustainability.",
+              "concepts": [
+                "c258",
+                "c259",
+                "c260",
+                "c257"
+              ]
+            },
+            {
+              "id": "core-u28-l3",
+              "title": "Global Action · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for environment, climate & sustainability.",
               "concepts": [
                 "c261",
                 "c262",
                 "c263",
-                "c264",
-                "c265"
+                "c258"
               ]
             },
             {
-              "id": "u18-l3",
-              "title": "Global Action",
-              "objective": "Address drought, forests, and ecological harmony.",
+              "id": "core-u28-l4",
+              "title": "Environment, Climate & Sustainability · Checkpoint Review",
+              "objective": "Spaced review locking in environment, climate & sustainability and recent units.",
               "concepts": [
+                "c254",
+                "c255",
+                "c261",
+                "c262",
+                "c263"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u29",
+          "legacyUnitId": "u18",
+          "title": "Environment, Climate & Sustainability: Practice & Conversations",
+          "subtitle": "Apply and expand ecology, conservation, and green transition",
+          "lessons": [
+            {
+              "id": "core-u29-l1",
+              "title": "Climate & Ecology · Core Vocab",
+              "objective": "Learn the essential terms for environment, climate & sustainability: practice & conversations.",
+              "concepts": [
+                "c261",
+                "c262",
+                "c263",
+                "c264"
+              ]
+            },
+            {
+              "id": "core-u29-l2",
+              "title": "Sustainability & Conservation · Guided Patterns",
+              "objective": "Build short natural phrases using environment, climate & sustainability: practice & conversations.",
+              "concepts": [
+                "c264",
+                "c265",
                 "c266",
+                "c262"
+              ]
+            },
+            {
+              "id": "core-u29-l3",
+              "title": "Global Action · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for environment, climate & sustainability: practice & conversations.",
+              "concepts": [
                 "c267",
+                "c268",
+                "c269",
+                "c270"
+              ]
+            },
+            {
+              "id": "core-u29-l4",
+              "title": "Environment, Climate & Sustainability: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in environment, climate & sustainability: practice & conversations and recent units.",
+              "concepts": [
+                "c262",
+                "c263",
                 "c268",
                 "c269",
                 "c270"
@@ -1155,14 +1920,15 @@
           ]
         },
         {
-          "id": "u19",
+          "id": "core-u30",
+          "legacyUnitId": "u19",
           "title": "Society, Law & Governance",
           "subtitle": "Rights, justice, democracy, and public policy",
           "lessons": [
             {
-              "id": "u19-l1",
-              "title": "Rights & Justice",
-              "objective": "Discuss equality, freedom, and civic dignity.",
+              "id": "core-u30-l1",
+              "title": "Rights & Justice · Core Vocab",
+              "objective": "Learn the essential terms for society, law & governance.",
               "concepts": [
                 "c271",
                 "c272",
@@ -1172,9 +1938,9 @@
               ]
             },
             {
-              "id": "u19-l2",
-              "title": "Governance & Policy",
-              "objective": "Talk about legislation, courts, and transparency.",
+              "id": "core-u30-l2",
+              "title": "Governance & Policy · Guided Patterns",
+              "objective": "Build short natural phrases using society, law & governance.",
               "concepts": [
                 "c276",
                 "c277",
@@ -1184,12 +1950,24 @@
               ]
             },
             {
-              "id": "u19-l3",
-              "title": "Community & Global Issues",
-              "objective": "Discuss solidarity, peace, and human welfare.",
+              "id": "core-u30-l3",
+              "title": "Community & Global Issues · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for society, law & governance.",
               "concepts": [
                 "c281",
                 "c282",
+                "c283",
+                "c284",
+                "c285"
+              ]
+            },
+            {
+              "id": "core-u30-l4",
+              "title": "Society, Law & Governance · Checkpoint Review",
+              "objective": "Spaced review locking in society, law & governance and recent units.",
+              "concepts": [
+                "c269",
+                "c270",
                 "c283",
                 "c284",
                 "c285"
@@ -1198,41 +1976,104 @@
           ]
         },
         {
-          "id": "u20",
+          "id": "core-u31",
+          "legacyUnitId": "u20",
           "title": "Critical Thinking & Debate",
           "subtitle": "Arguments, perspective, nuance, and analysis",
           "lessons": [
             {
-              "id": "u20-l1",
-              "title": "Structured Argumentation",
-              "objective": "Present claims, counterarguments, and logic.",
+              "id": "core-u31-l1",
+              "title": "Structured Argumentation · Core Vocab",
+              "objective": "Learn the essential terms for critical thinking & debate.",
               "concepts": [
                 "c286",
                 "c287",
                 "c288",
-                "c289",
-                "c290"
+                "c289"
               ]
             },
             {
-              "id": "u20-l2",
-              "title": "Evaluating Ideas",
-              "objective": "Weigh trade-offs, bias, and credibility.",
+              "id": "core-u31-l2",
+              "title": "Evaluating Ideas · Guided Patterns",
+              "objective": "Build short natural phrases using critical thinking & debate.",
+              "concepts": [
+                "c288",
+                "c289",
+                "c290",
+                "c287"
+              ]
+            },
+            {
+              "id": "core-u31-l3",
+              "title": "Persuasion & Clarity · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for critical thinking & debate.",
               "concepts": [
                 "c291",
                 "c292",
                 "c293",
-                "c294",
-                "c295"
+                "c288"
               ]
             },
             {
-              "id": "u20-l3",
-              "title": "Persuasion & Clarity",
-              "objective": "Articulate complex ideas persuasively.",
+              "id": "core-u31-l4",
+              "title": "Critical Thinking & Debate · Checkpoint Review",
+              "objective": "Spaced review locking in critical thinking & debate and recent units.",
               "concepts": [
+                "c284",
+                "c285",
+                "c291",
+                "c292",
+                "c293"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u32",
+          "legacyUnitId": "u20",
+          "title": "Critical Thinking & Debate: Practice & Conversations",
+          "subtitle": "Apply and expand arguments, perspective, nuance, and analysis",
+          "lessons": [
+            {
+              "id": "core-u32-l1",
+              "title": "Structured Argumentation · Core Vocab",
+              "objective": "Learn the essential terms for critical thinking & debate: practice & conversations.",
+              "concepts": [
+                "c291",
+                "c292",
+                "c293",
+                "c294"
+              ]
+            },
+            {
+              "id": "core-u32-l2",
+              "title": "Evaluating Ideas · Guided Patterns",
+              "objective": "Build short natural phrases using critical thinking & debate: practice & conversations.",
+              "concepts": [
+                "c294",
+                "c295",
                 "c296",
+                "c292"
+              ]
+            },
+            {
+              "id": "core-u32-l3",
+              "title": "Persuasion & Clarity · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for critical thinking & debate: practice & conversations.",
+              "concepts": [
                 "c297",
+                "c298",
+                "c299",
+                "c300"
+              ]
+            },
+            {
+              "id": "core-u32-l4",
+              "title": "Critical Thinking & Debate: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in critical thinking & debate: practice & conversations and recent units.",
+              "concepts": [
+                "c292",
+                "c293",
                 "c298",
                 "c299",
                 "c300"
@@ -1243,49 +2084,107 @@
       ]
     },
     {
-      "tierIndex": 4,
       "id": "sec-t5",
       "tier": "Mastery",
-      "title": "Super Advanced Mastery, Literature & Rhetoric",
       "description": "Literature, philosophy, idioms, proverbs, diplomacy, and native-level nuance.",
-      "color": "#3b0764",
       "units": [
         {
-          "id": "u21",
+          "id": "core-u33",
+          "legacyUnitId": "u21",
           "title": "Literature, Art & Aesthetics",
           "subtitle": "Critique narratives, symbolism, and beauty",
           "lessons": [
             {
-              "id": "u21-l1",
-              "title": "Literary Craft",
-              "objective": "Analyze metaphors, themes, and narratives.",
+              "id": "core-u33-l1",
+              "title": "Literary Craft · Core Vocab",
+              "objective": "Learn the essential terms for literature, art & aesthetics.",
               "concepts": [
                 "c301",
                 "c302",
                 "c303",
-                "c304",
-                "c305"
+                "c304"
               ]
             },
             {
-              "id": "u21-l2",
-              "title": "Interpretation & Critique",
-              "objective": "Discuss irony, nuance, and ambiguity.",
+              "id": "core-u33-l2",
+              "title": "Interpretation & Critique · Guided Patterns",
+              "objective": "Build short natural phrases using literature, art & aesthetics.",
+              "concepts": [
+                "c303",
+                "c304",
+                "c305",
+                "c302"
+              ]
+            },
+            {
+              "id": "core-u33-l3",
+              "title": "Emotion in Art · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for literature, art & aesthetics.",
               "concepts": [
                 "c306",
                 "c307",
                 "c308",
-                "c309",
-                "c310"
+                "c303"
               ]
             },
             {
-              "id": "u21-l3",
-              "title": "Emotion in Art",
-              "objective": "Express nostalgia, awe, and catharsis.",
+              "id": "core-u33-l4",
+              "title": "Literature, Art & Aesthetics · Checkpoint Review",
+              "objective": "Spaced review locking in literature, art & aesthetics and recent units.",
               "concepts": [
+                "c306",
+                "c307",
+                "c308"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u34",
+          "legacyUnitId": "u21",
+          "title": "Literature, Art & Aesthetics: Practice & Conversations",
+          "subtitle": "Apply and expand critique narratives, symbolism, and beauty",
+          "lessons": [
+            {
+              "id": "core-u34-l1",
+              "title": "Literary Craft · Core Vocab",
+              "objective": "Learn the essential terms for literature, art & aesthetics: practice & conversations.",
+              "concepts": [
+                "c306",
+                "c307",
+                "c308",
+                "c309"
+              ]
+            },
+            {
+              "id": "core-u34-l2",
+              "title": "Interpretation & Critique · Guided Patterns",
+              "objective": "Build short natural phrases using literature, art & aesthetics: practice & conversations.",
+              "concepts": [
+                "c309",
+                "c310",
                 "c311",
+                "c307"
+              ]
+            },
+            {
+              "id": "core-u34-l3",
+              "title": "Emotion in Art · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for literature, art & aesthetics: practice & conversations.",
+              "concepts": [
                 "c312",
+                "c313",
+                "c314",
+                "c315"
+              ]
+            },
+            {
+              "id": "core-u34-l4",
+              "title": "Literature, Art & Aesthetics: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in literature, art & aesthetics: practice & conversations and recent units.",
+              "concepts": [
+                "c307",
+                "c308",
                 "c313",
                 "c314",
                 "c315"
@@ -1294,14 +2193,15 @@
           ]
         },
         {
-          "id": "u22",
+          "id": "core-u35",
+          "legacyUnitId": "u22",
           "title": "Philosophy, Ethics & Psychology",
           "subtitle": "Explore consciousness, virtue, and meaning",
           "lessons": [
             {
-              "id": "u22-l1",
-              "title": "Ethics & Virtue",
-              "objective": "Discuss integrity, altruism, and moral dilemmas.",
+              "id": "core-u35-l1",
+              "title": "Ethics & Virtue · Core Vocab",
+              "objective": "Learn the essential terms for philosophy, ethics & psychology.",
               "concepts": [
                 "c316",
                 "c317",
@@ -1311,9 +2211,9 @@
               ]
             },
             {
-              "id": "u22-l2",
-              "title": "Mind & Perception",
-              "objective": "Discuss consciousness, cognition, and resilience.",
+              "id": "core-u35-l2",
+              "title": "Mind & Perception · Guided Patterns",
+              "objective": "Build short natural phrases using philosophy, ethics & psychology.",
               "concepts": [
                 "c321",
                 "c322",
@@ -1323,12 +2223,24 @@
               ]
             },
             {
-              "id": "u22-l3",
-              "title": "Existential & Stoic Ideas",
-              "objective": "Reflect on impermanence, purpose, and equanimity.",
+              "id": "core-u35-l3",
+              "title": "Existential & Stoic Ideas · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for philosophy, ethics & psychology.",
               "concepts": [
                 "c326",
                 "c327",
+                "c328",
+                "c329",
+                "c330"
+              ]
+            },
+            {
+              "id": "core-u35-l4",
+              "title": "Philosophy, Ethics & Psychology · Checkpoint Review",
+              "objective": "Spaced review locking in philosophy, ethics & psychology and recent units.",
+              "concepts": [
+                "c314",
+                "c315",
                 "c328",
                 "c329",
                 "c330"
@@ -1337,41 +2249,104 @@
           ]
         },
         {
-          "id": "u23",
+          "id": "core-u36",
+          "legacyUnitId": "u23",
           "title": "Idioms, Proverbs & Cultural Wisdom",
           "subtitle": "Speak with authentic figurative expressions",
           "lessons": [
             {
-              "id": "u23-l1",
-              "title": "Timeless Proverbs",
-              "objective": "Use universal wisdom idioms naturally.",
+              "id": "core-u36-l1",
+              "title": "Timeless Proverbs · Core Vocab",
+              "objective": "Learn the essential terms for idioms, proverbs & cultural wisdom.",
               "concepts": [
                 "c331",
                 "c332",
                 "c333",
-                "c334",
-                "c335"
+                "c334"
               ]
             },
             {
-              "id": "u23-l2",
-              "title": "Everyday Figurative Idioms",
-              "objective": "Understand colorful native expressions.",
+              "id": "core-u36-l2",
+              "title": "Everyday Figurative Idioms · Guided Patterns",
+              "objective": "Build short natural phrases using idioms, proverbs & cultural wisdom.",
+              "concepts": [
+                "c333",
+                "c334",
+                "c335",
+                "c332"
+              ]
+            },
+            {
+              "id": "core-u36-l3",
+              "title": "Strategic & Life Metaphors · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for idioms, proverbs & cultural wisdom.",
               "concepts": [
                 "c336",
                 "c337",
                 "c338",
-                "c339",
-                "c340"
+                "c333"
               ]
             },
             {
-              "id": "u23-l3",
-              "title": "Strategic & Life Metaphors",
-              "objective": "Master nuanced idiomatic phrasing.",
+              "id": "core-u36-l4",
+              "title": "Idioms, Proverbs & Cultural Wisdom · Checkpoint Review",
+              "objective": "Spaced review locking in idioms, proverbs & cultural wisdom and recent units.",
               "concepts": [
+                "c329",
+                "c330",
+                "c336",
+                "c337",
+                "c338"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u37",
+          "legacyUnitId": "u23",
+          "title": "Idioms, Proverbs & Cultural Wisdom: Practice & Conversations",
+          "subtitle": "Apply and expand speak with authentic figurative expressions",
+          "lessons": [
+            {
+              "id": "core-u37-l1",
+              "title": "Timeless Proverbs · Core Vocab",
+              "objective": "Learn the essential terms for idioms, proverbs & cultural wisdom: practice & conversations.",
+              "concepts": [
+                "c336",
+                "c337",
+                "c338",
+                "c339"
+              ]
+            },
+            {
+              "id": "core-u37-l2",
+              "title": "Everyday Figurative Idioms · Guided Patterns",
+              "objective": "Build short natural phrases using idioms, proverbs & cultural wisdom: practice & conversations.",
+              "concepts": [
+                "c339",
+                "c340",
                 "c341",
+                "c337"
+              ]
+            },
+            {
+              "id": "core-u37-l3",
+              "title": "Strategic & Life Metaphors · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for idioms, proverbs & cultural wisdom: practice & conversations.",
+              "concepts": [
                 "c342",
+                "c343",
+                "c344",
+                "c345"
+              ]
+            },
+            {
+              "id": "core-u37-l4",
+              "title": "Idioms, Proverbs & Cultural Wisdom: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in idioms, proverbs & cultural wisdom: practice & conversations and recent units.",
+              "concepts": [
+                "c337",
+                "c338",
                 "c343",
                 "c344",
                 "c345"
@@ -1380,14 +2355,15 @@
           ]
         },
         {
-          "id": "u24",
+          "id": "core-u38",
+          "legacyUnitId": "u24",
           "title": "Formal, Diplomatic & Legal Discourse",
           "subtitle": "High-register speeches, treaties, and academia",
           "lessons": [
             {
-              "id": "u24-l1",
-              "title": "Diplomacy & Treaties",
-              "objective": "Communicate with formal international precision.",
+              "id": "core-u38-l1",
+              "title": "Diplomacy & Treaties · Core Vocab",
+              "objective": "Learn the essential terms for formal, diplomatic & legal discourse.",
               "concepts": [
                 "c346",
                 "c347",
@@ -1397,9 +2373,9 @@
               ]
             },
             {
-              "id": "u24-l2",
-              "title": "Academic & Executive Register",
-              "objective": "Write formal reports, abstracts, and proposals.",
+              "id": "core-u38-l2",
+              "title": "Academic & Executive Register · Guided Patterns",
+              "objective": "Build short natural phrases using formal, diplomatic & legal discourse.",
               "concepts": [
                 "c351",
                 "c352",
@@ -1409,12 +2385,24 @@
               ]
             },
             {
-              "id": "u24-l3",
-              "title": "High-Register Transitions",
-              "objective": "Structure formal speeches and essays effortlessly.",
+              "id": "core-u38-l3",
+              "title": "High-Register Transitions · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for formal, diplomatic & legal discourse.",
               "concepts": [
                 "c356",
                 "c357",
+                "c358",
+                "c359",
+                "c360"
+              ]
+            },
+            {
+              "id": "core-u38-l4",
+              "title": "Formal, Diplomatic & Legal Discourse · Checkpoint Review",
+              "objective": "Spaced review locking in formal, diplomatic & legal discourse and recent units.",
+              "concepts": [
+                "c344",
+                "c345",
                 "c358",
                 "c359",
                 "c360"
@@ -1423,41 +2411,104 @@
           ]
         },
         {
-          "id": "u25",
+          "id": "core-u39",
+          "legacyUnitId": "u25",
           "title": "Nuance, Rhetoric & Native Mastery",
           "subtitle": "Master subtle tone, persuasion, and precision",
           "lessons": [
             {
-              "id": "u25-l1",
-              "title": "Rhetorical Precision",
-              "objective": "Choose the exact word for subtle shades of meaning.",
+              "id": "core-u39-l1",
+              "title": "Rhetorical Precision · Core Vocab",
+              "objective": "Learn the essential terms for nuance, rhetoric & native mastery.",
               "concepts": [
                 "c361",
                 "c362",
                 "c363",
-                "c364",
-                "c365"
+                "c364"
               ]
             },
             {
-              "id": "u25-l2",
-              "title": "Subtle Modifiers & Tone",
-              "objective": "Calibrate politeness, certainty, and emphasis.",
+              "id": "core-u39-l2",
+              "title": "Subtle Modifiers & Tone · Guided Patterns",
+              "objective": "Build short natural phrases using nuance, rhetoric & native mastery.",
+              "concepts": [
+                "c363",
+                "c364",
+                "c365",
+                "c362"
+              ]
+            },
+            {
+              "id": "core-u39-l3",
+              "title": "Capstone Mastery Expressions · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for nuance, rhetoric & native mastery.",
               "concepts": [
                 "c366",
                 "c367",
                 "c368",
-                "c369",
-                "c370"
+                "c363"
               ]
             },
             {
-              "id": "u25-l3",
-              "title": "Capstone Mastery Expressions",
-              "objective": "Speak with effortless confidence at C2 / Mastery level.",
+              "id": "core-u39-l4",
+              "title": "Nuance, Rhetoric & Native Mastery · Checkpoint Review",
+              "objective": "Spaced review locking in nuance, rhetoric & native mastery and recent units.",
               "concepts": [
+                "c359",
+                "c360",
+                "c366",
+                "c367",
+                "c368"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "core-u40",
+          "legacyUnitId": "u25",
+          "title": "Nuance, Rhetoric & Native Mastery: Practice & Conversations",
+          "subtitle": "Apply and expand master subtle tone, persuasion, and precision",
+          "lessons": [
+            {
+              "id": "core-u40-l1",
+              "title": "Rhetorical Precision · Core Vocab",
+              "objective": "Learn the essential terms for nuance, rhetoric & native mastery: practice & conversations.",
+              "concepts": [
+                "c366",
+                "c367",
+                "c368",
+                "c369"
+              ]
+            },
+            {
+              "id": "core-u40-l2",
+              "title": "Subtle Modifiers & Tone · Guided Patterns",
+              "objective": "Build short natural phrases using nuance, rhetoric & native mastery: practice & conversations.",
+              "concepts": [
+                "c369",
+                "c370",
                 "c371",
+                "c367"
+              ]
+            },
+            {
+              "id": "core-u40-l3",
+              "title": "Capstone Mastery Expressions · Dialogue Drill",
+              "objective": "Practice real-world listening & exchanges for nuance, rhetoric & native mastery: practice & conversations.",
+              "concepts": [
                 "c372",
+                "c373",
+                "c374",
+                "c375"
+              ]
+            },
+            {
+              "id": "core-u40-l4",
+              "title": "Nuance, Rhetoric & Native Mastery: Practice & Conversations · Checkpoint Review",
+              "objective": "Spaced review locking in nuance, rhetoric & native mastery: practice & conversations and recent units.",
+              "concepts": [
+                "c367",
+                "c368",
                 "c373",
                 "c374",
                 "c375"

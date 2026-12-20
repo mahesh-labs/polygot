@@ -2281,5 +2281,1769 @@
       "x": "भाषाओं में निपुणता प्राप्त करना आजीवन सीखने की एक आनंदमय यात्रा है।",
       "xr": "Bhāṣāon mein nipuṇtā prāpt karnā ājīvan sīkhne kī ek ānandmay yātrā hai."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "hi-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "script",
+      "title": "Devanagari Vowels & Matras",
+      "subtitle": "HI depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x1-l1",
+          "title": "Devanagari Vowels & Matras · Core Focus",
+          "objective": "Deepen script mastery through devanagari vowels & matras.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "hi-x1-l2",
+          "title": "Devanagari Vowels & Matras · Pattern Lab",
+          "objective": "Deepen script mastery through devanagari vowels & matras.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "hi-x1-l3",
+          "title": "Devanagari Vowels & Matras · Applied Drill",
+          "objective": "Deepen script mastery through devanagari vowels & matras.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "hi-x1-l4",
+          "title": "Devanagari Vowels & Matras · Context Practice",
+          "objective": "Deepen script mastery through devanagari vowels & matras.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "hi-x1-l5",
+          "title": "Devanagari Vowels & Matras · Listening & Recall",
+          "objective": "Deepen script mastery through devanagari vowels & matras.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "hi-x1-l6",
+          "title": "Devanagari Vowels & Matras · Speed Review",
+          "objective": "Deepen script mastery through devanagari vowels & matras.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "hi-x1-l7",
+          "title": "Devanagari Vowels & Matras · Mastery Check",
+          "objective": "Deepen script mastery through devanagari vowels & matras.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "script",
+      "title": "Consonants & Aspirated Pairs",
+      "subtitle": "HI depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x2-l1",
+          "title": "Consonants & Aspirated Pairs · Core Focus",
+          "objective": "Deepen script mastery through consonants & aspirated pairs.",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "hi-x2-l2",
+          "title": "Consonants & Aspirated Pairs · Pattern Lab",
+          "objective": "Deepen script mastery through consonants & aspirated pairs.",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "hi-x2-l3",
+          "title": "Consonants & Aspirated Pairs · Applied Drill",
+          "objective": "Deepen script mastery through consonants & aspirated pairs.",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "hi-x2-l4",
+          "title": "Consonants & Aspirated Pairs · Context Practice",
+          "objective": "Deepen script mastery through consonants & aspirated pairs.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "hi-x2-l5",
+          "title": "Consonants & Aspirated Pairs · Listening & Recall",
+          "objective": "Deepen script mastery through consonants & aspirated pairs.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "hi-x2-l6",
+          "title": "Consonants & Aspirated Pairs · Speed Review",
+          "objective": "Deepen script mastery through consonants & aspirated pairs.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "hi-x2-l7",
+          "title": "Consonants & Aspirated Pairs · Mastery Check",
+          "objective": "Deepen script mastery through consonants & aspirated pairs.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "script",
+      "title": "Half-Letters & Conjunct Ligatures",
+      "subtitle": "HI depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x3-l1",
+          "title": "Half-Letters & Conjunct Ligatures · Core Focus",
+          "objective": "Deepen script mastery through half-letters & conjunct ligatures.",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "hi-x3-l2",
+          "title": "Half-Letters & Conjunct Ligatures · Pattern Lab",
+          "objective": "Deepen script mastery through half-letters & conjunct ligatures.",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "hi-x3-l3",
+          "title": "Half-Letters & Conjunct Ligatures · Applied Drill",
+          "objective": "Deepen script mastery through half-letters & conjunct ligatures.",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "hi-x3-l4",
+          "title": "Half-Letters & Conjunct Ligatures · Context Practice",
+          "objective": "Deepen script mastery through half-letters & conjunct ligatures.",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "hi-x3-l5",
+          "title": "Half-Letters & Conjunct Ligatures · Listening & Recall",
+          "objective": "Deepen script mastery through half-letters & conjunct ligatures.",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "hi-x3-l6",
+          "title": "Half-Letters & Conjunct Ligatures · Speed Review",
+          "objective": "Deepen script mastery through half-letters & conjunct ligatures.",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "hi-x3-l7",
+          "title": "Half-Letters & Conjunct Ligatures · Mastery Check",
+          "objective": "Deepen script mastery through half-letters & conjunct ligatures.",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x4",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
+      "focus": "phonetics",
+      "title": "Nukta & Borrowed Sounds",
+      "subtitle": "HI depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x4-l1",
+          "title": "Nukta & Borrowed Sounds · Core Focus",
+          "objective": "Deepen phonetics mastery through nukta & borrowed sounds.",
+          "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "hi-x4-l2",
+          "title": "Nukta & Borrowed Sounds · Pattern Lab",
+          "objective": "Deepen phonetics mastery through nukta & borrowed sounds.",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "hi-x4-l3",
+          "title": "Nukta & Borrowed Sounds · Applied Drill",
+          "objective": "Deepen phonetics mastery through nukta & borrowed sounds.",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "hi-x4-l4",
+          "title": "Nukta & Borrowed Sounds · Context Practice",
+          "objective": "Deepen phonetics mastery through nukta & borrowed sounds.",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "hi-x4-l5",
+          "title": "Nukta & Borrowed Sounds · Listening & Recall",
+          "objective": "Deepen phonetics mastery through nukta & borrowed sounds.",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "hi-x4-l6",
+          "title": "Nukta & Borrowed Sounds · Speed Review",
+          "objective": "Deepen phonetics mastery through nukta & borrowed sounds.",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "hi-x4-l7",
+          "title": "Nukta & Borrowed Sounds · Mastery Check",
+          "objective": "Deepen phonetics mastery through nukta & borrowed sounds.",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x5",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "grammar",
+      "title": "Grammatical Gender & Plurals",
+      "subtitle": "HI depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x5-l1",
+          "title": "Grammatical Gender & Plurals · Core Focus",
+          "objective": "Deepen grammar mastery through grammatical gender & plurals.",
+          "concepts": [
+            "c088",
+            "c089",
+            "c090",
+            "c091",
+            "c092"
+          ]
+        },
+        {
+          "id": "hi-x5-l2",
+          "title": "Grammatical Gender & Plurals · Pattern Lab",
+          "objective": "Deepen grammar mastery through grammatical gender & plurals.",
+          "concepts": [
+            "c093",
+            "c094",
+            "c095",
+            "c096",
+            "c097"
+          ]
+        },
+        {
+          "id": "hi-x5-l3",
+          "title": "Grammatical Gender & Plurals · Applied Drill",
+          "objective": "Deepen grammar mastery through grammatical gender & plurals.",
+          "concepts": [
+            "c098",
+            "c099",
+            "c100",
+            "c101",
+            "c102"
+          ]
+        },
+        {
+          "id": "hi-x5-l4",
+          "title": "Grammatical Gender & Plurals · Context Practice",
+          "objective": "Deepen grammar mastery through grammatical gender & plurals.",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "hi-x5-l5",
+          "title": "Grammatical Gender & Plurals · Listening & Recall",
+          "objective": "Deepen grammar mastery through grammatical gender & plurals.",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "hi-x5-l6",
+          "title": "Grammatical Gender & Plurals · Speed Review",
+          "objective": "Deepen grammar mastery through grammatical gender & plurals.",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "hi-x5-l7",
+          "title": "Grammatical Gender & Plurals · Mastery Check",
+          "objective": "Deepen grammar mastery through grammatical gender & plurals.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x6",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "grammar",
+      "title": "Oblique Case & Postpositions",
+      "subtitle": "HI depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x6-l1",
+          "title": "Oblique Case & Postpositions · Core Focus",
+          "objective": "Deepen grammar mastery through oblique case & postpositions.",
+          "concepts": [
+            "c091",
+            "c092",
+            "c093",
+            "c094",
+            "c095"
+          ]
+        },
+        {
+          "id": "hi-x6-l2",
+          "title": "Oblique Case & Postpositions · Pattern Lab",
+          "objective": "Deepen grammar mastery through oblique case & postpositions.",
+          "concepts": [
+            "c096",
+            "c097",
+            "c098",
+            "c099",
+            "c100"
+          ]
+        },
+        {
+          "id": "hi-x6-l3",
+          "title": "Oblique Case & Postpositions · Applied Drill",
+          "objective": "Deepen grammar mastery through oblique case & postpositions.",
+          "concepts": [
+            "c101",
+            "c102",
+            "c103",
+            "c104",
+            "c105"
+          ]
+        },
+        {
+          "id": "hi-x6-l4",
+          "title": "Oblique Case & Postpositions · Context Practice",
+          "objective": "Deepen grammar mastery through oblique case & postpositions.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "hi-x6-l5",
+          "title": "Oblique Case & Postpositions · Listening & Recall",
+          "objective": "Deepen grammar mastery through oblique case & postpositions.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "hi-x6-l6",
+          "title": "Oblique Case & Postpositions · Speed Review",
+          "objective": "Deepen grammar mastery through oblique case & postpositions.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "hi-x6-l7",
+          "title": "Oblique Case & Postpositions · Mastery Check",
+          "objective": "Deepen grammar mastery through oblique case & postpositions.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x7",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "register",
+      "title": "Pronouns & Respect Levels (तू/तुम/आप)",
+      "subtitle": "HI depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x7-l1",
+          "title": "Pronouns & Respect Levels (तू/तुम/आप) · Core Focus",
+          "objective": "Deepen register mastery through pronouns & respect levels (तू/तुम/आप).",
+          "concepts": [
+            "c094",
+            "c095",
+            "c096",
+            "c097",
+            "c098"
+          ]
+        },
+        {
+          "id": "hi-x7-l2",
+          "title": "Pronouns & Respect Levels (तू/तुम/आप) · Pattern Lab",
+          "objective": "Deepen register mastery through pronouns & respect levels (तू/तुम/आप).",
+          "concepts": [
+            "c099",
+            "c100",
+            "c101",
+            "c102",
+            "c103"
+          ]
+        },
+        {
+          "id": "hi-x7-l3",
+          "title": "Pronouns & Respect Levels (तू/तुम/आप) · Applied Drill",
+          "objective": "Deepen register mastery through pronouns & respect levels (तू/तुम/आप).",
+          "concepts": [
+            "c104",
+            "c105",
+            "c106",
+            "c107",
+            "c108"
+          ]
+        },
+        {
+          "id": "hi-x7-l4",
+          "title": "Pronouns & Respect Levels (तू/तुम/आप) · Context Practice",
+          "objective": "Deepen register mastery through pronouns & respect levels (तू/तुम/आप).",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "hi-x7-l5",
+          "title": "Pronouns & Respect Levels (तू/तुम/आप) · Listening & Recall",
+          "objective": "Deepen register mastery through pronouns & respect levels (तू/तुम/आप).",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "hi-x7-l6",
+          "title": "Pronouns & Respect Levels (तू/तुम/आप) · Speed Review",
+          "objective": "Deepen register mastery through pronouns & respect levels (तू/तुम/आप).",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "hi-x7-l7",
+          "title": "Pronouns & Respect Levels (तू/तुम/आप) · Mastery Check",
+          "objective": "Deepen register mastery through pronouns & respect levels (तू/तुम/आप).",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x8",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "tenses",
+      "title": "Habitual & Continuous Tenses",
+      "subtitle": "HI depth module · Tenses (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x8-l1",
+          "title": "Habitual & Continuous Tenses · Core Focus",
+          "objective": "Deepen tenses mastery through habitual & continuous tenses.",
+          "concepts": [
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101"
+          ]
+        },
+        {
+          "id": "hi-x8-l2",
+          "title": "Habitual & Continuous Tenses · Pattern Lab",
+          "objective": "Deepen tenses mastery through habitual & continuous tenses.",
+          "concepts": [
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106"
+          ]
+        },
+        {
+          "id": "hi-x8-l3",
+          "title": "Habitual & Continuous Tenses · Applied Drill",
+          "objective": "Deepen tenses mastery through habitual & continuous tenses.",
+          "concepts": [
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111"
+          ]
+        },
+        {
+          "id": "hi-x8-l4",
+          "title": "Habitual & Continuous Tenses · Context Practice",
+          "objective": "Deepen tenses mastery through habitual & continuous tenses.",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "hi-x8-l5",
+          "title": "Habitual & Continuous Tenses · Listening & Recall",
+          "objective": "Deepen tenses mastery through habitual & continuous tenses.",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "hi-x8-l6",
+          "title": "Habitual & Continuous Tenses · Speed Review",
+          "objective": "Deepen tenses mastery through habitual & continuous tenses.",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "hi-x8-l7",
+          "title": "Habitual & Continuous Tenses · Mastery Check",
+          "objective": "Deepen tenses mastery through habitual & continuous tenses.",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x9",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "grammar",
+      "title": "Ergative \"ने\" (ne) Construction",
+      "subtitle": "HI depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x9-l1",
+          "title": "Ergative \"ने\" (ne) Construction · Core Focus",
+          "objective": "Deepen grammar mastery through ergative \"ने\" (ne) construction.",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        },
+        {
+          "id": "hi-x9-l2",
+          "title": "Ergative \"ने\" (ne) Construction · Pattern Lab",
+          "objective": "Deepen grammar mastery through ergative \"ने\" (ne) construction.",
+          "concepts": [
+            "c180",
+            "c181",
+            "c182",
+            "c183",
+            "c184"
+          ]
+        },
+        {
+          "id": "hi-x9-l3",
+          "title": "Ergative \"ने\" (ne) Construction · Applied Drill",
+          "objective": "Deepen grammar mastery through ergative \"ने\" (ne) construction.",
+          "concepts": [
+            "c185",
+            "c186",
+            "c187",
+            "c188",
+            "c189"
+          ]
+        },
+        {
+          "id": "hi-x9-l4",
+          "title": "Ergative \"ने\" (ne) Construction · Context Practice",
+          "objective": "Deepen grammar mastery through ergative \"ने\" (ne) construction.",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        },
+        {
+          "id": "hi-x9-l5",
+          "title": "Ergative \"ने\" (ne) Construction · Listening & Recall",
+          "objective": "Deepen grammar mastery through ergative \"ने\" (ne) construction.",
+          "concepts": [
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199"
+          ]
+        },
+        {
+          "id": "hi-x9-l6",
+          "title": "Ergative \"ने\" (ne) Construction · Speed Review",
+          "objective": "Deepen grammar mastery through ergative \"ने\" (ne) construction.",
+          "concepts": [
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204"
+          ]
+        },
+        {
+          "id": "hi-x9-l7",
+          "title": "Ergative \"ने\" (ne) Construction · Mastery Check",
+          "objective": "Deepen grammar mastery through ergative \"ने\" (ne) construction.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x10",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "verbs",
+      "title": "Compound Verbs (लेना/देना/जाना)",
+      "subtitle": "HI depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "hi-x10-l1",
+          "title": "Compound Verbs (लेना/देना/जाना) · Core Focus",
+          "objective": "Deepen verbs mastery through compound verbs (लेना/देना/जाना).",
+          "concepts": [
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182"
+          ]
+        },
+        {
+          "id": "hi-x10-l2",
+          "title": "Compound Verbs (लेना/देना/जाना) · Pattern Lab",
+          "objective": "Deepen verbs mastery through compound verbs (लेना/देना/जाना).",
+          "concepts": [
+            "c183",
+            "c184",
+            "c185",
+            "c186",
+            "c187"
+          ]
+        },
+        {
+          "id": "hi-x10-l3",
+          "title": "Compound Verbs (लेना/देना/जाना) · Applied Drill",
+          "objective": "Deepen verbs mastery through compound verbs (लेना/देना/जाना).",
+          "concepts": [
+            "c188",
+            "c189",
+            "c190",
+            "c191",
+            "c192"
+          ]
+        },
+        {
+          "id": "hi-x10-l4",
+          "title": "Compound Verbs (लेना/देना/जाना) · Context Practice",
+          "objective": "Deepen verbs mastery through compound verbs (लेना/देना/जाना).",
+          "concepts": [
+            "c193",
+            "c194",
+            "c195",
+            "c196",
+            "c197"
+          ]
+        },
+        {
+          "id": "hi-x10-l5",
+          "title": "Compound Verbs (लेना/देना/जाना) · Listening & Recall",
+          "objective": "Deepen verbs mastery through compound verbs (लेना/देना/जाना).",
+          "concepts": [
+            "c198",
+            "c199",
+            "c200",
+            "c201",
+            "c202"
+          ]
+        },
+        {
+          "id": "hi-x10-l6",
+          "title": "Compound Verbs (लेना/देना/जाना) · Speed Review",
+          "objective": "Deepen verbs mastery through compound verbs (लेना/देना/जाना).",
+          "concepts": [
+            "c203",
+            "c204",
+            "c205",
+            "c206",
+            "c207"
+          ]
+        },
+        {
+          "id": "hi-x10-l7",
+          "title": "Compound Verbs (लेना/देना/जाना) · Mastery Check",
+          "objective": "Deepen verbs mastery through compound verbs (लेना/देना/जाना).",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x11",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "verbs",
+      "title": "Causative Verbs (करना/कराना/करवाना)",
+      "subtitle": "HI depth module · Verbs (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x11-l1",
+          "title": "Causative Verbs (करना/कराना/करवाना) · Core Focus",
+          "objective": "Deepen verbs mastery through causative verbs (करना/कराना/करवाना).",
+          "concepts": [
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
+          ]
+        },
+        {
+          "id": "hi-x11-l2",
+          "title": "Causative Verbs (करना/कराना/करवाना) · Pattern Lab",
+          "objective": "Deepen verbs mastery through causative verbs (करना/कराना/करवाना).",
+          "concepts": [
+            "c186",
+            "c187",
+            "c188",
+            "c189",
+            "c190"
+          ]
+        },
+        {
+          "id": "hi-x11-l3",
+          "title": "Causative Verbs (करना/कराना/करवाना) · Applied Drill",
+          "objective": "Deepen verbs mastery through causative verbs (करना/कराना/करवाना).",
+          "concepts": [
+            "c191",
+            "c192",
+            "c193",
+            "c194",
+            "c195"
+          ]
+        },
+        {
+          "id": "hi-x11-l4",
+          "title": "Causative Verbs (करना/कराना/करवाना) · Context Practice",
+          "objective": "Deepen verbs mastery through causative verbs (करना/कराना/करवाना).",
+          "concepts": [
+            "c196",
+            "c197",
+            "c198",
+            "c199",
+            "c200"
+          ]
+        },
+        {
+          "id": "hi-x11-l5",
+          "title": "Causative Verbs (करना/कराना/करवाना) · Listening & Recall",
+          "objective": "Deepen verbs mastery through causative verbs (करना/कराना/करवाना).",
+          "concepts": [
+            "c201",
+            "c202",
+            "c203",
+            "c204",
+            "c205"
+          ]
+        },
+        {
+          "id": "hi-x11-l6",
+          "title": "Causative Verbs (करना/कराना/करवाना) · Speed Review",
+          "objective": "Deepen verbs mastery through causative verbs (करना/कराना/करवाना).",
+          "concepts": [
+            "c206",
+            "c207",
+            "c208",
+            "c209",
+            "c210"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x12",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "mood",
+      "title": "Subjunctive & Conditional Clauses",
+      "subtitle": "HI depth module · Mood (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x12-l1",
+          "title": "Subjunctive & Conditional Clauses · Core Focus",
+          "objective": "Deepen mood mastery through subjunctive & conditional clauses.",
+          "concepts": [
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
+          ]
+        },
+        {
+          "id": "hi-x12-l2",
+          "title": "Subjunctive & Conditional Clauses · Pattern Lab",
+          "objective": "Deepen mood mastery through subjunctive & conditional clauses.",
+          "concepts": [
+            "c189",
+            "c190",
+            "c191",
+            "c192",
+            "c193"
+          ]
+        },
+        {
+          "id": "hi-x12-l3",
+          "title": "Subjunctive & Conditional Clauses · Applied Drill",
+          "objective": "Deepen mood mastery through subjunctive & conditional clauses.",
+          "concepts": [
+            "c194",
+            "c195",
+            "c196",
+            "c197",
+            "c198"
+          ]
+        },
+        {
+          "id": "hi-x12-l4",
+          "title": "Subjunctive & Conditional Clauses · Context Practice",
+          "objective": "Deepen mood mastery through subjunctive & conditional clauses.",
+          "concepts": [
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203"
+          ]
+        },
+        {
+          "id": "hi-x12-l5",
+          "title": "Subjunctive & Conditional Clauses · Listening & Recall",
+          "objective": "Deepen mood mastery through subjunctive & conditional clauses.",
+          "concepts": [
+            "c204",
+            "c205",
+            "c206",
+            "c207",
+            "c208"
+          ]
+        },
+        {
+          "id": "hi-x12-l6",
+          "title": "Subjunctive & Conditional Clauses · Speed Review",
+          "objective": "Deepen mood mastery through subjunctive & conditional clauses.",
+          "concepts": [
+            "c209",
+            "c210",
+            "c211",
+            "c212",
+            "c213"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x13",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "syntax",
+      "title": "Relative-Correlative (जो...वह)",
+      "subtitle": "HI depth module · Syntax (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x13-l1",
+          "title": "Relative-Correlative (जो...वह) · Core Focus",
+          "objective": "Deepen syntax mastery through relative-correlative (जो...वह).",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "hi-x13-l2",
+          "title": "Relative-Correlative (जो...वह) · Pattern Lab",
+          "objective": "Deepen syntax mastery through relative-correlative (जो...वह).",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "hi-x13-l3",
+          "title": "Relative-Correlative (जो...वह) · Applied Drill",
+          "objective": "Deepen syntax mastery through relative-correlative (जो...वह).",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "hi-x13-l4",
+          "title": "Relative-Correlative (जो...वह) · Context Practice",
+          "objective": "Deepen syntax mastery through relative-correlative (जो...वह).",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        },
+        {
+          "id": "hi-x13-l5",
+          "title": "Relative-Correlative (जो...वह) · Listening & Recall",
+          "objective": "Deepen syntax mastery through relative-correlative (जो...वह).",
+          "concepts": [
+            "c282",
+            "c283",
+            "c284",
+            "c285",
+            "c286"
+          ]
+        },
+        {
+          "id": "hi-x13-l6",
+          "title": "Relative-Correlative (जो...वह) · Speed Review",
+          "objective": "Deepen syntax mastery through relative-correlative (जो...वह).",
+          "concepts": [
+            "c287",
+            "c288",
+            "c289",
+            "c290",
+            "c291"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x14",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "idioms",
+      "title": "Idioms & Muhavare",
+      "subtitle": "HI depth module · Idioms (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x14-l1",
+          "title": "Idioms & Muhavare · Core Focus",
+          "objective": "Deepen idioms mastery through idioms & muhavare.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        },
+        {
+          "id": "hi-x14-l2",
+          "title": "Idioms & Muhavare · Pattern Lab",
+          "objective": "Deepen idioms mastery through idioms & muhavare.",
+          "concepts": [
+            "c270",
+            "c271",
+            "c272",
+            "c273",
+            "c274"
+          ]
+        },
+        {
+          "id": "hi-x14-l3",
+          "title": "Idioms & Muhavare · Applied Drill",
+          "objective": "Deepen idioms mastery through idioms & muhavare.",
+          "concepts": [
+            "c275",
+            "c276",
+            "c277",
+            "c278",
+            "c279"
+          ]
+        },
+        {
+          "id": "hi-x14-l4",
+          "title": "Idioms & Muhavare · Context Practice",
+          "objective": "Deepen idioms mastery through idioms & muhavare.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        },
+        {
+          "id": "hi-x14-l5",
+          "title": "Idioms & Muhavare · Listening & Recall",
+          "objective": "Deepen idioms mastery through idioms & muhavare.",
+          "concepts": [
+            "c285",
+            "c286",
+            "c287",
+            "c288",
+            "c289"
+          ]
+        },
+        {
+          "id": "hi-x14-l6",
+          "title": "Idioms & Muhavare · Speed Review",
+          "objective": "Deepen idioms mastery through idioms & muhavare.",
+          "concepts": [
+            "c290",
+            "c291",
+            "c292",
+            "c293",
+            "c294"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x15",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "numbers",
+      "title": "Numbers & Everyday Measurements",
+      "subtitle": "HI depth module · Numbers (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x15-l1",
+          "title": "Numbers & Everyday Measurements · Core Focus",
+          "objective": "Deepen numbers mastery through numbers & everyday measurements.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        },
+        {
+          "id": "hi-x15-l2",
+          "title": "Numbers & Everyday Measurements · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers & everyday measurements.",
+          "concepts": [
+            "c273",
+            "c274",
+            "c275",
+            "c276",
+            "c277"
+          ]
+        },
+        {
+          "id": "hi-x15-l3",
+          "title": "Numbers & Everyday Measurements · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers & everyday measurements.",
+          "concepts": [
+            "c278",
+            "c279",
+            "c280",
+            "c281",
+            "c282"
+          ]
+        },
+        {
+          "id": "hi-x15-l4",
+          "title": "Numbers & Everyday Measurements · Context Practice",
+          "objective": "Deepen numbers mastery through numbers & everyday measurements.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        },
+        {
+          "id": "hi-x15-l5",
+          "title": "Numbers & Everyday Measurements · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers & everyday measurements.",
+          "concepts": [
+            "c288",
+            "c289",
+            "c290",
+            "c291",
+            "c292"
+          ]
+        },
+        {
+          "id": "hi-x15-l6",
+          "title": "Numbers & Everyday Measurements · Speed Review",
+          "objective": "Deepen numbers mastery through numbers & everyday measurements.",
+          "concepts": [
+            "c293",
+            "c294",
+            "c295",
+            "c296",
+            "c297"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x16",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "register",
+      "title": "Formal Shuddh Hindi Register",
+      "subtitle": "HI depth module · Register (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x16-l1",
+          "title": "Formal Shuddh Hindi Register · Core Focus",
+          "objective": "Deepen register mastery through formal shuddh hindi register.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        },
+        {
+          "id": "hi-x16-l2",
+          "title": "Formal Shuddh Hindi Register · Pattern Lab",
+          "objective": "Deepen register mastery through formal shuddh hindi register.",
+          "concepts": [
+            "c276",
+            "c277",
+            "c278",
+            "c279",
+            "c280"
+          ]
+        },
+        {
+          "id": "hi-x16-l3",
+          "title": "Formal Shuddh Hindi Register · Applied Drill",
+          "objective": "Deepen register mastery through formal shuddh hindi register.",
+          "concepts": [
+            "c281",
+            "c282",
+            "c283",
+            "c284",
+            "c285"
+          ]
+        },
+        {
+          "id": "hi-x16-l4",
+          "title": "Formal Shuddh Hindi Register · Context Practice",
+          "objective": "Deepen register mastery through formal shuddh hindi register.",
+          "concepts": [
+            "c286",
+            "c287",
+            "c288",
+            "c289",
+            "c290"
+          ]
+        },
+        {
+          "id": "hi-x16-l5",
+          "title": "Formal Shuddh Hindi Register · Listening & Recall",
+          "objective": "Deepen register mastery through formal shuddh hindi register.",
+          "concepts": [
+            "c291",
+            "c292",
+            "c293",
+            "c294",
+            "c295"
+          ]
+        },
+        {
+          "id": "hi-x16-l6",
+          "title": "Formal Shuddh Hindi Register · Speed Review",
+          "objective": "Deepen register mastery through formal shuddh hindi register.",
+          "concepts": [
+            "c296",
+            "c297",
+            "c298",
+            "c299",
+            "c300"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x17",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "spoken",
+      "title": "Everyday Hinglish & Spoken Flow",
+      "subtitle": "HI depth module · Spoken (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x17-l1",
+          "title": "Everyday Hinglish & Spoken Flow · Core Focus",
+          "objective": "Deepen spoken mastery through everyday hinglish & spoken flow.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "hi-x17-l2",
+          "title": "Everyday Hinglish & Spoken Flow · Pattern Lab",
+          "objective": "Deepen spoken mastery through everyday hinglish & spoken flow.",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "hi-x17-l3",
+          "title": "Everyday Hinglish & Spoken Flow · Applied Drill",
+          "objective": "Deepen spoken mastery through everyday hinglish & spoken flow.",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "hi-x17-l4",
+          "title": "Everyday Hinglish & Spoken Flow · Context Practice",
+          "objective": "Deepen spoken mastery through everyday hinglish & spoken flow.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "hi-x17-l5",
+          "title": "Everyday Hinglish & Spoken Flow · Listening & Recall",
+          "objective": "Deepen spoken mastery through everyday hinglish & spoken flow.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "hi-x17-l6",
+          "title": "Everyday Hinglish & Spoken Flow · Speed Review",
+          "objective": "Deepen spoken mastery through everyday hinglish & spoken flow.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x18",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "fluency",
+      "title": "Storytelling & Narration",
+      "subtitle": "HI depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x18-l1",
+          "title": "Storytelling & Narration · Core Focus",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "hi-x18-l2",
+          "title": "Storytelling & Narration · Pattern Lab",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "hi-x18-l3",
+          "title": "Storytelling & Narration · Applied Drill",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "hi-x18-l4",
+          "title": "Storytelling & Narration · Context Practice",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "hi-x18-l5",
+          "title": "Storytelling & Narration · Listening & Recall",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "hi-x18-l6",
+          "title": "Storytelling & Narration · Speed Review",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x19",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "Media, News & Formal Letters",
+      "subtitle": "HI depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x19-l1",
+          "title": "Media, News & Formal Letters · Core Focus",
+          "objective": "Deepen fluency mastery through media, news & formal letters.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        },
+        {
+          "id": "hi-x19-l2",
+          "title": "Media, News & Formal Letters · Pattern Lab",
+          "objective": "Deepen fluency mastery through media, news & formal letters.",
+          "concepts": [
+            "c360",
+            "c361",
+            "c362",
+            "c363",
+            "c364"
+          ]
+        },
+        {
+          "id": "hi-x19-l3",
+          "title": "Media, News & Formal Letters · Applied Drill",
+          "objective": "Deepen fluency mastery through media, news & formal letters.",
+          "concepts": [
+            "c365",
+            "c366",
+            "c367",
+            "c368",
+            "c369"
+          ]
+        },
+        {
+          "id": "hi-x19-l4",
+          "title": "Media, News & Formal Letters · Context Practice",
+          "objective": "Deepen fluency mastery through media, news & formal letters.",
+          "concepts": [
+            "c370",
+            "c371",
+            "c372",
+            "c373",
+            "c374"
+          ]
+        },
+        {
+          "id": "hi-x19-l5",
+          "title": "Media, News & Formal Letters · Listening & Recall",
+          "objective": "Deepen fluency mastery through media, news & formal letters.",
+          "concepts": [
+            "c375",
+            "c301",
+            "c302",
+            "c303",
+            "c304"
+          ]
+        },
+        {
+          "id": "hi-x19-l6",
+          "title": "Media, News & Formal Letters · Speed Review",
+          "objective": "Deepen fluency mastery through media, news & formal letters.",
+          "concepts": [
+            "c305",
+            "c306",
+            "c307",
+            "c308",
+            "c309"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hi-x20",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "fluency",
+      "title": "Cultural Debate & Mastery",
+      "subtitle": "HI depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "hi-x20-l1",
+          "title": "Cultural Debate & Mastery · Core Focus",
+          "objective": "Deepen fluency mastery through cultural debate & mastery.",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        },
+        {
+          "id": "hi-x20-l2",
+          "title": "Cultural Debate & Mastery · Pattern Lab",
+          "objective": "Deepen fluency mastery through cultural debate & mastery.",
+          "concepts": [
+            "c363",
+            "c364",
+            "c365",
+            "c366",
+            "c367"
+          ]
+        },
+        {
+          "id": "hi-x20-l3",
+          "title": "Cultural Debate & Mastery · Applied Drill",
+          "objective": "Deepen fluency mastery through cultural debate & mastery.",
+          "concepts": [
+            "c368",
+            "c369",
+            "c370",
+            "c371",
+            "c372"
+          ]
+        },
+        {
+          "id": "hi-x20-l4",
+          "title": "Cultural Debate & Mastery · Context Practice",
+          "objective": "Deepen fluency mastery through cultural debate & mastery.",
+          "concepts": [
+            "c373",
+            "c374",
+            "c375",
+            "c301",
+            "c302"
+          ]
+        },
+        {
+          "id": "hi-x20-l5",
+          "title": "Cultural Debate & Mastery · Listening & Recall",
+          "objective": "Deepen fluency mastery through cultural debate & mastery.",
+          "concepts": [
+            "c303",
+            "c304",
+            "c305",
+            "c306",
+            "c307"
+          ]
+        },
+        {
+          "id": "hi-x20-l6",
+          "title": "Cultural Debate & Mastery · Speed Review",
+          "objective": "Deepen fluency mastery through cultural debate & mastery.",
+          "concepts": [
+            "c308",
+            "c309",
+            "c310",
+            "c311",
+            "c312"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 60,
+  "targetStageCount": 290
 }

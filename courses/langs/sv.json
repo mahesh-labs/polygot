@@ -2282,5 +2282,7 @@
       "xr": ""
     }
   },
-  "speechLocale": "sv-SE"
+  "speechLocale": "sv-SE",
+  "targetStageCount": 160,
+  "targetUnitCount": 40
 }

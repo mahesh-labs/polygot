@@ -2281,5 +2281,1629 @@
       "x": "언어를 익히는 일은 평생 학습이라는 즐거운 모험입니다.",
       "xr": "Eoneoreul ikineun ireun pyeongsaeng hakseubiraneun jeulgeoun moheomimnida."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "ko-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "script",
+      "title": "Hangul Vowels & Consonants",
+      "subtitle": "KO depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x1-l1",
+          "title": "Hangul Vowels & Consonants · Core Focus",
+          "objective": "Deepen script mastery through hangul vowels & consonants.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "ko-x1-l2",
+          "title": "Hangul Vowels & Consonants · Pattern Lab",
+          "objective": "Deepen script mastery through hangul vowels & consonants.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "ko-x1-l3",
+          "title": "Hangul Vowels & Consonants · Applied Drill",
+          "objective": "Deepen script mastery through hangul vowels & consonants.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "ko-x1-l4",
+          "title": "Hangul Vowels & Consonants · Context Practice",
+          "objective": "Deepen script mastery through hangul vowels & consonants.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "ko-x1-l5",
+          "title": "Hangul Vowels & Consonants · Listening & Recall",
+          "objective": "Deepen script mastery through hangul vowels & consonants.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "ko-x1-l6",
+          "title": "Hangul Vowels & Consonants · Speed Review",
+          "objective": "Deepen script mastery through hangul vowels & consonants.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "ko-x1-l7",
+          "title": "Hangul Vowels & Consonants · Mastery Check",
+          "objective": "Deepen script mastery through hangul vowels & consonants.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "phonetics",
+      "title": "Batchim (Final Consonant) Rules",
+      "subtitle": "KO depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x2-l1",
+          "title": "Batchim (Final Consonant) Rules · Core Focus",
+          "objective": "Deepen phonetics mastery through batchim (final consonant) rules.",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "ko-x2-l2",
+          "title": "Batchim (Final Consonant) Rules · Pattern Lab",
+          "objective": "Deepen phonetics mastery through batchim (final consonant) rules.",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "ko-x2-l3",
+          "title": "Batchim (Final Consonant) Rules · Applied Drill",
+          "objective": "Deepen phonetics mastery through batchim (final consonant) rules.",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "ko-x2-l4",
+          "title": "Batchim (Final Consonant) Rules · Context Practice",
+          "objective": "Deepen phonetics mastery through batchim (final consonant) rules.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "ko-x2-l5",
+          "title": "Batchim (Final Consonant) Rules · Listening & Recall",
+          "objective": "Deepen phonetics mastery through batchim (final consonant) rules.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "ko-x2-l6",
+          "title": "Batchim (Final Consonant) Rules · Speed Review",
+          "objective": "Deepen phonetics mastery through batchim (final consonant) rules.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "ko-x2-l7",
+          "title": "Batchim (Final Consonant) Rules · Mastery Check",
+          "objective": "Deepen phonetics mastery through batchim (final consonant) rules.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "phonetics",
+      "title": "Sound Changes & Liaison Drills",
+      "subtitle": "KO depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x3-l1",
+          "title": "Sound Changes & Liaison Drills · Core Focus",
+          "objective": "Deepen phonetics mastery through sound changes & liaison drills.",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "ko-x3-l2",
+          "title": "Sound Changes & Liaison Drills · Pattern Lab",
+          "objective": "Deepen phonetics mastery through sound changes & liaison drills.",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "ko-x3-l3",
+          "title": "Sound Changes & Liaison Drills · Applied Drill",
+          "objective": "Deepen phonetics mastery through sound changes & liaison drills.",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "ko-x3-l4",
+          "title": "Sound Changes & Liaison Drills · Context Practice",
+          "objective": "Deepen phonetics mastery through sound changes & liaison drills.",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "ko-x3-l5",
+          "title": "Sound Changes & Liaison Drills · Listening & Recall",
+          "objective": "Deepen phonetics mastery through sound changes & liaison drills.",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "ko-x3-l6",
+          "title": "Sound Changes & Liaison Drills · Speed Review",
+          "objective": "Deepen phonetics mastery through sound changes & liaison drills.",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "ko-x3-l7",
+          "title": "Sound Changes & Liaison Drills · Mastery Check",
+          "objective": "Deepen phonetics mastery through sound changes & liaison drills.",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x4",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
+      "focus": "particles",
+      "title": "Topic vs Subject Particles (은/는 · 이/가)",
+      "subtitle": "KO depth module · Particles (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x4-l1",
+          "title": "Topic vs Subject Particles (은/는 · 이/가) · Core Focus",
+          "objective": "Deepen particles mastery through topic vs subject particles (은/는 · 이/가).",
+          "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "ko-x4-l2",
+          "title": "Topic vs Subject Particles (은/는 · 이/가) · Pattern Lab",
+          "objective": "Deepen particles mastery through topic vs subject particles (은/는 · 이/가).",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "ko-x4-l3",
+          "title": "Topic vs Subject Particles (은/는 · 이/가) · Applied Drill",
+          "objective": "Deepen particles mastery through topic vs subject particles (은/는 · 이/가).",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "ko-x4-l4",
+          "title": "Topic vs Subject Particles (은/는 · 이/가) · Context Practice",
+          "objective": "Deepen particles mastery through topic vs subject particles (은/는 · 이/가).",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "ko-x4-l5",
+          "title": "Topic vs Subject Particles (은/는 · 이/가) · Listening & Recall",
+          "objective": "Deepen particles mastery through topic vs subject particles (은/는 · 이/가).",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "ko-x4-l6",
+          "title": "Topic vs Subject Particles (은/는 · 이/가) · Speed Review",
+          "objective": "Deepen particles mastery through topic vs subject particles (은/는 · 이/가).",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "ko-x4-l7",
+          "title": "Topic vs Subject Particles (은/는 · 이/가) · Mastery Check",
+          "objective": "Deepen particles mastery through topic vs subject particles (은/는 · 이/가).",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x5",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "particles",
+      "title": "Object & Location Particles (을/를 · 에/에서)",
+      "subtitle": "KO depth module · Particles (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x5-l1",
+          "title": "Object & Location Particles (을/를 · 에/에서) · Core Focus",
+          "objective": "Deepen particles mastery through object & location particles (을/를 · 에/에서).",
+          "concepts": [
+            "c088",
+            "c089",
+            "c090",
+            "c091",
+            "c092"
+          ]
+        },
+        {
+          "id": "ko-x5-l2",
+          "title": "Object & Location Particles (을/를 · 에/에서) · Pattern Lab",
+          "objective": "Deepen particles mastery through object & location particles (을/를 · 에/에서).",
+          "concepts": [
+            "c093",
+            "c094",
+            "c095",
+            "c096",
+            "c097"
+          ]
+        },
+        {
+          "id": "ko-x5-l3",
+          "title": "Object & Location Particles (을/를 · 에/에서) · Applied Drill",
+          "objective": "Deepen particles mastery through object & location particles (을/를 · 에/에서).",
+          "concepts": [
+            "c098",
+            "c099",
+            "c100",
+            "c101",
+            "c102"
+          ]
+        },
+        {
+          "id": "ko-x5-l4",
+          "title": "Object & Location Particles (을/를 · 에/에서) · Context Practice",
+          "objective": "Deepen particles mastery through object & location particles (을/를 · 에/에서).",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "ko-x5-l5",
+          "title": "Object & Location Particles (을/를 · 에/에서) · Listening & Recall",
+          "objective": "Deepen particles mastery through object & location particles (을/를 · 에/에서).",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "ko-x5-l6",
+          "title": "Object & Location Particles (을/를 · 에/에서) · Speed Review",
+          "objective": "Deepen particles mastery through object & location particles (을/를 · 에/에서).",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "ko-x5-l7",
+          "title": "Object & Location Particles (을/를 · 에/에서) · Mastery Check",
+          "objective": "Deepen particles mastery through object & location particles (을/를 · 에/에서).",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x6",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "register",
+      "title": "Informal Polite Speech (-아요/어요)",
+      "subtitle": "KO depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x6-l1",
+          "title": "Informal Polite Speech (-아요/어요) · Core Focus",
+          "objective": "Deepen register mastery through informal polite speech (-아요/어요).",
+          "concepts": [
+            "c091",
+            "c092",
+            "c093",
+            "c094",
+            "c095"
+          ]
+        },
+        {
+          "id": "ko-x6-l2",
+          "title": "Informal Polite Speech (-아요/어요) · Pattern Lab",
+          "objective": "Deepen register mastery through informal polite speech (-아요/어요).",
+          "concepts": [
+            "c096",
+            "c097",
+            "c098",
+            "c099",
+            "c100"
+          ]
+        },
+        {
+          "id": "ko-x6-l3",
+          "title": "Informal Polite Speech (-아요/어요) · Applied Drill",
+          "objective": "Deepen register mastery through informal polite speech (-아요/어요).",
+          "concepts": [
+            "c101",
+            "c102",
+            "c103",
+            "c104",
+            "c105"
+          ]
+        },
+        {
+          "id": "ko-x6-l4",
+          "title": "Informal Polite Speech (-아요/어요) · Context Practice",
+          "objective": "Deepen register mastery through informal polite speech (-아요/어요).",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "ko-x6-l5",
+          "title": "Informal Polite Speech (-아요/어요) · Listening & Recall",
+          "objective": "Deepen register mastery through informal polite speech (-아요/어요).",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "ko-x6-l6",
+          "title": "Informal Polite Speech (-아요/어요) · Speed Review",
+          "objective": "Deepen register mastery through informal polite speech (-아요/어요).",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "ko-x6-l7",
+          "title": "Informal Polite Speech (-아요/어요) · Mastery Check",
+          "objective": "Deepen register mastery through informal polite speech (-아요/어요).",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x7",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "register",
+      "title": "Formal Polite Speech (-습니다/ㅂ니다)",
+      "subtitle": "KO depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x7-l1",
+          "title": "Formal Polite Speech (-습니다/ㅂ니다) · Core Focus",
+          "objective": "Deepen register mastery through formal polite speech (-습니다/ㅂ니다).",
+          "concepts": [
+            "c094",
+            "c095",
+            "c096",
+            "c097",
+            "c098"
+          ]
+        },
+        {
+          "id": "ko-x7-l2",
+          "title": "Formal Polite Speech (-습니다/ㅂ니다) · Pattern Lab",
+          "objective": "Deepen register mastery through formal polite speech (-습니다/ㅂ니다).",
+          "concepts": [
+            "c099",
+            "c100",
+            "c101",
+            "c102",
+            "c103"
+          ]
+        },
+        {
+          "id": "ko-x7-l3",
+          "title": "Formal Polite Speech (-습니다/ㅂ니다) · Applied Drill",
+          "objective": "Deepen register mastery through formal polite speech (-습니다/ㅂ니다).",
+          "concepts": [
+            "c104",
+            "c105",
+            "c106",
+            "c107",
+            "c108"
+          ]
+        },
+        {
+          "id": "ko-x7-l4",
+          "title": "Formal Polite Speech (-습니다/ㅂ니다) · Context Practice",
+          "objective": "Deepen register mastery through formal polite speech (-습니다/ㅂ니다).",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "ko-x7-l5",
+          "title": "Formal Polite Speech (-습니다/ㅂ니다) · Listening & Recall",
+          "objective": "Deepen register mastery through formal polite speech (-습니다/ㅂ니다).",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "ko-x7-l6",
+          "title": "Formal Polite Speech (-습니다/ㅂ니다) · Speed Review",
+          "objective": "Deepen register mastery through formal polite speech (-습니다/ㅂ니다).",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "ko-x7-l7",
+          "title": "Formal Polite Speech (-습니다/ㅂ니다) · Mastery Check",
+          "objective": "Deepen register mastery through formal polite speech (-습니다/ㅂ니다).",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x8",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "register",
+      "title": "Casual Speech (Banmal)",
+      "subtitle": "KO depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x8-l1",
+          "title": "Casual Speech (Banmal) · Core Focus",
+          "objective": "Deepen register mastery through casual speech (banmal).",
+          "concepts": [
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101"
+          ]
+        },
+        {
+          "id": "ko-x8-l2",
+          "title": "Casual Speech (Banmal) · Pattern Lab",
+          "objective": "Deepen register mastery through casual speech (banmal).",
+          "concepts": [
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106"
+          ]
+        },
+        {
+          "id": "ko-x8-l3",
+          "title": "Casual Speech (Banmal) · Applied Drill",
+          "objective": "Deepen register mastery through casual speech (banmal).",
+          "concepts": [
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111"
+          ]
+        },
+        {
+          "id": "ko-x8-l4",
+          "title": "Casual Speech (Banmal) · Context Practice",
+          "objective": "Deepen register mastery through casual speech (banmal).",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "ko-x8-l5",
+          "title": "Casual Speech (Banmal) · Listening & Recall",
+          "objective": "Deepen register mastery through casual speech (banmal).",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "ko-x8-l6",
+          "title": "Casual Speech (Banmal) · Speed Review",
+          "objective": "Deepen register mastery through casual speech (banmal).",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "ko-x8-l7",
+          "title": "Casual Speech (Banmal) · Mastery Check",
+          "objective": "Deepen register mastery through casual speech (banmal).",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x9",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "honorifics",
+      "title": "Honorifics (-시- & Special Verbs)",
+      "subtitle": "KO depth module · Honorifics (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x9-l1",
+          "title": "Honorifics (-시- & Special Verbs) · Core Focus",
+          "objective": "Deepen honorifics mastery through honorifics (-시- & special verbs).",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        },
+        {
+          "id": "ko-x9-l2",
+          "title": "Honorifics (-시- & Special Verbs) · Pattern Lab",
+          "objective": "Deepen honorifics mastery through honorifics (-시- & special verbs).",
+          "concepts": [
+            "c180",
+            "c181",
+            "c182",
+            "c183",
+            "c184"
+          ]
+        },
+        {
+          "id": "ko-x9-l3",
+          "title": "Honorifics (-시- & Special Verbs) · Applied Drill",
+          "objective": "Deepen honorifics mastery through honorifics (-시- & special verbs).",
+          "concepts": [
+            "c185",
+            "c186",
+            "c187",
+            "c188",
+            "c189"
+          ]
+        },
+        {
+          "id": "ko-x9-l4",
+          "title": "Honorifics (-시- & Special Verbs) · Context Practice",
+          "objective": "Deepen honorifics mastery through honorifics (-시- & special verbs).",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        },
+        {
+          "id": "ko-x9-l5",
+          "title": "Honorifics (-시- & Special Verbs) · Listening & Recall",
+          "objective": "Deepen honorifics mastery through honorifics (-시- & special verbs).",
+          "concepts": [
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199"
+          ]
+        },
+        {
+          "id": "ko-x9-l6",
+          "title": "Honorifics (-시- & Special Verbs) · Speed Review",
+          "objective": "Deepen honorifics mastery through honorifics (-시- & special verbs).",
+          "concepts": [
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204"
+          ]
+        },
+        {
+          "id": "ko-x9-l7",
+          "title": "Honorifics (-시- & Special Verbs) · Mastery Check",
+          "objective": "Deepen honorifics mastery through honorifics (-시- & special verbs).",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x10",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "numbers",
+      "title": "Sino-Korean vs Native Numbers",
+      "subtitle": "KO depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x10-l1",
+          "title": "Sino-Korean vs Native Numbers · Core Focus",
+          "objective": "Deepen numbers mastery through sino-korean vs native numbers.",
+          "concepts": [
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182"
+          ]
+        },
+        {
+          "id": "ko-x10-l2",
+          "title": "Sino-Korean vs Native Numbers · Pattern Lab",
+          "objective": "Deepen numbers mastery through sino-korean vs native numbers.",
+          "concepts": [
+            "c183",
+            "c184",
+            "c185",
+            "c186",
+            "c187"
+          ]
+        },
+        {
+          "id": "ko-x10-l3",
+          "title": "Sino-Korean vs Native Numbers · Applied Drill",
+          "objective": "Deepen numbers mastery through sino-korean vs native numbers.",
+          "concepts": [
+            "c188",
+            "c189",
+            "c190",
+            "c191",
+            "c192"
+          ]
+        },
+        {
+          "id": "ko-x10-l4",
+          "title": "Sino-Korean vs Native Numbers · Context Practice",
+          "objective": "Deepen numbers mastery through sino-korean vs native numbers.",
+          "concepts": [
+            "c193",
+            "c194",
+            "c195",
+            "c196",
+            "c197"
+          ]
+        },
+        {
+          "id": "ko-x10-l5",
+          "title": "Sino-Korean vs Native Numbers · Listening & Recall",
+          "objective": "Deepen numbers mastery through sino-korean vs native numbers.",
+          "concepts": [
+            "c198",
+            "c199",
+            "c200",
+            "c201",
+            "c202"
+          ]
+        },
+        {
+          "id": "ko-x10-l6",
+          "title": "Sino-Korean vs Native Numbers · Speed Review",
+          "objective": "Deepen numbers mastery through sino-korean vs native numbers.",
+          "concepts": [
+            "c203",
+            "c204",
+            "c205",
+            "c206",
+            "c207"
+          ]
+        },
+        {
+          "id": "ko-x10-l7",
+          "title": "Sino-Korean vs Native Numbers · Mastery Check",
+          "objective": "Deepen numbers mastery through sino-korean vs native numbers.",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x11",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "counters",
+      "title": "Counters & Quantifiers",
+      "subtitle": "KO depth module · Counters (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x11-l1",
+          "title": "Counters & Quantifiers · Core Focus",
+          "objective": "Deepen counters mastery through counters & quantifiers.",
+          "concepts": [
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
+          ]
+        },
+        {
+          "id": "ko-x11-l2",
+          "title": "Counters & Quantifiers · Pattern Lab",
+          "objective": "Deepen counters mastery through counters & quantifiers.",
+          "concepts": [
+            "c186",
+            "c187",
+            "c188",
+            "c189",
+            "c190"
+          ]
+        },
+        {
+          "id": "ko-x11-l3",
+          "title": "Counters & Quantifiers · Applied Drill",
+          "objective": "Deepen counters mastery through counters & quantifiers.",
+          "concepts": [
+            "c191",
+            "c192",
+            "c193",
+            "c194",
+            "c195"
+          ]
+        },
+        {
+          "id": "ko-x11-l4",
+          "title": "Counters & Quantifiers · Context Practice",
+          "objective": "Deepen counters mastery through counters & quantifiers.",
+          "concepts": [
+            "c196",
+            "c197",
+            "c198",
+            "c199",
+            "c200"
+          ]
+        },
+        {
+          "id": "ko-x11-l5",
+          "title": "Counters & Quantifiers · Listening & Recall",
+          "objective": "Deepen counters mastery through counters & quantifiers.",
+          "concepts": [
+            "c201",
+            "c202",
+            "c203",
+            "c204",
+            "c205"
+          ]
+        },
+        {
+          "id": "ko-x11-l6",
+          "title": "Counters & Quantifiers · Speed Review",
+          "objective": "Deepen counters mastery through counters & quantifiers.",
+          "concepts": [
+            "c206",
+            "c207",
+            "c208",
+            "c209",
+            "c210"
+          ]
+        },
+        {
+          "id": "ko-x11-l7",
+          "title": "Counters & Quantifiers · Mastery Check",
+          "objective": "Deepen counters mastery through counters & quantifiers.",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x12",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "grammar",
+      "title": "Verb Endings & Connectors (-고 · -지만 · -아서)",
+      "subtitle": "KO depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "ko-x12-l1",
+          "title": "Verb Endings & Connectors (-고 · -지만 · -아서) · Core Focus",
+          "objective": "Deepen grammar mastery through verb endings & connectors (-고 · -지만 · -아서).",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "ko-x12-l2",
+          "title": "Verb Endings & Connectors (-고 · -지만 · -아서) · Pattern Lab",
+          "objective": "Deepen grammar mastery through verb endings & connectors (-고 · -지만 · -아서).",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "ko-x12-l3",
+          "title": "Verb Endings & Connectors (-고 · -지만 · -아서) · Applied Drill",
+          "objective": "Deepen grammar mastery through verb endings & connectors (-고 · -지만 · -아서).",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "ko-x12-l4",
+          "title": "Verb Endings & Connectors (-고 · -지만 · -아서) · Context Practice",
+          "objective": "Deepen grammar mastery through verb endings & connectors (-고 · -지만 · -아서).",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        },
+        {
+          "id": "ko-x12-l5",
+          "title": "Verb Endings & Connectors (-고 · -지만 · -아서) · Listening & Recall",
+          "objective": "Deepen grammar mastery through verb endings & connectors (-고 · -지만 · -아서).",
+          "concepts": [
+            "c279",
+            "c280",
+            "c281",
+            "c282",
+            "c283"
+          ]
+        },
+        {
+          "id": "ko-x12-l6",
+          "title": "Verb Endings & Connectors (-고 · -지만 · -아서) · Speed Review",
+          "objective": "Deepen grammar mastery through verb endings & connectors (-고 · -지만 · -아서).",
+          "concepts": [
+            "c284",
+            "c285",
+            "c286",
+            "c287",
+            "c288"
+          ]
+        },
+        {
+          "id": "ko-x12-l7",
+          "title": "Verb Endings & Connectors (-고 · -지만 · -아서) · Mastery Check",
+          "objective": "Deepen grammar mastery through verb endings & connectors (-고 · -지만 · -아서).",
+          "concepts": [
+            "c289",
+            "c290",
+            "c291",
+            "c292",
+            "c293"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x13",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "syntax",
+      "title": "Relative Clauses & Modifiers",
+      "subtitle": "KO depth module · Syntax (6 stages)",
+      "lessons": [
+        {
+          "id": "ko-x13-l1",
+          "title": "Relative Clauses & Modifiers · Core Focus",
+          "objective": "Deepen syntax mastery through relative clauses & modifiers.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "ko-x13-l2",
+          "title": "Relative Clauses & Modifiers · Pattern Lab",
+          "objective": "Deepen syntax mastery through relative clauses & modifiers.",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "ko-x13-l3",
+          "title": "Relative Clauses & Modifiers · Applied Drill",
+          "objective": "Deepen syntax mastery through relative clauses & modifiers.",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "ko-x13-l4",
+          "title": "Relative Clauses & Modifiers · Context Practice",
+          "objective": "Deepen syntax mastery through relative clauses & modifiers.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        },
+        {
+          "id": "ko-x13-l5",
+          "title": "Relative Clauses & Modifiers · Listening & Recall",
+          "objective": "Deepen syntax mastery through relative clauses & modifiers.",
+          "concepts": [
+            "c282",
+            "c283",
+            "c284",
+            "c285",
+            "c286"
+          ]
+        },
+        {
+          "id": "ko-x13-l6",
+          "title": "Relative Clauses & Modifiers · Speed Review",
+          "objective": "Deepen syntax mastery through relative clauses & modifiers.",
+          "concepts": [
+            "c287",
+            "c288",
+            "c289",
+            "c290",
+            "c291"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x14",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "syntax",
+      "title": "Indirect Speech & Quoting",
+      "subtitle": "KO depth module · Syntax (6 stages)",
+      "lessons": [
+        {
+          "id": "ko-x14-l1",
+          "title": "Indirect Speech & Quoting · Core Focus",
+          "objective": "Deepen syntax mastery through indirect speech & quoting.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        },
+        {
+          "id": "ko-x14-l2",
+          "title": "Indirect Speech & Quoting · Pattern Lab",
+          "objective": "Deepen syntax mastery through indirect speech & quoting.",
+          "concepts": [
+            "c270",
+            "c271",
+            "c272",
+            "c273",
+            "c274"
+          ]
+        },
+        {
+          "id": "ko-x14-l3",
+          "title": "Indirect Speech & Quoting · Applied Drill",
+          "objective": "Deepen syntax mastery through indirect speech & quoting.",
+          "concepts": [
+            "c275",
+            "c276",
+            "c277",
+            "c278",
+            "c279"
+          ]
+        },
+        {
+          "id": "ko-x14-l4",
+          "title": "Indirect Speech & Quoting · Context Practice",
+          "objective": "Deepen syntax mastery through indirect speech & quoting.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        },
+        {
+          "id": "ko-x14-l5",
+          "title": "Indirect Speech & Quoting · Listening & Recall",
+          "objective": "Deepen syntax mastery through indirect speech & quoting.",
+          "concepts": [
+            "c285",
+            "c286",
+            "c287",
+            "c288",
+            "c289"
+          ]
+        },
+        {
+          "id": "ko-x14-l6",
+          "title": "Indirect Speech & Quoting · Speed Review",
+          "objective": "Deepen syntax mastery through indirect speech & quoting.",
+          "concepts": [
+            "c290",
+            "c291",
+            "c292",
+            "c293",
+            "c294"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x15",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "hanja",
+      "title": "Hanja Roots & Compound Vocab",
+      "subtitle": "KO depth module · Hanja (6 stages)",
+      "lessons": [
+        {
+          "id": "ko-x15-l1",
+          "title": "Hanja Roots & Compound Vocab · Core Focus",
+          "objective": "Deepen hanja mastery through hanja roots & compound vocab.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        },
+        {
+          "id": "ko-x15-l2",
+          "title": "Hanja Roots & Compound Vocab · Pattern Lab",
+          "objective": "Deepen hanja mastery through hanja roots & compound vocab.",
+          "concepts": [
+            "c273",
+            "c274",
+            "c275",
+            "c276",
+            "c277"
+          ]
+        },
+        {
+          "id": "ko-x15-l3",
+          "title": "Hanja Roots & Compound Vocab · Applied Drill",
+          "objective": "Deepen hanja mastery through hanja roots & compound vocab.",
+          "concepts": [
+            "c278",
+            "c279",
+            "c280",
+            "c281",
+            "c282"
+          ]
+        },
+        {
+          "id": "ko-x15-l4",
+          "title": "Hanja Roots & Compound Vocab · Context Practice",
+          "objective": "Deepen hanja mastery through hanja roots & compound vocab.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        },
+        {
+          "id": "ko-x15-l5",
+          "title": "Hanja Roots & Compound Vocab · Listening & Recall",
+          "objective": "Deepen hanja mastery through hanja roots & compound vocab.",
+          "concepts": [
+            "c288",
+            "c289",
+            "c290",
+            "c291",
+            "c292"
+          ]
+        },
+        {
+          "id": "ko-x15-l6",
+          "title": "Hanja Roots & Compound Vocab · Speed Review",
+          "objective": "Deepen hanja mastery through hanja roots & compound vocab.",
+          "concepts": [
+            "c293",
+            "c294",
+            "c295",
+            "c296",
+            "c297"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x16",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "expressions",
+      "title": "Onomatopoeia & Mimetic Words",
+      "subtitle": "KO depth module · Expressions (6 stages)",
+      "lessons": [
+        {
+          "id": "ko-x16-l1",
+          "title": "Onomatopoeia & Mimetic Words · Core Focus",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic words.",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        },
+        {
+          "id": "ko-x16-l2",
+          "title": "Onomatopoeia & Mimetic Words · Pattern Lab",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic words.",
+          "concepts": [
+            "c351",
+            "c352",
+            "c353",
+            "c354",
+            "c355"
+          ]
+        },
+        {
+          "id": "ko-x16-l3",
+          "title": "Onomatopoeia & Mimetic Words · Applied Drill",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic words.",
+          "concepts": [
+            "c356",
+            "c357",
+            "c358",
+            "c359",
+            "c360"
+          ]
+        },
+        {
+          "id": "ko-x16-l4",
+          "title": "Onomatopoeia & Mimetic Words · Context Practice",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic words.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "ko-x16-l5",
+          "title": "Onomatopoeia & Mimetic Words · Listening & Recall",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic words.",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "ko-x16-l6",
+          "title": "Onomatopoeia & Mimetic Words · Speed Review",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic words.",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x17",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "register",
+      "title": "Workplace & Formal Etiquette",
+      "subtitle": "KO depth module · Register (6 stages)",
+      "lessons": [
+        {
+          "id": "ko-x17-l1",
+          "title": "Workplace & Formal Etiquette · Core Focus",
+          "objective": "Deepen register mastery through workplace & formal etiquette.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "ko-x17-l2",
+          "title": "Workplace & Formal Etiquette · Pattern Lab",
+          "objective": "Deepen register mastery through workplace & formal etiquette.",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "ko-x17-l3",
+          "title": "Workplace & Formal Etiquette · Applied Drill",
+          "objective": "Deepen register mastery through workplace & formal etiquette.",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "ko-x17-l4",
+          "title": "Workplace & Formal Etiquette · Context Practice",
+          "objective": "Deepen register mastery through workplace & formal etiquette.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "ko-x17-l5",
+          "title": "Workplace & Formal Etiquette · Listening & Recall",
+          "objective": "Deepen register mastery through workplace & formal etiquette.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "ko-x17-l6",
+          "title": "Workplace & Formal Etiquette · Speed Review",
+          "objective": "Deepen register mastery through workplace & formal etiquette.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-x18",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "News, Debate & Mastery Reading",
+      "subtitle": "KO depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "ko-x18-l1",
+          "title": "News, Debate & Mastery Reading · Core Focus",
+          "objective": "Deepen fluency mastery through news, debate & mastery reading.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "ko-x18-l2",
+          "title": "News, Debate & Mastery Reading · Pattern Lab",
+          "objective": "Deepen fluency mastery through news, debate & mastery reading.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "ko-x18-l3",
+          "title": "News, Debate & Mastery Reading · Applied Drill",
+          "objective": "Deepen fluency mastery through news, debate & mastery reading.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "ko-x18-l4",
+          "title": "News, Debate & Mastery Reading · Context Practice",
+          "objective": "Deepen fluency mastery through news, debate & mastery reading.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "ko-x18-l5",
+          "title": "News, Debate & Mastery Reading · Listening & Recall",
+          "objective": "Deepen fluency mastery through news, debate & mastery reading.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "ko-x18-l6",
+          "title": "News, Debate & Mastery Reading · Speed Review",
+          "objective": "Deepen fluency mastery through news, debate & mastery reading.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 58,
+  "targetStageCount": 280
 }

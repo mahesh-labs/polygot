@@ -2281,5 +2281,3089 @@
       "x": "إتقان اللغات مغامرةٌ مبهجة في رحاب التعلّم مدى الحياة.",
       "xr": "Itqān al-lughāt mughāmaratun mubhijah fī riḥāb at-ta‘allum madā al-ḥayāh."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "ar-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "script",
+      "title": "Arabic Alphabet: Isolated & Initial",
+      "subtitle": "AR depth module · Script (8 stages)",
+      "lessons": [
+        {
+          "id": "ar-x1-l1",
+          "title": "Arabic Alphabet: Isolated & Initial · Core Focus",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "ar-x1-l2",
+          "title": "Arabic Alphabet: Isolated & Initial · Pattern Lab",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "ar-x1-l3",
+          "title": "Arabic Alphabet: Isolated & Initial · Applied Drill",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "ar-x1-l4",
+          "title": "Arabic Alphabet: Isolated & Initial · Context Practice",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "ar-x1-l5",
+          "title": "Arabic Alphabet: Isolated & Initial · Listening & Recall",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "ar-x1-l6",
+          "title": "Arabic Alphabet: Isolated & Initial · Speed Review",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "ar-x1-l7",
+          "title": "Arabic Alphabet: Isolated & Initial · Mastery Check",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        },
+        {
+          "id": "ar-x1-l8",
+          "title": "Arabic Alphabet: Isolated & Initial · Synthesis",
+          "objective": "Deepen script mastery through arabic alphabet: isolated & initial.",
+          "concepts": [
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "script",
+      "title": "Medial & Final Connected Forms",
+      "subtitle": "AR depth module · Script (8 stages)",
+      "lessons": [
+        {
+          "id": "ar-x2-l1",
+          "title": "Medial & Final Connected Forms · Core Focus",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "ar-x2-l2",
+          "title": "Medial & Final Connected Forms · Pattern Lab",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "ar-x2-l3",
+          "title": "Medial & Final Connected Forms · Applied Drill",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "ar-x2-l4",
+          "title": "Medial & Final Connected Forms · Context Practice",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "ar-x2-l5",
+          "title": "Medial & Final Connected Forms · Listening & Recall",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "ar-x2-l6",
+          "title": "Medial & Final Connected Forms · Speed Review",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "ar-x2-l7",
+          "title": "Medial & Final Connected Forms · Mastery Check",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        },
+        {
+          "id": "ar-x2-l8",
+          "title": "Medial & Final Connected Forms · Synthesis",
+          "objective": "Deepen script mastery through medial & final connected forms.",
+          "concepts": [
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "script",
+      "title": "Non-Connecting Letters (أ د ذ ر ز و)",
+      "subtitle": "AR depth module · Script (8 stages)",
+      "lessons": [
+        {
+          "id": "ar-x3-l1",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Core Focus",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "ar-x3-l2",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Pattern Lab",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "ar-x3-l3",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Applied Drill",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "ar-x3-l4",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Context Practice",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "ar-x3-l5",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Listening & Recall",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "ar-x3-l6",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Speed Review",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "ar-x3-l7",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Mastery Check",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        },
+        {
+          "id": "ar-x3-l8",
+          "title": "Non-Connecting Letters (أ د ذ ر ز و) · Synthesis",
+          "objective": "Deepen script mastery through non-connecting letters (أ د ذ ر ز و).",
+          "concepts": [
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x4",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
+      "focus": "script",
+      "title": "Short Vowels & Tashkeel Marks",
+      "subtitle": "AR depth module · Script (8 stages)",
+      "lessons": [
+        {
+          "id": "ar-x4-l1",
+          "title": "Short Vowels & Tashkeel Marks · Core Focus",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "ar-x4-l2",
+          "title": "Short Vowels & Tashkeel Marks · Pattern Lab",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "ar-x4-l3",
+          "title": "Short Vowels & Tashkeel Marks · Applied Drill",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "ar-x4-l4",
+          "title": "Short Vowels & Tashkeel Marks · Context Practice",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "ar-x4-l5",
+          "title": "Short Vowels & Tashkeel Marks · Listening & Recall",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "ar-x4-l6",
+          "title": "Short Vowels & Tashkeel Marks · Speed Review",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "ar-x4-l7",
+          "title": "Short Vowels & Tashkeel Marks · Mastery Check",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        },
+        {
+          "id": "ar-x4-l8",
+          "title": "Short Vowels & Tashkeel Marks · Synthesis",
+          "objective": "Deepen script mastery through short vowels & tashkeel marks.",
+          "concepts": [
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x5",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u5",
+      "focus": "phonetics",
+      "title": "Shadda, Sukun & Tanween",
+      "subtitle": "AR depth module · Phonetics (8 stages)",
+      "lessons": [
+        {
+          "id": "ar-x5-l1",
+          "title": "Shadda, Sukun & Tanween · Core Focus",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017"
+          ]
+        },
+        {
+          "id": "ar-x5-l2",
+          "title": "Shadda, Sukun & Tanween · Pattern Lab",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022"
+          ]
+        },
+        {
+          "id": "ar-x5-l3",
+          "title": "Shadda, Sukun & Tanween · Applied Drill",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027"
+          ]
+        },
+        {
+          "id": "ar-x5-l4",
+          "title": "Shadda, Sukun & Tanween · Context Practice",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
+          ]
+        },
+        {
+          "id": "ar-x5-l5",
+          "title": "Shadda, Sukun & Tanween · Listening & Recall",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
+          ]
+        },
+        {
+          "id": "ar-x5-l6",
+          "title": "Shadda, Sukun & Tanween · Speed Review",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
+          ]
+        },
+        {
+          "id": "ar-x5-l7",
+          "title": "Shadda, Sukun & Tanween · Mastery Check",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
+          ]
+        },
+        {
+          "id": "ar-x5-l8",
+          "title": "Shadda, Sukun & Tanween · Synthesis",
+          "objective": "Deepen phonetics mastery through shadda, sukun & tanween.",
+          "concepts": [
+            "c048",
+            "c049",
+            "c050",
+            "c051",
+            "c052"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x6",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u6",
+      "focus": "phonetics",
+      "title": "Sun & Moon Letters (الشمسية والقمرية)",
+      "subtitle": "AR depth module · Phonetics (8 stages)",
+      "lessons": [
+        {
+          "id": "ar-x6-l1",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Core Focus",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "ar-x6-l2",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Pattern Lab",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "ar-x6-l3",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Applied Drill",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "ar-x6-l4",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Context Practice",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        },
+        {
+          "id": "ar-x6-l5",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Listening & Recall",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
+          ]
+        },
+        {
+          "id": "ar-x6-l6",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Speed Review",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045"
+          ]
+        },
+        {
+          "id": "ar-x6-l7",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Mastery Check",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050"
+          ]
+        },
+        {
+          "id": "ar-x6-l8",
+          "title": "Sun & Moon Letters (الشمسية والقمرية) · Synthesis",
+          "objective": "Deepen phonetics mastery through sun & moon letters (الشمسية والقمرية).",
+          "concepts": [
+            "c051",
+            "c052",
+            "c053",
+            "c054",
+            "c055"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x7",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u7",
+      "focus": "phonetics",
+      "title": "Emphatic Consonants & Throat Sounds",
+      "subtitle": "AR depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x7-l1",
+          "title": "Emphatic Consonants & Throat Sounds · Core Focus",
+          "objective": "Deepen phonetics mastery through emphatic consonants & throat sounds.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "ar-x7-l2",
+          "title": "Emphatic Consonants & Throat Sounds · Pattern Lab",
+          "objective": "Deepen phonetics mastery through emphatic consonants & throat sounds.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "ar-x7-l3",
+          "title": "Emphatic Consonants & Throat Sounds · Applied Drill",
+          "objective": "Deepen phonetics mastery through emphatic consonants & throat sounds.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "ar-x7-l4",
+          "title": "Emphatic Consonants & Throat Sounds · Context Practice",
+          "objective": "Deepen phonetics mastery through emphatic consonants & throat sounds.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        },
+        {
+          "id": "ar-x7-l5",
+          "title": "Emphatic Consonants & Throat Sounds · Listening & Recall",
+          "objective": "Deepen phonetics mastery through emphatic consonants & throat sounds.",
+          "concepts": [
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
+          ]
+        },
+        {
+          "id": "ar-x7-l6",
+          "title": "Emphatic Consonants & Throat Sounds · Speed Review",
+          "objective": "Deepen phonetics mastery through emphatic consonants & throat sounds.",
+          "concepts": [
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048"
+          ]
+        },
+        {
+          "id": "ar-x7-l7",
+          "title": "Emphatic Consonants & Throat Sounds · Mastery Check",
+          "objective": "Deepen phonetics mastery through emphatic consonants & throat sounds.",
+          "concepts": [
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x8",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "grammar",
+      "title": "Gender & Definite Article (ال)",
+      "subtitle": "AR depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x8-l1",
+          "title": "Gender & Definite Article (ال) · Core Focus",
+          "objective": "Deepen grammar mastery through gender & definite article (ال).",
+          "concepts": [
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101"
+          ]
+        },
+        {
+          "id": "ar-x8-l2",
+          "title": "Gender & Definite Article (ال) · Pattern Lab",
+          "objective": "Deepen grammar mastery through gender & definite article (ال).",
+          "concepts": [
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106"
+          ]
+        },
+        {
+          "id": "ar-x8-l3",
+          "title": "Gender & Definite Article (ال) · Applied Drill",
+          "objective": "Deepen grammar mastery through gender & definite article (ال).",
+          "concepts": [
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111"
+          ]
+        },
+        {
+          "id": "ar-x8-l4",
+          "title": "Gender & Definite Article (ال) · Context Practice",
+          "objective": "Deepen grammar mastery through gender & definite article (ال).",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "ar-x8-l5",
+          "title": "Gender & Definite Article (ال) · Listening & Recall",
+          "objective": "Deepen grammar mastery through gender & definite article (ال).",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "ar-x8-l6",
+          "title": "Gender & Definite Article (ال) · Speed Review",
+          "objective": "Deepen grammar mastery through gender & definite article (ال).",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "ar-x8-l7",
+          "title": "Gender & Definite Article (ال) · Mastery Check",
+          "objective": "Deepen grammar mastery through gender & definite article (ال).",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x9",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "morphology",
+      "title": "Dual & Sound Plurals",
+      "subtitle": "AR depth module · Morphology (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x9-l1",
+          "title": "Dual & Sound Plurals · Core Focus",
+          "objective": "Deepen morphology mastery through dual & sound plurals.",
+          "concepts": [
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104"
+          ]
+        },
+        {
+          "id": "ar-x9-l2",
+          "title": "Dual & Sound Plurals · Pattern Lab",
+          "objective": "Deepen morphology mastery through dual & sound plurals.",
+          "concepts": [
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109"
+          ]
+        },
+        {
+          "id": "ar-x9-l3",
+          "title": "Dual & Sound Plurals · Applied Drill",
+          "objective": "Deepen morphology mastery through dual & sound plurals.",
+          "concepts": [
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114"
+          ]
+        },
+        {
+          "id": "ar-x9-l4",
+          "title": "Dual & Sound Plurals · Context Practice",
+          "objective": "Deepen morphology mastery through dual & sound plurals.",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        },
+        {
+          "id": "ar-x9-l5",
+          "title": "Dual & Sound Plurals · Listening & Recall",
+          "objective": "Deepen morphology mastery through dual & sound plurals.",
+          "concepts": [
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
+          ]
+        },
+        {
+          "id": "ar-x9-l6",
+          "title": "Dual & Sound Plurals · Speed Review",
+          "objective": "Deepen morphology mastery through dual & sound plurals.",
+          "concepts": [
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
+          ]
+        },
+        {
+          "id": "ar-x9-l7",
+          "title": "Dual & Sound Plurals · Mastery Check",
+          "objective": "Deepen morphology mastery through dual & sound plurals.",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x10",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "morphology",
+      "title": "Broken Plural Patterns I",
+      "subtitle": "AR depth module · Morphology (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x10-l1",
+          "title": "Broken Plural Patterns I · Core Focus",
+          "objective": "Deepen morphology mastery through broken plural patterns i.",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "ar-x10-l2",
+          "title": "Broken Plural Patterns I · Pattern Lab",
+          "objective": "Deepen morphology mastery through broken plural patterns i.",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "ar-x10-l3",
+          "title": "Broken Plural Patterns I · Applied Drill",
+          "objective": "Deepen morphology mastery through broken plural patterns i.",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "ar-x10-l4",
+          "title": "Broken Plural Patterns I · Context Practice",
+          "objective": "Deepen morphology mastery through broken plural patterns i.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "ar-x10-l5",
+          "title": "Broken Plural Patterns I · Listening & Recall",
+          "objective": "Deepen morphology mastery through broken plural patterns i.",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "ar-x10-l6",
+          "title": "Broken Plural Patterns I · Speed Review",
+          "objective": "Deepen morphology mastery through broken plural patterns i.",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "ar-x10-l7",
+          "title": "Broken Plural Patterns I · Mastery Check",
+          "objective": "Deepen morphology mastery through broken plural patterns i.",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x11",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "morphology",
+      "title": "Broken Plural Patterns II",
+      "subtitle": "AR depth module · Morphology (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x11-l1",
+          "title": "Broken Plural Patterns II · Core Focus",
+          "objective": "Deepen morphology mastery through broken plural patterns ii.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "ar-x11-l2",
+          "title": "Broken Plural Patterns II · Pattern Lab",
+          "objective": "Deepen morphology mastery through broken plural patterns ii.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "ar-x11-l3",
+          "title": "Broken Plural Patterns II · Applied Drill",
+          "objective": "Deepen morphology mastery through broken plural patterns ii.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "ar-x11-l4",
+          "title": "Broken Plural Patterns II · Context Practice",
+          "objective": "Deepen morphology mastery through broken plural patterns ii.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        },
+        {
+          "id": "ar-x11-l5",
+          "title": "Broken Plural Patterns II · Listening & Recall",
+          "objective": "Deepen morphology mastery through broken plural patterns ii.",
+          "concepts": [
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
+          ]
+        },
+        {
+          "id": "ar-x11-l6",
+          "title": "Broken Plural Patterns II · Speed Review",
+          "objective": "Deepen morphology mastery through broken plural patterns ii.",
+          "concepts": [
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
+          ]
+        },
+        {
+          "id": "ar-x11-l7",
+          "title": "Broken Plural Patterns II · Mastery Check",
+          "objective": "Deepen morphology mastery through broken plural patterns ii.",
+          "concepts": [
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x12",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
+      "focus": "syntax",
+      "title": "Idafa (Possessive Construct)",
+      "subtitle": "AR depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x12-l1",
+          "title": "Idafa (Possessive Construct) · Core Focus",
+          "objective": "Deepen syntax mastery through idafa (possessive construct).",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "ar-x12-l2",
+          "title": "Idafa (Possessive Construct) · Pattern Lab",
+          "objective": "Deepen syntax mastery through idafa (possessive construct).",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "ar-x12-l3",
+          "title": "Idafa (Possessive Construct) · Applied Drill",
+          "objective": "Deepen syntax mastery through idafa (possessive construct).",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "ar-x12-l4",
+          "title": "Idafa (Possessive Construct) · Context Practice",
+          "objective": "Deepen syntax mastery through idafa (possessive construct).",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        },
+        {
+          "id": "ar-x12-l5",
+          "title": "Idafa (Possessive Construct) · Listening & Recall",
+          "objective": "Deepen syntax mastery through idafa (possessive construct).",
+          "concepts": [
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
+          ]
+        },
+        {
+          "id": "ar-x12-l6",
+          "title": "Idafa (Possessive Construct) · Speed Review",
+          "objective": "Deepen syntax mastery through idafa (possessive construct).",
+          "concepts": [
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
+          ]
+        },
+        {
+          "id": "ar-x12-l7",
+          "title": "Idafa (Possessive Construct) · Mastery Check",
+          "objective": "Deepen syntax mastery through idafa (possessive construct).",
+          "concepts": [
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x13",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u14",
+      "focus": "roots",
+      "title": "Triliteral Root System I",
+      "subtitle": "AR depth module · Roots (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x13-l1",
+          "title": "Triliteral Root System I · Core Focus",
+          "objective": "Deepen roots mastery through triliteral root system i.",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "ar-x13-l2",
+          "title": "Triliteral Root System I · Pattern Lab",
+          "objective": "Deepen roots mastery through triliteral root system i.",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "ar-x13-l3",
+          "title": "Triliteral Root System I · Applied Drill",
+          "objective": "Deepen roots mastery through triliteral root system i.",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "ar-x13-l4",
+          "title": "Triliteral Root System I · Context Practice",
+          "objective": "Deepen roots mastery through triliteral root system i.",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        },
+        {
+          "id": "ar-x13-l5",
+          "title": "Triliteral Root System I · Listening & Recall",
+          "objective": "Deepen roots mastery through triliteral root system i.",
+          "concepts": [
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
+          ]
+        },
+        {
+          "id": "ar-x13-l6",
+          "title": "Triliteral Root System I · Speed Review",
+          "objective": "Deepen roots mastery through triliteral root system i.",
+          "concepts": [
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
+          ]
+        },
+        {
+          "id": "ar-x13-l7",
+          "title": "Triliteral Root System I · Mastery Check",
+          "objective": "Deepen roots mastery through triliteral root system i.",
+          "concepts": [
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x14",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "roots",
+      "title": "Triliteral Root System II",
+      "subtitle": "AR depth module · Roots (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x14-l1",
+          "title": "Triliteral Root System II · Core Focus",
+          "objective": "Deepen roots mastery through triliteral root system ii.",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        },
+        {
+          "id": "ar-x14-l2",
+          "title": "Triliteral Root System II · Pattern Lab",
+          "objective": "Deepen roots mastery through triliteral root system ii.",
+          "concepts": [
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199"
+          ]
+        },
+        {
+          "id": "ar-x14-l3",
+          "title": "Triliteral Root System II · Applied Drill",
+          "objective": "Deepen roots mastery through triliteral root system ii.",
+          "concepts": [
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204"
+          ]
+        },
+        {
+          "id": "ar-x14-l4",
+          "title": "Triliteral Root System II · Context Practice",
+          "objective": "Deepen roots mastery through triliteral root system ii.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        },
+        {
+          "id": "ar-x14-l5",
+          "title": "Triliteral Root System II · Listening & Recall",
+          "objective": "Deepen roots mastery through triliteral root system ii.",
+          "concepts": [
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214"
+          ]
+        },
+        {
+          "id": "ar-x14-l6",
+          "title": "Triliteral Root System II · Speed Review",
+          "objective": "Deepen roots mastery through triliteral root system ii.",
+          "concepts": [
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219"
+          ]
+        },
+        {
+          "id": "ar-x14-l7",
+          "title": "Triliteral Root System II · Mastery Check",
+          "objective": "Deepen roots mastery through triliteral root system ii.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x15",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "verbs",
+      "title": "Verb Forms I–IV (Awzan)",
+      "subtitle": "AR depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x15-l1",
+          "title": "Verb Forms I–IV (Awzan) · Core Focus",
+          "objective": "Deepen verbs mastery through verb forms i–iv (awzan).",
+          "concepts": [
+            "c193",
+            "c194",
+            "c195",
+            "c196",
+            "c197"
+          ]
+        },
+        {
+          "id": "ar-x15-l2",
+          "title": "Verb Forms I–IV (Awzan) · Pattern Lab",
+          "objective": "Deepen verbs mastery through verb forms i–iv (awzan).",
+          "concepts": [
+            "c198",
+            "c199",
+            "c200",
+            "c201",
+            "c202"
+          ]
+        },
+        {
+          "id": "ar-x15-l3",
+          "title": "Verb Forms I–IV (Awzan) · Applied Drill",
+          "objective": "Deepen verbs mastery through verb forms i–iv (awzan).",
+          "concepts": [
+            "c203",
+            "c204",
+            "c205",
+            "c206",
+            "c207"
+          ]
+        },
+        {
+          "id": "ar-x15-l4",
+          "title": "Verb Forms I–IV (Awzan) · Context Practice",
+          "objective": "Deepen verbs mastery through verb forms i–iv (awzan).",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "ar-x15-l5",
+          "title": "Verb Forms I–IV (Awzan) · Listening & Recall",
+          "objective": "Deepen verbs mastery through verb forms i–iv (awzan).",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "ar-x15-l6",
+          "title": "Verb Forms I–IV (Awzan) · Speed Review",
+          "objective": "Deepen verbs mastery through verb forms i–iv (awzan).",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "ar-x15-l7",
+          "title": "Verb Forms I–IV (Awzan) · Mastery Check",
+          "objective": "Deepen verbs mastery through verb forms i–iv (awzan).",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x16",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "verbs",
+      "title": "Verb Forms V–X (Awzan)",
+      "subtitle": "AR depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x16-l1",
+          "title": "Verb Forms V–X (Awzan) · Core Focus",
+          "objective": "Deepen verbs mastery through verb forms v–x (awzan).",
+          "concepts": [
+            "c196",
+            "c197",
+            "c198",
+            "c199",
+            "c200"
+          ]
+        },
+        {
+          "id": "ar-x16-l2",
+          "title": "Verb Forms V–X (Awzan) · Pattern Lab",
+          "objective": "Deepen verbs mastery through verb forms v–x (awzan).",
+          "concepts": [
+            "c201",
+            "c202",
+            "c203",
+            "c204",
+            "c205"
+          ]
+        },
+        {
+          "id": "ar-x16-l3",
+          "title": "Verb Forms V–X (Awzan) · Applied Drill",
+          "objective": "Deepen verbs mastery through verb forms v–x (awzan).",
+          "concepts": [
+            "c206",
+            "c207",
+            "c208",
+            "c209",
+            "c210"
+          ]
+        },
+        {
+          "id": "ar-x16-l4",
+          "title": "Verb Forms V–X (Awzan) · Context Practice",
+          "objective": "Deepen verbs mastery through verb forms v–x (awzan).",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        },
+        {
+          "id": "ar-x16-l5",
+          "title": "Verb Forms V–X (Awzan) · Listening & Recall",
+          "objective": "Deepen verbs mastery through verb forms v–x (awzan).",
+          "concepts": [
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220"
+          ]
+        },
+        {
+          "id": "ar-x16-l6",
+          "title": "Verb Forms V–X (Awzan) · Speed Review",
+          "objective": "Deepen verbs mastery through verb forms v–x (awzan).",
+          "concepts": [
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225"
+          ]
+        },
+        {
+          "id": "ar-x16-l7",
+          "title": "Verb Forms V–X (Awzan) · Mastery Check",
+          "objective": "Deepen verbs mastery through verb forms v–x (awzan).",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x17",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "tenses",
+      "title": "Past & Present Conjugations",
+      "subtitle": "AR depth module · Tenses (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x17-l1",
+          "title": "Past & Present Conjugations · Core Focus",
+          "objective": "Deepen tenses mastery through past & present conjugations.",
+          "concepts": [
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203"
+          ]
+        },
+        {
+          "id": "ar-x17-l2",
+          "title": "Past & Present Conjugations · Pattern Lab",
+          "objective": "Deepen tenses mastery through past & present conjugations.",
+          "concepts": [
+            "c204",
+            "c205",
+            "c206",
+            "c207",
+            "c208"
+          ]
+        },
+        {
+          "id": "ar-x17-l3",
+          "title": "Past & Present Conjugations · Applied Drill",
+          "objective": "Deepen tenses mastery through past & present conjugations.",
+          "concepts": [
+            "c209",
+            "c210",
+            "c211",
+            "c212",
+            "c213"
+          ]
+        },
+        {
+          "id": "ar-x17-l4",
+          "title": "Past & Present Conjugations · Context Practice",
+          "objective": "Deepen tenses mastery through past & present conjugations.",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        },
+        {
+          "id": "ar-x17-l5",
+          "title": "Past & Present Conjugations · Listening & Recall",
+          "objective": "Deepen tenses mastery through past & present conjugations.",
+          "concepts": [
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223"
+          ]
+        },
+        {
+          "id": "ar-x17-l6",
+          "title": "Past & Present Conjugations · Speed Review",
+          "objective": "Deepen tenses mastery through past & present conjugations.",
+          "concepts": [
+            "c224",
+            "c225",
+            "c151",
+            "c152",
+            "c153"
+          ]
+        },
+        {
+          "id": "ar-x17-l7",
+          "title": "Past & Present Conjugations · Mastery Check",
+          "objective": "Deepen tenses mastery through past & present conjugations.",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x18",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
+      "focus": "mood",
+      "title": "Future, Subjunctive & Jussive",
+      "subtitle": "AR depth module · Mood (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x18-l1",
+          "title": "Future, Subjunctive & Jussive · Core Focus",
+          "objective": "Deepen mood mastery through future, subjunctive & jussive.",
+          "concepts": [
+            "c202",
+            "c203",
+            "c204",
+            "c205",
+            "c206"
+          ]
+        },
+        {
+          "id": "ar-x18-l2",
+          "title": "Future, Subjunctive & Jussive · Pattern Lab",
+          "objective": "Deepen mood mastery through future, subjunctive & jussive.",
+          "concepts": [
+            "c207",
+            "c208",
+            "c209",
+            "c210",
+            "c211"
+          ]
+        },
+        {
+          "id": "ar-x18-l3",
+          "title": "Future, Subjunctive & Jussive · Applied Drill",
+          "objective": "Deepen mood mastery through future, subjunctive & jussive.",
+          "concepts": [
+            "c212",
+            "c213",
+            "c214",
+            "c215",
+            "c216"
+          ]
+        },
+        {
+          "id": "ar-x18-l4",
+          "title": "Future, Subjunctive & Jussive · Context Practice",
+          "objective": "Deepen mood mastery through future, subjunctive & jussive.",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        },
+        {
+          "id": "ar-x18-l5",
+          "title": "Future, Subjunctive & Jussive · Listening & Recall",
+          "objective": "Deepen mood mastery through future, subjunctive & jussive.",
+          "concepts": [
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c151"
+          ]
+        },
+        {
+          "id": "ar-x18-l6",
+          "title": "Future, Subjunctive & Jussive · Speed Review",
+          "objective": "Deepen mood mastery through future, subjunctive & jussive.",
+          "concepts": [
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156"
+          ]
+        },
+        {
+          "id": "ar-x18-l7",
+          "title": "Future, Subjunctive & Jussive · Mastery Check",
+          "objective": "Deepen mood mastery through future, subjunctive & jussive.",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x19",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u22",
+      "focus": "grammar",
+      "title": "Pronoun Suffixes & Prepositions",
+      "subtitle": "AR depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x19-l1",
+          "title": "Pronoun Suffixes & Prepositions · Core Focus",
+          "objective": "Deepen grammar mastery through pronoun suffixes & prepositions.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        },
+        {
+          "id": "ar-x19-l2",
+          "title": "Pronoun Suffixes & Prepositions · Pattern Lab",
+          "objective": "Deepen grammar mastery through pronoun suffixes & prepositions.",
+          "concepts": [
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214"
+          ]
+        },
+        {
+          "id": "ar-x19-l3",
+          "title": "Pronoun Suffixes & Prepositions · Applied Drill",
+          "objective": "Deepen grammar mastery through pronoun suffixes & prepositions.",
+          "concepts": [
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219"
+          ]
+        },
+        {
+          "id": "ar-x19-l4",
+          "title": "Pronoun Suffixes & Prepositions · Context Practice",
+          "objective": "Deepen grammar mastery through pronoun suffixes & prepositions.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        },
+        {
+          "id": "ar-x19-l5",
+          "title": "Pronoun Suffixes & Prepositions · Listening & Recall",
+          "objective": "Deepen grammar mastery through pronoun suffixes & prepositions.",
+          "concepts": [
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
+          ]
+        },
+        {
+          "id": "ar-x19-l6",
+          "title": "Pronoun Suffixes & Prepositions · Speed Review",
+          "objective": "Deepen grammar mastery through pronoun suffixes & prepositions.",
+          "concepts": [
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
+          ]
+        },
+        {
+          "id": "ar-x19-l7",
+          "title": "Pronoun Suffixes & Prepositions · Mastery Check",
+          "objective": "Deepen grammar mastery through pronoun suffixes & prepositions.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x20",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u23",
+      "focus": "numbers",
+      "title": "Numbers & Agreement Rules",
+      "subtitle": "AR depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x20-l1",
+          "title": "Numbers & Agreement Rules · Core Focus",
+          "objective": "Deepen numbers mastery through numbers & agreement rules.",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "ar-x20-l2",
+          "title": "Numbers & Agreement Rules · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers & agreement rules.",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "ar-x20-l3",
+          "title": "Numbers & Agreement Rules · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers & agreement rules.",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "ar-x20-l4",
+          "title": "Numbers & Agreement Rules · Context Practice",
+          "objective": "Deepen numbers mastery through numbers & agreement rules.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "ar-x20-l5",
+          "title": "Numbers & Agreement Rules · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers & agreement rules.",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "ar-x20-l6",
+          "title": "Numbers & Agreement Rules · Speed Review",
+          "objective": "Deepen numbers mastery through numbers & agreement rules.",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "ar-x20-l7",
+          "title": "Numbers & Agreement Rules · Mastery Check",
+          "objective": "Deepen numbers mastery through numbers & agreement rules.",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x21",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "syntax",
+      "title": "Nominal vs Verbal Sentences",
+      "subtitle": "AR depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x21-l1",
+          "title": "Nominal vs Verbal Sentences · Core Focus",
+          "objective": "Deepen syntax mastery through nominal vs verbal sentences.",
+          "concepts": [
+            "c286",
+            "c287",
+            "c288",
+            "c289",
+            "c290"
+          ]
+        },
+        {
+          "id": "ar-x21-l2",
+          "title": "Nominal vs Verbal Sentences · Pattern Lab",
+          "objective": "Deepen syntax mastery through nominal vs verbal sentences.",
+          "concepts": [
+            "c291",
+            "c292",
+            "c293",
+            "c294",
+            "c295"
+          ]
+        },
+        {
+          "id": "ar-x21-l3",
+          "title": "Nominal vs Verbal Sentences · Applied Drill",
+          "objective": "Deepen syntax mastery through nominal vs verbal sentences.",
+          "concepts": [
+            "c296",
+            "c297",
+            "c298",
+            "c299",
+            "c300"
+          ]
+        },
+        {
+          "id": "ar-x21-l4",
+          "title": "Nominal vs Verbal Sentences · Context Practice",
+          "objective": "Deepen syntax mastery through nominal vs verbal sentences.",
+          "concepts": [
+            "c226",
+            "c227",
+            "c228",
+            "c229",
+            "c230"
+          ]
+        },
+        {
+          "id": "ar-x21-l5",
+          "title": "Nominal vs Verbal Sentences · Listening & Recall",
+          "objective": "Deepen syntax mastery through nominal vs verbal sentences.",
+          "concepts": [
+            "c231",
+            "c232",
+            "c233",
+            "c234",
+            "c235"
+          ]
+        },
+        {
+          "id": "ar-x21-l6",
+          "title": "Nominal vs Verbal Sentences · Speed Review",
+          "objective": "Deepen syntax mastery through nominal vs verbal sentences.",
+          "concepts": [
+            "c236",
+            "c237",
+            "c238",
+            "c239",
+            "c240"
+          ]
+        },
+        {
+          "id": "ar-x21-l7",
+          "title": "Nominal vs Verbal Sentences · Mastery Check",
+          "objective": "Deepen syntax mastery through nominal vs verbal sentences.",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x22",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "syntax",
+      "title": "Relative Clauses (الذي/التي)",
+      "subtitle": "AR depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x22-l1",
+          "title": "Relative Clauses (الذي/التي) · Core Focus",
+          "objective": "Deepen syntax mastery through relative clauses (الذي/التي).",
+          "concepts": [
+            "c289",
+            "c290",
+            "c291",
+            "c292",
+            "c293"
+          ]
+        },
+        {
+          "id": "ar-x22-l2",
+          "title": "Relative Clauses (الذي/التي) · Pattern Lab",
+          "objective": "Deepen syntax mastery through relative clauses (الذي/التي).",
+          "concepts": [
+            "c294",
+            "c295",
+            "c296",
+            "c297",
+            "c298"
+          ]
+        },
+        {
+          "id": "ar-x22-l3",
+          "title": "Relative Clauses (الذي/التي) · Applied Drill",
+          "objective": "Deepen syntax mastery through relative clauses (الذي/التي).",
+          "concepts": [
+            "c299",
+            "c300",
+            "c226",
+            "c227",
+            "c228"
+          ]
+        },
+        {
+          "id": "ar-x22-l4",
+          "title": "Relative Clauses (الذي/التي) · Context Practice",
+          "objective": "Deepen syntax mastery through relative clauses (الذي/التي).",
+          "concepts": [
+            "c229",
+            "c230",
+            "c231",
+            "c232",
+            "c233"
+          ]
+        },
+        {
+          "id": "ar-x22-l5",
+          "title": "Relative Clauses (الذي/التي) · Listening & Recall",
+          "objective": "Deepen syntax mastery through relative clauses (الذي/التي).",
+          "concepts": [
+            "c234",
+            "c235",
+            "c236",
+            "c237",
+            "c238"
+          ]
+        },
+        {
+          "id": "ar-x22-l6",
+          "title": "Relative Clauses (الذي/التي) · Speed Review",
+          "objective": "Deepen syntax mastery through relative clauses (الذي/التي).",
+          "concepts": [
+            "c239",
+            "c240",
+            "c241",
+            "c242",
+            "c243"
+          ]
+        },
+        {
+          "id": "ar-x22-l7",
+          "title": "Relative Clauses (الذي/التي) · Mastery Check",
+          "objective": "Deepen syntax mastery through relative clauses (الذي/التي).",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x23",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "grammar",
+      "title": "Negation (لا · ما · لن · لم · ليس)",
+      "subtitle": "AR depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x23-l1",
+          "title": "Negation (لا · ما · لن · لم · ليس) · Core Focus",
+          "objective": "Deepen grammar mastery through negation (لا · ما · لن · لم · ليس).",
+          "concepts": [
+            "c292",
+            "c293",
+            "c294",
+            "c295",
+            "c296"
+          ]
+        },
+        {
+          "id": "ar-x23-l2",
+          "title": "Negation (لا · ما · لن · لم · ليس) · Pattern Lab",
+          "objective": "Deepen grammar mastery through negation (لا · ما · لن · لم · ليس).",
+          "concepts": [
+            "c297",
+            "c298",
+            "c299",
+            "c300",
+            "c226"
+          ]
+        },
+        {
+          "id": "ar-x23-l3",
+          "title": "Negation (لا · ما · لن · لم · ليس) · Applied Drill",
+          "objective": "Deepen grammar mastery through negation (لا · ما · لن · لم · ليس).",
+          "concepts": [
+            "c227",
+            "c228",
+            "c229",
+            "c230",
+            "c231"
+          ]
+        },
+        {
+          "id": "ar-x23-l4",
+          "title": "Negation (لا · ما · لن · لم · ليس) · Context Practice",
+          "objective": "Deepen grammar mastery through negation (لا · ما · لن · لم · ليس).",
+          "concepts": [
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236"
+          ]
+        },
+        {
+          "id": "ar-x23-l5",
+          "title": "Negation (لا · ما · لن · لم · ليس) · Listening & Recall",
+          "objective": "Deepen grammar mastery through negation (لا · ما · لن · لم · ليس).",
+          "concepts": [
+            "c237",
+            "c238",
+            "c239",
+            "c240",
+            "c241"
+          ]
+        },
+        {
+          "id": "ar-x23-l6",
+          "title": "Negation (لا · ما · لن · لم · ليس) · Speed Review",
+          "objective": "Deepen grammar mastery through negation (لا · ما · لن · لم · ليس).",
+          "concepts": [
+            "c242",
+            "c243",
+            "c244",
+            "c245",
+            "c246"
+          ]
+        },
+        {
+          "id": "ar-x23-l7",
+          "title": "Negation (لا · ما · لن · لم · ليس) · Mastery Check",
+          "objective": "Deepen grammar mastery through negation (لا · ما · لن · لم · ليس).",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x24",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "diglossia",
+      "title": "MSA vs Levantine Colloquial",
+      "subtitle": "AR depth module · Diglossia (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x24-l1",
+          "title": "MSA vs Levantine Colloquial · Core Focus",
+          "objective": "Deepen diglossia mastery through msa vs levantine colloquial.",
+          "concepts": [
+            "c295",
+            "c296",
+            "c297",
+            "c298",
+            "c299"
+          ]
+        },
+        {
+          "id": "ar-x24-l2",
+          "title": "MSA vs Levantine Colloquial · Pattern Lab",
+          "objective": "Deepen diglossia mastery through msa vs levantine colloquial.",
+          "concepts": [
+            "c300",
+            "c226",
+            "c227",
+            "c228",
+            "c229"
+          ]
+        },
+        {
+          "id": "ar-x24-l3",
+          "title": "MSA vs Levantine Colloquial · Applied Drill",
+          "objective": "Deepen diglossia mastery through msa vs levantine colloquial.",
+          "concepts": [
+            "c230",
+            "c231",
+            "c232",
+            "c233",
+            "c234"
+          ]
+        },
+        {
+          "id": "ar-x24-l4",
+          "title": "MSA vs Levantine Colloquial · Context Practice",
+          "objective": "Deepen diglossia mastery through msa vs levantine colloquial.",
+          "concepts": [
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239"
+          ]
+        },
+        {
+          "id": "ar-x24-l5",
+          "title": "MSA vs Levantine Colloquial · Listening & Recall",
+          "objective": "Deepen diglossia mastery through msa vs levantine colloquial.",
+          "concepts": [
+            "c240",
+            "c241",
+            "c242",
+            "c243",
+            "c244"
+          ]
+        },
+        {
+          "id": "ar-x24-l6",
+          "title": "MSA vs Levantine Colloquial · Speed Review",
+          "objective": "Deepen diglossia mastery through msa vs levantine colloquial.",
+          "concepts": [
+            "c245",
+            "c246",
+            "c247",
+            "c248",
+            "c249"
+          ]
+        },
+        {
+          "id": "ar-x24-l7",
+          "title": "MSA vs Levantine Colloquial · Mastery Check",
+          "objective": "Deepen diglossia mastery through msa vs levantine colloquial.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x25",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "diglossia",
+      "title": "MSA vs Gulf & Egyptian Nuances",
+      "subtitle": "AR depth module · Diglossia (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x25-l1",
+          "title": "MSA vs Gulf & Egyptian Nuances · Core Focus",
+          "objective": "Deepen diglossia mastery through msa vs gulf & egyptian nuances.",
+          "concepts": [
+            "c298",
+            "c299",
+            "c300",
+            "c226",
+            "c227"
+          ]
+        },
+        {
+          "id": "ar-x25-l2",
+          "title": "MSA vs Gulf & Egyptian Nuances · Pattern Lab",
+          "objective": "Deepen diglossia mastery through msa vs gulf & egyptian nuances.",
+          "concepts": [
+            "c228",
+            "c229",
+            "c230",
+            "c231",
+            "c232"
+          ]
+        },
+        {
+          "id": "ar-x25-l3",
+          "title": "MSA vs Gulf & Egyptian Nuances · Applied Drill",
+          "objective": "Deepen diglossia mastery through msa vs gulf & egyptian nuances.",
+          "concepts": [
+            "c233",
+            "c234",
+            "c235",
+            "c236",
+            "c237"
+          ]
+        },
+        {
+          "id": "ar-x25-l4",
+          "title": "MSA vs Gulf & Egyptian Nuances · Context Practice",
+          "objective": "Deepen diglossia mastery through msa vs gulf & egyptian nuances.",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        },
+        {
+          "id": "ar-x25-l5",
+          "title": "MSA vs Gulf & Egyptian Nuances · Listening & Recall",
+          "objective": "Deepen diglossia mastery through msa vs gulf & egyptian nuances.",
+          "concepts": [
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247"
+          ]
+        },
+        {
+          "id": "ar-x25-l6",
+          "title": "MSA vs Gulf & Egyptian Nuances · Speed Review",
+          "objective": "Deepen diglossia mastery through msa vs gulf & egyptian nuances.",
+          "concepts": [
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252"
+          ]
+        },
+        {
+          "id": "ar-x25-l7",
+          "title": "MSA vs Gulf & Egyptian Nuances · Mastery Check",
+          "objective": "Deepen diglossia mastery through msa vs gulf & egyptian nuances.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x26",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u30",
+      "focus": "register",
+      "title": "Polite Expressions & Etiquette",
+      "subtitle": "AR depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x26-l1",
+          "title": "Polite Expressions & Etiquette · Core Focus",
+          "objective": "Deepen register mastery through polite expressions & etiquette.",
+          "concepts": [
+            "c226",
+            "c227",
+            "c228",
+            "c229",
+            "c230"
+          ]
+        },
+        {
+          "id": "ar-x26-l2",
+          "title": "Polite Expressions & Etiquette · Pattern Lab",
+          "objective": "Deepen register mastery through polite expressions & etiquette.",
+          "concepts": [
+            "c231",
+            "c232",
+            "c233",
+            "c234",
+            "c235"
+          ]
+        },
+        {
+          "id": "ar-x26-l3",
+          "title": "Polite Expressions & Etiquette · Applied Drill",
+          "objective": "Deepen register mastery through polite expressions & etiquette.",
+          "concepts": [
+            "c236",
+            "c237",
+            "c238",
+            "c239",
+            "c240"
+          ]
+        },
+        {
+          "id": "ar-x26-l4",
+          "title": "Polite Expressions & Etiquette · Context Practice",
+          "objective": "Deepen register mastery through polite expressions & etiquette.",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "ar-x26-l5",
+          "title": "Polite Expressions & Etiquette · Listening & Recall",
+          "objective": "Deepen register mastery through polite expressions & etiquette.",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "ar-x26-l6",
+          "title": "Polite Expressions & Etiquette · Speed Review",
+          "objective": "Deepen register mastery through polite expressions & etiquette.",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "ar-x26-l7",
+          "title": "Polite Expressions & Etiquette · Mastery Check",
+          "objective": "Deepen register mastery through polite expressions & etiquette.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x27",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "reading",
+      "title": "Unvoweled Text Reading Fluency",
+      "subtitle": "AR depth module · Reading (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x27-l1",
+          "title": "Unvoweled Text Reading Fluency · Core Focus",
+          "objective": "Deepen reading mastery through unvoweled text reading fluency.",
+          "concepts": [
+            "c304",
+            "c305",
+            "c306",
+            "c307",
+            "c308"
+          ]
+        },
+        {
+          "id": "ar-x27-l2",
+          "title": "Unvoweled Text Reading Fluency · Pattern Lab",
+          "objective": "Deepen reading mastery through unvoweled text reading fluency.",
+          "concepts": [
+            "c309",
+            "c310",
+            "c311",
+            "c312",
+            "c313"
+          ]
+        },
+        {
+          "id": "ar-x27-l3",
+          "title": "Unvoweled Text Reading Fluency · Applied Drill",
+          "objective": "Deepen reading mastery through unvoweled text reading fluency.",
+          "concepts": [
+            "c314",
+            "c315",
+            "c316",
+            "c317",
+            "c318"
+          ]
+        },
+        {
+          "id": "ar-x27-l4",
+          "title": "Unvoweled Text Reading Fluency · Context Practice",
+          "objective": "Deepen reading mastery through unvoweled text reading fluency.",
+          "concepts": [
+            "c319",
+            "c320",
+            "c321",
+            "c322",
+            "c323"
+          ]
+        },
+        {
+          "id": "ar-x27-l5",
+          "title": "Unvoweled Text Reading Fluency · Listening & Recall",
+          "objective": "Deepen reading mastery through unvoweled text reading fluency.",
+          "concepts": [
+            "c324",
+            "c325",
+            "c326",
+            "c327",
+            "c328"
+          ]
+        },
+        {
+          "id": "ar-x27-l6",
+          "title": "Unvoweled Text Reading Fluency · Speed Review",
+          "objective": "Deepen reading mastery through unvoweled text reading fluency.",
+          "concepts": [
+            "c329",
+            "c330",
+            "c331",
+            "c332",
+            "c333"
+          ]
+        },
+        {
+          "id": "ar-x27-l7",
+          "title": "Unvoweled Text Reading Fluency · Mastery Check",
+          "objective": "Deepen reading mastery through unvoweled text reading fluency.",
+          "concepts": [
+            "c334",
+            "c335",
+            "c336",
+            "c337",
+            "c338"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x28",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "fluency",
+      "title": "News & Media Arabic (Al-Fusha)",
+      "subtitle": "AR depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x28-l1",
+          "title": "News & Media Arabic (Al-Fusha) · Core Focus",
+          "objective": "Deepen fluency mastery through news & media arabic (al-fusha).",
+          "concepts": [
+            "c307",
+            "c308",
+            "c309",
+            "c310",
+            "c311"
+          ]
+        },
+        {
+          "id": "ar-x28-l2",
+          "title": "News & Media Arabic (Al-Fusha) · Pattern Lab",
+          "objective": "Deepen fluency mastery through news & media arabic (al-fusha).",
+          "concepts": [
+            "c312",
+            "c313",
+            "c314",
+            "c315",
+            "c316"
+          ]
+        },
+        {
+          "id": "ar-x28-l3",
+          "title": "News & Media Arabic (Al-Fusha) · Applied Drill",
+          "objective": "Deepen fluency mastery through news & media arabic (al-fusha).",
+          "concepts": [
+            "c317",
+            "c318",
+            "c319",
+            "c320",
+            "c321"
+          ]
+        },
+        {
+          "id": "ar-x28-l4",
+          "title": "News & Media Arabic (Al-Fusha) · Context Practice",
+          "objective": "Deepen fluency mastery through news & media arabic (al-fusha).",
+          "concepts": [
+            "c322",
+            "c323",
+            "c324",
+            "c325",
+            "c326"
+          ]
+        },
+        {
+          "id": "ar-x28-l5",
+          "title": "News & Media Arabic (Al-Fusha) · Listening & Recall",
+          "objective": "Deepen fluency mastery through news & media arabic (al-fusha).",
+          "concepts": [
+            "c327",
+            "c328",
+            "c329",
+            "c330",
+            "c331"
+          ]
+        },
+        {
+          "id": "ar-x28-l6",
+          "title": "News & Media Arabic (Al-Fusha) · Speed Review",
+          "objective": "Deepen fluency mastery through news & media arabic (al-fusha).",
+          "concepts": [
+            "c332",
+            "c333",
+            "c334",
+            "c335",
+            "c336"
+          ]
+        },
+        {
+          "id": "ar-x28-l7",
+          "title": "News & Media Arabic (Al-Fusha) · Mastery Check",
+          "objective": "Deepen fluency mastery through news & media arabic (al-fusha).",
+          "concepts": [
+            "c337",
+            "c338",
+            "c339",
+            "c340",
+            "c341"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x29",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "idioms",
+      "title": "Proverbs & Classical Idioms",
+      "subtitle": "AR depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x29-l1",
+          "title": "Proverbs & Classical Idioms · Core Focus",
+          "objective": "Deepen idioms mastery through proverbs & classical idioms.",
+          "concepts": [
+            "c310",
+            "c311",
+            "c312",
+            "c313",
+            "c314"
+          ]
+        },
+        {
+          "id": "ar-x29-l2",
+          "title": "Proverbs & Classical Idioms · Pattern Lab",
+          "objective": "Deepen idioms mastery through proverbs & classical idioms.",
+          "concepts": [
+            "c315",
+            "c316",
+            "c317",
+            "c318",
+            "c319"
+          ]
+        },
+        {
+          "id": "ar-x29-l3",
+          "title": "Proverbs & Classical Idioms · Applied Drill",
+          "objective": "Deepen idioms mastery through proverbs & classical idioms.",
+          "concepts": [
+            "c320",
+            "c321",
+            "c322",
+            "c323",
+            "c324"
+          ]
+        },
+        {
+          "id": "ar-x29-l4",
+          "title": "Proverbs & Classical Idioms · Context Practice",
+          "objective": "Deepen idioms mastery through proverbs & classical idioms.",
+          "concepts": [
+            "c325",
+            "c326",
+            "c327",
+            "c328",
+            "c329"
+          ]
+        },
+        {
+          "id": "ar-x29-l5",
+          "title": "Proverbs & Classical Idioms · Listening & Recall",
+          "objective": "Deepen idioms mastery through proverbs & classical idioms.",
+          "concepts": [
+            "c330",
+            "c331",
+            "c332",
+            "c333",
+            "c334"
+          ]
+        },
+        {
+          "id": "ar-x29-l6",
+          "title": "Proverbs & Classical Idioms · Speed Review",
+          "objective": "Deepen idioms mastery through proverbs & classical idioms.",
+          "concepts": [
+            "c335",
+            "c336",
+            "c337",
+            "c338",
+            "c339"
+          ]
+        },
+        {
+          "id": "ar-x29-l7",
+          "title": "Proverbs & Classical Idioms · Mastery Check",
+          "objective": "Deepen idioms mastery through proverbs & classical idioms.",
+          "concepts": [
+            "c340",
+            "c341",
+            "c342",
+            "c343",
+            "c344"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x30",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "register",
+      "title": "Formal Writing & Correspondence",
+      "subtitle": "AR depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x30-l1",
+          "title": "Formal Writing & Correspondence · Core Focus",
+          "objective": "Deepen register mastery through formal writing & correspondence.",
+          "concepts": [
+            "c313",
+            "c314",
+            "c315",
+            "c316",
+            "c317"
+          ]
+        },
+        {
+          "id": "ar-x30-l2",
+          "title": "Formal Writing & Correspondence · Pattern Lab",
+          "objective": "Deepen register mastery through formal writing & correspondence.",
+          "concepts": [
+            "c318",
+            "c319",
+            "c320",
+            "c321",
+            "c322"
+          ]
+        },
+        {
+          "id": "ar-x30-l3",
+          "title": "Formal Writing & Correspondence · Applied Drill",
+          "objective": "Deepen register mastery through formal writing & correspondence.",
+          "concepts": [
+            "c323",
+            "c324",
+            "c325",
+            "c326",
+            "c327"
+          ]
+        },
+        {
+          "id": "ar-x30-l4",
+          "title": "Formal Writing & Correspondence · Context Practice",
+          "objective": "Deepen register mastery through formal writing & correspondence.",
+          "concepts": [
+            "c328",
+            "c329",
+            "c330",
+            "c331",
+            "c332"
+          ]
+        },
+        {
+          "id": "ar-x30-l5",
+          "title": "Formal Writing & Correspondence · Listening & Recall",
+          "objective": "Deepen register mastery through formal writing & correspondence.",
+          "concepts": [
+            "c333",
+            "c334",
+            "c335",
+            "c336",
+            "c337"
+          ]
+        },
+        {
+          "id": "ar-x30-l6",
+          "title": "Formal Writing & Correspondence · Speed Review",
+          "objective": "Deepen register mastery through formal writing & correspondence.",
+          "concepts": [
+            "c338",
+            "c339",
+            "c340",
+            "c341",
+            "c342"
+          ]
+        },
+        {
+          "id": "ar-x30-l7",
+          "title": "Formal Writing & Correspondence · Mastery Check",
+          "objective": "Deepen register mastery through formal writing & correspondence.",
+          "concepts": [
+            "c343",
+            "c344",
+            "c345",
+            "c346",
+            "c347"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x31",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u37",
+      "focus": "fluency",
+      "title": "Debate, Rhetoric & Persuasion",
+      "subtitle": "AR depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x31-l1",
+          "title": "Debate, Rhetoric & Persuasion · Core Focus",
+          "objective": "Deepen fluency mastery through debate, rhetoric & persuasion.",
+          "concepts": [
+            "c316",
+            "c317",
+            "c318",
+            "c319",
+            "c320"
+          ]
+        },
+        {
+          "id": "ar-x31-l2",
+          "title": "Debate, Rhetoric & Persuasion · Pattern Lab",
+          "objective": "Deepen fluency mastery through debate, rhetoric & persuasion.",
+          "concepts": [
+            "c321",
+            "c322",
+            "c323",
+            "c324",
+            "c325"
+          ]
+        },
+        {
+          "id": "ar-x31-l3",
+          "title": "Debate, Rhetoric & Persuasion · Applied Drill",
+          "objective": "Deepen fluency mastery through debate, rhetoric & persuasion.",
+          "concepts": [
+            "c326",
+            "c327",
+            "c328",
+            "c329",
+            "c330"
+          ]
+        },
+        {
+          "id": "ar-x31-l4",
+          "title": "Debate, Rhetoric & Persuasion · Context Practice",
+          "objective": "Deepen fluency mastery through debate, rhetoric & persuasion.",
+          "concepts": [
+            "c331",
+            "c332",
+            "c333",
+            "c334",
+            "c335"
+          ]
+        },
+        {
+          "id": "ar-x31-l5",
+          "title": "Debate, Rhetoric & Persuasion · Listening & Recall",
+          "objective": "Deepen fluency mastery through debate, rhetoric & persuasion.",
+          "concepts": [
+            "c336",
+            "c337",
+            "c338",
+            "c339",
+            "c340"
+          ]
+        },
+        {
+          "id": "ar-x31-l6",
+          "title": "Debate, Rhetoric & Persuasion · Speed Review",
+          "objective": "Deepen fluency mastery through debate, rhetoric & persuasion.",
+          "concepts": [
+            "c341",
+            "c342",
+            "c343",
+            "c344",
+            "c345"
+          ]
+        },
+        {
+          "id": "ar-x31-l7",
+          "title": "Debate, Rhetoric & Persuasion · Mastery Check",
+          "objective": "Deepen fluency mastery through debate, rhetoric & persuasion.",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-x32",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u38",
+      "focus": "fluency",
+      "title": "Mastery Synthesis & Literature",
+      "subtitle": "AR depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ar-x32-l1",
+          "title": "Mastery Synthesis & Literature · Core Focus",
+          "objective": "Deepen fluency mastery through mastery synthesis & literature.",
+          "concepts": [
+            "c319",
+            "c320",
+            "c321",
+            "c322",
+            "c323"
+          ]
+        },
+        {
+          "id": "ar-x32-l2",
+          "title": "Mastery Synthesis & Literature · Pattern Lab",
+          "objective": "Deepen fluency mastery through mastery synthesis & literature.",
+          "concepts": [
+            "c324",
+            "c325",
+            "c326",
+            "c327",
+            "c328"
+          ]
+        },
+        {
+          "id": "ar-x32-l3",
+          "title": "Mastery Synthesis & Literature · Applied Drill",
+          "objective": "Deepen fluency mastery through mastery synthesis & literature.",
+          "concepts": [
+            "c329",
+            "c330",
+            "c331",
+            "c332",
+            "c333"
+          ]
+        },
+        {
+          "id": "ar-x32-l4",
+          "title": "Mastery Synthesis & Literature · Context Practice",
+          "objective": "Deepen fluency mastery through mastery synthesis & literature.",
+          "concepts": [
+            "c334",
+            "c335",
+            "c336",
+            "c337",
+            "c338"
+          ]
+        },
+        {
+          "id": "ar-x32-l5",
+          "title": "Mastery Synthesis & Literature · Listening & Recall",
+          "objective": "Deepen fluency mastery through mastery synthesis & literature.",
+          "concepts": [
+            "c339",
+            "c340",
+            "c341",
+            "c342",
+            "c343"
+          ]
+        },
+        {
+          "id": "ar-x32-l6",
+          "title": "Mastery Synthesis & Literature · Speed Review",
+          "objective": "Deepen fluency mastery through mastery synthesis & literature.",
+          "concepts": [
+            "c344",
+            "c345",
+            "c346",
+            "c347",
+            "c348"
+          ]
+        },
+        {
+          "id": "ar-x32-l7",
+          "title": "Mastery Synthesis & Literature · Mastery Check",
+          "objective": "Deepen fluency mastery through mastery synthesis & literature.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 72,
+  "targetStageCount": 390
 }

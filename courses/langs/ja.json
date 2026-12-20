@@ -2656,5 +2656,4049 @@
       "x": "言語の習得は喜びに満ちた生涯学習の冒険です。",
       "xr": "Gengo no shūtoku wa yorokobi ni michita shōgai gakushū no bōken desu."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "ja-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "script",
+      "title": "Hiragana Basics (あ–の)",
+      "subtitle": "JA depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x1-l1",
+          "title": "Hiragana Basics (あ–の) · Core Focus",
+          "objective": "Deepen script mastery through hiragana basics (あ–の).",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "ja-x1-l2",
+          "title": "Hiragana Basics (あ–の) · Pattern Lab",
+          "objective": "Deepen script mastery through hiragana basics (あ–の).",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "ja-x1-l3",
+          "title": "Hiragana Basics (あ–の) · Applied Drill",
+          "objective": "Deepen script mastery through hiragana basics (あ–の).",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "ja-x1-l4",
+          "title": "Hiragana Basics (あ–の) · Context Practice",
+          "objective": "Deepen script mastery through hiragana basics (あ–の).",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "ja-x1-l5",
+          "title": "Hiragana Basics (あ–の) · Listening & Recall",
+          "objective": "Deepen script mastery through hiragana basics (あ–の).",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "ja-x1-l6",
+          "title": "Hiragana Basics (あ–の) · Speed Review",
+          "objective": "Deepen script mastery through hiragana basics (あ–の).",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "ja-x1-l7",
+          "title": "Hiragana Basics (あ–の) · Mastery Check",
+          "objective": "Deepen script mastery through hiragana basics (あ–の).",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "script",
+      "title": "Hiragana Complete (は–ん)",
+      "subtitle": "JA depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x2-l1",
+          "title": "Hiragana Complete (は–ん) · Core Focus",
+          "objective": "Deepen script mastery through hiragana complete (は–ん).",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "ja-x2-l2",
+          "title": "Hiragana Complete (は–ん) · Pattern Lab",
+          "objective": "Deepen script mastery through hiragana complete (は–ん).",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "ja-x2-l3",
+          "title": "Hiragana Complete (は–ん) · Applied Drill",
+          "objective": "Deepen script mastery through hiragana complete (は–ん).",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "ja-x2-l4",
+          "title": "Hiragana Complete (は–ん) · Context Practice",
+          "objective": "Deepen script mastery through hiragana complete (は–ん).",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "ja-x2-l5",
+          "title": "Hiragana Complete (は–ん) · Listening & Recall",
+          "objective": "Deepen script mastery through hiragana complete (は–ん).",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "ja-x2-l6",
+          "title": "Hiragana Complete (は–ん) · Speed Review",
+          "objective": "Deepen script mastery through hiragana complete (は–ん).",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "ja-x2-l7",
+          "title": "Hiragana Complete (は–ん) · Mastery Check",
+          "objective": "Deepen script mastery through hiragana complete (は–ん).",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "script",
+      "title": "Dakuten, Handakuten & Yōon",
+      "subtitle": "JA depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x3-l1",
+          "title": "Dakuten, Handakuten & Yōon · Core Focus",
+          "objective": "Deepen script mastery through dakuten, handakuten & yōon.",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "ja-x3-l2",
+          "title": "Dakuten, Handakuten & Yōon · Pattern Lab",
+          "objective": "Deepen script mastery through dakuten, handakuten & yōon.",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "ja-x3-l3",
+          "title": "Dakuten, Handakuten & Yōon · Applied Drill",
+          "objective": "Deepen script mastery through dakuten, handakuten & yōon.",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "ja-x3-l4",
+          "title": "Dakuten, Handakuten & Yōon · Context Practice",
+          "objective": "Deepen script mastery through dakuten, handakuten & yōon.",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "ja-x3-l5",
+          "title": "Dakuten, Handakuten & Yōon · Listening & Recall",
+          "objective": "Deepen script mastery through dakuten, handakuten & yōon.",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "ja-x3-l6",
+          "title": "Dakuten, Handakuten & Yōon · Speed Review",
+          "objective": "Deepen script mastery through dakuten, handakuten & yōon.",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "ja-x3-l7",
+          "title": "Dakuten, Handakuten & Yōon · Mastery Check",
+          "objective": "Deepen script mastery through dakuten, handakuten & yōon.",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x4",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
+      "focus": "script",
+      "title": "Katakana Basics (ア–ノ)",
+      "subtitle": "JA depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x4-l1",
+          "title": "Katakana Basics (ア–ノ) · Core Focus",
+          "objective": "Deepen script mastery through katakana basics (ア–ノ).",
+          "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "ja-x4-l2",
+          "title": "Katakana Basics (ア–ノ) · Pattern Lab",
+          "objective": "Deepen script mastery through katakana basics (ア–ノ).",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "ja-x4-l3",
+          "title": "Katakana Basics (ア–ノ) · Applied Drill",
+          "objective": "Deepen script mastery through katakana basics (ア–ノ).",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "ja-x4-l4",
+          "title": "Katakana Basics (ア–ノ) · Context Practice",
+          "objective": "Deepen script mastery through katakana basics (ア–ノ).",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "ja-x4-l5",
+          "title": "Katakana Basics (ア–ノ) · Listening & Recall",
+          "objective": "Deepen script mastery through katakana basics (ア–ノ).",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "ja-x4-l6",
+          "title": "Katakana Basics (ア–ノ) · Speed Review",
+          "objective": "Deepen script mastery through katakana basics (ア–ノ).",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "ja-x4-l7",
+          "title": "Katakana Basics (ア–ノ) · Mastery Check",
+          "objective": "Deepen script mastery through katakana basics (ア–ノ).",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x5",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u5",
+      "focus": "script",
+      "title": "Katakana Complete & Loanwords",
+      "subtitle": "JA depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x5-l1",
+          "title": "Katakana Complete & Loanwords · Core Focus",
+          "objective": "Deepen script mastery through katakana complete & loanwords.",
+          "concepts": [
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017"
+          ]
+        },
+        {
+          "id": "ja-x5-l2",
+          "title": "Katakana Complete & Loanwords · Pattern Lab",
+          "objective": "Deepen script mastery through katakana complete & loanwords.",
+          "concepts": [
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022"
+          ]
+        },
+        {
+          "id": "ja-x5-l3",
+          "title": "Katakana Complete & Loanwords · Applied Drill",
+          "objective": "Deepen script mastery through katakana complete & loanwords.",
+          "concepts": [
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027"
+          ]
+        },
+        {
+          "id": "ja-x5-l4",
+          "title": "Katakana Complete & Loanwords · Context Practice",
+          "objective": "Deepen script mastery through katakana complete & loanwords.",
+          "concepts": [
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
+          ]
+        },
+        {
+          "id": "ja-x5-l5",
+          "title": "Katakana Complete & Loanwords · Listening & Recall",
+          "objective": "Deepen script mastery through katakana complete & loanwords.",
+          "concepts": [
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
+          ]
+        },
+        {
+          "id": "ja-x5-l6",
+          "title": "Katakana Complete & Loanwords · Speed Review",
+          "objective": "Deepen script mastery through katakana complete & loanwords.",
+          "concepts": [
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
+          ]
+        },
+        {
+          "id": "ja-x5-l7",
+          "title": "Katakana Complete & Loanwords · Mastery Check",
+          "objective": "Deepen script mastery through katakana complete & loanwords.",
+          "concepts": [
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x6",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u6",
+      "focus": "phonetics",
+      "title": "Long Vowels, Sokuon (っ) & Rhythm",
+      "subtitle": "JA depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x6-l1",
+          "title": "Long Vowels, Sokuon (っ) & Rhythm · Core Focus",
+          "objective": "Deepen phonetics mastery through long vowels, sokuon (っ) & rhythm.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "ja-x6-l2",
+          "title": "Long Vowels, Sokuon (っ) & Rhythm · Pattern Lab",
+          "objective": "Deepen phonetics mastery through long vowels, sokuon (っ) & rhythm.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "ja-x6-l3",
+          "title": "Long Vowels, Sokuon (っ) & Rhythm · Applied Drill",
+          "objective": "Deepen phonetics mastery through long vowels, sokuon (っ) & rhythm.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "ja-x6-l4",
+          "title": "Long Vowels, Sokuon (っ) & Rhythm · Context Practice",
+          "objective": "Deepen phonetics mastery through long vowels, sokuon (っ) & rhythm.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        },
+        {
+          "id": "ja-x6-l5",
+          "title": "Long Vowels, Sokuon (っ) & Rhythm · Listening & Recall",
+          "objective": "Deepen phonetics mastery through long vowels, sokuon (っ) & rhythm.",
+          "concepts": [
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
+          ]
+        },
+        {
+          "id": "ja-x6-l6",
+          "title": "Long Vowels, Sokuon (っ) & Rhythm · Speed Review",
+          "objective": "Deepen phonetics mastery through long vowels, sokuon (っ) & rhythm.",
+          "concepts": [
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045"
+          ]
+        },
+        {
+          "id": "ja-x6-l7",
+          "title": "Long Vowels, Sokuon (っ) & Rhythm · Mastery Check",
+          "objective": "Deepen phonetics mastery through long vowels, sokuon (っ) & rhythm.",
+          "concepts": [
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x7",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u7",
+      "focus": "phonetics",
+      "title": "Pitch Accent Essentials",
+      "subtitle": "JA depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x7-l1",
+          "title": "Pitch Accent Essentials · Core Focus",
+          "objective": "Deepen phonetics mastery through pitch accent essentials.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "ja-x7-l2",
+          "title": "Pitch Accent Essentials · Pattern Lab",
+          "objective": "Deepen phonetics mastery through pitch accent essentials.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "ja-x7-l3",
+          "title": "Pitch Accent Essentials · Applied Drill",
+          "objective": "Deepen phonetics mastery through pitch accent essentials.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "ja-x7-l4",
+          "title": "Pitch Accent Essentials · Context Practice",
+          "objective": "Deepen phonetics mastery through pitch accent essentials.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        },
+        {
+          "id": "ja-x7-l5",
+          "title": "Pitch Accent Essentials · Listening & Recall",
+          "objective": "Deepen phonetics mastery through pitch accent essentials.",
+          "concepts": [
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
+          ]
+        },
+        {
+          "id": "ja-x7-l6",
+          "title": "Pitch Accent Essentials · Speed Review",
+          "objective": "Deepen phonetics mastery through pitch accent essentials.",
+          "concepts": [
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048"
+          ]
+        },
+        {
+          "id": "ja-x7-l7",
+          "title": "Pitch Accent Essentials · Mastery Check",
+          "objective": "Deepen phonetics mastery through pitch accent essentials.",
+          "concepts": [
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x8",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u8",
+      "focus": "particles",
+      "title": "Core Particles (は · が · を · に · で)",
+      "subtitle": "JA depth module · Particles (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x8-l1",
+          "title": "Core Particles (は · が · を · に · で) · Core Focus",
+          "objective": "Deepen particles mastery through core particles (は · が · を · に · で).",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "ja-x8-l2",
+          "title": "Core Particles (は · が · を · に · で) · Pattern Lab",
+          "objective": "Deepen particles mastery through core particles (は · が · を · に · で).",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "ja-x8-l3",
+          "title": "Core Particles (は · が · を · に · で) · Applied Drill",
+          "objective": "Deepen particles mastery through core particles (は · が · を · に · で).",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "ja-x8-l4",
+          "title": "Core Particles (は · が · を · に · で) · Context Practice",
+          "objective": "Deepen particles mastery through core particles (は · が · を · に · で).",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        },
+        {
+          "id": "ja-x8-l5",
+          "title": "Core Particles (は · が · を · に · で) · Listening & Recall",
+          "objective": "Deepen particles mastery through core particles (は · が · を · に · で).",
+          "concepts": [
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046"
+          ]
+        },
+        {
+          "id": "ja-x8-l6",
+          "title": "Core Particles (は · が · を · に · で) · Speed Review",
+          "objective": "Deepen particles mastery through core particles (は · が · を · に · で).",
+          "concepts": [
+            "c047",
+            "c048",
+            "c049",
+            "c050",
+            "c051"
+          ]
+        },
+        {
+          "id": "ja-x8-l7",
+          "title": "Core Particles (は · が · を · に · で) · Mastery Check",
+          "objective": "Deepen particles mastery through core particles (は · が · を · に · で).",
+          "concepts": [
+            "c052",
+            "c053",
+            "c054",
+            "c055",
+            "c056"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x9",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "particles",
+      "title": "Directional & Limit Particles (へ · から · まで)",
+      "subtitle": "JA depth module · Particles (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x9-l1",
+          "title": "Directional & Limit Particles (へ · から · まで) · Core Focus",
+          "objective": "Deepen particles mastery through directional & limit particles (へ · から · まで).",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "ja-x9-l2",
+          "title": "Directional & Limit Particles (へ · から · まで) · Pattern Lab",
+          "objective": "Deepen particles mastery through directional & limit particles (へ · から · まで).",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "ja-x9-l3",
+          "title": "Directional & Limit Particles (へ · から · まで) · Applied Drill",
+          "objective": "Deepen particles mastery through directional & limit particles (へ · から · まで).",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "ja-x9-l4",
+          "title": "Directional & Limit Particles (へ · から · まで) · Context Practice",
+          "objective": "Deepen particles mastery through directional & limit particles (へ · から · まで).",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        },
+        {
+          "id": "ja-x9-l5",
+          "title": "Directional & Limit Particles (へ · から · まで) · Listening & Recall",
+          "objective": "Deepen particles mastery through directional & limit particles (へ · から · まで).",
+          "concepts": [
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049"
+          ]
+        },
+        {
+          "id": "ja-x9-l6",
+          "title": "Directional & Limit Particles (へ · から · まで) · Speed Review",
+          "objective": "Deepen particles mastery through directional & limit particles (へ · から · まで).",
+          "concepts": [
+            "c050",
+            "c051",
+            "c052",
+            "c053",
+            "c054"
+          ]
+        },
+        {
+          "id": "ja-x9-l7",
+          "title": "Directional & Limit Particles (へ · から · まで) · Mastery Check",
+          "objective": "Deepen particles mastery through directional & limit particles (へ · から · まで).",
+          "concepts": [
+            "c055",
+            "c056",
+            "c057",
+            "c058",
+            "c059"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x10",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "verbs",
+      "title": "Verb Groups (Ru / U / Irregular)",
+      "subtitle": "JA depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x10-l1",
+          "title": "Verb Groups (Ru / U / Irregular) · Core Focus",
+          "objective": "Deepen verbs mastery through verb groups (ru / u / irregular).",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "ja-x10-l2",
+          "title": "Verb Groups (Ru / U / Irregular) · Pattern Lab",
+          "objective": "Deepen verbs mastery through verb groups (ru / u / irregular).",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "ja-x10-l3",
+          "title": "Verb Groups (Ru / U / Irregular) · Applied Drill",
+          "objective": "Deepen verbs mastery through verb groups (ru / u / irregular).",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "ja-x10-l4",
+          "title": "Verb Groups (Ru / U / Irregular) · Context Practice",
+          "objective": "Deepen verbs mastery through verb groups (ru / u / irregular).",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "ja-x10-l5",
+          "title": "Verb Groups (Ru / U / Irregular) · Listening & Recall",
+          "objective": "Deepen verbs mastery through verb groups (ru / u / irregular).",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "ja-x10-l6",
+          "title": "Verb Groups (Ru / U / Irregular) · Speed Review",
+          "objective": "Deepen verbs mastery through verb groups (ru / u / irregular).",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "ja-x10-l7",
+          "title": "Verb Groups (Ru / U / Irregular) · Mastery Check",
+          "objective": "Deepen verbs mastery through verb groups (ru / u / irregular).",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x11",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "verbs",
+      "title": "Te-Form Conjugation Lab",
+      "subtitle": "JA depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x11-l1",
+          "title": "Te-Form Conjugation Lab · Core Focus",
+          "objective": "Deepen verbs mastery through te-form conjugation lab.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "ja-x11-l2",
+          "title": "Te-Form Conjugation Lab · Pattern Lab",
+          "objective": "Deepen verbs mastery through te-form conjugation lab.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "ja-x11-l3",
+          "title": "Te-Form Conjugation Lab · Applied Drill",
+          "objective": "Deepen verbs mastery through te-form conjugation lab.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "ja-x11-l4",
+          "title": "Te-Form Conjugation Lab · Context Practice",
+          "objective": "Deepen verbs mastery through te-form conjugation lab.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        },
+        {
+          "id": "ja-x11-l5",
+          "title": "Te-Form Conjugation Lab · Listening & Recall",
+          "objective": "Deepen verbs mastery through te-form conjugation lab.",
+          "concepts": [
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
+          ]
+        },
+        {
+          "id": "ja-x11-l6",
+          "title": "Te-Form Conjugation Lab · Speed Review",
+          "objective": "Deepen verbs mastery through te-form conjugation lab.",
+          "concepts": [
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
+          ]
+        },
+        {
+          "id": "ja-x11-l7",
+          "title": "Te-Form Conjugation Lab · Mastery Check",
+          "objective": "Deepen verbs mastery through te-form conjugation lab.",
+          "concepts": [
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x12",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "verbs",
+      "title": "Nai-Form & Short Past (Ta-Form)",
+      "subtitle": "JA depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x12-l1",
+          "title": "Nai-Form & Short Past (Ta-Form) · Core Focus",
+          "objective": "Deepen verbs mastery through nai-form & short past (ta-form).",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "ja-x12-l2",
+          "title": "Nai-Form & Short Past (Ta-Form) · Pattern Lab",
+          "objective": "Deepen verbs mastery through nai-form & short past (ta-form).",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "ja-x12-l3",
+          "title": "Nai-Form & Short Past (Ta-Form) · Applied Drill",
+          "objective": "Deepen verbs mastery through nai-form & short past (ta-form).",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "ja-x12-l4",
+          "title": "Nai-Form & Short Past (Ta-Form) · Context Practice",
+          "objective": "Deepen verbs mastery through nai-form & short past (ta-form).",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        },
+        {
+          "id": "ja-x12-l5",
+          "title": "Nai-Form & Short Past (Ta-Form) · Listening & Recall",
+          "objective": "Deepen verbs mastery through nai-form & short past (ta-form).",
+          "concepts": [
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
+          ]
+        },
+        {
+          "id": "ja-x12-l6",
+          "title": "Nai-Form & Short Past (Ta-Form) · Speed Review",
+          "objective": "Deepen verbs mastery through nai-form & short past (ta-form).",
+          "concepts": [
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
+          ]
+        },
+        {
+          "id": "ja-x12-l7",
+          "title": "Nai-Form & Short Past (Ta-Form) · Mastery Check",
+          "objective": "Deepen verbs mastery through nai-form & short past (ta-form).",
+          "concepts": [
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x13",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "counters",
+      "title": "Counters I (つ · 人 · 本 · 枚)",
+      "subtitle": "JA depth module · Counters (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x13-l1",
+          "title": "Counters I (つ · 人 · 本 · 枚) · Core Focus",
+          "objective": "Deepen counters mastery through counters i (つ · 人 · 本 · 枚).",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "ja-x13-l2",
+          "title": "Counters I (つ · 人 · 本 · 枚) · Pattern Lab",
+          "objective": "Deepen counters mastery through counters i (つ · 人 · 本 · 枚).",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "ja-x13-l3",
+          "title": "Counters I (つ · 人 · 本 · 枚) · Applied Drill",
+          "objective": "Deepen counters mastery through counters i (つ · 人 · 本 · 枚).",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "ja-x13-l4",
+          "title": "Counters I (つ · 人 · 本 · 枚) · Context Practice",
+          "objective": "Deepen counters mastery through counters i (つ · 人 · 本 · 枚).",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        },
+        {
+          "id": "ja-x13-l5",
+          "title": "Counters I (つ · 人 · 本 · 枚) · Listening & Recall",
+          "objective": "Deepen counters mastery through counters i (つ · 人 · 本 · 枚).",
+          "concepts": [
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
+          ]
+        },
+        {
+          "id": "ja-x13-l6",
+          "title": "Counters I (つ · 人 · 本 · 枚) · Speed Review",
+          "objective": "Deepen counters mastery through counters i (つ · 人 · 本 · 枚).",
+          "concepts": [
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
+          ]
+        },
+        {
+          "id": "ja-x13-l7",
+          "title": "Counters I (つ · 人 · 本 · 枚) · Mastery Check",
+          "objective": "Deepen counters mastery through counters i (つ · 人 · 本 · 枚).",
+          "concepts": [
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x14",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
+      "focus": "counters",
+      "title": "Counters II (匹 · 台 · 杯 · 階)",
+      "subtitle": "JA depth module · Counters (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x14-l1",
+          "title": "Counters II (匹 · 台 · 杯 · 階) · Core Focus",
+          "objective": "Deepen counters mastery through counters ii (匹 · 台 · 杯 · 階).",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        },
+        {
+          "id": "ja-x14-l2",
+          "title": "Counters II (匹 · 台 · 杯 · 階) · Pattern Lab",
+          "objective": "Deepen counters mastery through counters ii (匹 · 台 · 杯 · 階).",
+          "concepts": [
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
+          ]
+        },
+        {
+          "id": "ja-x14-l3",
+          "title": "Counters II (匹 · 台 · 杯 · 階) · Applied Drill",
+          "objective": "Deepen counters mastery through counters ii (匹 · 台 · 杯 · 階).",
+          "concepts": [
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
+          ]
+        },
+        {
+          "id": "ja-x14-l4",
+          "title": "Counters II (匹 · 台 · 杯 · 階) · Context Practice",
+          "objective": "Deepen counters mastery through counters ii (匹 · 台 · 杯 · 階).",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        },
+        {
+          "id": "ja-x14-l5",
+          "title": "Counters II (匹 · 台 · 杯 · 階) · Listening & Recall",
+          "objective": "Deepen counters mastery through counters ii (匹 · 台 · 杯 · 階).",
+          "concepts": [
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139"
+          ]
+        },
+        {
+          "id": "ja-x14-l6",
+          "title": "Counters II (匹 · 台 · 杯 · 階) · Speed Review",
+          "objective": "Deepen counters mastery through counters ii (匹 · 台 · 杯 · 階).",
+          "concepts": [
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144"
+          ]
+        },
+        {
+          "id": "ja-x14-l7",
+          "title": "Counters II (匹 · 台 · 杯 · 階) · Mastery Check",
+          "objective": "Deepen counters mastery through counters ii (匹 · 台 · 杯 · 階).",
+          "concepts": [
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x15",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u14",
+      "focus": "kanji",
+      "title": "JLPT N5 Kanji I (Numbers & Time)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x15-l1",
+          "title": "JLPT N5 Kanji I (Numbers & Time) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji i (numbers & time).",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "ja-x15-l2",
+          "title": "JLPT N5 Kanji I (Numbers & Time) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji i (numbers & time).",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "ja-x15-l3",
+          "title": "JLPT N5 Kanji I (Numbers & Time) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji i (numbers & time).",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "ja-x15-l4",
+          "title": "JLPT N5 Kanji I (Numbers & Time) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji i (numbers & time).",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        },
+        {
+          "id": "ja-x15-l5",
+          "title": "JLPT N5 Kanji I (Numbers & Time) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji i (numbers & time).",
+          "concepts": [
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142"
+          ]
+        },
+        {
+          "id": "ja-x15-l6",
+          "title": "JLPT N5 Kanji I (Numbers & Time) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji i (numbers & time).",
+          "concepts": [
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147"
+          ]
+        },
+        {
+          "id": "ja-x15-l7",
+          "title": "JLPT N5 Kanji I (Numbers & Time) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji i (numbers & time).",
+          "concepts": [
+            "c148",
+            "c149",
+            "c150",
+            "c076",
+            "c077"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x16",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u15",
+      "focus": "kanji",
+      "title": "JLPT N5 Kanji II (Nature & People)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x16-l1",
+          "title": "JLPT N5 Kanji II (Nature & People) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji ii (nature & people).",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        },
+        {
+          "id": "ja-x16-l2",
+          "title": "JLPT N5 Kanji II (Nature & People) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji ii (nature & people).",
+          "concepts": [
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
+          ]
+        },
+        {
+          "id": "ja-x16-l3",
+          "title": "JLPT N5 Kanji II (Nature & People) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji ii (nature & people).",
+          "concepts": [
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
+          ]
+        },
+        {
+          "id": "ja-x16-l4",
+          "title": "JLPT N5 Kanji II (Nature & People) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji ii (nature & people).",
+          "concepts": [
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
+          ]
+        },
+        {
+          "id": "ja-x16-l5",
+          "title": "JLPT N5 Kanji II (Nature & People) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji ii (nature & people).",
+          "concepts": [
+            "c141",
+            "c142",
+            "c143",
+            "c144",
+            "c145"
+          ]
+        },
+        {
+          "id": "ja-x16-l6",
+          "title": "JLPT N5 Kanji II (Nature & People) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji ii (nature & people).",
+          "concepts": [
+            "c146",
+            "c147",
+            "c148",
+            "c149",
+            "c150"
+          ]
+        },
+        {
+          "id": "ja-x16-l7",
+          "title": "JLPT N5 Kanji II (Nature & People) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji ii (nature & people).",
+          "concepts": [
+            "c076",
+            "c077",
+            "c078",
+            "c079",
+            "c080"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x17",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u16",
+      "focus": "kanji",
+      "title": "JLPT N5 Kanji III (Daily Verbs)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x17-l1",
+          "title": "JLPT N5 Kanji III (Daily Verbs) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji iii (daily verbs).",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        },
+        {
+          "id": "ja-x17-l2",
+          "title": "JLPT N5 Kanji III (Daily Verbs) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji iii (daily verbs).",
+          "concepts": [
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
+          ]
+        },
+        {
+          "id": "ja-x17-l3",
+          "title": "JLPT N5 Kanji III (Daily Verbs) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji iii (daily verbs).",
+          "concepts": [
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
+          ]
+        },
+        {
+          "id": "ja-x17-l4",
+          "title": "JLPT N5 Kanji III (Daily Verbs) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji iii (daily verbs).",
+          "concepts": [
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
+          ]
+        },
+        {
+          "id": "ja-x17-l5",
+          "title": "JLPT N5 Kanji III (Daily Verbs) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji iii (daily verbs).",
+          "concepts": [
+            "c144",
+            "c145",
+            "c146",
+            "c147",
+            "c148"
+          ]
+        },
+        {
+          "id": "ja-x17-l6",
+          "title": "JLPT N5 Kanji III (Daily Verbs) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji iii (daily verbs).",
+          "concepts": [
+            "c149",
+            "c150",
+            "c076",
+            "c077",
+            "c078"
+          ]
+        },
+        {
+          "id": "ja-x17-l7",
+          "title": "JLPT N5 Kanji III (Daily Verbs) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n5 kanji iii (daily verbs).",
+          "concepts": [
+            "c079",
+            "c080",
+            "c081",
+            "c082",
+            "c083"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x18",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "grammar",
+      "title": "Adjectives (い vs な) & Conjugation",
+      "subtitle": "JA depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x18-l1",
+          "title": "Adjectives (い vs な) & Conjugation · Core Focus",
+          "objective": "Deepen grammar mastery through adjectives (い vs な) & conjugation.",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        },
+        {
+          "id": "ja-x18-l2",
+          "title": "Adjectives (い vs な) & Conjugation · Pattern Lab",
+          "objective": "Deepen grammar mastery through adjectives (い vs な) & conjugation.",
+          "concepts": [
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
+          ]
+        },
+        {
+          "id": "ja-x18-l3",
+          "title": "Adjectives (い vs な) & Conjugation · Applied Drill",
+          "objective": "Deepen grammar mastery through adjectives (い vs な) & conjugation.",
+          "concepts": [
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
+          ]
+        },
+        {
+          "id": "ja-x18-l4",
+          "title": "Adjectives (い vs な) & Conjugation · Context Practice",
+          "objective": "Deepen grammar mastery through adjectives (い vs な) & conjugation.",
+          "concepts": [
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
+          ]
+        },
+        {
+          "id": "ja-x18-l5",
+          "title": "Adjectives (い vs な) & Conjugation · Listening & Recall",
+          "objective": "Deepen grammar mastery through adjectives (い vs な) & conjugation.",
+          "concepts": [
+            "c147",
+            "c148",
+            "c149",
+            "c150",
+            "c076"
+          ]
+        },
+        {
+          "id": "ja-x18-l6",
+          "title": "Adjectives (い vs な) & Conjugation · Speed Review",
+          "objective": "Deepen grammar mastery through adjectives (い vs な) & conjugation.",
+          "concepts": [
+            "c077",
+            "c078",
+            "c079",
+            "c080",
+            "c081"
+          ]
+        },
+        {
+          "id": "ja-x18-l7",
+          "title": "Adjectives (い vs な) & Conjugation · Mastery Check",
+          "objective": "Deepen grammar mastery through adjectives (い vs な) & conjugation.",
+          "concepts": [
+            "c082",
+            "c083",
+            "c084",
+            "c085",
+            "c086"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x19",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "verbs",
+      "title": "Potential & Volitional Forms",
+      "subtitle": "JA depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x19-l1",
+          "title": "Potential & Volitional Forms · Core Focus",
+          "objective": "Deepen verbs mastery through potential & volitional forms.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        },
+        {
+          "id": "ja-x19-l2",
+          "title": "Potential & Volitional Forms · Pattern Lab",
+          "objective": "Deepen verbs mastery through potential & volitional forms.",
+          "concepts": [
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214"
+          ]
+        },
+        {
+          "id": "ja-x19-l3",
+          "title": "Potential & Volitional Forms · Applied Drill",
+          "objective": "Deepen verbs mastery through potential & volitional forms.",
+          "concepts": [
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219"
+          ]
+        },
+        {
+          "id": "ja-x19-l4",
+          "title": "Potential & Volitional Forms · Context Practice",
+          "objective": "Deepen verbs mastery through potential & volitional forms.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        },
+        {
+          "id": "ja-x19-l5",
+          "title": "Potential & Volitional Forms · Listening & Recall",
+          "objective": "Deepen verbs mastery through potential & volitional forms.",
+          "concepts": [
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
+          ]
+        },
+        {
+          "id": "ja-x19-l6",
+          "title": "Potential & Volitional Forms · Speed Review",
+          "objective": "Deepen verbs mastery through potential & volitional forms.",
+          "concepts": [
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
+          ]
+        },
+        {
+          "id": "ja-x19-l7",
+          "title": "Potential & Volitional Forms · Mastery Check",
+          "objective": "Deepen verbs mastery through potential & volitional forms.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x20",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "grammar",
+      "title": "Giving & Receiving (あげる · くれる · もらう)",
+      "subtitle": "JA depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x20-l1",
+          "title": "Giving & Receiving (あげる · くれる · もらう) · Core Focus",
+          "objective": "Deepen grammar mastery through giving & receiving (あげる · くれる · もらう).",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "ja-x20-l2",
+          "title": "Giving & Receiving (あげる · くれる · もらう) · Pattern Lab",
+          "objective": "Deepen grammar mastery through giving & receiving (あげる · くれる · もらう).",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "ja-x20-l3",
+          "title": "Giving & Receiving (あげる · くれる · もらう) · Applied Drill",
+          "objective": "Deepen grammar mastery through giving & receiving (あげる · くれる · もらう).",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "ja-x20-l4",
+          "title": "Giving & Receiving (あげる · くれる · もらう) · Context Practice",
+          "objective": "Deepen grammar mastery through giving & receiving (あげる · くれる · もらう).",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "ja-x20-l5",
+          "title": "Giving & Receiving (あげる · くれる · もらう) · Listening & Recall",
+          "objective": "Deepen grammar mastery through giving & receiving (あげる · くれる · もらう).",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "ja-x20-l6",
+          "title": "Giving & Receiving (あげる · くれる · もらう) · Speed Review",
+          "objective": "Deepen grammar mastery through giving & receiving (あげる · くれる · もらう).",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "ja-x20-l7",
+          "title": "Giving & Receiving (あげる · くれる · もらう) · Mastery Check",
+          "objective": "Deepen grammar mastery through giving & receiving (あげる · くれる · もらう).",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x21",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "kanji",
+      "title": "JLPT N4 Kanji I (Everyday Life)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x21-l1",
+          "title": "JLPT N4 Kanji I (Everyday Life) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji i (everyday life).",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        },
+        {
+          "id": "ja-x21-l2",
+          "title": "JLPT N4 Kanji I (Everyday Life) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji i (everyday life).",
+          "concepts": [
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220"
+          ]
+        },
+        {
+          "id": "ja-x21-l3",
+          "title": "JLPT N4 Kanji I (Everyday Life) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji i (everyday life).",
+          "concepts": [
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225"
+          ]
+        },
+        {
+          "id": "ja-x21-l4",
+          "title": "JLPT N4 Kanji I (Everyday Life) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji i (everyday life).",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        },
+        {
+          "id": "ja-x21-l5",
+          "title": "JLPT N4 Kanji I (Everyday Life) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji i (everyday life).",
+          "concepts": [
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
+          ]
+        },
+        {
+          "id": "ja-x21-l6",
+          "title": "JLPT N4 Kanji I (Everyday Life) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji i (everyday life).",
+          "concepts": [
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
+          ]
+        },
+        {
+          "id": "ja-x21-l7",
+          "title": "JLPT N4 Kanji I (Everyday Life) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji i (everyday life).",
+          "concepts": [
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x22",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "kanji",
+      "title": "JLPT N4 Kanji II (Travel & Places)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x22-l1",
+          "title": "JLPT N4 Kanji II (Travel & Places) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji ii (travel & places).",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        },
+        {
+          "id": "ja-x22-l2",
+          "title": "JLPT N4 Kanji II (Travel & Places) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji ii (travel & places).",
+          "concepts": [
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223"
+          ]
+        },
+        {
+          "id": "ja-x22-l3",
+          "title": "JLPT N4 Kanji II (Travel & Places) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji ii (travel & places).",
+          "concepts": [
+            "c224",
+            "c225",
+            "c151",
+            "c152",
+            "c153"
+          ]
+        },
+        {
+          "id": "ja-x22-l4",
+          "title": "JLPT N4 Kanji II (Travel & Places) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji ii (travel & places).",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        },
+        {
+          "id": "ja-x22-l5",
+          "title": "JLPT N4 Kanji II (Travel & Places) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji ii (travel & places).",
+          "concepts": [
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
+          ]
+        },
+        {
+          "id": "ja-x22-l6",
+          "title": "JLPT N4 Kanji II (Travel & Places) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji ii (travel & places).",
+          "concepts": [
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
+          ]
+        },
+        {
+          "id": "ja-x22-l7",
+          "title": "JLPT N4 Kanji II (Travel & Places) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji ii (travel & places).",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x23",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
+      "focus": "kanji",
+      "title": "JLPT N4 Kanji III (Work & Actions)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x23-l1",
+          "title": "JLPT N4 Kanji III (Work & Actions) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji iii (work & actions).",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        },
+        {
+          "id": "ja-x23-l2",
+          "title": "JLPT N4 Kanji III (Work & Actions) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji iii (work & actions).",
+          "concepts": [
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c151"
+          ]
+        },
+        {
+          "id": "ja-x23-l3",
+          "title": "JLPT N4 Kanji III (Work & Actions) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji iii (work & actions).",
+          "concepts": [
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156"
+          ]
+        },
+        {
+          "id": "ja-x23-l4",
+          "title": "JLPT N4 Kanji III (Work & Actions) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji iii (work & actions).",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        },
+        {
+          "id": "ja-x23-l5",
+          "title": "JLPT N4 Kanji III (Work & Actions) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji iii (work & actions).",
+          "concepts": [
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
+          ]
+        },
+        {
+          "id": "ja-x23-l6",
+          "title": "JLPT N4 Kanji III (Work & Actions) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji iii (work & actions).",
+          "concepts": [
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
+          ]
+        },
+        {
+          "id": "ja-x23-l7",
+          "title": "JLPT N4 Kanji III (Work & Actions) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n4 kanji iii (work & actions).",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x24",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u22",
+      "focus": "syntax",
+      "title": "Conditionals (と · ば · たら · なら)",
+      "subtitle": "JA depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x24-l1",
+          "title": "Conditionals (と · ば · たら · なら) · Core Focus",
+          "objective": "Deepen syntax mastery through conditionals (と · ば · たら · なら).",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        },
+        {
+          "id": "ja-x24-l2",
+          "title": "Conditionals (と · ば · たら · なら) · Pattern Lab",
+          "objective": "Deepen syntax mastery through conditionals (と · ば · たら · なら).",
+          "concepts": [
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
+          ]
+        },
+        {
+          "id": "ja-x24-l3",
+          "title": "Conditionals (と · ば · たら · なら) · Applied Drill",
+          "objective": "Deepen syntax mastery through conditionals (と · ば · たら · なら).",
+          "concepts": [
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
+          ]
+        },
+        {
+          "id": "ja-x24-l4",
+          "title": "Conditionals (と · ば · たら · なら) · Context Practice",
+          "objective": "Deepen syntax mastery through conditionals (と · ば · たら · なら).",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        },
+        {
+          "id": "ja-x24-l5",
+          "title": "Conditionals (と · ば · たら · なら) · Listening & Recall",
+          "objective": "Deepen syntax mastery through conditionals (と · ば · たら · なら).",
+          "concepts": [
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169"
+          ]
+        },
+        {
+          "id": "ja-x24-l6",
+          "title": "Conditionals (と · ば · たら · なら) · Speed Review",
+          "objective": "Deepen syntax mastery through conditionals (と · ば · たら · なら).",
+          "concepts": [
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174"
+          ]
+        },
+        {
+          "id": "ja-x24-l7",
+          "title": "Conditionals (と · ば · たら · なら) · Mastery Check",
+          "objective": "Deepen syntax mastery through conditionals (と · ば · たら · なら).",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x25",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u23",
+      "focus": "verbs",
+      "title": "Passive & Causative Forms",
+      "subtitle": "JA depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x25-l1",
+          "title": "Passive & Causative Forms · Core Focus",
+          "objective": "Deepen verbs mastery through passive & causative forms.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "ja-x25-l2",
+          "title": "Passive & Causative Forms · Pattern Lab",
+          "objective": "Deepen verbs mastery through passive & causative forms.",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "ja-x25-l3",
+          "title": "Passive & Causative Forms · Applied Drill",
+          "objective": "Deepen verbs mastery through passive & causative forms.",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "ja-x25-l4",
+          "title": "Passive & Causative Forms · Context Practice",
+          "objective": "Deepen verbs mastery through passive & causative forms.",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        },
+        {
+          "id": "ja-x25-l5",
+          "title": "Passive & Causative Forms · Listening & Recall",
+          "objective": "Deepen verbs mastery through passive & causative forms.",
+          "concepts": [
+            "c168",
+            "c169",
+            "c170",
+            "c171",
+            "c172"
+          ]
+        },
+        {
+          "id": "ja-x25-l6",
+          "title": "Passive & Causative Forms · Speed Review",
+          "objective": "Deepen verbs mastery through passive & causative forms.",
+          "concepts": [
+            "c173",
+            "c174",
+            "c175",
+            "c176",
+            "c177"
+          ]
+        },
+        {
+          "id": "ja-x25-l7",
+          "title": "Passive & Causative Forms · Mastery Check",
+          "objective": "Deepen verbs mastery through passive & causative forms.",
+          "concepts": [
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x26",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u24",
+      "focus": "verbs",
+      "title": "Causative-Passive Nuance",
+      "subtitle": "JA depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x26-l1",
+          "title": "Causative-Passive Nuance · Core Focus",
+          "objective": "Deepen verbs mastery through causative-passive nuance.",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        },
+        {
+          "id": "ja-x26-l2",
+          "title": "Causative-Passive Nuance · Pattern Lab",
+          "objective": "Deepen verbs mastery through causative-passive nuance.",
+          "concepts": [
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
+          ]
+        },
+        {
+          "id": "ja-x26-l3",
+          "title": "Causative-Passive Nuance · Applied Drill",
+          "objective": "Deepen verbs mastery through causative-passive nuance.",
+          "concepts": [
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
+          ]
+        },
+        {
+          "id": "ja-x26-l4",
+          "title": "Causative-Passive Nuance · Context Practice",
+          "objective": "Deepen verbs mastery through causative-passive nuance.",
+          "concepts": [
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
+          ]
+        },
+        {
+          "id": "ja-x26-l5",
+          "title": "Causative-Passive Nuance · Listening & Recall",
+          "objective": "Deepen verbs mastery through causative-passive nuance.",
+          "concepts": [
+            "c171",
+            "c172",
+            "c173",
+            "c174",
+            "c175"
+          ]
+        },
+        {
+          "id": "ja-x26-l6",
+          "title": "Causative-Passive Nuance · Speed Review",
+          "objective": "Deepen verbs mastery through causative-passive nuance.",
+          "concepts": [
+            "c176",
+            "c177",
+            "c178",
+            "c179",
+            "c180"
+          ]
+        },
+        {
+          "id": "ja-x26-l7",
+          "title": "Causative-Passive Nuance · Mastery Check",
+          "objective": "Deepen verbs mastery through causative-passive nuance.",
+          "concepts": [
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x27",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "verbs",
+      "title": "Transitive vs Intransitive Pairs",
+      "subtitle": "JA depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x27-l1",
+          "title": "Transitive vs Intransitive Pairs · Core Focus",
+          "objective": "Deepen verbs mastery through transitive vs intransitive pairs.",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        },
+        {
+          "id": "ja-x27-l2",
+          "title": "Transitive vs Intransitive Pairs · Pattern Lab",
+          "objective": "Deepen verbs mastery through transitive vs intransitive pairs.",
+          "concepts": [
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
+          ]
+        },
+        {
+          "id": "ja-x27-l3",
+          "title": "Transitive vs Intransitive Pairs · Applied Drill",
+          "objective": "Deepen verbs mastery through transitive vs intransitive pairs.",
+          "concepts": [
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
+          ]
+        },
+        {
+          "id": "ja-x27-l4",
+          "title": "Transitive vs Intransitive Pairs · Context Practice",
+          "objective": "Deepen verbs mastery through transitive vs intransitive pairs.",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        },
+        {
+          "id": "ja-x27-l5",
+          "title": "Transitive vs Intransitive Pairs · Listening & Recall",
+          "objective": "Deepen verbs mastery through transitive vs intransitive pairs.",
+          "concepts": [
+            "c174",
+            "c175",
+            "c176",
+            "c177",
+            "c178"
+          ]
+        },
+        {
+          "id": "ja-x27-l6",
+          "title": "Transitive vs Intransitive Pairs · Speed Review",
+          "objective": "Deepen verbs mastery through transitive vs intransitive pairs.",
+          "concepts": [
+            "c179",
+            "c180",
+            "c181",
+            "c182",
+            "c183"
+          ]
+        },
+        {
+          "id": "ja-x27-l7",
+          "title": "Transitive vs Intransitive Pairs · Mastery Check",
+          "objective": "Deepen verbs mastery through transitive vs intransitive pairs.",
+          "concepts": [
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x28",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "kanji",
+      "title": "JLPT N3 Kanji I (Abstract Concepts)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x28-l1",
+          "title": "JLPT N3 Kanji I (Abstract Concepts) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji i (abstract concepts).",
+          "concepts": [
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236"
+          ]
+        },
+        {
+          "id": "ja-x28-l2",
+          "title": "JLPT N3 Kanji I (Abstract Concepts) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji i (abstract concepts).",
+          "concepts": [
+            "c237",
+            "c238",
+            "c239",
+            "c240",
+            "c241"
+          ]
+        },
+        {
+          "id": "ja-x28-l3",
+          "title": "JLPT N3 Kanji I (Abstract Concepts) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji i (abstract concepts).",
+          "concepts": [
+            "c242",
+            "c243",
+            "c244",
+            "c245",
+            "c246"
+          ]
+        },
+        {
+          "id": "ja-x28-l4",
+          "title": "JLPT N3 Kanji I (Abstract Concepts) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji i (abstract concepts).",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        },
+        {
+          "id": "ja-x28-l5",
+          "title": "JLPT N3 Kanji I (Abstract Concepts) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji i (abstract concepts).",
+          "concepts": [
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ]
+        },
+        {
+          "id": "ja-x28-l6",
+          "title": "JLPT N3 Kanji I (Abstract Concepts) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji i (abstract concepts).",
+          "concepts": [
+            "c257",
+            "c258",
+            "c259",
+            "c260",
+            "c261"
+          ]
+        },
+        {
+          "id": "ja-x28-l7",
+          "title": "JLPT N3 Kanji I (Abstract Concepts) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji i (abstract concepts).",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x29",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "kanji",
+      "title": "JLPT N3 Kanji II (Society & Media)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x29-l1",
+          "title": "JLPT N3 Kanji II (Society & Media) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji ii (society & media).",
+          "concepts": [
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239"
+          ]
+        },
+        {
+          "id": "ja-x29-l2",
+          "title": "JLPT N3 Kanji II (Society & Media) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji ii (society & media).",
+          "concepts": [
+            "c240",
+            "c241",
+            "c242",
+            "c243",
+            "c244"
+          ]
+        },
+        {
+          "id": "ja-x29-l3",
+          "title": "JLPT N3 Kanji II (Society & Media) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji ii (society & media).",
+          "concepts": [
+            "c245",
+            "c246",
+            "c247",
+            "c248",
+            "c249"
+          ]
+        },
+        {
+          "id": "ja-x29-l4",
+          "title": "JLPT N3 Kanji II (Society & Media) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji ii (society & media).",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        },
+        {
+          "id": "ja-x29-l5",
+          "title": "JLPT N3 Kanji II (Society & Media) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji ii (society & media).",
+          "concepts": [
+            "c255",
+            "c256",
+            "c257",
+            "c258",
+            "c259"
+          ]
+        },
+        {
+          "id": "ja-x29-l6",
+          "title": "JLPT N3 Kanji II (Society & Media) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji ii (society & media).",
+          "concepts": [
+            "c260",
+            "c261",
+            "c262",
+            "c263",
+            "c264"
+          ]
+        },
+        {
+          "id": "ja-x29-l7",
+          "title": "JLPT N3 Kanji II (Society & Media) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji ii (society & media).",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x30",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "kanji",
+      "title": "JLPT N3 Kanji III (Compound Readings)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x30-l1",
+          "title": "JLPT N3 Kanji III (Compound Readings) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji iii (compound readings).",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        },
+        {
+          "id": "ja-x30-l2",
+          "title": "JLPT N3 Kanji III (Compound Readings) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji iii (compound readings).",
+          "concepts": [
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247"
+          ]
+        },
+        {
+          "id": "ja-x30-l3",
+          "title": "JLPT N3 Kanji III (Compound Readings) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji iii (compound readings).",
+          "concepts": [
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252"
+          ]
+        },
+        {
+          "id": "ja-x30-l4",
+          "title": "JLPT N3 Kanji III (Compound Readings) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji iii (compound readings).",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "ja-x30-l5",
+          "title": "JLPT N3 Kanji III (Compound Readings) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji iii (compound readings).",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "ja-x30-l6",
+          "title": "JLPT N3 Kanji III (Compound Readings) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji iii (compound readings).",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "ja-x30-l7",
+          "title": "JLPT N3 Kanji III (Compound Readings) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n3 kanji iii (compound readings).",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x31",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "keigo",
+      "title": "Keigo I: Polite & Respectful (Sonkeigo)",
+      "subtitle": "JA depth module · Keigo (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x31-l1",
+          "title": "Keigo I: Polite & Respectful (Sonkeigo) · Core Focus",
+          "objective": "Deepen keigo mastery through keigo i: polite & respectful (sonkeigo).",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "ja-x31-l2",
+          "title": "Keigo I: Polite & Respectful (Sonkeigo) · Pattern Lab",
+          "objective": "Deepen keigo mastery through keigo i: polite & respectful (sonkeigo).",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "ja-x31-l3",
+          "title": "Keigo I: Polite & Respectful (Sonkeigo) · Applied Drill",
+          "objective": "Deepen keigo mastery through keigo i: polite & respectful (sonkeigo).",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "ja-x31-l4",
+          "title": "Keigo I: Polite & Respectful (Sonkeigo) · Context Practice",
+          "objective": "Deepen keigo mastery through keigo i: polite & respectful (sonkeigo).",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "ja-x31-l5",
+          "title": "Keigo I: Polite & Respectful (Sonkeigo) · Listening & Recall",
+          "objective": "Deepen keigo mastery through keigo i: polite & respectful (sonkeigo).",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "ja-x31-l6",
+          "title": "Keigo I: Polite & Respectful (Sonkeigo) · Speed Review",
+          "objective": "Deepen keigo mastery through keigo i: polite & respectful (sonkeigo).",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "ja-x31-l7",
+          "title": "Keigo I: Polite & Respectful (Sonkeigo) · Mastery Check",
+          "objective": "Deepen keigo mastery through keigo i: polite & respectful (sonkeigo).",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x32",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "keigo",
+      "title": "Keigo II: Humble Language (Kenjōgo)",
+      "subtitle": "JA depth module · Keigo (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x32-l1",
+          "title": "Keigo II: Humble Language (Kenjōgo) · Core Focus",
+          "objective": "Deepen keigo mastery through keigo ii: humble language (kenjōgo).",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        },
+        {
+          "id": "ja-x32-l2",
+          "title": "Keigo II: Humble Language (Kenjōgo) · Pattern Lab",
+          "objective": "Deepen keigo mastery through keigo ii: humble language (kenjōgo).",
+          "concepts": [
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253"
+          ]
+        },
+        {
+          "id": "ja-x32-l3",
+          "title": "Keigo II: Humble Language (Kenjōgo) · Applied Drill",
+          "objective": "Deepen keigo mastery through keigo ii: humble language (kenjōgo).",
+          "concepts": [
+            "c254",
+            "c255",
+            "c256",
+            "c257",
+            "c258"
+          ]
+        },
+        {
+          "id": "ja-x32-l4",
+          "title": "Keigo II: Humble Language (Kenjōgo) · Context Practice",
+          "objective": "Deepen keigo mastery through keigo ii: humble language (kenjōgo).",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "ja-x32-l5",
+          "title": "Keigo II: Humble Language (Kenjōgo) · Listening & Recall",
+          "objective": "Deepen keigo mastery through keigo ii: humble language (kenjōgo).",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "ja-x32-l6",
+          "title": "Keigo II: Humble Language (Kenjōgo) · Speed Review",
+          "objective": "Deepen keigo mastery through keigo ii: humble language (kenjōgo).",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "ja-x32-l7",
+          "title": "Keigo II: Humble Language (Kenjōgo) · Mastery Check",
+          "objective": "Deepen keigo mastery through keigo ii: humble language (kenjōgo).",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x33",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u30",
+      "focus": "keigo",
+      "title": "Keigo III: Workplace Emails & Phone",
+      "subtitle": "JA depth module · Keigo (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x33-l1",
+          "title": "Keigo III: Workplace Emails & Phone · Core Focus",
+          "objective": "Deepen keigo mastery through keigo iii: workplace emails & phone.",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        },
+        {
+          "id": "ja-x33-l2",
+          "title": "Keigo III: Workplace Emails & Phone · Pattern Lab",
+          "objective": "Deepen keigo mastery through keigo iii: workplace emails & phone.",
+          "concepts": [
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ]
+        },
+        {
+          "id": "ja-x33-l3",
+          "title": "Keigo III: Workplace Emails & Phone · Applied Drill",
+          "objective": "Deepen keigo mastery through keigo iii: workplace emails & phone.",
+          "concepts": [
+            "c257",
+            "c258",
+            "c259",
+            "c260",
+            "c261"
+          ]
+        },
+        {
+          "id": "ja-x33-l4",
+          "title": "Keigo III: Workplace Emails & Phone · Context Practice",
+          "objective": "Deepen keigo mastery through keigo iii: workplace emails & phone.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "ja-x33-l5",
+          "title": "Keigo III: Workplace Emails & Phone · Listening & Recall",
+          "objective": "Deepen keigo mastery through keigo iii: workplace emails & phone.",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "ja-x33-l6",
+          "title": "Keigo III: Workplace Emails & Phone · Speed Review",
+          "objective": "Deepen keigo mastery through keigo iii: workplace emails & phone.",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "ja-x33-l7",
+          "title": "Keigo III: Workplace Emails & Phone · Mastery Check",
+          "objective": "Deepen keigo mastery through keigo iii: workplace emails & phone.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x34",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u31",
+      "focus": "expressions",
+      "title": "Onomatopoeia & Mimetic Expressions",
+      "subtitle": "JA depth module · Expressions (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x34-l1",
+          "title": "Onomatopoeia & Mimetic Expressions · Core Focus",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic expressions.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        },
+        {
+          "id": "ja-x34-l2",
+          "title": "Onomatopoeia & Mimetic Expressions · Pattern Lab",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic expressions.",
+          "concepts": [
+            "c255",
+            "c256",
+            "c257",
+            "c258",
+            "c259"
+          ]
+        },
+        {
+          "id": "ja-x34-l3",
+          "title": "Onomatopoeia & Mimetic Expressions · Applied Drill",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic expressions.",
+          "concepts": [
+            "c260",
+            "c261",
+            "c262",
+            "c263",
+            "c264"
+          ]
+        },
+        {
+          "id": "ja-x34-l4",
+          "title": "Onomatopoeia & Mimetic Expressions · Context Practice",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic expressions.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        },
+        {
+          "id": "ja-x34-l5",
+          "title": "Onomatopoeia & Mimetic Expressions · Listening & Recall",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic expressions.",
+          "concepts": [
+            "c270",
+            "c271",
+            "c272",
+            "c273",
+            "c274"
+          ]
+        },
+        {
+          "id": "ja-x34-l6",
+          "title": "Onomatopoeia & Mimetic Expressions · Speed Review",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic expressions.",
+          "concepts": [
+            "c275",
+            "c276",
+            "c277",
+            "c278",
+            "c279"
+          ]
+        },
+        {
+          "id": "ja-x34-l7",
+          "title": "Onomatopoeia & Mimetic Expressions · Mastery Check",
+          "objective": "Deepen expressions mastery through onomatopoeia & mimetic expressions.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x35",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u32",
+      "focus": "spoken",
+      "title": "Casual Spoken Contractions",
+      "subtitle": "JA depth module · Spoken (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x35-l1",
+          "title": "Casual Spoken Contractions · Core Focus",
+          "objective": "Deepen spoken mastery through casual spoken contractions.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "ja-x35-l2",
+          "title": "Casual Spoken Contractions · Pattern Lab",
+          "objective": "Deepen spoken mastery through casual spoken contractions.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "ja-x35-l3",
+          "title": "Casual Spoken Contractions · Applied Drill",
+          "objective": "Deepen spoken mastery through casual spoken contractions.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "ja-x35-l4",
+          "title": "Casual Spoken Contractions · Context Practice",
+          "objective": "Deepen spoken mastery through casual spoken contractions.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        },
+        {
+          "id": "ja-x35-l5",
+          "title": "Casual Spoken Contractions · Listening & Recall",
+          "objective": "Deepen spoken mastery through casual spoken contractions.",
+          "concepts": [
+            "c273",
+            "c274",
+            "c275",
+            "c276",
+            "c277"
+          ]
+        },
+        {
+          "id": "ja-x35-l6",
+          "title": "Casual Spoken Contractions · Speed Review",
+          "objective": "Deepen spoken mastery through casual spoken contractions.",
+          "concepts": [
+            "c278",
+            "c279",
+            "c280",
+            "c281",
+            "c282"
+          ]
+        },
+        {
+          "id": "ja-x35-l7",
+          "title": "Casual Spoken Contractions · Mastery Check",
+          "objective": "Deepen spoken mastery through casual spoken contractions.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x36",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "kanji",
+      "title": "JLPT N2 Kanji I (Formal & Academic)",
+      "subtitle": "JA depth module · Kanji (7 stages)",
+      "lessons": [
+        {
+          "id": "ja-x36-l1",
+          "title": "JLPT N2 Kanji I (Formal & Academic) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji i (formal & academic).",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "ja-x36-l2",
+          "title": "JLPT N2 Kanji I (Formal & Academic) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji i (formal & academic).",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "ja-x36-l3",
+          "title": "JLPT N2 Kanji I (Formal & Academic) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji i (formal & academic).",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "ja-x36-l4",
+          "title": "JLPT N2 Kanji I (Formal & Academic) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji i (formal & academic).",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        },
+        {
+          "id": "ja-x36-l5",
+          "title": "JLPT N2 Kanji I (Formal & Academic) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji i (formal & academic).",
+          "concepts": [
+            "c276",
+            "c277",
+            "c278",
+            "c279",
+            "c280"
+          ]
+        },
+        {
+          "id": "ja-x36-l6",
+          "title": "JLPT N2 Kanji I (Formal & Academic) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji i (formal & academic).",
+          "concepts": [
+            "c281",
+            "c282",
+            "c283",
+            "c284",
+            "c285"
+          ]
+        },
+        {
+          "id": "ja-x36-l7",
+          "title": "JLPT N2 Kanji I (Formal & Academic) · Mastery Check",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji i (formal & academic).",
+          "concepts": [
+            "c286",
+            "c287",
+            "c288",
+            "c289",
+            "c290"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x37",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "kanji",
+      "title": "JLPT N2 Kanji II (Business & Economy)",
+      "subtitle": "JA depth module · Kanji (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x37-l1",
+          "title": "JLPT N2 Kanji II (Business & Economy) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji ii (business & economy).",
+          "concepts": [
+            "c334",
+            "c335",
+            "c336",
+            "c337",
+            "c338"
+          ]
+        },
+        {
+          "id": "ja-x37-l2",
+          "title": "JLPT N2 Kanji II (Business & Economy) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji ii (business & economy).",
+          "concepts": [
+            "c339",
+            "c340",
+            "c341",
+            "c342",
+            "c343"
+          ]
+        },
+        {
+          "id": "ja-x37-l3",
+          "title": "JLPT N2 Kanji II (Business & Economy) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji ii (business & economy).",
+          "concepts": [
+            "c344",
+            "c345",
+            "c346",
+            "c347",
+            "c348"
+          ]
+        },
+        {
+          "id": "ja-x37-l4",
+          "title": "JLPT N2 Kanji II (Business & Economy) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji ii (business & economy).",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "ja-x37-l5",
+          "title": "JLPT N2 Kanji II (Business & Economy) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji ii (business & economy).",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "ja-x37-l6",
+          "title": "JLPT N2 Kanji II (Business & Economy) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n2 kanji ii (business & economy).",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x38",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "syntax",
+      "title": "JLPT N2 Grammar & Discourse Connectors",
+      "subtitle": "JA depth module · Syntax (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x38-l1",
+          "title": "JLPT N2 Grammar & Discourse Connectors · Core Focus",
+          "objective": "Deepen syntax mastery through jlpt n2 grammar & discourse connectors.",
+          "concepts": [
+            "c337",
+            "c338",
+            "c339",
+            "c340",
+            "c341"
+          ]
+        },
+        {
+          "id": "ja-x38-l2",
+          "title": "JLPT N2 Grammar & Discourse Connectors · Pattern Lab",
+          "objective": "Deepen syntax mastery through jlpt n2 grammar & discourse connectors.",
+          "concepts": [
+            "c342",
+            "c343",
+            "c344",
+            "c345",
+            "c346"
+          ]
+        },
+        {
+          "id": "ja-x38-l3",
+          "title": "JLPT N2 Grammar & Discourse Connectors · Applied Drill",
+          "objective": "Deepen syntax mastery through jlpt n2 grammar & discourse connectors.",
+          "concepts": [
+            "c347",
+            "c348",
+            "c349",
+            "c350",
+            "c351"
+          ]
+        },
+        {
+          "id": "ja-x38-l4",
+          "title": "JLPT N2 Grammar & Discourse Connectors · Context Practice",
+          "objective": "Deepen syntax mastery through jlpt n2 grammar & discourse connectors.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "ja-x38-l5",
+          "title": "JLPT N2 Grammar & Discourse Connectors · Listening & Recall",
+          "objective": "Deepen syntax mastery through jlpt n2 grammar & discourse connectors.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "ja-x38-l6",
+          "title": "JLPT N2 Grammar & Discourse Connectors · Speed Review",
+          "objective": "Deepen syntax mastery through jlpt n2 grammar & discourse connectors.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x39",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "News & Broadcast Japanese",
+      "subtitle": "JA depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x39-l1",
+          "title": "News & Broadcast Japanese · Core Focus",
+          "objective": "Deepen fluency mastery through news & broadcast japanese.",
+          "concepts": [
+            "c340",
+            "c341",
+            "c342",
+            "c343",
+            "c344"
+          ]
+        },
+        {
+          "id": "ja-x39-l2",
+          "title": "News & Broadcast Japanese · Pattern Lab",
+          "objective": "Deepen fluency mastery through news & broadcast japanese.",
+          "concepts": [
+            "c345",
+            "c346",
+            "c347",
+            "c348",
+            "c349"
+          ]
+        },
+        {
+          "id": "ja-x39-l3",
+          "title": "News & Broadcast Japanese · Applied Drill",
+          "objective": "Deepen fluency mastery through news & broadcast japanese.",
+          "concepts": [
+            "c350",
+            "c351",
+            "c352",
+            "c353",
+            "c354"
+          ]
+        },
+        {
+          "id": "ja-x39-l4",
+          "title": "News & Broadcast Japanese · Context Practice",
+          "objective": "Deepen fluency mastery through news & broadcast japanese.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        },
+        {
+          "id": "ja-x39-l5",
+          "title": "News & Broadcast Japanese · Listening & Recall",
+          "objective": "Deepen fluency mastery through news & broadcast japanese.",
+          "concepts": [
+            "c360",
+            "c361",
+            "c362",
+            "c363",
+            "c364"
+          ]
+        },
+        {
+          "id": "ja-x39-l6",
+          "title": "News & Broadcast Japanese · Speed Review",
+          "objective": "Deepen fluency mastery through news & broadcast japanese.",
+          "concepts": [
+            "c365",
+            "c366",
+            "c367",
+            "c368",
+            "c369"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x40",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "idioms",
+      "title": "Four-Character Idioms (Yojijukugo)",
+      "subtitle": "JA depth module · Idioms (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x40-l1",
+          "title": "Four-Character Idioms (Yojijukugo) · Core Focus",
+          "objective": "Deepen idioms mastery through four-character idioms (yojijukugo).",
+          "concepts": [
+            "c343",
+            "c344",
+            "c345",
+            "c346",
+            "c347"
+          ]
+        },
+        {
+          "id": "ja-x40-l2",
+          "title": "Four-Character Idioms (Yojijukugo) · Pattern Lab",
+          "objective": "Deepen idioms mastery through four-character idioms (yojijukugo).",
+          "concepts": [
+            "c348",
+            "c349",
+            "c350",
+            "c351",
+            "c352"
+          ]
+        },
+        {
+          "id": "ja-x40-l3",
+          "title": "Four-Character Idioms (Yojijukugo) · Applied Drill",
+          "objective": "Deepen idioms mastery through four-character idioms (yojijukugo).",
+          "concepts": [
+            "c353",
+            "c354",
+            "c355",
+            "c356",
+            "c357"
+          ]
+        },
+        {
+          "id": "ja-x40-l4",
+          "title": "Four-Character Idioms (Yojijukugo) · Context Practice",
+          "objective": "Deepen idioms mastery through four-character idioms (yojijukugo).",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        },
+        {
+          "id": "ja-x40-l5",
+          "title": "Four-Character Idioms (Yojijukugo) · Listening & Recall",
+          "objective": "Deepen idioms mastery through four-character idioms (yojijukugo).",
+          "concepts": [
+            "c363",
+            "c364",
+            "c365",
+            "c366",
+            "c367"
+          ]
+        },
+        {
+          "id": "ja-x40-l6",
+          "title": "Four-Character Idioms (Yojijukugo) · Speed Review",
+          "objective": "Deepen idioms mastery through four-character idioms (yojijukugo).",
+          "concepts": [
+            "c368",
+            "c369",
+            "c370",
+            "c371",
+            "c372"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x41",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u37",
+      "focus": "kanji",
+      "title": "JLPT N1 Kanji I (Advanced Literacy)",
+      "subtitle": "JA depth module · Kanji (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x41-l1",
+          "title": "JLPT N1 Kanji I (Advanced Literacy) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji i (advanced literacy).",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        },
+        {
+          "id": "ja-x41-l2",
+          "title": "JLPT N1 Kanji I (Advanced Literacy) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji i (advanced literacy).",
+          "concepts": [
+            "c351",
+            "c352",
+            "c353",
+            "c354",
+            "c355"
+          ]
+        },
+        {
+          "id": "ja-x41-l3",
+          "title": "JLPT N1 Kanji I (Advanced Literacy) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji i (advanced literacy).",
+          "concepts": [
+            "c356",
+            "c357",
+            "c358",
+            "c359",
+            "c360"
+          ]
+        },
+        {
+          "id": "ja-x41-l4",
+          "title": "JLPT N1 Kanji I (Advanced Literacy) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji i (advanced literacy).",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "ja-x41-l5",
+          "title": "JLPT N1 Kanji I (Advanced Literacy) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji i (advanced literacy).",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "ja-x41-l6",
+          "title": "JLPT N1 Kanji I (Advanced Literacy) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji i (advanced literacy).",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x42",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u38",
+      "focus": "kanji",
+      "title": "JLPT N1 Kanji II (Legal & Literary)",
+      "subtitle": "JA depth module · Kanji (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x42-l1",
+          "title": "JLPT N1 Kanji II (Legal & Literary) · Core Focus",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji ii (legal & literary).",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "ja-x42-l2",
+          "title": "JLPT N1 Kanji II (Legal & Literary) · Pattern Lab",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji ii (legal & literary).",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "ja-x42-l3",
+          "title": "JLPT N1 Kanji II (Legal & Literary) · Applied Drill",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji ii (legal & literary).",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "ja-x42-l4",
+          "title": "JLPT N1 Kanji II (Legal & Literary) · Context Practice",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji ii (legal & literary).",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "ja-x42-l5",
+          "title": "JLPT N1 Kanji II (Legal & Literary) · Listening & Recall",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji ii (legal & literary).",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "ja-x42-l6",
+          "title": "JLPT N1 Kanji II (Legal & Literary) · Speed Review",
+          "objective": "Deepen kanji mastery through jlpt n1 kanji ii (legal & literary).",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x43",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u39",
+      "focus": "fluency",
+      "title": "Literary & Nuanced Expressions",
+      "subtitle": "JA depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x43-l1",
+          "title": "Literary & Nuanced Expressions · Core Focus",
+          "objective": "Deepen fluency mastery through literary & nuanced expressions.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "ja-x43-l2",
+          "title": "Literary & Nuanced Expressions · Pattern Lab",
+          "objective": "Deepen fluency mastery through literary & nuanced expressions.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "ja-x43-l3",
+          "title": "Literary & Nuanced Expressions · Applied Drill",
+          "objective": "Deepen fluency mastery through literary & nuanced expressions.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "ja-x43-l4",
+          "title": "Literary & Nuanced Expressions · Context Practice",
+          "objective": "Deepen fluency mastery through literary & nuanced expressions.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "ja-x43-l5",
+          "title": "Literary & Nuanced Expressions · Listening & Recall",
+          "objective": "Deepen fluency mastery through literary & nuanced expressions.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "ja-x43-l6",
+          "title": "Literary & Nuanced Expressions · Speed Review",
+          "objective": "Deepen fluency mastery through literary & nuanced expressions.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-x44",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u40",
+      "focus": "fluency",
+      "title": "Mastery Rhetoric & Synthesis",
+      "subtitle": "JA depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "ja-x44-l1",
+          "title": "Mastery Rhetoric & Synthesis · Core Focus",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        },
+        {
+          "id": "ja-x44-l2",
+          "title": "Mastery Rhetoric & Synthesis · Pattern Lab",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c360",
+            "c361",
+            "c362",
+            "c363",
+            "c364"
+          ]
+        },
+        {
+          "id": "ja-x44-l3",
+          "title": "Mastery Rhetoric & Synthesis · Applied Drill",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c365",
+            "c366",
+            "c367",
+            "c368",
+            "c369"
+          ]
+        },
+        {
+          "id": "ja-x44-l4",
+          "title": "Mastery Rhetoric & Synthesis · Context Practice",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c370",
+            "c371",
+            "c372",
+            "c373",
+            "c374"
+          ]
+        },
+        {
+          "id": "ja-x44-l5",
+          "title": "Mastery Rhetoric & Synthesis · Listening & Recall",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c375",
+            "c301",
+            "c302",
+            "c303",
+            "c304"
+          ]
+        },
+        {
+          "id": "ja-x44-l6",
+          "title": "Mastery Rhetoric & Synthesis · Speed Review",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c305",
+            "c306",
+            "c307",
+            "c308",
+            "c309"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 84,
+  "targetStageCount": 460
 }

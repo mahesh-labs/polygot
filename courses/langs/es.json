@@ -2281,5 +2281,479 @@
       "x": "Dominar idiomas es una alegre aventura de aprendizaje permanente.",
       "xr": ""
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "es-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "grammar",
+      "title": "Ser vs Estar Mastery",
+      "subtitle": "ES depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x1-l1",
+          "title": "Ser vs Estar Mastery · Core Focus",
+          "objective": "Deepen grammar mastery through ser vs estar mastery.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "es-x1-l2",
+          "title": "Ser vs Estar Mastery · Pattern Lab",
+          "objective": "Deepen grammar mastery through ser vs estar mastery.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "es-x1-l3",
+          "title": "Ser vs Estar Mastery · Applied Drill",
+          "objective": "Deepen grammar mastery through ser vs estar mastery.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "es-x1-l4",
+          "title": "Ser vs Estar Mastery · Context Practice",
+          "objective": "Deepen grammar mastery through ser vs estar mastery.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "es-x1-l5",
+          "title": "Ser vs Estar Mastery · Listening & Recall",
+          "objective": "Deepen grammar mastery through ser vs estar mastery.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "es-x1-l6",
+          "title": "Ser vs Estar Mastery · Speed Review",
+          "objective": "Deepen grammar mastery through ser vs estar mastery.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "es-x1-l7",
+          "title": "Ser vs Estar Mastery · Mastery Check",
+          "objective": "Deepen grammar mastery through ser vs estar mastery.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x2",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "tenses",
+      "title": "Preterite vs Imperfect Lab",
+      "subtitle": "ES depth module · Tenses (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x2-l1",
+          "title": "Preterite vs Imperfect Lab · Core Focus",
+          "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
+          "concepts": [
+            "c079",
+            "c080",
+            "c081",
+            "c082",
+            "c083"
+          ]
+        },
+        {
+          "id": "es-x2-l2",
+          "title": "Preterite vs Imperfect Lab · Pattern Lab",
+          "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
+          "concepts": [
+            "c084",
+            "c085",
+            "c086",
+            "c087",
+            "c088"
+          ]
+        },
+        {
+          "id": "es-x2-l3",
+          "title": "Preterite vs Imperfect Lab · Applied Drill",
+          "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
+          "concepts": [
+            "c089",
+            "c090",
+            "c091",
+            "c092",
+            "c093"
+          ]
+        },
+        {
+          "id": "es-x2-l4",
+          "title": "Preterite vs Imperfect Lab · Context Practice",
+          "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
+          "concepts": [
+            "c094",
+            "c095",
+            "c096",
+            "c097",
+            "c098"
+          ]
+        },
+        {
+          "id": "es-x2-l5",
+          "title": "Preterite vs Imperfect Lab · Listening & Recall",
+          "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
+          "concepts": [
+            "c099",
+            "c100",
+            "c101",
+            "c102",
+            "c103"
+          ]
+        },
+        {
+          "id": "es-x2-l6",
+          "title": "Preterite vs Imperfect Lab · Speed Review",
+          "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
+          "concepts": [
+            "c104",
+            "c105",
+            "c106",
+            "c107",
+            "c108"
+          ]
+        },
+        {
+          "id": "es-x2-l7",
+          "title": "Preterite vs Imperfect Lab · Mastery Check",
+          "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x3",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "mood",
+      "title": "Subjunctive Triggers & Nuance",
+      "subtitle": "ES depth module · Mood (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x3-l1",
+          "title": "Subjunctive Triggers & Nuance · Core Focus",
+          "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        },
+        {
+          "id": "es-x3-l2",
+          "title": "Subjunctive Triggers & Nuance · Pattern Lab",
+          "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
+          "concepts": [
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
+          ]
+        },
+        {
+          "id": "es-x3-l3",
+          "title": "Subjunctive Triggers & Nuance · Applied Drill",
+          "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
+          "concepts": [
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
+          ]
+        },
+        {
+          "id": "es-x3-l4",
+          "title": "Subjunctive Triggers & Nuance · Context Practice",
+          "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        },
+        {
+          "id": "es-x3-l5",
+          "title": "Subjunctive Triggers & Nuance · Listening & Recall",
+          "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
+          "concepts": [
+            "c177",
+            "c178",
+            "c179",
+            "c180",
+            "c181"
+          ]
+        },
+        {
+          "id": "es-x3-l6",
+          "title": "Subjunctive Triggers & Nuance · Speed Review",
+          "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
+          "concepts": [
+            "c182",
+            "c183",
+            "c184",
+            "c185",
+            "c186"
+          ]
+        },
+        {
+          "id": "es-x3-l7",
+          "title": "Subjunctive Triggers & Nuance · Mastery Check",
+          "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
+          "concepts": [
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x4",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "grammar",
+      "title": "Pronouns & Reflexive Verbs",
+      "subtitle": "ES depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x4-l1",
+          "title": "Pronouns & Reflexive Verbs · Core Focus",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239"
+          ]
+        },
+        {
+          "id": "es-x4-l2",
+          "title": "Pronouns & Reflexive Verbs · Pattern Lab",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c240",
+            "c241",
+            "c242",
+            "c243",
+            "c244"
+          ]
+        },
+        {
+          "id": "es-x4-l3",
+          "title": "Pronouns & Reflexive Verbs · Applied Drill",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c245",
+            "c246",
+            "c247",
+            "c248",
+            "c249"
+          ]
+        },
+        {
+          "id": "es-x4-l4",
+          "title": "Pronouns & Reflexive Verbs · Context Practice",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        },
+        {
+          "id": "es-x4-l5",
+          "title": "Pronouns & Reflexive Verbs · Listening & Recall",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c255",
+            "c256",
+            "c257",
+            "c258",
+            "c259"
+          ]
+        },
+        {
+          "id": "es-x4-l6",
+          "title": "Pronouns & Reflexive Verbs · Speed Review",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c260",
+            "c261",
+            "c262",
+            "c263",
+            "c264"
+          ]
+        },
+        {
+          "id": "es-x4-l7",
+          "title": "Pronouns & Reflexive Verbs · Mastery Check",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x5",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "regional",
+      "title": "Latin America vs Spain Expressions",
+      "subtitle": "ES depth module · Regional (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x5-l1",
+          "title": "Latin America vs Spain Expressions · Core Focus",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c313",
+            "c314",
+            "c315",
+            "c316",
+            "c317"
+          ]
+        },
+        {
+          "id": "es-x5-l2",
+          "title": "Latin America vs Spain Expressions · Pattern Lab",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c318",
+            "c319",
+            "c320",
+            "c321",
+            "c322"
+          ]
+        },
+        {
+          "id": "es-x5-l3",
+          "title": "Latin America vs Spain Expressions · Applied Drill",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c323",
+            "c324",
+            "c325",
+            "c326",
+            "c327"
+          ]
+        },
+        {
+          "id": "es-x5-l4",
+          "title": "Latin America vs Spain Expressions · Context Practice",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c328",
+            "c329",
+            "c330",
+            "c331",
+            "c332"
+          ]
+        },
+        {
+          "id": "es-x5-l5",
+          "title": "Latin America vs Spain Expressions · Listening & Recall",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c333",
+            "c334",
+            "c335",
+            "c336",
+            "c337"
+          ]
+        },
+        {
+          "id": "es-x5-l6",
+          "title": "Latin America vs Spain Expressions · Speed Review",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c338",
+            "c339",
+            "c340",
+            "c341",
+            "c342"
+          ]
+        },
+        {
+          "id": "es-x5-l7",
+          "title": "Latin America vs Spain Expressions · Mastery Check",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c343",
+            "c344",
+            "c345",
+            "c346",
+            "c347"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 45,
+  "targetStageCount": 195
 }

@@ -2281,5 +2281,1359 @@
       "x": "Освоение языков — это увлекательное приключение обучения на протяжении всей жизни.",
       "xr": "Osvoyeniye yazykov — eto uvlekatel'noye priklyucheniye obucheniya na protyazhenii vsey zhizni."
     }
-  }
+  },
+  "extraUnits": [
+    {
+      "id": "ru-x1",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "script",
+      "title": "Cyrillic Print & Script Fluency",
+      "subtitle": "RU depth module · Script (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x1-l1",
+          "title": "Cyrillic Print & Script Fluency · Core Focus",
+          "objective": "Deepen script mastery through cyrillic print & script fluency.",
+          "concepts": [
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005"
+          ]
+        },
+        {
+          "id": "ru-x1-l2",
+          "title": "Cyrillic Print & Script Fluency · Pattern Lab",
+          "objective": "Deepen script mastery through cyrillic print & script fluency.",
+          "concepts": [
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010"
+          ]
+        },
+        {
+          "id": "ru-x1-l3",
+          "title": "Cyrillic Print & Script Fluency · Applied Drill",
+          "objective": "Deepen script mastery through cyrillic print & script fluency.",
+          "concepts": [
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015"
+          ]
+        },
+        {
+          "id": "ru-x1-l4",
+          "title": "Cyrillic Print & Script Fluency · Context Practice",
+          "objective": "Deepen script mastery through cyrillic print & script fluency.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "ru-x1-l5",
+          "title": "Cyrillic Print & Script Fluency · Listening & Recall",
+          "objective": "Deepen script mastery through cyrillic print & script fluency.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "ru-x1-l6",
+          "title": "Cyrillic Print & Script Fluency · Speed Review",
+          "objective": "Deepen script mastery through cyrillic print & script fluency.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "ru-x1-l7",
+          "title": "Cyrillic Print & Script Fluency · Mastery Check",
+          "objective": "Deepen script mastery through cyrillic print & script fluency.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x2",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
+      "focus": "phonetics",
+      "title": "Vowel Reduction & Hard/Soft Signs",
+      "subtitle": "RU depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x2-l1",
+          "title": "Vowel Reduction & Hard/Soft Signs · Core Focus",
+          "objective": "Deepen phonetics mastery through vowel reduction & hard/soft signs.",
+          "concepts": [
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
+          ]
+        },
+        {
+          "id": "ru-x2-l2",
+          "title": "Vowel Reduction & Hard/Soft Signs · Pattern Lab",
+          "objective": "Deepen phonetics mastery through vowel reduction & hard/soft signs.",
+          "concepts": [
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
+          ]
+        },
+        {
+          "id": "ru-x2-l3",
+          "title": "Vowel Reduction & Hard/Soft Signs · Applied Drill",
+          "objective": "Deepen phonetics mastery through vowel reduction & hard/soft signs.",
+          "concepts": [
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
+          ]
+        },
+        {
+          "id": "ru-x2-l4",
+          "title": "Vowel Reduction & Hard/Soft Signs · Context Practice",
+          "objective": "Deepen phonetics mastery through vowel reduction & hard/soft signs.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "ru-x2-l5",
+          "title": "Vowel Reduction & Hard/Soft Signs · Listening & Recall",
+          "objective": "Deepen phonetics mastery through vowel reduction & hard/soft signs.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "ru-x2-l6",
+          "title": "Vowel Reduction & Hard/Soft Signs · Speed Review",
+          "objective": "Deepen phonetics mastery through vowel reduction & hard/soft signs.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "ru-x2-l7",
+          "title": "Vowel Reduction & Hard/Soft Signs · Mastery Check",
+          "objective": "Deepen phonetics mastery through vowel reduction & hard/soft signs.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x3",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
+      "focus": "cases",
+      "title": "Nominative & Accusative Cases",
+      "subtitle": "RU depth module · Cases (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x3-l1",
+          "title": "Nominative & Accusative Cases · Core Focus",
+          "objective": "Deepen cases mastery through nominative & accusative cases.",
+          "concepts": [
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
+          ]
+        },
+        {
+          "id": "ru-x3-l2",
+          "title": "Nominative & Accusative Cases · Pattern Lab",
+          "objective": "Deepen cases mastery through nominative & accusative cases.",
+          "concepts": [
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
+          ]
+        },
+        {
+          "id": "ru-x3-l3",
+          "title": "Nominative & Accusative Cases · Applied Drill",
+          "objective": "Deepen cases mastery through nominative & accusative cases.",
+          "concepts": [
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
+          ]
+        },
+        {
+          "id": "ru-x3-l4",
+          "title": "Nominative & Accusative Cases · Context Practice",
+          "objective": "Deepen cases mastery through nominative & accusative cases.",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "ru-x3-l5",
+          "title": "Nominative & Accusative Cases · Listening & Recall",
+          "objective": "Deepen cases mastery through nominative & accusative cases.",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "ru-x3-l6",
+          "title": "Nominative & Accusative Cases · Speed Review",
+          "objective": "Deepen cases mastery through nominative & accusative cases.",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "ru-x3-l7",
+          "title": "Nominative & Accusative Cases · Mastery Check",
+          "objective": "Deepen cases mastery through nominative & accusative cases.",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x4",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "cases",
+      "title": "Genitive & Possession Drills",
+      "subtitle": "RU depth module · Cases (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x4-l1",
+          "title": "Genitive & Possession Drills · Core Focus",
+          "objective": "Deepen cases mastery through genitive & possession drills.",
+          "concepts": [
+            "c085",
+            "c086",
+            "c087",
+            "c088",
+            "c089"
+          ]
+        },
+        {
+          "id": "ru-x4-l2",
+          "title": "Genitive & Possession Drills · Pattern Lab",
+          "objective": "Deepen cases mastery through genitive & possession drills.",
+          "concepts": [
+            "c090",
+            "c091",
+            "c092",
+            "c093",
+            "c094"
+          ]
+        },
+        {
+          "id": "ru-x4-l3",
+          "title": "Genitive & Possession Drills · Applied Drill",
+          "objective": "Deepen cases mastery through genitive & possession drills.",
+          "concepts": [
+            "c095",
+            "c096",
+            "c097",
+            "c098",
+            "c099"
+          ]
+        },
+        {
+          "id": "ru-x4-l4",
+          "title": "Genitive & Possession Drills · Context Practice",
+          "objective": "Deepen cases mastery through genitive & possession drills.",
+          "concepts": [
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104"
+          ]
+        },
+        {
+          "id": "ru-x4-l5",
+          "title": "Genitive & Possession Drills · Listening & Recall",
+          "objective": "Deepen cases mastery through genitive & possession drills.",
+          "concepts": [
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109"
+          ]
+        },
+        {
+          "id": "ru-x4-l6",
+          "title": "Genitive & Possession Drills · Speed Review",
+          "objective": "Deepen cases mastery through genitive & possession drills.",
+          "concepts": [
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114"
+          ]
+        },
+        {
+          "id": "ru-x4-l7",
+          "title": "Genitive & Possession Drills · Mastery Check",
+          "objective": "Deepen cases mastery through genitive & possession drills.",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x5",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "cases",
+      "title": "Dative & Indirect Objects",
+      "subtitle": "RU depth module · Cases (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x5-l1",
+          "title": "Dative & Indirect Objects · Core Focus",
+          "objective": "Deepen cases mastery through dative & indirect objects.",
+          "concepts": [
+            "c088",
+            "c089",
+            "c090",
+            "c091",
+            "c092"
+          ]
+        },
+        {
+          "id": "ru-x5-l2",
+          "title": "Dative & Indirect Objects · Pattern Lab",
+          "objective": "Deepen cases mastery through dative & indirect objects.",
+          "concepts": [
+            "c093",
+            "c094",
+            "c095",
+            "c096",
+            "c097"
+          ]
+        },
+        {
+          "id": "ru-x5-l3",
+          "title": "Dative & Indirect Objects · Applied Drill",
+          "objective": "Deepen cases mastery through dative & indirect objects.",
+          "concepts": [
+            "c098",
+            "c099",
+            "c100",
+            "c101",
+            "c102"
+          ]
+        },
+        {
+          "id": "ru-x5-l4",
+          "title": "Dative & Indirect Objects · Context Practice",
+          "objective": "Deepen cases mastery through dative & indirect objects.",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "ru-x5-l5",
+          "title": "Dative & Indirect Objects · Listening & Recall",
+          "objective": "Deepen cases mastery through dative & indirect objects.",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "ru-x5-l6",
+          "title": "Dative & Indirect Objects · Speed Review",
+          "objective": "Deepen cases mastery through dative & indirect objects.",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "ru-x5-l7",
+          "title": "Dative & Indirect Objects · Mastery Check",
+          "objective": "Deepen cases mastery through dative & indirect objects.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x6",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "cases",
+      "title": "Instrumental & Prepositional Cases",
+      "subtitle": "RU depth module · Cases (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x6-l1",
+          "title": "Instrumental & Prepositional Cases · Core Focus",
+          "objective": "Deepen cases mastery through instrumental & prepositional cases.",
+          "concepts": [
+            "c091",
+            "c092",
+            "c093",
+            "c094",
+            "c095"
+          ]
+        },
+        {
+          "id": "ru-x6-l2",
+          "title": "Instrumental & Prepositional Cases · Pattern Lab",
+          "objective": "Deepen cases mastery through instrumental & prepositional cases.",
+          "concepts": [
+            "c096",
+            "c097",
+            "c098",
+            "c099",
+            "c100"
+          ]
+        },
+        {
+          "id": "ru-x6-l3",
+          "title": "Instrumental & Prepositional Cases · Applied Drill",
+          "objective": "Deepen cases mastery through instrumental & prepositional cases.",
+          "concepts": [
+            "c101",
+            "c102",
+            "c103",
+            "c104",
+            "c105"
+          ]
+        },
+        {
+          "id": "ru-x6-l4",
+          "title": "Instrumental & Prepositional Cases · Context Practice",
+          "objective": "Deepen cases mastery through instrumental & prepositional cases.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "ru-x6-l5",
+          "title": "Instrumental & Prepositional Cases · Listening & Recall",
+          "objective": "Deepen cases mastery through instrumental & prepositional cases.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "ru-x6-l6",
+          "title": "Instrumental & Prepositional Cases · Speed Review",
+          "objective": "Deepen cases mastery through instrumental & prepositional cases.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "ru-x6-l7",
+          "title": "Instrumental & Prepositional Cases · Mastery Check",
+          "objective": "Deepen cases mastery through instrumental & prepositional cases.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x7",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "aspect",
+      "title": "Verb Aspect: Imperfective vs Perfective",
+      "subtitle": "RU depth module · Aspect (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x7-l1",
+          "title": "Verb Aspect: Imperfective vs Perfective · Core Focus",
+          "objective": "Deepen aspect mastery through verb aspect: imperfective vs perfective.",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        },
+        {
+          "id": "ru-x7-l2",
+          "title": "Verb Aspect: Imperfective vs Perfective · Pattern Lab",
+          "objective": "Deepen aspect mastery through verb aspect: imperfective vs perfective.",
+          "concepts": [
+            "c174",
+            "c175",
+            "c176",
+            "c177",
+            "c178"
+          ]
+        },
+        {
+          "id": "ru-x7-l3",
+          "title": "Verb Aspect: Imperfective vs Perfective · Applied Drill",
+          "objective": "Deepen aspect mastery through verb aspect: imperfective vs perfective.",
+          "concepts": [
+            "c179",
+            "c180",
+            "c181",
+            "c182",
+            "c183"
+          ]
+        },
+        {
+          "id": "ru-x7-l4",
+          "title": "Verb Aspect: Imperfective vs Perfective · Context Practice",
+          "objective": "Deepen aspect mastery through verb aspect: imperfective vs perfective.",
+          "concepts": [
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
+          ]
+        },
+        {
+          "id": "ru-x7-l5",
+          "title": "Verb Aspect: Imperfective vs Perfective · Listening & Recall",
+          "objective": "Deepen aspect mastery through verb aspect: imperfective vs perfective.",
+          "concepts": [
+            "c189",
+            "c190",
+            "c191",
+            "c192",
+            "c193"
+          ]
+        },
+        {
+          "id": "ru-x7-l6",
+          "title": "Verb Aspect: Imperfective vs Perfective · Speed Review",
+          "objective": "Deepen aspect mastery through verb aspect: imperfective vs perfective.",
+          "concepts": [
+            "c194",
+            "c195",
+            "c196",
+            "c197",
+            "c198"
+          ]
+        },
+        {
+          "id": "ru-x7-l7",
+          "title": "Verb Aspect: Imperfective vs Perfective · Mastery Check",
+          "objective": "Deepen aspect mastery through verb aspect: imperfective vs perfective.",
+          "concepts": [
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x8",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "verbs",
+      "title": "Verbs of Motion (Uni vs Multi)",
+      "subtitle": "RU depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x8-l1",
+          "title": "Verbs of Motion (Uni vs Multi) · Core Focus",
+          "objective": "Deepen verbs mastery through verbs of motion (uni vs multi).",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        },
+        {
+          "id": "ru-x8-l2",
+          "title": "Verbs of Motion (Uni vs Multi) · Pattern Lab",
+          "objective": "Deepen verbs mastery through verbs of motion (uni vs multi).",
+          "concepts": [
+            "c177",
+            "c178",
+            "c179",
+            "c180",
+            "c181"
+          ]
+        },
+        {
+          "id": "ru-x8-l3",
+          "title": "Verbs of Motion (Uni vs Multi) · Applied Drill",
+          "objective": "Deepen verbs mastery through verbs of motion (uni vs multi).",
+          "concepts": [
+            "c182",
+            "c183",
+            "c184",
+            "c185",
+            "c186"
+          ]
+        },
+        {
+          "id": "ru-x8-l4",
+          "title": "Verbs of Motion (Uni vs Multi) · Context Practice",
+          "objective": "Deepen verbs mastery through verbs of motion (uni vs multi).",
+          "concepts": [
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191"
+          ]
+        },
+        {
+          "id": "ru-x8-l5",
+          "title": "Verbs of Motion (Uni vs Multi) · Listening & Recall",
+          "objective": "Deepen verbs mastery through verbs of motion (uni vs multi).",
+          "concepts": [
+            "c192",
+            "c193",
+            "c194",
+            "c195",
+            "c196"
+          ]
+        },
+        {
+          "id": "ru-x8-l6",
+          "title": "Verbs of Motion (Uni vs Multi) · Speed Review",
+          "objective": "Deepen verbs mastery through verbs of motion (uni vs multi).",
+          "concepts": [
+            "c197",
+            "c198",
+            "c199",
+            "c200",
+            "c201"
+          ]
+        },
+        {
+          "id": "ru-x8-l7",
+          "title": "Verbs of Motion (Uni vs Multi) · Mastery Check",
+          "objective": "Deepen verbs mastery through verbs of motion (uni vs multi).",
+          "concepts": [
+            "c202",
+            "c203",
+            "c204",
+            "c205",
+            "c206"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x9",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "verbs",
+      "title": "Prefixed Motion Verbs",
+      "subtitle": "RU depth module · Verbs (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x9-l1",
+          "title": "Prefixed Motion Verbs · Core Focus",
+          "objective": "Deepen verbs mastery through prefixed motion verbs.",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        },
+        {
+          "id": "ru-x9-l2",
+          "title": "Prefixed Motion Verbs · Pattern Lab",
+          "objective": "Deepen verbs mastery through prefixed motion verbs.",
+          "concepts": [
+            "c180",
+            "c181",
+            "c182",
+            "c183",
+            "c184"
+          ]
+        },
+        {
+          "id": "ru-x9-l3",
+          "title": "Prefixed Motion Verbs · Applied Drill",
+          "objective": "Deepen verbs mastery through prefixed motion verbs.",
+          "concepts": [
+            "c185",
+            "c186",
+            "c187",
+            "c188",
+            "c189"
+          ]
+        },
+        {
+          "id": "ru-x9-l4",
+          "title": "Prefixed Motion Verbs · Context Practice",
+          "objective": "Deepen verbs mastery through prefixed motion verbs.",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        },
+        {
+          "id": "ru-x9-l5",
+          "title": "Prefixed Motion Verbs · Listening & Recall",
+          "objective": "Deepen verbs mastery through prefixed motion verbs.",
+          "concepts": [
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199"
+          ]
+        },
+        {
+          "id": "ru-x9-l6",
+          "title": "Prefixed Motion Verbs · Speed Review",
+          "objective": "Deepen verbs mastery through prefixed motion verbs.",
+          "concepts": [
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204"
+          ]
+        },
+        {
+          "id": "ru-x9-l7",
+          "title": "Prefixed Motion Verbs · Mastery Check",
+          "objective": "Deepen verbs mastery through prefixed motion verbs.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x10",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "grammar",
+      "title": "Short-Form Adjectives & Comparatives",
+      "subtitle": "RU depth module · Grammar (7 stages)",
+      "lessons": [
+        {
+          "id": "ru-x10-l1",
+          "title": "Short-Form Adjectives & Comparatives · Core Focus",
+          "objective": "Deepen grammar mastery through short-form adjectives & comparatives.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "ru-x10-l2",
+          "title": "Short-Form Adjectives & Comparatives · Pattern Lab",
+          "objective": "Deepen grammar mastery through short-form adjectives & comparatives.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "ru-x10-l3",
+          "title": "Short-Form Adjectives & Comparatives · Applied Drill",
+          "objective": "Deepen grammar mastery through short-form adjectives & comparatives.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "ru-x10-l4",
+          "title": "Short-Form Adjectives & Comparatives · Context Practice",
+          "objective": "Deepen grammar mastery through short-form adjectives & comparatives.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        },
+        {
+          "id": "ru-x10-l5",
+          "title": "Short-Form Adjectives & Comparatives · Listening & Recall",
+          "objective": "Deepen grammar mastery through short-form adjectives & comparatives.",
+          "concepts": [
+            "c273",
+            "c274",
+            "c275",
+            "c276",
+            "c277"
+          ]
+        },
+        {
+          "id": "ru-x10-l6",
+          "title": "Short-Form Adjectives & Comparatives · Speed Review",
+          "objective": "Deepen grammar mastery through short-form adjectives & comparatives.",
+          "concepts": [
+            "c278",
+            "c279",
+            "c280",
+            "c281",
+            "c282"
+          ]
+        },
+        {
+          "id": "ru-x10-l7",
+          "title": "Short-Form Adjectives & Comparatives · Mastery Check",
+          "objective": "Deepen grammar mastery through short-form adjectives & comparatives.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x11",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "grammar",
+      "title": "Numbers & Case Agreement",
+      "subtitle": "RU depth module · Grammar (6 stages)",
+      "lessons": [
+        {
+          "id": "ru-x11-l1",
+          "title": "Numbers & Case Agreement · Core Focus",
+          "objective": "Deepen grammar mastery through numbers & case agreement.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "ru-x11-l2",
+          "title": "Numbers & Case Agreement · Pattern Lab",
+          "objective": "Deepen grammar mastery through numbers & case agreement.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "ru-x11-l3",
+          "title": "Numbers & Case Agreement · Applied Drill",
+          "objective": "Deepen grammar mastery through numbers & case agreement.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "ru-x11-l4",
+          "title": "Numbers & Case Agreement · Context Practice",
+          "objective": "Deepen grammar mastery through numbers & case agreement.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        },
+        {
+          "id": "ru-x11-l5",
+          "title": "Numbers & Case Agreement · Listening & Recall",
+          "objective": "Deepen grammar mastery through numbers & case agreement.",
+          "concepts": [
+            "c276",
+            "c277",
+            "c278",
+            "c279",
+            "c280"
+          ]
+        },
+        {
+          "id": "ru-x11-l6",
+          "title": "Numbers & Case Agreement · Speed Review",
+          "objective": "Deepen grammar mastery through numbers & case agreement.",
+          "concepts": [
+            "c281",
+            "c282",
+            "c283",
+            "c284",
+            "c285"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x12",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "syntax",
+      "title": "Participles & Verbal Adverbs",
+      "subtitle": "RU depth module · Syntax (6 stages)",
+      "lessons": [
+        {
+          "id": "ru-x12-l1",
+          "title": "Participles & Verbal Adverbs · Core Focus",
+          "objective": "Deepen syntax mastery through participles & verbal adverbs.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "ru-x12-l2",
+          "title": "Participles & Verbal Adverbs · Pattern Lab",
+          "objective": "Deepen syntax mastery through participles & verbal adverbs.",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "ru-x12-l3",
+          "title": "Participles & Verbal Adverbs · Applied Drill",
+          "objective": "Deepen syntax mastery through participles & verbal adverbs.",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "ru-x12-l4",
+          "title": "Participles & Verbal Adverbs · Context Practice",
+          "objective": "Deepen syntax mastery through participles & verbal adverbs.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        },
+        {
+          "id": "ru-x12-l5",
+          "title": "Participles & Verbal Adverbs · Listening & Recall",
+          "objective": "Deepen syntax mastery through participles & verbal adverbs.",
+          "concepts": [
+            "c279",
+            "c280",
+            "c281",
+            "c282",
+            "c283"
+          ]
+        },
+        {
+          "id": "ru-x12-l6",
+          "title": "Participles & Verbal Adverbs · Speed Review",
+          "objective": "Deepen syntax mastery through participles & verbal adverbs.",
+          "concepts": [
+            "c284",
+            "c285",
+            "c286",
+            "c287",
+            "c288"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x13",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "register",
+      "title": "Polite Formal vs Colloquial Russian",
+      "subtitle": "RU depth module · Register (6 stages)",
+      "lessons": [
+        {
+          "id": "ru-x13-l1",
+          "title": "Polite Formal vs Colloquial Russian · Core Focus",
+          "objective": "Deepen register mastery through polite formal vs colloquial russian.",
+          "concepts": [
+            "c337",
+            "c338",
+            "c339",
+            "c340",
+            "c341"
+          ]
+        },
+        {
+          "id": "ru-x13-l2",
+          "title": "Polite Formal vs Colloquial Russian · Pattern Lab",
+          "objective": "Deepen register mastery through polite formal vs colloquial russian.",
+          "concepts": [
+            "c342",
+            "c343",
+            "c344",
+            "c345",
+            "c346"
+          ]
+        },
+        {
+          "id": "ru-x13-l3",
+          "title": "Polite Formal vs Colloquial Russian · Applied Drill",
+          "objective": "Deepen register mastery through polite formal vs colloquial russian.",
+          "concepts": [
+            "c347",
+            "c348",
+            "c349",
+            "c350",
+            "c351"
+          ]
+        },
+        {
+          "id": "ru-x13-l4",
+          "title": "Polite Formal vs Colloquial Russian · Context Practice",
+          "objective": "Deepen register mastery through polite formal vs colloquial russian.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "ru-x13-l5",
+          "title": "Polite Formal vs Colloquial Russian · Listening & Recall",
+          "objective": "Deepen register mastery through polite formal vs colloquial russian.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "ru-x13-l6",
+          "title": "Polite Formal vs Colloquial Russian · Speed Review",
+          "objective": "Deepen register mastery through polite formal vs colloquial russian.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x14",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "idioms",
+      "title": "Idioms & Cultural Expressions",
+      "subtitle": "RU depth module · Idioms (6 stages)",
+      "lessons": [
+        {
+          "id": "ru-x14-l1",
+          "title": "Idioms & Cultural Expressions · Core Focus",
+          "objective": "Deepen idioms mastery through idioms & cultural expressions.",
+          "concepts": [
+            "c340",
+            "c341",
+            "c342",
+            "c343",
+            "c344"
+          ]
+        },
+        {
+          "id": "ru-x14-l2",
+          "title": "Idioms & Cultural Expressions · Pattern Lab",
+          "objective": "Deepen idioms mastery through idioms & cultural expressions.",
+          "concepts": [
+            "c345",
+            "c346",
+            "c347",
+            "c348",
+            "c349"
+          ]
+        },
+        {
+          "id": "ru-x14-l3",
+          "title": "Idioms & Cultural Expressions · Applied Drill",
+          "objective": "Deepen idioms mastery through idioms & cultural expressions.",
+          "concepts": [
+            "c350",
+            "c351",
+            "c352",
+            "c353",
+            "c354"
+          ]
+        },
+        {
+          "id": "ru-x14-l4",
+          "title": "Idioms & Cultural Expressions · Context Practice",
+          "objective": "Deepen idioms mastery through idioms & cultural expressions.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        },
+        {
+          "id": "ru-x14-l5",
+          "title": "Idioms & Cultural Expressions · Listening & Recall",
+          "objective": "Deepen idioms mastery through idioms & cultural expressions.",
+          "concepts": [
+            "c360",
+            "c361",
+            "c362",
+            "c363",
+            "c364"
+          ]
+        },
+        {
+          "id": "ru-x14-l6",
+          "title": "Idioms & Cultural Expressions · Speed Review",
+          "objective": "Deepen idioms mastery through idioms & cultural expressions.",
+          "concepts": [
+            "c365",
+            "c366",
+            "c367",
+            "c368",
+            "c369"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-x15",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "Advanced Rhetoric & Discourse",
+      "subtitle": "RU depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "ru-x15-l1",
+          "title": "Advanced Rhetoric & Discourse · Core Focus",
+          "objective": "Deepen fluency mastery through advanced rhetoric & discourse.",
+          "concepts": [
+            "c343",
+            "c344",
+            "c345",
+            "c346",
+            "c347"
+          ]
+        },
+        {
+          "id": "ru-x15-l2",
+          "title": "Advanced Rhetoric & Discourse · Pattern Lab",
+          "objective": "Deepen fluency mastery through advanced rhetoric & discourse.",
+          "concepts": [
+            "c348",
+            "c349",
+            "c350",
+            "c351",
+            "c352"
+          ]
+        },
+        {
+          "id": "ru-x15-l3",
+          "title": "Advanced Rhetoric & Discourse · Applied Drill",
+          "objective": "Deepen fluency mastery through advanced rhetoric & discourse.",
+          "concepts": [
+            "c353",
+            "c354",
+            "c355",
+            "c356",
+            "c357"
+          ]
+        },
+        {
+          "id": "ru-x15-l4",
+          "title": "Advanced Rhetoric & Discourse · Context Practice",
+          "objective": "Deepen fluency mastery through advanced rhetoric & discourse.",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        },
+        {
+          "id": "ru-x15-l5",
+          "title": "Advanced Rhetoric & Discourse · Listening & Recall",
+          "objective": "Deepen fluency mastery through advanced rhetoric & discourse.",
+          "concepts": [
+            "c363",
+            "c364",
+            "c365",
+            "c366",
+            "c367"
+          ]
+        },
+        {
+          "id": "ru-x15-l6",
+          "title": "Advanced Rhetoric & Discourse · Speed Review",
+          "objective": "Deepen fluency mastery through advanced rhetoric & discourse.",
+          "concepts": [
+            "c368",
+            "c369",
+            "c370",
+            "c371",
+            "c372"
+          ]
+        }
+      ]
+    }
+  ],
+  "targetUnitCount": 55,
+  "targetStageCount": 260
 }

@@ -4,6 +4,7 @@ import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter, hasCustomOrStackedGhost, paintGhostThumbCanvases } from './src/drawboard.js';
 import { syncLiveStrokeGuides } from './src/strokeGuides.js';
 import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
+import { loadV3ToV4MigrationMap, migrateCourseProgressV3ToV4, hasLegacyCompletedLessons } from './src/progressMigration.js';
 import { renderReusableNode, SUPPORTED_NODE_TYPES } from './src/nodeRenderer.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
@@ -528,6 +529,13 @@ async function ensureCourseLoaded(courseId, forceRebuild = false) {
     const idx = state.courses.findIndex((c) => c.id === built.id);
     if (idx >= 0) state.courses[idx] = built;
     else state.courses.push(built);
+    if (hasLegacyCompletedLessons(state.progress?.completedLessons)) {
+      const migMap = await loadV3ToV4MigrationMap();
+      if (migMap) {
+        const migRes = migrateCourseProgressV3ToV4(state.progress, built, migMap);
+        if (migRes.changed) saveState();
+      }
+    }
     return built;
   }
   if (existing) return existing;
