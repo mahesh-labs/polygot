@@ -976,15 +976,21 @@ function loadLocalState() {
     const rawEnrolled = localStorage.getItem(STORAGE_KEYS.ENROLLED);
     if (rawEnrolled !== null) {
       const parsed = JSON.parse(rawEnrolled);
-      if (Array.isArray(parsed)) state.enrolledCourseIds = parsed;
-    } else {
-      // Legacy migration: returning users with completed lessons keep their active courses; new users start with 0 courses.
+      if (Array.isArray(parsed)) {
+        state.enrolledCourseIds = [...new Set(parsed.map((id) => String(id || '').trim()).filter(Boolean))];
+      }
+    }
+    if (state.enrolledCourseIds.length === 0) {
+      // Recover enrolled courses from completed lessons, activeCourseId, or SRS records if list was missing or wiped to []
       const inferred = new Set();
       Object.keys(state.progress.completedLessons || {}).forEach((k) => {
-        const cid = k.split(':')[0];
+        const cid = String(k.split(':')[0] || '').trim();
         if (cid) inferred.add(cid);
       });
-      state.enrolledCourseIds = [...inferred];
+      if (state.activeCourseId && String(state.activeCourseId).trim()) {
+        inferred.add(String(state.activeCourseId).trim());
+      }
+      if (inferred.size > 0) state.enrolledCourseIds = [...inferred];
     }
     if (state.enrolledCourseIds.length && !state.activeCourseId) {
       state.activeCourseId = state.enrolledCourseIds[0];
@@ -2018,27 +2024,41 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
     haptics: state.haptics
   });
   if (typeof data.autoSync === 'boolean') state.autoSync = data.autoSync;
+  const recoveredIds = new Set();
   if (Array.isArray(data.enrolledCourseIds)) {
-    const validIds = data.enrolledCourseIds
-      .map((id) => String(id || '').trim())
-      .filter(Boolean);
-    state.enrolledCourseIds = [...new Set(validIds)];
-  } else {
-    const inferred = new Set();
+    data.enrolledCourseIds.forEach((id) => {
+      const clean = String(id || '').trim();
+      if (clean) recoveredIds.add(clean);
+    });
+  }
+  if (data.activeCourseId && String(data.activeCourseId).trim()) {
+    recoveredIds.add(String(data.activeCourseId).trim());
+  }
+  // Always infer from completedLessons / SRS if enrolledCourseIds was missing or emptied to []
+  if (recoveredIds.size === 0) {
     Object.keys(state.progress.completedLessons || {}).forEach((k) => {
       const cid = String(k.split(':')[0] || '').trim();
-      if (cid) inferred.add(cid);
+      if (cid) recoveredIds.add(cid);
     });
-    if (data.activeCourseId && String(data.activeCourseId).trim()) {
-      inferred.add(String(data.activeCourseId).trim());
-    }
-    if (inferred.size > 0) state.enrolledCourseIds = [...inferred];
+    Object.keys(state.srs || {}).forEach((k) => {
+      const cid = String(k.split(':')[0] || '').trim();
+      if (cid && (state.courses.some((c) => c.id === cid) || Boolean(parseMatrixCourseId(cid)))) {
+        recoveredIds.add(cid);
+      }
+    });
+  }
+  if (recoveredIds.size > 0) {
+    state.enrolledCourseIds = [...recoveredIds];
+  } else if (Array.isArray(data.enrolledCourseIds)) {
+    state.enrolledCourseIds = [];
   }
   if (data.activeCourseId && state.enrolledCourseIds.includes(data.activeCourseId)) {
     state.activeCourseId = data.activeCourseId;
   } else {
     state.activeCourseId = state.enrolledCourseIds[0] || '';
   }
+  state._enrolledHydrateFailed = false;
+  state._enrolledHydrating = false;
 
   // Ensure any matrix courses from the backup are synthesized into memory
   Promise.all(state.enrolledCourseIds.map((id) => ensureCourseLoaded(id).catch(() => null))).then(() => {
@@ -2051,8 +2071,9 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
   recordSyncTimestamp(sourceLabel, remoteTime || data.exportedAt || new Date().toISOString());
   const doneCount = Object.keys(state.progress.completedLessons || {}).length;
   const srsCount = Object.keys(state.srs || {}).length;
-  state.backupMessage = `Restored backup (${sourceLabel}): ${doneCount} completed lessons, ${state.progress.xp} XP, ${srsCount} flashcard records.`;
-  showToast(`Restored ${sourceLabel} backup (${doneCount} lessons · ${state.progress.xp} XP)`, 'success');
+  const courseCount = state.enrolledCourseIds.length;
+  state.backupMessage = `Restored backup (${sourceLabel}): ${courseCount} courses, ${doneCount} completed lessons, ${state.progress.xp} XP, ${srsCount} flashcard records.`;
+  showToast(`Restored ${sourceLabel} backup (${courseCount} courses · ${doneCount} lessons · ${state.progress.xp} XP)`, 'success');
   render();
 }
 
@@ -9921,6 +9942,24 @@ function render() {
     }
     attachFeedbackModalEvents();
     return;
+  }
+
+  // Safety net: if enrolledCourseIds is somehow empty while the user already has completed lessons,
+  // infer the course IDs immediately so returning learners never get stuck on onboarding.
+  if (state.enrolledCourseIds.length === 0) {
+    const inferred = new Set();
+    Object.keys(state.progress?.completedLessons || {}).forEach((k) => {
+      const cid = String(k.split(':')[0] || '').trim();
+      if (cid) inferred.add(cid);
+    });
+    if (state.activeCourseId && String(state.activeCourseId).trim()) {
+      inferred.add(String(state.activeCourseId).trim());
+    }
+    if (inferred.size > 0) {
+      state.enrolledCourseIds = [...inferred];
+      if (!state.activeCourseId) state.activeCourseId = state.enrolledCourseIds[0];
+      try { saveLocalState(); } catch {}
+    }
   }
 
   // If user has enrolled course IDs (local or restored from Drive) but none are loaded into memory yet,
