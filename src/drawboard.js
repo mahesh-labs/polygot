@@ -278,12 +278,12 @@ export function mountDrawBoard(container, {
   const inkWidth = ruled ? 7 : 13;
   let computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
     ? strokeGuides
-    : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes, drawGhostGlyph);
+    : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes);
 
   // If stroke JSON packs are still finishing initial load, refresh guides cleanly once ready
   if (!strokeGuides && !customStrokes && getLoadedStrokeCount() === 0) {
     preloadStrokeGuides().then(() => {
-      computedGuides = buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes, drawGhostGlyph);
+      computedGuides = buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes);
       redraw();
     });
   }
@@ -796,7 +796,7 @@ export function matchRoughbookCharacter(userStrokes, candidateGlyphs = [], width
   for (const raw of candidateGlyphs.slice(0, 120)) {
     const g = typeof raw === 'string' ? raw : raw?.glyph;
     if (!g) continue;
-    const guides = buildAccurateStrokeGuides(g, width, height, computeFittedFont, rtl, null, drawGhostGlyph);
+    const guides = buildAccurateStrokeGuides(g, width, height, computeFittedFont, rtl);
     if (!guides.length) continue;
     const seq = scoreStrokeSequences(userStrokes, guides, width, height);
     if (!seq) continue;
