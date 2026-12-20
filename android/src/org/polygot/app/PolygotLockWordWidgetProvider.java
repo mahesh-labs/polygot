@@ -70,14 +70,17 @@ public class PolygotLockWordWidgetProvider extends AppWidgetProvider {
 
         String word = "നമസ്കാരം";
         String sub = "Namaskāram · Hello";
+        String displayCourse = course;
         try {
             JSONArray arr = new JSONArray(wordsJson);
             if (arr.length() > 0) {
                 JSONObject item = arr.getJSONObject(idx % arr.length());
                 String w = item.optString("word", "").trim();
                 String detail = item.optString("detail", "").trim();
+                String itemCourse = item.optString("course", "").trim();
                 if (!w.isEmpty()) word = w;
                 if (!detail.isEmpty()) sub = detail;
+                if (!itemCourse.isEmpty()) displayCourse = itemCourse;
             } else {
                 word = "Polygot";
                 sub = "Open a course to show daily words here";
@@ -86,7 +89,7 @@ public class PolygotLockWordWidgetProvider extends AppWidgetProvider {
         }
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_lock_word);
-        views.setTextViewText(R.id.lock_word_course, "\uD83D\uDC10 " + course + " · Word");
+        views.setTextViewText(R.id.lock_word_course, "\uD83D\uDC10 " + displayCourse + " · Word");
         views.setTextViewText(R.id.lock_word_main, word);
         views.setTextViewText(R.id.lock_word_detail, sub);
 

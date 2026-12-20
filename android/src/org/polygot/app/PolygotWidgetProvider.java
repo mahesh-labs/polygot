@@ -20,9 +20,18 @@ import java.util.Locale;
 
 public class PolygotWidgetProvider extends AppWidgetProvider {
     private static final String PREFS_NAME = "polygot_widget_v1";
+    public static final String ACTION_NEXT_WORD = "org.polygot.app.ACTION_NEXT_HOME_WORD";
 
     private static String todayLocalIso() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        if (intent != null && ACTION_NEXT_WORD.equals(intent.getAction())) {
+            refreshAll(context, true);
+        }
     }
 
     @Override
@@ -81,8 +90,17 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
     }
 
     public static void refreshAll(Context context) {
+        refreshAll(context, false);
+    }
+
+    public static void refreshAll(Context context, boolean advanceWord) {
         if (context == null) return;
         try {
+            if (advanceWord) {
+                SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                int idx = prefs.getInt("homeWordIdx", 0);
+                prefs.edit().putInt("homeWordIdx", idx + 1).apply();
+            }
             AppWidgetManager mgr = AppWidgetManager.getInstance(context);
             ComponentName cn = new ComponentName(context, PolygotWidgetProvider.class);
             int[] ids = mgr.getAppWidgetIds(cn);
@@ -165,6 +183,27 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widget_xp_pct, pct + "% today");
         views.setProgressBar(R.id.widget_xp_progress, 100, pct, false);
 
+        // Rotating word/character from the user's opted courses
+        String wordsJson = prefs.getString("widgetWordsJson", "[]");
+        int wordIdx = Math.max(0, prefs.getInt("homeWordIdx", 0));
+        String wordMain = "നമസ്കാരം";
+        String wordDetail = "Namaskāram · Hello";
+        try {
+            JSONArray arr = new JSONArray(wordsJson);
+            if (arr.length() > 0) {
+                JSONObject item = arr.getJSONObject(wordIdx % arr.length());
+                String w = item.optString("word", "").trim();
+                String d = item.optString("detail", "").trim();
+                String cName = item.optString("course", "").trim();
+                if (!w.isEmpty()) wordMain = w;
+                if (!d.isEmpty()) wordDetail = cName.isEmpty() ? d : (d + " · " + cName);
+                else if (!cName.isEmpty()) wordDetail = cName;
+            }
+        } catch (Exception ignored) {
+        }
+        views.setTextViewText(R.id.widget_word_main, wordMain);
+        views.setTextViewText(R.id.widget_word_detail, wordDetail);
+
         String dueText;
         if (dueCards <= 0) {
             dueText = "All cards caught up";
@@ -180,6 +219,10 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
         if (Build.VERSION.SDK_INT >= 23) {
             piFlags |= PendingIntent.FLAG_IMMUTABLE;
         }
+
+        Intent nextWordIntent = new Intent(context, PolygotWidgetProvider.class);
+        nextWordIntent.setAction(ACTION_NEXT_WORD);
+        views.setOnClickPendingIntent(R.id.widget_word_next_btn, PendingIntent.getBroadcast(context, 7103, nextWordIntent, piFlags));
 
         Intent openPath = new Intent(context, MainActivity.class);
         openPath.putExtra(NotificationHelper.EXTRA_OPEN_VIEW, "syllabus");

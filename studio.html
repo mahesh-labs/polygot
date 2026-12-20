@@ -1067,6 +1067,7 @@
       </button>
 
       <div class="studio-topbar-right">
+        <button type="button" class="btn btn-sm" id="studio-ai-guide-top-btn" title="Copy-paste instructions for AI agents to design a Polygot course" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">📘 AI Guide</button>
         <span class="pill accent" id="studio-role-badge" style="font-size:10.5px;padding:3px 8px;display:none;">Role: Learner</span>
         <select class="input" id="studio-ui-lang-select" title="Studio UI Language">
           <option value="en">EN</option>
@@ -10784,6 +10785,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
     document.getElementById('studio-word-anim-btn')?.addEventListener('click', openWordAnimModal);
     document.getElementById('studio-controls-btn')?.addEventListener('click', () => { showControlsModal = true; render(); });
+    document.getElementById('studio-ai-guide-top-btn')?.addEventListener('click', () => { showGuidelinesModal = true; render(); });
     document.getElementById('studio-guidelines-btn').addEventListener('click', () => { showGuidelinesModal = true; render(); });
     document.getElementById('studio-bug-btn').addEventListener('click', () => {
       showBugModal = true;

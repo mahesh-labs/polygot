@@ -176,7 +176,8 @@ const state = {
     avatarDataUrl: '',
     avatarEmoji: '',
     appIcon: DEFAULT_APP_ICON_ID,
-    dailyGoalXp: 50
+    dailyGoalXp: 50,
+    strokeAnimSpeed: 0.5
   },
   srs: {},
   appLanguage: 'system',
@@ -1034,26 +1035,54 @@ function getLocalDateIso(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
-function buildWidgetWordsList(course, maxCount = 24) {
-  if (!course) return [];
+function buildWidgetWordsList(course, maxCount = 60) {
   const seen = new Set();
   const out = [];
-  const pushWord = (word, detail) => {
+  const pushWord = (word, detail, courseLabel = '') => {
     const w = String(word || '').trim();
-    if (!w || w.length > 26 || seen.has(w)) return;
+    if (!w || w.length > 28 || seen.has(w)) return;
     seen.add(w);
-    out.push({ word: w, detail: String(detail || '').trim().slice(0, 80) });
+    out.push({
+      word: w,
+      detail: String(detail || '').trim().slice(0, 80),
+      course: String(courseLabel || '').trim().slice(0, 28)
+    });
   };
-  for (const unit of (course.units || [])) {
-    for (const lesson of (unit.lessons || [])) {
-      for (const it of (lesson.items || [])) {
-        const w = it.term || it.word || it.glyph || it.target || '';
-        const rom = it.romaji || it.translit || it.pronunciation || '';
-        const mean = it.meaning || it.translation || it.english || '';
-        pushWord(w, [rom, mean].filter(Boolean).join(' · '));
-        if (out.length >= maxCount) return out;
+  // Collect from ALL opted/loaded courses (active course first), falling back to passed course
+  const pool = [];
+  if (course) pool.push(course);
+  try {
+    const enrolled = Array.isArray(state.profile?.enrolledCourses) ? state.profile.enrolledCourses : [];
+    for (const cid of enrolled) {
+      const c = typeof getCourseById === 'function' ? getCourseById(cid) : (state.courses || []).find((x) => x.id === cid);
+      if (c && !pool.some((p) => p.id === c.id)) pool.push(c);
+    }
+  } catch {}
+  if (!pool.length) return out;
+  for (const c of pool) {
+    const label = c?.targetLang?.name || getCourseFlag(c) || 'Polygot';
+    for (const unit of (c.units || [])) {
+      for (const lesson of (unit.lessons || [])) {
+        for (const it of (lesson.items || [])) {
+          const w = it.term || it.word || it.glyph || it.target || it.text || '';
+          const rom = it.romaji || it.translit || it.pronunciation || '';
+          const mean = it.meaning || it.translation || it.english || '';
+          pushWord(w, [rom, mean].filter(Boolean).join(' · '), label);
+          if (out.length >= maxCount) return out;
+        }
       }
     }
+    // Also include script characters from the target language so learners see glyphs too
+    try {
+      const tgt = c?.targetLang?.code;
+      const scriptRows = tgt && typeof getScriptGlyphsForLang === 'function' ? getScriptGlyphsForLang(tgt, 'all') : [];
+      for (const row of (scriptRows || []).slice(0, 24)) {
+        const g = row.glyph || row.char || '';
+        const d = [row.romaji || row.translit || '', row.name || row.sound || ''].filter(Boolean).join(' · ');
+        pushWord(g, d, label);
+        if (out.length >= maxCount) return out;
+      }
+    } catch {}
   }
   return out;
 }
@@ -1078,7 +1107,7 @@ function getWidgetStatsSnapshot() {
     lessonsDone,
     totalLessons: ordered.length,
     theme: state.theme || 'system',
-    widgetWords: buildWidgetWordsList(course, 24)
+    widgetWords: buildWidgetWordsList(course, 60)
   };
 }
 
@@ -4350,6 +4379,17 @@ function renderProfileView(course) {
                     .join('')}
                 </div>
               </div>
+              <div style="margin-bottom:16px;">
+                <div class="field-label">Stroke Animation Speed</div>
+                <div class="segmented-control">
+                  ${[0.25, 0.5, 0.75, 1, 1.5, 2]
+                    .map(
+                      (sp) =>
+                        `<button type="button" class="seg-btn ${(Number(state.profile.strokeAnimSpeed) || 0.5) === sp ? 'active' : ''}" data-stroke-anim-speed="${sp}">${sp}×</button>`
+                    )
+                    .join('')}
+                </div>
+              </div>
               <button class="btn btn-primary btn-sm" type="submit">${uiIcon('save', 16)} Save Profile</button>
             </form>
           </section>
@@ -5826,6 +5866,16 @@ function attachEvents(course) {
       render();
     });
   });
+  document.querySelectorAll('[data-stroke-anim-speed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sp = Number(btn.dataset.strokeAnimSpeed);
+      state.profile.strokeAnimSpeed = Number.isFinite(sp) && sp > 0 ? sp : 0.5;
+      playSfx('select');
+      saveLocalState();
+      autoBackupToGoogleDrive(false);
+      render();
+    });
+  });
 
   const profileForm = document.getElementById('profile-edit-form');
   if (profileForm) {
@@ -6612,7 +6662,8 @@ function attachEvents(course) {
           playSfx('select');
           animBtn.disabled = true;
           animBtn.textContent = '⏳ Playing...';
-          state.drawController.playAnimation(1, () => {
+          const animSpeed = Math.max(0.2, Math.min(2.5, Number(state.profile.strokeAnimSpeed) || 0.5));
+          state.drawController.playAnimation(animSpeed, () => {
             animBtn.disabled = false;
             animBtn.textContent = '▶ Animate';
           });

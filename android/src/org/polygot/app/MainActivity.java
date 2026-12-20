@@ -633,6 +633,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        // Rotate word/character on both Home Screen & Lock Screen widgets each time user leaves the app
+        PolygotWidgetProvider.refreshAll(this, true);
+        PolygotLockWordWidgetProvider.refreshAll(this, true);
         if (appIconBridge != null
                 && !isChangingConfigurations()
                 && pendingOAuthClientId == null

@@ -335,6 +335,7 @@
             android:label="Polygot Daily Progress">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="org.polygot.app.ACTION_NEXT_HOME_WORD" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

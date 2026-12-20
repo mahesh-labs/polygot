@@ -617,10 +617,11 @@ export function mountDrawBoard(container, {
         }
         return { pts: dense, cum, totalLen, isDot };
       });
-      const pxPerSec = Math.max(90, Math.min(width, height) * 0.9 * Math.max(0.25, speed));
-      const pauseMs = Math.round(120 / Math.max(0.4, speed));
+      const clampedSpeed = Math.max(0.15, Math.min(3.0, Number(speed) || 0.5));
+      const pxPerSec = Math.max(45, Math.min(width, height) * 0.9 * clampedSpeed);
+      const pauseMs = Math.round(120 / Math.max(0.25, clampedSpeed));
       const durations = tracks.map((t) =>
-        t.isDot ? Math.round(240 / Math.max(0.4, speed)) : Math.max(180, Math.min(3400, Math.round((t.totalLen / pxPerSec) * 1000)))
+        t.isDot ? Math.round(240 / Math.max(0.25, clampedSpeed)) : Math.max(180, Math.min(6800, Math.round((t.totalLen / pxPerSec) * 1000)))
       );
       const starts = [];
       let acc = 0;
