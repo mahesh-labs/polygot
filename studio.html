@@ -4906,7 +4906,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                             const isSelLayer = strokeInputMode === 'move' && (selectedLayerIndices.includes(idx) || selectedLayerIdx === idx);
                             const isDot = isDotStroke(st);
                             return `
-                              <div class="stroke-row" style="${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+                              <div class="stroke-row" data-stroke-row-select="${idx}" title="Click to select stroke on canvas · Shift+click to multi-select" style="cursor:pointer;${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
                                 <div class="stroke-row-top">
                                   <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                                     <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
@@ -8407,17 +8407,33 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('paste-strokes-btn')?.addEventListener('click', () => {
           if (pasteClipboardToGlyph(glyph)) render();
         });
+        const selectStrokeLayerFromRow = (i, shiftKey = false) => {
+          const list = draft.characterStrokes[glyph] || [];
+          if (!Number.isInteger(i) || i < 0 || i >= list.length) return;
+          strokeInputMode = 'move';
+          if (shiftKey) {
+            const cur = getActiveStrokeSelection(list);
+            const next = cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i];
+            setStrokeSelection(next, i);
+          } else {
+            setStrokeSelection([i], i);
+          }
+          replacingStrokeIdx = null;
+          pendingPenNodes = [];
+          pendingWaypoints = [];
+          selectedPenIdx = -1;
+          selectedPenEndIdx = -1;
+          render();
+        };
+        document.querySelectorAll('[data-stroke-row-select]').forEach((row) => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            selectStrokeLayerFromRow(Number(row.dataset.strokeRowSelect), e.shiftKey);
+          });
+        });
         document.querySelectorAll('[data-stroke-layer]').forEach((b) => {
-          b.addEventListener('click', () => {
-            const i = Number(b.dataset.strokeLayer);
-            strokeInputMode = 'move';
-            selectedLayerIdx = i;
-            replacingStrokeIdx = null;
-            pendingPenNodes = [];
-            pendingWaypoints = [];
-            selectedPenIdx = -1;
-            selectedPenEndIdx = -1;
-            render();
+          b.addEventListener('click', (e) => {
+            selectStrokeLayerFromRow(Number(b.dataset.strokeLayer), e.shiftKey);
           });
         });
         document.querySelectorAll('[data-stroke-copy]').forEach((b) => {
