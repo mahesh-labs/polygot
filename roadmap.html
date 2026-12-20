@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Polygot — Public Roadmap</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/polygot-icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .rm-shell { max-width: 960px; margin: 0 auto; padding: 28px 18px 64px; display: grid; gap: 22px; }
+    .rm-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .rm-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .rm-hero { padding: 24px; border-radius: 22px; border: 2px solid var(--border); background: var(--surface); display: grid; gap: 10px; }
+    .rm-hero h1 { margin: 0; font-family: var(--font-display); font-size: clamp(26px, 4vw, 36px); line-height: 1.15; }
+    .rm-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .rm-col { border-radius: 20px; border: 2px solid var(--border); background: var(--surface); padding: 18px; display: grid; gap: 10px; align-content: start; }
+    .rm-col-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
+    .rm-item { padding: 10px 12px; border-radius: 13px; background: var(--surface-elevated); border: 1.5px solid var(--border); display: grid; gap: 3px; }
+    .rm-item strong { font-size: 14px; }
+    .rm-item span { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
+    .rm-pill { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .rm-pill.done { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+    .rm-pill.next { background: rgba(79, 70, 229, 0.18); color: var(--accent-text); }
+    .rm-pill.plan { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
+    .rm-footer { text-align: center; font-size: 12.5px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <main class="rm-shell">
+    <header class="rm-header">
+      <a class="rm-brand" href="./index.html">
+        <img src="./assets/icons/polygot-icon.svg" alt="Polygot" width="38" height="38" style="border-radius:50%;" />
+        <div>
+          <div style="font-family:var(--font-display);font-size:19px;font-weight:800;line-height:1;">Polygot</div>
+          <div style="font-size:12px;color:var(--text-muted);">Public Roadmap</div>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-sm" href="./studio.html" style="text-decoration:none;">Course Studio</a>
+        <a class="btn btn-primary btn-sm" href="./index.html" style="text-decoration:none;">Open App →</a>
+      </div>
+    </header>
+
+    <section class="rm-hero">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="rm-pill done">100% Free &amp; Open Source</span>
+        <span class="rm-pill next">14 Languages · 182+ Pairs</span>
+        <span class="rm-pill plan">Offline-First · OTA Content Sync</span>
+      </div>
+      <h1>Where Polygot Is Heading</h1>
+      <p style="margin:0;color:var(--text-muted);font-size:14.5px;line-height:1.55;max-width:68ch;">
+        Polygot is built in public to make reading, writing, and speaking the world's scripts joyful and accessible to everyone — with zero ads, full offline support, and community-authorable courses.
+      </p>
+    </section>
+
+    <section class="rm-cols">
+      <div class="rm-col">
+        <div class="rm-col-title"><span class="rm-pill done">LIVE NOW</span> Completed</div>
+        <div class="rm-item">
+          <strong>Course Studio Pro Workbench</strong>
+          <span>Per-character Top/Bottom writing lines, Ghost Shape editor, Dot strokes, Merge strokes, Zoom/Rotate sliders, Shift 15° snap, length-based animation, Hear pronunciation, 13-language UI, Word/Sentence Animator popup &amp; Admin/Contributor roles.</span>
+        </div>
+        <div class="rm-item">
+          <strong>Writing &amp; Script Engine</strong>
+          <span>Full-space canvas, beginner stroke-by-stroke Step mode, length-based stroke animation, stroke order/direction grading &amp; freehand Roughbook with on-device stroke-to-text recognition.</span>
+        </div>
+        <div class="rm-item">
+          <strong>Navigation, Widgets &amp; Bug Reports</strong>
+          <span>Proper back/swipe-back router, local-date daily goal &amp; streak fix, Poly The Goat widget expressions, Lock Screen Word-of-the-Moment widget, and optional page-context bug reports.</span>
+        </div>
+        <div class="rm-item">
+          <strong>Automatic Pure-JSON Content OTA</strong>
+          <span>Single SHA-256 content manifest + reusable node renderers (<code>picture_book</code>, <code>timeline</code>, <code>guide</code>, <code>combo_intro</code>, <code>embed_module</code>) synced automatically across all apps.</span>
+        </div>
+        <div class="rm-item">
+          <strong>Swedish (sv), Numerals &amp; Starter Tracks</strong>
+          <span>14 languages, native numerals for all 14, same-language mastery pairs, Spanish Cognate Quickstart, and Kerala Tourist &amp; History reusable-node template.</span>
+        </div>
+      </div>
+
+      <div class="rm-col">
+        <div class="rm-col-title"><span class="rm-pill next">NEXT</span> Distribution &amp; Media</div>
+        <div class="rm-item">
+          <strong>v0.2.15-beta Cross-Platform Release</strong>
+          <span>Roll Phases 1–4 into fresh Android (Play Store AAB + GitHub APK + F-Droid APK), Windows &amp; Linux builds.</span>
+        </div>
+        <div class="rm-item">
+          <strong>More App Stores</strong>
+          <span>Publishing pipeline for Flathub, Microsoft Store, OpenAPK, F-Droid &amp; community Linux launchers.</span>
+        </div>
+        <div class="rm-item">
+          <strong>Animated YouTube &amp; Shorts</strong>
+          <span>Automated stroke-order Shorts renderer generating kid-friendly letter-writing videos directly from live stroke packs featuring Poly The Goat.</span>
+        </div>
+        <div class="rm-item">
+          <strong>Community Author Ecosystem</strong>
+          <span>Grow verified contributor courses for regional history, travel quickstarts, and paired-language tracks (e.g. Telugu + Kannada).</span>
+        </div>
+      </div>
+
+      <div class="rm-col">
+        <div class="rm-col-title"><span class="rm-pill plan">PLANNED</span> Later &amp; Direction</div>
+        <div class="rm-item">
+          <strong>Premium Referral Codes</strong>
+          <span>Invite friends with shareable referral codes &amp; unlock rewards (kept cleanly separate from the open-source Base app).</span>
+        </div>
+        <div class="rm-item">
+          <strong>Native Stroke Packs for Numerals</strong>
+          <span>Author &amp; publish custom pen-drawn stroke curves for every language's 0–10 numerals in Studio.</span>
+        </div>
+        <div class="rm-item">
+          <strong>Expanded Swedish &amp; Community Courses</strong>
+          <span>Full Swedish translations, more Indic &amp; European languages, and deeper travel/history modules.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="rm-footer">
+      Have an idea or found a bug? Report it directly inside the app or on
+      <a href="https://github.com/mahesh-labs/polygot/issues" target="_blank" rel="noopener noreferrer" style="color:var(--accent-text);">GitHub Issues</a>.
+      · <a href="./privacy.html" style="color:var(--text-muted);">Privacy Policy</a>
+    </footer>
+  </main>
+</body>
+</html>
