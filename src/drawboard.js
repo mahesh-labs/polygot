@@ -11,7 +11,7 @@ export { preloadStrokeGuides };
 
 function computeFittedFont(ctx, text, maxWidth, maxHeight) {
   let size = Math.round(maxHeight * 0.64);
-  const minSize = 26;
+  const minSize = Math.max(8, Math.round(maxHeight * 0.18));
   const singleStoreyG = String(text || '').trim() === 'g';
   const family = singleStoreyG
     ? '"Quicksand", "Century Gothic", "Futura", "URW Gothic", "Avant Garde", "Poppins", "Montserrat", "Noto Sans", "Nunito", sans-serif'
@@ -199,9 +199,43 @@ export function paintGhostThumbCanvas(canvas, glyph, opts = {}) {
   if (!color) {
     try { color = getComputedStyle(canvas).color || '#f8fafc'; } catch { color = '#f8fafc'; }
   }
-  ctx.fillStyle = color;
   const fontSpec = opts.fontSpec || computeFittedFont;
-  drawGhostGlyph(ctx, glyph, w / 2, h / 2, w * 0.94, h * 0.94, fontSpec, opts.layers || null);
+  // Render onto a hi-res offscreen square, auto-crop to ink bounds, and draw centered to fill ~88% of the thumbnail
+  const S = 128;
+  const off = document.createElement('canvas');
+  off.width = S;
+  off.height = S;
+  const octx = off.getContext('2d');
+  if (!octx) return;
+  octx.fillStyle = color;
+  drawGhostGlyph(octx, glyph, S / 2, S / 2, S, S, fontSpec, opts.layers || null);
+  try {
+    const img = octx.getImageData(0, 0, S, S).data;
+    let minX = S, maxX = -1, minY = S, maxY = -1;
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        if (img[(y * S + x) * 4 + 3] > 24) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX >= minX && maxY >= minY) {
+      const bw = Math.max(1, maxX - minX + 1);
+      const bh = Math.max(1, maxY - minY + 1);
+      const pad = 0.90;
+      const scale = Math.min((w * pad) / bw, (h * pad) / bh);
+      const dw = bw * scale;
+      const dh = bh * scale;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(off, minX, minY, bw, bh, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      return;
+    }
+  } catch {}
+  ctx.drawImage(off, 0, 0, w, h);
 }
 
 export function paintGhostThumbCanvases(root = document, opts = {}) {
@@ -244,12 +278,12 @@ export function mountDrawBoard(container, {
   const inkWidth = ruled ? 7 : 13;
   let computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
     ? strokeGuides
-    : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes);
+    : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes, drawGhostGlyph);
 
   // If stroke JSON packs are still finishing initial load, refresh guides cleanly once ready
   if (!strokeGuides && !customStrokes && getLoadedStrokeCount() === 0) {
     preloadStrokeGuides().then(() => {
-      computedGuides = buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes);
+      computedGuides = buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes, drawGhostGlyph);
       redraw();
     });
   }
@@ -762,7 +796,7 @@ export function matchRoughbookCharacter(userStrokes, candidateGlyphs = [], width
   for (const raw of candidateGlyphs.slice(0, 120)) {
     const g = typeof raw === 'string' ? raw : raw?.glyph;
     if (!g) continue;
-    const guides = buildAccurateStrokeGuides(g, width, height, computeFittedFont, rtl);
+    const guides = buildAccurateStrokeGuides(g, width, height, computeFittedFont, rtl, null, drawGhostGlyph);
     if (!guides.length) continue;
     const seq = scoreStrokeSequences(userStrokes, guides, width, height);
     if (!seq) continue;

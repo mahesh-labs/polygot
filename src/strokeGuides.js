@@ -419,7 +419,7 @@ function composeMultiCharRaster(glyph, fontSpec, ras) {
 }
 
 /* ---------- Glyph Rasterization & Ink Measurement ---------- */
-function rasterizeGlyph(glyph, width, height, fontSpec) {
+function rasterizeGlyph(glyph, width, height, fontSpec, ghostDrawer = null) {
   const sampleW = 256;
   const sampleH = Math.max(96, Math.round((height / width) * sampleW));
   const c = document.createElement('canvas');
@@ -427,10 +427,14 @@ function rasterizeGlyph(glyph, width, height, fontSpec) {
   c.height = sampleH;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#000';
-  ctx.font = fontSpec(ctx, glyph, sampleW, sampleH);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(glyph, sampleW / 2, sampleH / 2);
+  if (typeof ghostDrawer === 'function') {
+    ghostDrawer(ctx, glyph, sampleW / 2, sampleH / 2, sampleW, sampleH, fontSpec);
+  } else {
+    ctx.font = fontSpec(ctx, glyph, sampleW, sampleH);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, sampleW / 2, sampleH / 2);
+  }
   const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
 
   const mask = new Uint8Array(sampleW * sampleH);
@@ -594,11 +598,11 @@ function skeletonToStrokes(skel, w, h, rtl) {
  * If `customNormalizedStrokes` (`[[x,y], ...][]` in 0..1 ink-bbox space) is passed
  * (e.g. from a course author's custom stroke map in `studio.html`), it always takes top priority!
  */
-export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = false, customNormalizedStrokes = null) {
+export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = false, customNormalizedStrokes = null, ghostDrawer = null) {
   const cleanGlyph = String(glyph || '').trim();
   if (!cleanGlyph) return [];
 
-  const ras = rasterizeGlyph(cleanGlyph, width, height, fontSpec);
+  const ras = rasterizeGlyph(cleanGlyph, width, height, fontSpec, ghostDrawer);
   if (ras.inkCount < 10 || ras.maxX <= ras.minX || ras.maxY <= ras.minY) {
     return [];
   }

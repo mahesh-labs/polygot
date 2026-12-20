@@ -2916,7 +2916,7 @@ function renderCharactersView(course) {
               const pct = Math.round((lvl / 3) * 100);
               return `
               <button class="char-tile ${lvl >= 3 ? 'mastered' : ''}" data-char-tap="${escapeHtml(ch.glyph)}" data-speak-locale="${escapeHtml(scriptSet.speechLocale)}">
-                <span class="char-glyph">${hasCustomOrStackedGhost(ch.glyph) ? `<canvas data-ghost-thumb="${escapeHtml(ch.glyph)}" style="width:40px;height:40px;display:block;margin:0 auto;"></canvas>` : escapeHtml(ch.glyph)}</span>
+                <span class="char-glyph">${hasCustomOrStackedGhost(ch.glyph) ? `<canvas data-ghost-thumb="${escapeHtml(ch.glyph)}" style="width:46px;height:42px;display:block;margin:0 auto;"></canvas>` : escapeHtml(ch.glyph)}</span>
                 <span class="char-romaji">${escapeHtml(ch.romaji)}</span>
                 <div class="char-bar"><div class="char-bar-fill" style="width:${pct}%"></div></div>
               </button>
