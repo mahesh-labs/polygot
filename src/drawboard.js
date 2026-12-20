@@ -26,7 +26,7 @@ function computeFittedFont(ctx, text, maxWidth, maxHeight) {
 }
 
 // Traditional vertical stacked ghost shapes for Malayalam ligatures whose default font renders linearly
-const STACKED_GHOST_PARTS = {
+export const STACKED_GHOST_PARTS = {
   'ഷ്ഠ': [
     { ch: 'ഷ', ox: 0, oy: -0.18, s: 0.68 },
     { ch: 'ഠ', ox: 0, oy: 0.24, s: 0.54 }
@@ -47,7 +47,116 @@ const STACKED_GHOST_PARTS = {
   ]
 };
 
-export function drawGhostGlyph(ctx, glyph, cx, cy, maxW, maxH, fontSpec) {
+function traceGhostBezierNodes(ctx, nodes, ox, oy, w, h, closed) {
+  if (!Array.isArray(nodes) || !nodes.length) return false;
+  const pt = (p) => [ox + p.x * w, oy + p.y * h];
+  const p0 = pt(nodes[0].p || nodes[0]);
+  ctx.beginPath();
+  ctx.moveTo(p0[0], p0[1]);
+  const segCount = closed ? nodes.length : nodes.length - 1;
+  for (let i = 0; i < segCount; i++) {
+    const a = nodes[i];
+    const b = nodes[(i + 1) % nodes.length];
+    const pa = pt(a.p || a);
+    const pb = pt(b.p || b);
+    const c1 = a.hOut ? pt(a.hOut) : pa;
+    const c2 = b.hIn ? pt(b.hIn) : pb;
+    if (a.hOut || b.hIn) {
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], pb[0], pb[1]);
+    } else {
+      ctx.lineTo(pb[0], pb[1]);
+    }
+  }
+  if (closed && nodes.length >= 2) ctx.closePath();
+  return true;
+}
+
+export function drawGhostLayers(ctx, layers, cx, cy, maxW, maxH, fontSpec, color = null) {
+  if (!Array.isArray(layers) || !layers.length) return false;
+  const baseFill = color || ctx.fillStyle;
+  let drew = false;
+  const left = cx - maxW / 2;
+  const top = cy - maxH / 2;
+  ctx.save();
+  for (const layer of layers) {
+    if (!layer || layer.visible === false) continue;
+    const op = Number.isFinite(Number(layer.opacity)) ? Math.max(0, Math.min(1, Number(layer.opacity))) : 1;
+    ctx.save();
+    ctx.globalAlpha *= op;
+    ctx.fillStyle = baseFill;
+    ctx.strokeStyle = baseFill;
+    if (layer.type === 'shape') {
+      const nodes = Array.isArray(layer.nodes) ? layer.nodes : [];
+      if (nodes.length >= 2) {
+        const dx = (Number(layer.dx) || 0) * maxW;
+        const dy = (Number(layer.dy) || 0) * maxH;
+        const sx = Number.isFinite(Number(layer.scaleX)) ? Number(layer.scaleX) : 1;
+        const sy = Number.isFinite(Number(layer.scaleY)) ? Number(layer.scaleY) : 1;
+        const rot = Number(layer.rot) || 0;
+        ctx.translate(cx + dx, cy + dy);
+        if (rot) ctx.rotate((rot * Math.PI) / 180);
+        ctx.scale(sx, sy);
+        const closed = layer.closed !== false;
+        const filled = layer.filled !== false && closed;
+        const thick = Number.isFinite(Number(layer.thickness)) ? Math.max(0, Number(layer.thickness)) : 0;
+        if (traceGhostBezierNodes(ctx, nodes, -maxW / 2, -maxH / 2, maxW, maxH, closed)) {
+          if (filled) {
+            try { ctx.fill('evenodd'); } catch { ctx.fill(); }
+          }
+          const outlinePx = thick > 0 ? thick * Math.min(maxW, maxH) * 0.045 : (!filled ? Math.max(4, Math.min(maxW, maxH) * 0.065) : 0);
+          if (outlinePx > 0.25) {
+            ctx.lineWidth = outlinePx;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+          drew = true;
+        }
+      }
+    } else if (layer.type === 'glyph' && layer.text) {
+      const dx = (Number(layer.dx) || 0) * maxW;
+      const dy = (Number(layer.dy) || 0) * maxH;
+      const sx = Number.isFinite(Number(layer.scaleX)) ? Number(layer.scaleX) : 1;
+      const sy = Number.isFinite(Number(layer.scaleY)) ? Number(layer.scaleY) : 1;
+      const rot = Number(layer.rot) || 0;
+      const sz = Number.isFinite(Number(layer.size)) ? Math.max(0.15, Math.min(2.0, Number(layer.size))) : 0.7;
+      ctx.translate(cx + dx, cy + dy);
+      if (rot) ctx.rotate((rot * Math.PI) / 180);
+      ctx.scale(sx, sy);
+      ctx.font = fontSpec(ctx, layer.text, maxW * sz, maxH * sz);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(layer.text, 0, 0);
+      drew = true;
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  void left; void top;
+  return drew;
+}
+
+function getSavedGhostLayers(glyph) {
+  const key = String(glyph || '').trim();
+  if (!key) return null;
+  try {
+    const g = globalThis.__polygotGhostShapes;
+    if (g && Array.isArray(g[key]?.layers) && g[key].layers.length) return g[key].layers;
+  } catch {}
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = JSON.parse(localStorage.getItem('polygot_studio_ghost_shapes_v1') || '{}');
+      if (raw && Array.isArray(raw[key]?.layers) && raw[key].layers.length) return raw[key].layers;
+    }
+  } catch {}
+  return null;
+}
+
+export function drawGhostGlyph(ctx, glyph, cx, cy, maxW, maxH, fontSpec, customLayers = null) {
+  const layers = Array.isArray(customLayers) && customLayers.length ? customLayers : getSavedGhostLayers(glyph);
+  if (layers && drawGhostLayers(ctx, layers, cx, cy, maxW, maxH, fontSpec)) {
+    return;
+  }
   const parts = STACKED_GHOST_PARTS[String(glyph || '').trim()];
   if (!parts) {
     ctx.font = fontSpec(ctx, glyph, maxW, maxH);

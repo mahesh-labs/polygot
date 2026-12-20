@@ -415,6 +415,82 @@
       width: 100%;
       accent-color: var(--accent);
     }
+    .ghost-layer-list {
+      display: grid;
+      gap: 4px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .ghost-layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .ghost-layer-row.is-sel {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.14);
+    }
+    .ghost-layer-row.is-hidden { opacity: 0.48; }
+    .ghost-layer-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      background: rgba(168, 85, 247, 0.22);
+      color: #c084fc;
+      flex-shrink: 0;
+    }
+    .ghost-layer-badge.is-glyph {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+    }
+    .ghost-layer-acts {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .ghost-layer-acts button {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-radius: 5px;
+      padding: 1px 4px;
+      font-size: 10px;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .ghost-layer-acts button:hover { border-color: var(--accent); }
+    .ghost-layer-acts button:disabled { opacity: 0.35; cursor: default; }
+    .ghost-mode-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .ghost-mode-seg button {
+      padding: 4px 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .ghost-mode-seg button.is-active {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: #a855f7;
+      color: var(--text);
+    }
     #studio-stroke-canvas {
       width: 100%;
       height: 100%;
@@ -602,7 +678,7 @@
       loadAdminStrokeOverrides,
       saveAdminStrokeOverrides
     } from './src/strokeGuides.js';
-    import { drawGhostGlyph } from './src/drawboard.js';
+    import { drawGhostGlyph, STACKED_GHOST_PARTS } from './src/drawboard.js';
     import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
     import {
       SCRIPT_SETS,
@@ -794,6 +870,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let selectedStrokeChar = typeof savedStudioView.selectedStrokeChar === 'string' && savedStudioView.selectedStrokeChar ? savedStudioView.selectedStrokeChar : 'Ä';
     let strokeInputMode = ['pen', 'move', 'draw', 'points', 'dot'].includes(savedStudioView.strokeInputMode) ? savedStudioView.strokeInputMode : 'pen';
     let showGhostEditor = false;
+    let ghostEditMode = 'off'; // 'off' | 'move' | 'pen'
+    let selectedGhostLayerIdx = -1;
+    let selectedGhostNodeIdx = -1;
+    let ghostDragState = null;
     let mergeAnchorStrokeIdx = null;
     let studioUiLang = typeof savedStudioView.studioUiLang === 'string' && savedStudioView.studioUiLang ? savedStudioView.studioUiLang : 'en';
     let studioI18nDict = {};
@@ -926,39 +1006,183 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       });
     }
 
-    // ---- Per-Glyph Ghost Shape Editor (#2) ----
+    // ---- Per-Glyph Vector Ghost Shape & Multi-Layer Editor (#2+) ----
     function loadAllGhostShapes() {
       try {
         const raw = JSON.parse(localStorage.getItem(STUDIO_GHOST_SHAPES_KEY) || '{}');
-        return raw && typeof raw === 'object' ? raw : {};
+        const out = raw && typeof raw === 'object' ? raw : {};
+        globalThis.__polygotGhostShapes = out;
+        return out;
       } catch { return {}; }
     }
+    function persistAllGhostShapes(all) {
+      globalThis.__polygotGhostShapes = all;
+      try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(all)); } catch {}
+    }
+    function makeGhostLayerId() {
+      return `gl_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+    function normalizeGhostNode(nd) {
+      if (!nd) return null;
+      const p = nd.p || nd;
+      const px = Number(p.x ?? p[0]);
+      const py = Number(p.y ?? p[1]);
+      if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
+      const normH = (h) => (h && Number.isFinite(Number(h.x ?? h[0])) && Number.isFinite(Number(h.y ?? h[1])))
+        ? { x: Number(h.x ?? h[0]), y: Number(h.y ?? h[1]) }
+        : null;
+      return { p: { x: px, y: py }, hIn: normH(nd.hIn), hOut: normH(nd.hOut) };
+    }
+    function normalizeGhostLayer(l) {
+      if (!l || typeof l !== 'object') return null;
+      const base = {
+        id: String(l.id || makeGhostLayerId()),
+        name: String(l.name || (l.type === 'glyph' ? (l.text || 'Symbol') : 'Shape')),
+        visible: l.visible !== false,
+        locked: Boolean(l.locked),
+        dx: Number.isFinite(Number(l.dx)) ? Number(l.dx) : 0,
+        dy: Number.isFinite(Number(l.dy)) ? Number(l.dy) : 0,
+        scaleX: Number.isFinite(Number(l.scaleX)) ? Math.max(0.2, Math.min(3.0, Number(l.scaleX))) : 1,
+        scaleY: Number.isFinite(Number(l.scaleY)) ? Math.max(0.2, Math.min(3.0, Number(l.scaleY))) : 1,
+        rot: Number.isFinite(Number(l.rot)) ? Math.max(-180, Math.min(180, Number(l.rot))) : 0,
+        opacity: Number.isFinite(Number(l.opacity)) ? Math.max(0.05, Math.min(1.0, Number(l.opacity))) : 1.0
+      };
+      if (l.type === 'glyph') {
+        return {
+          ...base,
+          type: 'glyph',
+          text: String(l.text || ''),
+          size: Number.isFinite(Number(l.size)) ? Math.max(0.15, Math.min(2.0, Number(l.size))) : 0.72
+        };
+      }
+      const nodes = Array.isArray(l.nodes) ? l.nodes.map(normalizeGhostNode).filter(Boolean) : [];
+      return {
+        ...base,
+        type: 'shape',
+        nodes,
+        closed: l.closed !== false,
+        filled: l.filled !== false,
+        thickness: Number.isFinite(Number(l.thickness)) ? Math.max(0, Math.min(5.0, Number(l.thickness))) : 0
+      };
+    }
     function getGhostShape(glyph) {
-      if (!glyph) return { ...DEFAULT_GHOST_SHAPE };
+      if (!glyph) return { ...DEFAULT_GHOST_SHAPE, layers: [] };
       const rec = loadAllGhostShapes()[glyph];
-      if (!rec || typeof rec !== 'object') return { ...DEFAULT_GHOST_SHAPE };
+      if (!rec || typeof rec !== 'object') return { ...DEFAULT_GHOST_SHAPE, layers: [] };
       return {
         dx: Number.isFinite(Number(rec.dx)) ? Number(rec.dx) : 0,
         dy: Number.isFinite(Number(rec.dy)) ? Number(rec.dy) : 0,
         scaleX: Number.isFinite(Number(rec.scaleX)) ? Math.max(0.4, Math.min(2.0, Number(rec.scaleX))) : 1,
         scaleY: Number.isFinite(Number(rec.scaleY)) ? Math.max(0.4, Math.min(2.0, Number(rec.scaleY))) : 1,
         rot: Number.isFinite(Number(rec.rot)) ? Math.max(-180, Math.min(180, Number(rec.rot))) : 0,
-        opacity: Number.isFinite(Number(rec.opacity)) ? Math.max(0.05, Math.min(0.85, Number(rec.opacity))) : 0.24
+        opacity: Number.isFinite(Number(rec.opacity)) ? Math.max(0.05, Math.min(0.85, Number(rec.opacity))) : 0.24,
+        layers: Array.isArray(rec.layers) ? rec.layers.map(normalizeGhostLayer).filter(Boolean) : []
       };
     }
     function saveGhostShape(glyph, patch = {}) {
-      if (!glyph) return { ...DEFAULT_GHOST_SHAPE };
+      if (!glyph) return { ...DEFAULT_GHOST_SHAPE, layers: [] };
       const all = loadAllGhostShapes();
       all[glyph] = { ...getGhostShape(glyph), ...patch };
-      try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(all)); } catch {}
+      persistAllGhostShapes(all);
       return getGhostShape(glyph);
     }
+    function saveGhostLayers(glyph, layers) {
+      return saveGhostShape(glyph, { layers: Array.isArray(layers) ? layers.map(normalizeGhostLayer).filter(Boolean) : [] });
+    }
     function resetGhostShape(glyph) {
-      if (!glyph) return { ...DEFAULT_GHOST_SHAPE };
+      if (!glyph) return { ...DEFAULT_GHOST_SHAPE, layers: [] };
       const all = loadAllGhostShapes();
       delete all[glyph];
-      try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(all)); } catch {}
-      return { ...DEFAULT_GHOST_SHAPE };
+      persistAllGhostShapes(all);
+      selectedGhostLayerIdx = -1;
+      selectedGhostNodeIdx = -1;
+      ghostEditMode = 'off';
+      return { ...DEFAULT_GHOST_SHAPE, layers: [] };
+    }
+    function buildDefaultGhostLayers(glyph) {
+      const g = String(glyph || '').trim();
+      const stacked = STACKED_GHOST_PARTS?.[g];
+      if (Array.isArray(stacked) && stacked.length) {
+        return stacked.map((p) => normalizeGhostLayer({
+          id: makeGhostLayerId(),
+          name: p.ch,
+          type: 'glyph',
+          text: p.ch,
+          dx: p.ox || 0,
+          dy: p.oy || 0,
+          size: p.s || 0.68,
+          scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+        }));
+      }
+      // Split combining/conjunct characters into separate editable symbol layers (dropping virama ്)
+      const chars = Array.from(g).filter((c) => c !== '\u0d4d' && c !== '\u200d' && c !== '\u200c' && c.trim());
+      if (chars.length > 1) {
+        const step = 0.56 / Math.max(1, chars.length - 1);
+        return chars.map((ch, i) => normalizeGhostLayer({
+          id: makeGhostLayerId(),
+          name: ch,
+          type: 'glyph',
+          text: ch,
+          dx: -0.28 + i * step,
+          dy: 0,
+          size: 0.64,
+          scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+        }));
+      }
+      return [normalizeGhostLayer({
+        id: makeGhostLayerId(),
+        name: g || 'Symbol',
+        type: 'glyph',
+        text: g,
+        dx: 0, dy: 0, size: 1.0,
+        scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+      })];
+    }
+    function computeAutoGhostHandles(nodes, idx, closed = true) {
+      const n = nodes.length;
+      if (n < 2) return { hIn: null, hOut: null };
+      const cur = nodes[idx].p;
+      const prev = idx > 0 ? nodes[idx - 1].p : (closed ? nodes[n - 1].p : null);
+      const next = idx < n - 1 ? nodes[idx + 1].p : (closed ? nodes[0].p : null);
+      if (prev && next) {
+        const tx = (next.x - prev.x) * 0.18;
+        const ty = (next.y - prev.y) * 0.18;
+        return { hIn: { x: cur.x - tx, y: cur.y - ty }, hOut: { x: cur.x + tx, y: cur.y + ty } };
+      }
+      if (next) {
+        const tx = (next.x - cur.x) * 0.25;
+        const ty = (next.y - cur.y) * 0.25;
+        return { hIn: null, hOut: { x: cur.x + tx, y: cur.y + ty } };
+      }
+      const tx = (cur.x - prev.x) * 0.25;
+      const ty = (cur.y - prev.y) * 0.25;
+      return { hIn: { x: cur.x - tx, y: cur.y - ty }, hOut: null };
+    }
+    function convertStrokeToGhostLayer(st, label = 'Shape') {
+      if (!Array.isArray(st) || st.length < 2) return null;
+      // Downsample long polylines into smooth editable Bezier control nodes
+      const maxNodes = 24;
+      const step = st.length > maxNodes ? Math.ceil(st.length / maxNodes) : 1;
+      const picked = [];
+      for (let i = 0; i < st.length; i += step) picked.push(st[i]);
+      const last = st[st.length - 1];
+      if (picked[picked.length - 1] !== last) picked.push(last);
+      const nodes = picked.map((pt) => ({ p: { x: Number(pt[0]), y: Number(pt[1]) }, hIn: null, hOut: null }));
+      for (let i = 0; i < nodes.length; i++) {
+        const h = computeAutoGhostHandles(nodes, i, false);
+        nodes[i].hIn = h.hIn;
+        nodes[i].hOut = h.hOut;
+      }
+      return normalizeGhostLayer({
+        id: makeGhostLayerId(),
+        name: label,
+        type: 'shape',
+        nodes,
+        closed: false,
+        filled: false,
+        thickness: 1.8,
+        dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+      });
     }
 
     // ---- Dot Stroke Helper (#7) ----
@@ -2905,7 +3129,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.rotate((gs.rot * Math.PI) / 180);
             ctx.scale(gs.scaleX, gs.scaleY);
             ctx.fillStyle = light ? `rgba(15,23,42,${Math.min(0.4, gs.opacity * 0.65)})` : `rgba(248,250,252,${Math.min(0.4, gs.opacity * 0.65)})`;
-            drawGhostGlyph(ctx, cell.glyph, 0, 0, cell.size, cell.size, STUDIO_FONT);
+            drawGhostGlyph(ctx, cell.glyph, 0, 0, cell.size, cell.size, STUDIO_FONT, gs.layers);
             ctx.restore();
           }
           // Per-character custom Top (cyan) & Bottom (coral) lines inside each cell
@@ -4317,19 +4541,109 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   showGhostEditor
                     ? (() => {
                         const gs = getGhostShape(selectedStrokeChar);
+                        const layers = Array.isArray(gs.layers) ? gs.layers : [];
+                        if (layers.length && (selectedGhostLayerIdx < 0 || selectedGhostLayerIdx >= layers.length)) {
+                          selectedGhostLayerIdx = layers.length - 1;
+                        }
+                        if (!layers.length) selectedGhostLayerIdx = -1;
+                        const selLayer = selectedGhostLayerIdx >= 0 ? layers[selectedGhostLayerIdx] : null;
                         return `
                           <div class="ghost-editor-panel">
-                            <div style="display:flex;justify-content:space-between;align-items:center;">
-                              <span style="font-size:11px;font-weight:800;color:var(--accent-text);">✎ Ghost Shape (${esc(selectedStrokeChar)})</span>
-                              <button type="button" class="btn btn-sm" id="reset-ghost-shape-btn" style="padding:2px 6px;font-size:10px;">↺ Reset</button>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                              <span style="font-size:11px;font-weight:800;color:#c084fc;">✎ Vector Ghost (${esc(selectedStrokeChar)})</span>
+                              <button type="button" class="btn btn-sm" id="reset-ghost-shape-btn" style="padding:2px 6px;font-size:10px;" title="Reset ghost layers &amp; transform">↺ Reset</button>
                             </div>
-                            <div class="ghost-editor-grid">
-                              <label>X Offset (${Math.round(gs.dx)}px)<input type="range" data-ghost-field="dx" min="-180" max="180" step="1" value="${gs.dx}" /></label>
-                              <label>Y Offset (${Math.round(gs.dy)}px)<input type="range" data-ghost-field="dy" min="-180" max="180" step="1" value="${gs.dy}" /></label>
-                              <label>Scale X (${gs.scaleX.toFixed(2)}×)<input type="range" data-ghost-field="scaleX" min="0.4" max="2.0" step="0.02" value="${gs.scaleX}" /></label>
-                              <label>Scale Y (${gs.scaleY.toFixed(2)}×)<input type="range" data-ghost-field="scaleY" min="0.4" max="2.0" step="0.02" value="${gs.scaleY}" /></label>
-                              <label>Rotate (${Math.round(gs.rot)}°)<input type="range" data-ghost-field="rot" min="-180" max="180" step="1" value="${gs.rot}" /></label>
-                              <label>Opacity (${Math.round(gs.opacity * 100)}%)<input type="range" data-ghost-field="opacity" min="0.05" max="0.85" step="0.01" value="${gs.opacity}" /></label>
+
+                            <div class="ghost-mode-seg" title="Choose whether canvas edits writing strokes or Ghost shape layers">
+                              <button type="button" class="${ghostEditMode === 'off' ? 'is-active' : ''}" data-ghost-mode="off">Strokes</button>
+                              <button type="button" class="${ghostEditMode === 'move' ? 'is-active' : ''}" data-ghost-mode="move" ${layers.length ? '' : 'disabled'}>✥ Move</button>
+                              <button type="button" class="${ghostEditMode === 'pen' ? 'is-active' : ''}" data-ghost-mode="pen" ${selLayer?.type === 'shape' ? '' : 'disabled'}>✒ Shape</button>
+                            </div>
+
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                              <button type="button" class="btn btn-sm" id="ghost-init-layers-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Split this character into separate movable symbol layers">⚡ Split Layers</button>
+                              <button type="button" class="btn btn-sm" id="ghost-add-shape-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Add a new vector curve shape layer (edit points &amp; thickness)">+ Shape</button>
+                              <button type="button" class="btn btn-sm" id="ghost-add-symbol-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Add a symbol layer (e.g. ഷ, ഠ, ാ)">+ Symbol</button>
+                              <button type="button" class="btn btn-sm" id="ghost-from-stroke-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" ${curStrokes.length ? '' : 'disabled'} title="Convert selected/last writing stroke into a thick vector shape layer">⤷ From Stroke</button>
+                            </div>
+
+                            ${
+                              layers.length
+                                ? `
+                                  <div class="ghost-layer-list">
+                                    ${layers.map((ly, li) => `
+                                      <div class="ghost-layer-row ${li === selectedGhostLayerIdx ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" data-ghost-layer-select="${li}">
+                                        <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
+                                          <span class="ghost-layer-badge ${ly.type === 'glyph' ? 'is-glyph' : ''}">${ly.type === 'glyph' ? 'T' : '◆'}</span>
+                                          <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ly.name || (ly.type === 'glyph' ? ly.text : `Shape ${li + 1}`))}</span>
+                                          ${ly.type === 'shape' ? `<span style="font-size:9.5px;color:var(--text-muted);">${ly.nodes?.length || 0}pt</span>` : ''}
+                                        </div>
+                                        <div class="ghost-layer-acts">
+                                          <button type="button" data-ghost-layer-vis="${li}" title="${ly.visible === false ? 'Show layer' : 'Hide layer'}">${ly.visible === false ? '◌' : '👁'}</button>
+                                          <button type="button" data-ghost-layer-lock="${li}" title="${ly.locked ? 'Unlock layer' : 'Lock layer'}">${ly.locked ? '🔒' : '🔓'}</button>
+                                          <button type="button" data-ghost-layer-move="${li}|-1" ${li === 0 ? 'disabled' : ''} title="Move behind">↓</button>
+                                          <button type="button" data-ghost-layer-move="${li}|1" ${li === layers.length - 1 ? 'disabled' : ''} title="Move forward">↑</button>
+                                          <button type="button" data-ghost-layer-dup="${li}" title="Duplicate layer">⧉</button>
+                                          <button type="button" data-ghost-layer-del="${li}" title="Delete layer" style="color:#fb7185;">✕</button>
+                                        </div>
+                                      </div>
+                                    `).join('')}
+                                  </div>
+                                `
+                                : `<div style="font-size:10.5px;color:var(--text-muted);text-align:center;padding:4px 2px;border:1px dashed var(--border);border-radius:7px;">Click <strong>⚡ Split Layers</strong>, <strong>+ Shape</strong>, or <strong>⤷ From Stroke</strong> to edit layers</div>`
+                            }
+
+                            ${
+                              selLayer
+                                ? selLayer.type === 'shape'
+                                  ? `
+                                    <div style="display:grid;gap:5px;padding-top:4px;border-top:1px solid var(--border);">
+                                      <div style="display:flex;gap:4px;align-items:center;">
+                                        <input type="text" class="input" id="ghost-layer-name-inp" value="${esc(selLayer.name || '')}" placeholder="Layer name" style="flex:1;padding:3px 6px;font-size:11px;min-width:0;" />
+                                        <button type="button" class="stroke-vis-btn ${selLayer.filled !== false ? 'is-on' : ''}" id="ghost-layer-fill-btn" style="padding:2px 6px;font-size:10px;" title="Toggle filled solid shape">Fill</button>
+                                        <button type="button" class="stroke-vis-btn ${selLayer.closed !== false ? 'is-on' : ''}" id="ghost-layer-closed-btn" style="padding:2px 6px;font-size:10px;" title="Toggle closed vector loop">Close</button>
+                                      </div>
+                                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                                        <button type="button" class="btn btn-sm" id="ghost-shape-smooth-btn" style="padding:2px 5px;font-size:10px;justify-content:center;" ${(selLayer.nodes?.length || 0) >= 2 ? '' : 'disabled'}>〰 Smooth</button>
+                                        <button type="button" class="btn btn-danger btn-sm" id="ghost-shape-del-pt-btn" style="padding:2px 5px;font-size:10px;justify-content:center;" ${selectedGhostNodeIdx >= 0 && selectedGhostNodeIdx < (selLayer.nodes?.length || 0) ? '' : 'disabled'}>✕ Del Pt</button>
+                                      </div>
+                                      <div class="ghost-editor-grid">
+                                        <label>Thickness (${(selLayer.thickness || 0).toFixed(2)}×)<input type="range" data-ghost-layer-field="thickness" min="0" max="4.5" step="0.05" value="${selLayer.thickness || 0}" /></label>
+                                        <label>Opacity (${Math.round((selLayer.opacity ?? 1) * 100)}%)<input type="range" data-ghost-layer-field="opacity" min="0.05" max="1" step="0.02" value="${selLayer.opacity ?? 1}" /></label>
+                                        <label>X (${Math.round((selLayer.dx || 0) * 100)}%)<input type="range" data-ghost-layer-field="dx" min="-0.8" max="0.8" step="0.01" value="${selLayer.dx || 0}" /></label>
+                                        <label>Y (${Math.round((selLayer.dy || 0) * 100)}%)<input type="range" data-ghost-layer-field="dy" min="-0.8" max="0.8" step="0.01" value="${selLayer.dy || 0}" /></label>
+                                        <label>Scale X (${(selLayer.scaleX || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleX" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleX || 1}" /></label>
+                                        <label>Scale Y (${(selLayer.scaleY || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleY" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleY || 1}" /></label>
+                                        <label style="grid-column:span 2;">Rotate (${Math.round(selLayer.rot || 0)}°)<input type="range" data-ghost-layer-field="rot" min="-180" max="180" step="1" value="${selLayer.rot || 0}" /></label>
+                                      </div>
+                                      ${ghostEditMode === 'pen' ? `<div style="font-size:10px;color:#c084fc;text-align:center;">Click canvas: add pt · Drag dot/diamond · Dbl-click: smooth/sharp · Right-click: del pt</div>` : ''}
+                                    </div>
+                                  `
+                                  : `
+                                    <div style="display:grid;gap:5px;padding-top:4px;border-top:1px solid var(--border);">
+                                      <div style="display:flex;gap:4px;align-items:center;">
+                                        <input type="text" class="input" id="ghost-layer-text-inp" value="${esc(selLayer.text || '')}" placeholder="Symbol" style="width:72px;padding:3px 6px;font-size:14px;font-weight:800;text-align:center;" />
+                                        <input type="text" class="input" id="ghost-layer-name-inp" value="${esc(selLayer.name || '')}" placeholder="Layer label" style="flex:1;padding:3px 6px;font-size:11px;min-width:0;" />
+                                      </div>
+                                      <div class="ghost-editor-grid">
+                                        <label>Size (${(selLayer.size || 0.72).toFixed(2)}×)<input type="range" data-ghost-layer-field="size" min="0.2" max="1.6" step="0.02" value="${selLayer.size || 0.72}" /></label>
+                                        <label>Opacity (${Math.round((selLayer.opacity ?? 1) * 100)}%)<input type="range" data-ghost-layer-field="opacity" min="0.05" max="1" step="0.02" value="${selLayer.opacity ?? 1}" /></label>
+                                        <label>X (${Math.round((selLayer.dx || 0) * 100)}%)<input type="range" data-ghost-layer-field="dx" min="-0.8" max="0.8" step="0.01" value="${selLayer.dx || 0}" /></label>
+                                        <label>Y (${Math.round((selLayer.dy || 0) * 100)}%)<input type="range" data-ghost-layer-field="dy" min="-0.8" max="0.8" step="0.01" value="${selLayer.dy || 0}" /></label>
+                                        <label>Scale X (${(selLayer.scaleX || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleX" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleX || 1}" /></label>
+                                        <label>Scale Y (${(selLayer.scaleY || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleY" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleY || 1}" /></label>
+                                        <label style="grid-column:span 2;">Rotate (${Math.round(selLayer.rot || 0)}°)<input type="range" data-ghost-layer-field="rot" min="-180" max="180" step="1" value="${selLayer.rot || 0}" /></label>
+                                      </div>
+                                    </div>
+                                  `
+                                : ''
+                            }
+
+                            <div class="ghost-editor-grid" style="padding-top:4px;border-top:1px solid var(--border);">
+                              <label>All X (${Math.round(gs.dx)}px)<input type="range" data-ghost-field="dx" min="-180" max="180" step="1" value="${gs.dx}" /></label>
+                              <label>All Y (${Math.round(gs.dy)}px)<input type="range" data-ghost-field="dy" min="-180" max="180" step="1" value="${gs.dy}" /></label>
+                              <label>All Opacity (${Math.round(gs.opacity * 100)}%)<input type="range" data-ghost-field="opacity" min="0.05" max="0.85" step="0.01" value="${gs.opacity}" /></label>
+                              <label>All Rotate (${Math.round(gs.rot)}°)<input type="range" data-ghost-field="rot" min="-180" max="180" step="1" value="${gs.rot}" /></label>
                             </div>
                           </div>
                         `;
@@ -5410,7 +5724,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.restore();
           }
 
-          // Ghost glyph (#2 editable transform + #26 exact center)
+          // Ghost glyph (#2 editable transform + vector multi-layer shapes + #26 exact center)
           if (strokeVisibility.ghost) {
             const gs = getGhostShape(glyph);
             ctx.save();
@@ -5418,7 +5732,97 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (gs.rot) ctx.rotate((gs.rot * Math.PI) / 180);
             ctx.scale(gs.scaleX, gs.scaleY);
             ctx.fillStyle = light ? `rgba(15,23,42,${gs.opacity})` : `rgba(248,250,252,${gs.opacity})`;
-            drawGhostGlyph(ctx, glyph, 0, 0, size, size, STUDIO_FONT);
+            drawGhostGlyph(ctx, glyph, 0, 0, size, size, STUDIO_FONT, gs.layers);
+
+            // Interactive Vector Ghost Layer Overlay (when editing ghost layers on canvas)
+            if (showGhostEditor && ghostEditMode !== 'off' && Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 && selectedGhostLayerIdx < gs.layers.length) {
+              const ly = gs.layers[selectedGhostLayerIdx];
+              if (ly && ly.visible !== false) {
+                ctx.save();
+                ctx.translate((Number(ly.dx) || 0) * size, (Number(ly.dy) || 0) * size);
+                if (ly.rot) ctx.rotate((ly.rot * Math.PI) / 180);
+                ctx.scale(ly.scaleX || 1, ly.scaleY || 1);
+                if (ghostEditMode === 'pen' && ly.type === 'shape') {
+                  const nodes = Array.isArray(ly.nodes) ? ly.nodes : [];
+                  const toP = (p) => [(p.x - 0.5) * size, (p.y - 0.5) * size];
+                  if (nodes.length >= 2) {
+                    ctx.beginPath();
+                    const p0 = toP(nodes[0].p);
+                    ctx.moveTo(p0[0], p0[1]);
+                    const segCount = ly.closed !== false ? nodes.length : nodes.length - 1;
+                    for (let i = 0; i < segCount; i++) {
+                      const a = nodes[i];
+                      const b = nodes[(i + 1) % nodes.length];
+                      const pa = toP(a.p);
+                      const pb = toP(b.p);
+                      const c1 = a.hOut ? toP(a.hOut) : pa;
+                      const c2 = b.hIn ? toP(b.hIn) : pb;
+                      if (a.hOut || b.hIn) ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], pb[0], pb[1]);
+                      else ctx.lineTo(pb[0], pb[1]);
+                    }
+                    if (ly.closed !== false) ctx.closePath();
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 2 * invZ;
+                    ctx.setLineDash([6 * invZ, 4 * invZ]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                  }
+                  nodes.forEach((nd, ni) => {
+                    const np = toP(nd.p);
+                    const isSel = ni === selectedGhostNodeIdx;
+                    const drawH = (h) => {
+                      if (!h) return;
+                      const hp = toP(h);
+                      ctx.beginPath();
+                      ctx.moveTo(np[0], np[1]);
+                      ctx.lineTo(hp[0], hp[1]);
+                      ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+                      ctx.lineWidth = 1.4 * invZ;
+                      ctx.stroke();
+                      ctx.save();
+                      ctx.translate(hp[0], hp[1]);
+                      ctx.rotate(Math.PI / 4);
+                      const d = 4.6 * invZ;
+                      ctx.fillStyle = '#38bdf8';
+                      ctx.fillRect(-d, -d, d * 2, d * 2);
+                      ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
+                      ctx.lineWidth = 1.2 * invZ;
+                      ctx.strokeRect(-d, -d, d * 2, d * 2);
+                      ctx.restore();
+                    };
+                    if (isSel || strokeVisibility.handles) {
+                      drawH(nd.hIn);
+                      drawH(nd.hOut);
+                    }
+                    ctx.beginPath();
+                    ctx.arc(np[0], np[1], (isSel ? 7 : 5.5) * invZ, 0, Math.PI * 2);
+                    ctx.fillStyle = isSel ? '#c084fc' : '#facc15';
+                    ctx.fill();
+                    ctx.strokeStyle = light ? '#0f172a' : '#1e1b4b';
+                    ctx.lineWidth = 1.8 * invZ;
+                    ctx.stroke();
+                  });
+                } else if (ghostEditMode === 'move') {
+                  // Subtle purple center crosshair + badge for moving the active ghost layer
+                  ctx.strokeStyle = '#a855f7';
+                  ctx.lineWidth = 1.8 * invZ;
+                  ctx.setLineDash([5 * invZ, 4 * invZ]);
+                  ctx.beginPath();
+                  ctx.moveTo(-26 * invZ, 0); ctx.lineTo(26 * invZ, 0);
+                  ctx.moveTo(0, -26 * invZ); ctx.lineTo(0, 26 * invZ);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                  ctx.beginPath();
+                  ctx.arc(0, 0, 7 * invZ, 0, Math.PI * 2);
+                  ctx.fillStyle = 'rgba(168,85,247,0.85)';
+                  ctx.fill();
+                  ctx.strokeStyle = '#fff';
+                  ctx.lineWidth = 1.5 * invZ;
+                  ctx.stroke();
+                }
+                ctx.restore();
+              }
+            }
             ctx.restore();
           }
 
@@ -6128,6 +6532,48 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             zoomAtPoint(strokeView.zoom * factor, sx, sy);
           }, { passive: false });
 
+          // ---- Vector Ghost Layer Coordinate & Hit-Test Helpers ----
+          const canvasPxToGhostLayerNorm = (pt, gs, ly) => {
+            let x = pt[0] - (size / 2 + (gs.dx || 0));
+            let y = pt[1] - (size / 2 + (gs.dy || 0));
+            if (gs.rot) {
+              const r = (-gs.rot * Math.PI) / 180;
+              const c = Math.cos(r), s = Math.sin(r);
+              const nx = x * c - y * s, ny = x * s + y * c;
+              x = nx; y = ny;
+            }
+            x /= (gs.scaleX || 1);
+            y /= (gs.scaleY || 1);
+            x -= (Number(ly.dx) || 0) * size;
+            y -= (Number(ly.dy) || 0) * size;
+            if (ly.rot) {
+              const r = (-ly.rot * Math.PI) / 180;
+              const c = Math.cos(r), s = Math.sin(r);
+              const nx = x * c - y * s, ny = x * s + y * c;
+              x = nx; y = ny;
+            }
+            x /= (ly.scaleX || 1);
+            y /= (ly.scaleY || 1);
+            return { x: x / size + 0.5, y: y / size + 0.5 };
+          };
+          const hitTestGhostShape = (pt, gs, ly) => {
+            const nodes = Array.isArray(ly.nodes) ? ly.nodes : [];
+            const lp = canvasPxToGhostLayerNorm(pt, gs, ly);
+            const { scale } = getViewMetrics();
+            const tol = Math.max(0.018, (14 / scale) / size / Math.max(0.3, Math.min(ly.scaleX || 1, ly.scaleY || 1)));
+            // Handles first (higher precision)
+            for (let i = 0; i < nodes.length; i++) {
+              const nd = nodes[i];
+              if (nd.hIn && Math.hypot(lp.x - nd.hIn.x, lp.y - nd.hIn.y) <= tol) return { kind: 'hIn', idx: i };
+              if (nd.hOut && Math.hypot(lp.x - nd.hOut.x, lp.y - nd.hOut.y) <= tol) return { kind: 'hOut', idx: i };
+            }
+            for (let i = 0; i < nodes.length; i++) {
+              const nd = nodes[i];
+              if (Math.hypot(lp.x - nd.p.x, lp.y - nd.p.y) <= tol * 1.15) return { kind: 'anchor', idx: i };
+            }
+            return null;
+          };
+
           canvas.addEventListener('pointerdown', (e) => {
             if (e.button === 2) return; // Right-click handled by contextmenu
             e.preventDefault();
@@ -6152,6 +6598,42 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             const pt = ptFromEvent(e);
+            // ---- Vector Ghost Layer Interactive Editing ----
+            if (showGhostEditor && ghostEditMode !== 'off') {
+              const gs = getGhostShape(glyph);
+              const ly = Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 ? gs.layers[selectedGhostLayerIdx] : null;
+              if (ly && !ly.locked) {
+                try { canvas.setPointerCapture(e.pointerId); } catch {}
+                if (ghostEditMode === 'move') {
+                  ghostDragState = { kind: 'move', startPt: pt, origDx: ly.dx || 0, origDy: ly.dy || 0, layerIdx: selectedGhostLayerIdx };
+                  canvas.style.cursor = 'grabbing';
+                  return;
+                }
+                if (ghostEditMode === 'pen' && ly.type === 'shape') {
+                  const hit = hitTestGhostShape(pt, gs, ly);
+                  if (hit) {
+                    selectedGhostNodeIdx = hit.idx;
+                    ghostDragState = { kind: hit.kind, idx: hit.idx, layerIdx: selectedGhostLayerIdx };
+                    drawStudioCanvas();
+                    return;
+                  }
+                  // Append new vector point on empty click
+                  const lp = canvasPxToGhostLayerNorm(pt, gs, ly);
+                  ly.nodes = Array.isArray(ly.nodes) ? ly.nodes : [];
+                  ly.nodes.push({ p: { x: lp.x, y: lp.y }, hIn: null, hOut: null });
+                  selectedGhostNodeIdx = ly.nodes.length - 1;
+                  if (ly.nodes.length >= 2) {
+                    const prevIdx = ly.nodes.length - 2;
+                    const a = computeAutoGhostHandles(ly.nodes, prevIdx, ly.closed !== false);
+                    if (!ly.nodes[prevIdx].hOut) ly.nodes[prevIdx].hOut = a.hOut;
+                  }
+                  saveGhostLayers(glyph, gs.layers);
+                  drawStudioCanvas();
+                  render();
+                  return;
+                }
+              }
+            }
             const hitGuide = hitTestGuideLine(pt);
             if (hitGuide) {
               try { canvas.setPointerCapture(e.pointerId); } catch {}
@@ -6295,6 +6777,46 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           canvas.addEventListener('pointermove', (e) => {
             const [sx, sy] = screenPtFromEvent(e);
+            if (ghostDragState && showGhostEditor && ghostEditMode !== 'off') {
+              const pt = ptFromEvent(e);
+              const gs = getGhostShape(glyph);
+              const ly = Array.isArray(gs.layers) ? gs.layers[ghostDragState.layerIdx] : null;
+              if (ly) {
+                if (ghostDragState.kind === 'move') {
+                  ly.dx = ghostDragState.origDx + (pt[0] - ghostDragState.startPt[0]) / size;
+                  ly.dy = ghostDragState.origDy + (pt[1] - ghostDragState.startPt[1]) / size;
+                  saveGhostLayers(glyph, gs.layers);
+                  drawStudioCanvas();
+                  return;
+                }
+                if (ly.type === 'shape' && Array.isArray(ly.nodes) && ly.nodes[ghostDragState.idx]) {
+                  const lp = canvasPxToGhostLayerNorm(pt, gs, ly);
+                  const nd = ly.nodes[ghostDragState.idx];
+                  if (ghostDragState.kind === 'anchor') {
+                    const dx = lp.x - nd.p.x;
+                    const dy = lp.y - nd.p.y;
+                    nd.p = { x: lp.x, y: lp.y };
+                    if (nd.hIn) nd.hIn = { x: nd.hIn.x + dx, y: nd.hIn.y + dy };
+                    if (nd.hOut) nd.hOut = { x: nd.hOut.x + dx, y: nd.hOut.y + dy };
+                  } else if (ghostDragState.kind === 'hIn') {
+                    nd.hIn = { x: lp.x, y: lp.y };
+                    if (!e.altKey && nd.hOut) {
+                      const vx = nd.p.x - lp.x, vy = nd.p.y - lp.y;
+                      nd.hOut = { x: nd.p.x + vx, y: nd.p.y + vy };
+                    }
+                  } else if (ghostDragState.kind === 'hOut') {
+                    nd.hOut = { x: lp.x, y: lp.y };
+                    if (!e.altKey && nd.hIn) {
+                      const vx = nd.p.x - lp.x, vy = nd.p.y - lp.y;
+                      nd.hIn = { x: nd.p.x + vx, y: nd.p.y + vy };
+                    }
+                  }
+                  saveGhostLayers(glyph, gs.layers);
+                  drawStudioCanvas();
+                  return;
+                }
+              }
+            }
             if (viewDragMode === 'zoom' && viewDragStart) {
               const delta = (viewDragStart.sy - sy) * 0.008;
               strokeView.zoom = clampZoom(viewDragStart.origZoom * Math.exp(delta));
@@ -6487,6 +7009,28 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               drawStudioCanvas();
               return;
             }
+            if (showGhostEditor && ghostEditMode === 'pen') {
+              const gs = getGhostShape(glyph);
+              const ly = Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 ? gs.layers[selectedGhostLayerIdx] : null;
+              if (ly && ly.type === 'shape' && !ly.locked) {
+                const hit = hitTestGhostShape(pt, gs, ly);
+                if (hit && hit.kind === 'anchor') {
+                  selectedGhostNodeIdx = hit.idx;
+                  const nd = ly.nodes[hit.idx];
+                  if (nd.hIn || nd.hOut) {
+                    nd.hIn = null;
+                    nd.hOut = null;
+                  } else {
+                    const auto = computeAutoGhostHandles(ly.nodes, hit.idx, ly.closed !== false);
+                    nd.hIn = auto.hIn;
+                    nd.hOut = auto.hOut;
+                  }
+                  saveGhostLayers(glyph, gs.layers);
+                  drawStudioCanvas();
+                  return;
+                }
+              }
+            }
             if (strokeInputMode !== 'pen' || strokePanMode) return;
             const hit = hitTestPen(pt);
             if (!hit || hit.kind !== 'anchor') return;
@@ -6508,6 +7052,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
 
           canvas.addEventListener('contextmenu', (e) => {
+            if (showGhostEditor && ghostEditMode === 'pen') {
+              const gs = getGhostShape(glyph);
+              const ly = Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 ? gs.layers[selectedGhostLayerIdx] : null;
+              if (ly && ly.type === 'shape' && !ly.locked) {
+                e.preventDefault();
+                const pt = ptFromEvent(e);
+                const hit = hitTestGhostShape(pt, gs, ly);
+                if (hit && hit.kind === 'anchor') {
+                  ly.nodes.splice(hit.idx, 1);
+                  selectedGhostNodeIdx = Math.min(hit.idx, ly.nodes.length - 1);
+                  saveGhostLayers(glyph, gs.layers);
+                  drawStudioCanvas();
+                  render();
+                }
+                return;
+              }
+            }
             if (strokeInputMode !== 'pen' || !pendingPenNodes.length) return;
             e.preventDefault();
             const pt = ptFromEvent(e);
@@ -6524,6 +7085,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
 
           const finishPointer = () => {
+            if (ghostDragState) {
+              const wasMove = ghostDragState.kind === 'move';
+              ghostDragState = null;
+              canvas.style.cursor = ghostEditMode === 'move' ? 'grab' : 'crosshair';
+              if (wasMove) render();
+              else drawStudioCanvas();
+              return;
+            }
             if (viewDragMode) {
               viewDragMode = null;
               viewDragStart = null;
@@ -6624,7 +7193,230 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('stroke-ghost-edit-toggle-btn')?.addEventListener('click', () => {
           showGhostEditor = !showGhostEditor;
           if (showGhostEditor && !strokeVisibility.ghost) strokeVisibility.ghost = true;
+          if (!showGhostEditor) ghostEditMode = 'off';
           render();
+        });
+        document.querySelectorAll('[data-ghost-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            ghostEditMode = btn.dataset.ghostMode || 'off';
+            if (ghostEditMode !== 'off' && !strokeVisibility.ghost) strokeVisibility.ghost = true;
+            render();
+          });
+        });
+        document.getElementById('ghost-init-layers-btn')?.addEventListener('click', () => {
+          const layers = buildDefaultGhostLayers(glyph);
+          saveGhostLayers(glyph, layers);
+          selectedGhostLayerIdx = layers.length ? 0 : -1;
+          selectedGhostNodeIdx = -1;
+          ghostEditMode = 'move';
+          render();
+        });
+        document.getElementById('ghost-add-shape-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const layers = [...(gs.layers || [])];
+          layers.push(normalizeGhostLayer({
+            id: makeGhostLayerId(),
+            name: `Shape ${layers.length + 1}`,
+            type: 'shape',
+            nodes: [],
+            closed: true,
+            filled: true,
+            thickness: 0.4,
+            dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+          }));
+          saveGhostLayers(glyph, layers);
+          selectedGhostLayerIdx = layers.length - 1;
+          selectedGhostNodeIdx = -1;
+          ghostEditMode = 'pen';
+          if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
+          render();
+        });
+        document.getElementById('ghost-add-symbol-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const layers = [...(gs.layers || [])];
+          const sym = window.prompt('Enter symbol/character for this ghost layer (e.g. ഷ, ഠ, ാ):', glyph);
+          if (sym === null || !sym.trim()) return;
+          layers.push(normalizeGhostLayer({
+            id: makeGhostLayerId(),
+            name: sym.trim(),
+            type: 'glyph',
+            text: sym.trim(),
+            dx: 0, dy: 0, size: 0.65, scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+          }));
+          saveGhostLayers(glyph, layers);
+          selectedGhostLayerIdx = layers.length - 1;
+          selectedGhostNodeIdx = -1;
+          ghostEditMode = 'move';
+          if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
+          render();
+        });
+        document.getElementById('ghost-from-stroke-btn')?.addEventListener('click', () => {
+          const strokes = draft.characterStrokes[glyph] || [];
+          if (!strokes.length) return;
+          const sIdx = selectedLayerIdx >= 0 && selectedLayerIdx < strokes.length ? selectedLayerIdx : strokes.length - 1;
+          const layer = convertStrokeToGhostLayer(strokes[sIdx], `Stroke ${sIdx + 1} Shape`);
+          if (!layer) return;
+          const gs = getGhostShape(glyph);
+          const layers = [...(gs.layers || []), layer];
+          saveGhostLayers(glyph, layers);
+          selectedGhostLayerIdx = layers.length - 1;
+          selectedGhostNodeIdx = -1;
+          ghostEditMode = 'pen';
+          if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
+          render();
+        });
+        document.querySelectorAll('[data-ghost-layer-select]').forEach((row) => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            const li = Number(row.dataset.ghostLayerSelect);
+            if (!Number.isInteger(li)) return;
+            selectedGhostLayerIdx = li;
+            selectedGhostNodeIdx = -1;
+            const gs = getGhostShape(glyph);
+            const ly = gs.layers?.[li];
+            if (ly && ghostEditMode === 'pen' && ly.type !== 'shape') ghostEditMode = 'move';
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-vis]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const li = Number(btn.dataset.ghostLayerVis);
+            const gs = getGhostShape(glyph);
+            if (!gs.layers?.[li]) return;
+            gs.layers[li].visible = gs.layers[li].visible === false;
+            saveGhostLayers(glyph, gs.layers);
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-lock]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const li = Number(btn.dataset.ghostLayerLock);
+            const gs = getGhostShape(glyph);
+            if (!gs.layers?.[li]) return;
+            gs.layers[li].locked = !gs.layers[li].locked;
+            saveGhostLayers(glyph, gs.layers);
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-move]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [liStr, dirStr] = String(btn.dataset.ghostLayerMove || '').split('|');
+            const li = Number(liStr), dir = Number(dirStr);
+            const gs = getGhostShape(glyph);
+            const target = li + dir;
+            if (!gs.layers?.[li] || target < 0 || target >= gs.layers.length) return;
+            const [item] = gs.layers.splice(li, 1);
+            gs.layers.splice(target, 0, item);
+            selectedGhostLayerIdx = target;
+            saveGhostLayers(glyph, gs.layers);
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-dup]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const li = Number(btn.dataset.ghostLayerDup);
+            const gs = getGhostShape(glyph);
+            if (!gs.layers?.[li]) return;
+            const copy = JSON.parse(JSON.stringify(gs.layers[li]));
+            copy.id = makeGhostLayerId();
+            copy.name = `${copy.name || 'Layer'} copy`;
+            copy.dx = (Number(copy.dx) || 0) + 0.04;
+            copy.dy = (Number(copy.dy) || 0) + 0.04;
+            gs.layers.splice(li + 1, 0, copy);
+            selectedGhostLayerIdx = li + 1;
+            saveGhostLayers(glyph, gs.layers);
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const li = Number(btn.dataset.ghostLayerDel);
+            const gs = getGhostShape(glyph);
+            if (!gs.layers?.[li]) return;
+            gs.layers.splice(li, 1);
+            selectedGhostLayerIdx = Math.min(li, gs.layers.length - 1);
+            selectedGhostNodeIdx = -1;
+            if (!gs.layers.length) ghostEditMode = 'off';
+            saveGhostLayers(glyph, gs.layers);
+            render();
+          });
+        });
+        document.getElementById('ghost-layer-name-inp')?.addEventListener('input', (e) => {
+          const gs = getGhostShape(glyph);
+          if (!gs.layers?.[selectedGhostLayerIdx]) return;
+          gs.layers[selectedGhostLayerIdx].name = e.currentTarget.value;
+          saveGhostLayers(glyph, gs.layers);
+        });
+        document.getElementById('ghost-layer-text-inp')?.addEventListener('input', (e) => {
+          const gs = getGhostShape(glyph);
+          const ly = gs.layers?.[selectedGhostLayerIdx];
+          if (!ly || ly.type !== 'glyph') return;
+          ly.text = e.currentTarget.value;
+          saveGhostLayers(glyph, gs.layers);
+          drawStudioCanvas();
+        });
+        document.getElementById('ghost-layer-fill-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const ly = gs.layers?.[selectedGhostLayerIdx];
+          if (!ly || ly.type !== 'shape') return;
+          ly.filled = ly.filled === false;
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.getElementById('ghost-layer-closed-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const ly = gs.layers?.[selectedGhostLayerIdx];
+          if (!ly || ly.type !== 'shape') return;
+          ly.closed = ly.closed === false;
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.getElementById('ghost-shape-smooth-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const ly = gs.layers?.[selectedGhostLayerIdx];
+          if (!ly || ly.type !== 'shape' || !Array.isArray(ly.nodes) || ly.nodes.length < 2) return;
+          ly.nodes.forEach((nd, i) => {
+            const h = computeAutoGhostHandles(ly.nodes, i, ly.closed !== false);
+            nd.hIn = h.hIn;
+            nd.hOut = h.hOut;
+          });
+          saveGhostLayers(glyph, gs.layers);
+          drawStudioCanvas();
+        });
+        document.getElementById('ghost-shape-del-pt-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const ly = gs.layers?.[selectedGhostLayerIdx];
+          if (!ly || ly.type !== 'shape' || selectedGhostNodeIdx < 0 || selectedGhostNodeIdx >= (ly.nodes?.length || 0)) return;
+          ly.nodes.splice(selectedGhostNodeIdx, 1);
+          selectedGhostNodeIdx = Math.min(selectedGhostNodeIdx, ly.nodes.length - 1);
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.querySelectorAll('[data-ghost-layer-field]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const f = e.currentTarget.dataset.ghostLayerField;
+            const v = Number(e.currentTarget.value);
+            const gs = getGhostShape(glyph);
+            const ly = gs.layers?.[selectedGhostLayerIdx];
+            if (!ly) return;
+            ly[f] = v;
+            saveGhostLayers(glyph, gs.layers);
+            const lbl = e.currentTarget.parentElement;
+            if (lbl && lbl.firstChild) {
+              const map = {
+                thickness: `Thickness (${v.toFixed(2)}×)`,
+                size: `Size (${v.toFixed(2)}×)`,
+                opacity: `Opacity (${Math.round(v * 100)}%)`,
+                dx: `X (${Math.round(v * 100)}%)`,
+                dy: `Y (${Math.round(v * 100)}%)`,
+                scaleX: `Scale X (${v.toFixed(2)}×)`,
+                scaleY: `Scale Y (${v.toFixed(2)}×)`,
+                rot: `Rotate (${Math.round(v)}°)`
+              };
+              lbl.firstChild.textContent = map[f] || f;
+            }
+            drawStudioCanvas();
+          });
         });
         document.querySelectorAll('[data-ghost-field]').forEach((inp) => {
           inp.addEventListener('input', (e) => {
@@ -6634,12 +7426,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (lbl && lbl.firstChild) {
               const v = Number(e.currentTarget.value);
               const labelMap = {
-                dx: `X Offset (${Math.round(v)}px)`,
-                dy: `Y Offset (${Math.round(v)}px)`,
+                dx: `All X (${Math.round(v)}px)`,
+                dy: `All Y (${Math.round(v)}px)`,
                 scaleX: `Scale X (${v.toFixed(2)}×)`,
                 scaleY: `Scale Y (${v.toFixed(2)}×)`,
-                rot: `Rotate (${Math.round(v)}°)`,
-                opacity: `Opacity (${Math.round(v * 100)}%)`
+                rot: `All Rotate (${Math.round(v)}°)`,
+                opacity: `All Opacity (${Math.round(v * 100)}%)`
               };
               lbl.firstChild.textContent = labelMap[f] || f;
             }
