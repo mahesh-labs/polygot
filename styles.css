@@ -237,6 +237,7 @@ h1, h2, h3, .brand-name, .page-title, .unit-banner-title, .prompt-main, .stat-ca
 .app-shell {
   display: flex;
   min-height: 100vh;
+  padding-left: var(--nav-width);
 }
 
 /* ==========================================================================
@@ -250,10 +251,14 @@ h1, h2, h3, .brand-name, .page-title, .unit-banner-title, .prompt-main, .stat-ca
   display: flex;
   flex-direction: column;
   gap: 14px;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  bottom: 0;
   height: 100vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 40;
 }
 
 .brand-row {
@@ -563,7 +568,7 @@ select option:checked {
 .main {
   flex: 1;
   padding: 18px 28px 110px;
-  max-width: 960px;
+  max-width: 1020px;
   margin: 0 auto;
   width: 100%;
 }
@@ -2913,6 +2918,10 @@ select.input {
 }
 
 @media (max-width: 780px) {
+  .app-shell {
+    padding-left: 0;
+  }
+
   .sidebar {
     display: none;
   }
@@ -6420,43 +6429,58 @@ select.input {
 }
 .path-mascot-companion {
   position: absolute;
-  top: 50%;
+  top: 46%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   z-index: 2;
   pointer-events: auto;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.28));
   transition: transform 0.2s ease;
 }
 .path-mascot-companion:hover {
   transform: translateY(-54%) scale(1.05);
 }
 .path-mascot-companion.side-right {
-  right: max(4%, calc(50% - 250px));
+  right: clamp(8px, 3%, 44px);
 }
 .path-mascot-companion.side-left {
-  left: max(4%, calc(50% - 250px));
+  left: clamp(8px, 3%, 44px);
 }
 .path-mascot-companion .polygoat-svg {
-  width: 122px;
-  height: 122px;
+  width: 184px;
+  height: 184px;
 }
 .path-mascot-bubble {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  color: var(--text-muted);
+  color: var(--text);
   background: var(--surface-elevated);
-  border: 1.5px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 3px 12px;
   white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
-@media (max-width: 640px) {
-  .path-mascot-companion.side-right { right: 2px; }
-  .path-mascot-companion.side-left { left: 2px; }
-  .path-mascot-companion .polygoat-svg { width: 82px; height: 82px; }
-  .path-mascot-bubble { display: none; }
+@media (max-width: 1080px) {
+  .path-mascot-companion .polygoat-svg {
+    width: 132px;
+    height: 132px;
+  }
+}
+@media (max-width: 720px) {
+  .path-mascot-companion {
+    position: static;
+    transform: none;
+    margin: 0 auto 10px;
+  }
+  .path-mascot-companion:hover {
+    transform: scale(1.04);
+  }
+  .path-mascot-companion .polygoat-svg {
+    width: 108px;
+    height: 108px;
+  }
 }
