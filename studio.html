@@ -7039,121 +7039,185 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             drawGhostGlyph(ctx, glyph, 0, 0, size, size, STUDIO_FONT, gs.layers);
 
             // Interactive Vector Ghost Layer Overlay (when editing ghost layers on canvas)
-            if (showGhostEditor && ghostEditMode !== 'off' && Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 && selectedGhostLayerIdx < gs.layers.length) {
-              const ly = gs.layers[selectedGhostLayerIdx];
-              if (ly && ly.visible !== false) {
+            if (showGhostEditor && ghostEditMode !== 'off' && Array.isArray(gs.layers) && gs.layers.length) {
+              const selGhostList = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && gs.layers[i].visible !== false);
+              const primaryLy = selectedGhostLayerIdx >= 0 && selectedGhostLayerIdx < gs.layers.length ? gs.layers[selectedGhostLayerIdx] : null;
+              if (ghostEditMode === 'pen' && primaryLy && primaryLy.visible !== false && primaryLy.type === 'shape') {
                 ctx.save();
-                ctx.translate((Number(ly.dx) || 0) * size, (Number(ly.dy) || 0) * size);
-                if (ly.rot) ctx.rotate((ly.rot * Math.PI) / 180);
-                ctx.scale(ly.scaleX || 1, ly.scaleY || 1);
-                if (ghostEditMode === 'pen' && ly.type === 'shape') {
-                  const nodes = Array.isArray(ly.nodes) ? ly.nodes : [];
-                  const toP = (p) => [(p.x - 0.5) * size, (p.y - 0.5) * size];
-                  if (nodes.length >= 2) {
-                    ctx.beginPath();
-                    const p0 = toP(nodes[0].p);
-                    ctx.moveTo(p0[0], p0[1]);
-                    const segCount = ly.closed !== false ? nodes.length : nodes.length - 1;
-                    for (let i = 0; i < segCount; i++) {
-                      const a = nodes[i];
-                      const b = nodes[(i + 1) % nodes.length];
-                      const pa = toP(a.p);
-                      const pb = toP(b.p);
-                      const c1 = a.hOut ? toP(a.hOut) : pa;
-                      const c2 = b.hIn ? toP(b.hIn) : pb;
-                      if (a.hOut || b.hIn) ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], pb[0], pb[1]);
-                      else ctx.lineTo(pb[0], pb[1]);
-                    }
-                    if (ly.closed !== false) ctx.closePath();
-                    ctx.strokeStyle = '#a855f7';
-                    ctx.lineWidth = 2 * invZ;
-                    ctx.setLineDash([6 * invZ, 4 * invZ]);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
+                ctx.translate((Number(primaryLy.dx) || 0) * size, (Number(primaryLy.dy) || 0) * size);
+                if (primaryLy.rot) ctx.rotate((primaryLy.rot * Math.PI) / 180);
+                ctx.scale(primaryLy.scaleX || 1, primaryLy.scaleY || 1);
+                const nodes = Array.isArray(primaryLy.nodes) ? primaryLy.nodes : [];
+                const toP = (p) => [(p.x - 0.5) * size, (p.y - 0.5) * size];
+                if (nodes.length >= 2) {
+                  ctx.beginPath();
+                  const p0 = toP(nodes[0].p);
+                  ctx.moveTo(p0[0], p0[1]);
+                  const segCount = primaryLy.closed !== false ? nodes.length : nodes.length - 1;
+                  for (let i = 0; i < segCount; i++) {
+                    const a = nodes[i];
+                    const b = nodes[(i + 1) % nodes.length];
+                    const pa = toP(a.p);
+                    const pb = toP(b.p);
+                    const c1 = a.hOut ? toP(a.hOut) : pa;
+                    const c2 = b.hIn ? toP(b.hIn) : pb;
+                    if (a.hOut || b.hIn) ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], pb[0], pb[1]);
+                    else ctx.lineTo(pb[0], pb[1]);
                   }
-                  nodes.forEach((nd, ni) => {
-                    const np = toP(nd.p);
-                    const isSel = ni === selectedGhostNodeIdx;
-                    const drawH = (h) => {
-                      if (!h) return;
-                      const hp = toP(h);
-                      ctx.beginPath();
-                      ctx.moveTo(np[0], np[1]);
-                      ctx.lineTo(hp[0], hp[1]);
-                      ctx.strokeStyle = 'rgba(56,189,248,0.85)';
-                      ctx.lineWidth = 1.4 * invZ;
-                      ctx.stroke();
-                      ctx.save();
-                      ctx.translate(hp[0], hp[1]);
-                      ctx.rotate(Math.PI / 4);
-                      const d = 4.6 * invZ;
-                      ctx.fillStyle = '#38bdf8';
-                      ctx.fillRect(-d, -d, d * 2, d * 2);
-                      ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
-                      ctx.lineWidth = 1.2 * invZ;
-                      ctx.strokeRect(-d, -d, d * 2, d * 2);
-                      ctx.restore();
-                    };
-                    if (isSel || strokeVisibility.handles) {
-                      drawH(nd.hIn);
-                      drawH(nd.hOut);
-                    }
+                  if (primaryLy.closed !== false) ctx.closePath();
+                  ctx.strokeStyle = '#a855f7';
+                  ctx.lineWidth = 2 * invZ;
+                  ctx.setLineDash([6 * invZ, 4 * invZ]);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                }
+                nodes.forEach((nd, ni) => {
+                  const np = toP(nd.p);
+                  const isSel = ni === selectedGhostNodeIdx;
+                  const drawH = (h) => {
+                    if (!h) return;
+                    const hp = toP(h);
                     ctx.beginPath();
-                    ctx.arc(np[0], np[1], (isSel ? 7 : 5.5) * invZ, 0, Math.PI * 2);
-                    ctx.fillStyle = isSel ? '#c084fc' : '#facc15';
-                    ctx.fill();
-                    ctx.strokeStyle = light ? '#0f172a' : '#1e1b4b';
-                    ctx.lineWidth = 1.8 * invZ;
+                    ctx.moveTo(np[0], np[1]);
+                    ctx.lineTo(hp[0], hp[1]);
+                    ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+                    ctx.lineWidth = 1.4 * invZ;
                     ctx.stroke();
-                  });
-                } else if (ghostEditMode === 'move') {
-                  // Full 8-handle scale + rotate transform box for active Shape layer
-                  const b = getGhostLayerLocalBounds(ly, size);
-                  if (b) {
-                    const bw = Math.max(12 * invZ, b.maxX - b.minX);
-                    const bh = Math.max(12 * invZ, b.maxY - b.minY);
-                    ctx.strokeStyle = '#a855f7';
-                    ctx.lineWidth = 1.6 * invZ;
-                    ctx.setLineDash([5 * invZ, 4 * invZ]);
-                    ctx.strokeRect(b.minX, b.minY, bw, bh);
-                    ctx.setLineDash([]);
-                    // Rotate handle stem + circle
-                    const rotY = b.minY - 26 * invZ;
+                    ctx.save();
+                    ctx.translate(hp[0], hp[1]);
+                    ctx.rotate(Math.PI / 4);
+                    const d = 4.6 * invZ;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(-d, -d, d * 2, d * 2);
+                    ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
+                    ctx.lineWidth = 1.2 * invZ;
+                    ctx.strokeRect(-d, -d, d * 2, d * 2);
+                    ctx.restore();
+                  };
+                  if (isSel || strokeVisibility.handles) {
+                    drawH(nd.hIn);
+                    drawH(nd.hOut);
+                  }
+                  ctx.beginPath();
+                  ctx.arc(np[0], np[1], (isSel ? 7 : 5.5) * invZ, 0, Math.PI * 2);
+                  ctx.fillStyle = isSel ? '#c084fc' : '#facc15';
+                  ctx.fill();
+                  ctx.strokeStyle = light ? '#0f172a' : '#1e1b4b';
+                  ctx.lineWidth = 1.8 * invZ;
+                  ctx.stroke();
+                });
+                ctx.restore();
+              } else if (ghostEditMode === 'move' && selGhostList.length) {
+                const effInvZ = invZ / Math.max(0.25, Math.min(Math.abs(gs.scaleX || 1), Math.abs(gs.scaleY || 1)));
+                // Draw subtle outline around every selected shape layer
+                let uMinX = Infinity, uMaxX = -Infinity, uMinY = Infinity, uMaxY = -Infinity;
+                for (const gi of selGhostList) {
+                  const ly = gs.layers[gi];
+                  const b0 = getGhostLayerLocalBounds(ly, size);
+                  if (!b0) continue;
+                  const sx = Number(ly.scaleX) || 1;
+                  const sy = Number(ly.scaleY) || 1;
+                  const dx = (Number(ly.dx) || 0) * size;
+                  const dy = (Number(ly.dy) || 0) * size;
+                  const rad = ((Number(ly.rot) || 0) * Math.PI) / 180;
+                  const cosR = Math.cos(rad), sinR = Math.sin(rad);
+                  // Apply scale to box coords (NOT ctx) so handles & pivot dot stay crisp circles/squares!
+                  const bx1 = b0.minX * sx, bx2 = b0.maxX * sx;
+                  const by1 = b0.minY * sy, by2 = b0.maxY * sy;
+                  const bMinX = Math.min(bx1, bx2), bMaxX = Math.max(bx1, bx2);
+                  const bMinY = Math.min(by1, by2), bMaxY = Math.max(by1, by2);
+                  const bcx = (bMinX + bMaxX) * 0.5, bcy = (bMinY + bMaxY) * 0.5;
+                  // Union corners in glyph space (for multi-select group box)
+                  const corners = [[bMinX, bMinY], [bMaxX, bMinY], [bMaxX, bMaxY], [bMinX, bMaxY]];
+                  for (const [cx0, cy0] of corners) {
+                    const gx = dx + cx0 * cosR - cy0 * sinR;
+                    const gy = dy + cx0 * sinR + cy0 * cosR;
+                    if (gx < uMinX) uMinX = gx;
+                    if (gx > uMaxX) uMaxX = gx;
+                    if (gy < uMinY) uMinY = gy;
+                    if (gy > uMaxY) uMaxY = gy;
+                  }
+                  ctx.save();
+                  ctx.translate(dx, dy);
+                  if (rad) ctx.rotate(rad);
+                  ctx.strokeStyle = selGhostList.length === 1 ? '#a855f7' : 'rgba(192,132,252,0.75)';
+                  ctx.lineWidth = (selGhostList.length === 1 ? 1.6 : 1.3) * effInvZ;
+                  ctx.setLineDash([5 * effInvZ, 4 * effInvZ]);
+                  ctx.strokeRect(bMinX, bMinY, Math.max(12 * effInvZ, bMaxX - bMinX), Math.max(12 * effInvZ, bMaxY - bMinY));
+                  ctx.setLineDash([]);
+                  if (selGhostList.length === 1) {
+                    // Single selection: full 8-handle scale + rotate box with crisp un-squished handles
+                    const rotY = bMinY - 26 * effInvZ;
                     ctx.beginPath();
-                    ctx.moveTo(b.cx, b.minY);
-                    ctx.lineTo(b.cx, rotY);
+                    ctx.moveTo(bcx, bMinY);
+                    ctx.lineTo(bcx, rotY);
                     ctx.strokeStyle = '#a855f7';
-                    ctx.lineWidth = 1.5 * invZ;
+                    ctx.lineWidth = 1.5 * effInvZ;
                     ctx.stroke();
                     ctx.beginPath();
-                    ctx.arc(b.cx, rotY, 6 * invZ, 0, Math.PI * 2);
+                    ctx.arc(bcx, rotY, 6 * effInvZ, 0, Math.PI * 2);
                     ctx.fillStyle = '#c084fc';
                     ctx.fill();
                     ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
-                    ctx.lineWidth = 1.5 * invZ;
+                    ctx.lineWidth = 1.5 * effInvZ;
                     ctx.stroke();
-                    // 8 scale handles (nw, n, ne, e, se, s, sw, w)
                     const pts = [
-                      [b.minX, b.minY], [b.cx, b.minY], [b.maxX, b.minY],
-                      [b.maxX, b.cy],   [b.maxX, b.maxY], [b.cx, b.maxY],
-                      [b.minX, b.maxY], [b.minX, b.cy]
+                      [bMinX, bMinY], [bcx, bMinY], [bMaxX, bMinY],
+                      [bMaxX, bcy],   [bMaxX, bMaxY], [bcx, bMaxY],
+                      [bMinX, bMaxY], [bMinX, bcy]
                     ];
-                    const hs = 5 * invZ;
+                    const hs = 5 * effInvZ;
                     for (const [hx, hy] of pts) {
                       ctx.fillStyle = '#a855f7';
                       ctx.fillRect(hx - hs, hy - hs, hs * 2, hs * 2);
                       ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
-                      ctx.lineWidth = 1.4 * invZ;
+                      ctx.lineWidth = 1.4 * effInvZ;
                       ctx.strokeRect(hx - hs, hy - hs, hs * 2, hs * 2);
                     }
-                    // Subtle center pivot dot
+                    // True bbox center pivot dot
                     ctx.beginPath();
-                    ctx.arc(b.cx, b.cy, 3.2 * invZ, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(168,85,247,0.85)';
+                    ctx.arc(bcx, bcy, 3.6 * effInvZ, 0, Math.PI * 2);
+                    ctx.fillStyle = '#facc15';
                     ctx.fill();
+                    ctx.strokeStyle = light ? '#0f172a' : '#1e1b4b';
+                    ctx.lineWidth = 1.2 * effInvZ;
+                    ctx.stroke();
                   }
+                  ctx.restore();
                 }
-                ctx.restore();
+                if (selGhostList.length > 1 && Number.isFinite(uMinX)) {
+                  // Multi-select: combined group bounding box around ALL selected shape layers
+                  const gw = Math.max(14 * effInvZ, uMaxX - uMinX);
+                  const gh = Math.max(14 * effInvZ, uMaxY - uMinY);
+                  const gcx = (uMinX + uMaxX) * 0.5, gcy = (uMinY + uMaxY) * 0.5;
+                  ctx.save();
+                  ctx.strokeStyle = '#a855f7';
+                  ctx.lineWidth = 1.9 * effInvZ;
+                  ctx.setLineDash([6 * effInvZ, 4 * effInvZ]);
+                  ctx.strokeRect(uMinX, uMinY, gw, gh);
+                  ctx.setLineDash([]);
+                  const hs = 4.6 * effInvZ;
+                  for (const [hx, hy] of [
+                    [uMinX, uMinY], [gcx, uMinY], [uMaxX, uMinY],
+                    [uMaxX, gcy],   [uMaxX, uMaxY], [gcx, uMaxY],
+                    [uMinX, uMaxY], [uMinX, gcy]
+                  ]) {
+                    ctx.fillStyle = '#c084fc';
+                    ctx.fillRect(hx - hs, hy - hs, hs * 2, hs * 2);
+                    ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
+                    ctx.lineWidth = 1.3 * effInvZ;
+                    ctx.strokeRect(hx - hs, hy - hs, hs * 2, hs * 2);
+                  }
+                  // Combined group pivot dot
+                  ctx.beginPath();
+                  ctx.arc(gcx, gcy, 4 * effInvZ, 0, Math.PI * 2);
+                  ctx.fillStyle = '#facc15';
+                  ctx.fill();
+                  ctx.strokeStyle = light ? '#0f172a' : '#1e1b4b';
+                  ctx.lineWidth = 1.2 * effInvZ;
+                  ctx.stroke();
+                  ctx.restore();
+                }
               }
             }
             ctx.restore();
@@ -7241,7 +7305,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (replacingStrokeIdx === idx && strokeInputMode === 'pen' && pendingPenNodes.length) {
               ctx.globalAlpha = 0.2;
             }
-            const isSelLayer = strokeInputMode === 'move' && selectedLayerIdx === idx && animState === null;
+            const isSelLayer = !showGhostEditor && strokeInputMode === 'move' && selectedLayerIdx === idx && animState === null;
             if (isDotStroke(st)) {
               const p = pxPts[0];
               const dr = Math.max(4.5, (isSelLayer ? 7.5 : 6.2) * thick);
@@ -7378,7 +7442,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
 
           // Move / Transform Layer bounding box (single or multi-stroke union) + 8 resize handles + top rotate handle
-          if (strokeInputMode === 'move' && animState === null) {
+          if (!showGhostEditor && strokeInputMode === 'move' && animState === null) {
             const selIndices = getActiveStrokeSelection(list);
             const b = selIndices.length ? getMultiStrokeBoundsPx(list, selIndices, normToPx) : null;
             if (b) {
