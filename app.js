@@ -2281,7 +2281,7 @@ function renderCourseOnboarding() {
             })
             .join('')}
           <div id="onboarding-course-empty" class="course-search-empty" style="${matchedCount === 0 ? '' : 'display:none;'}">
-            ${renderMascot('thinking', { size: 84, premium: isPremiumEdition() })}
+            ${renderMascot('thinking', { size: 118, interactive: true, premium: isPremiumEdition() })}
             <strong>No courses matching “<span id="onboarding-empty-query">${escapeHtml(state.onboardingCourseSearch || '')}</span>” yet</strong>
             <p>Let us know and we'll prioritize adding it!</p>
             <button type="button" class="btn btn-primary btn-sm" id="onboarding-request-lang-btn" data-request-language="${escapeHtml(state.onboardingCourseSearch || '')}">
@@ -2532,6 +2532,12 @@ function renderSyllabusView(course) {
               </div>
 
               <div class="path-track">
+                ${(() => {
+                  const side = uIdx % 2 === 0 ? 'side-right' : 'side-left';
+                  const mood = completed ? 'cheer' : unlocked ? (doneInUnit > 0 ? 'writing' : 'happy') : 'sleepy';
+                  const bubble = completed ? 'Mastered! 🎉' : unlocked ? (doneInUnit > 0 ? 'Keep going!' : 'Let’s learn!') : 'Up next';
+                  return `<div class="path-mascot-companion ${side}" aria-hidden="true">${renderMascot(mood, { size: 122, interactive: true, premium: isPremiumEdition() })}<span class="path-mascot-bubble">${bubble}</span></div>`;
+                })()}
                 ${unit.lessons
                   .map((lesson, lIdx) => {
                     const key = `${course.id}:${lesson.id}`;
@@ -4112,10 +4118,13 @@ function renderProfileView(course) {
           </section>
 
           <section class="card" id="profile-courses-section">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-              <div>
-                <h3 style="margin:0;">${uiIcon('book', 19)} Active Courses (${enrolledCourses.length})</h3>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Switch courses or browse all live languages &amp; community packs.</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                <span style="flex-shrink:0;">${renderMascot('happy', { size: 88, interactive: true, premium: isPremiumEdition() })}</span>
+                <div>
+                  <h3 style="margin:0;">${uiIcon('book', 19)} Active Courses (${enrolledCourses.length})</h3>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Switch courses or browse all live languages &amp; community packs.</div>
+                </div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" id="open-add-course-modal-btn">${uiIcon('plus', 15)} Add Course</button>
             </div>
@@ -5017,7 +5026,7 @@ function renderSettingsView(course) {
 
     <section class="card" id="settings-poly-mascot-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-        ${renderMascot('happy', { size: 58, interactive: true })}
+        ${renderMascot('happy', { size: 82, interactive: true })}
         <div style="min-width:0;">
           <div style="font-family:var(--font-display);font-size:15px;font-weight:800;">Poly The Goat</div>
           <div style="font-size:12.5px;color:var(--text-muted);line-height:1.4;">Tap Poly anytime to ring the golden bell! Keep tips &amp; reactions visible across lessons, popups, and widgets.</div>
@@ -9146,7 +9155,7 @@ function renderAddCourseModal() {
             const rawQ = String(state.addCourseSearch || '').trim();
             return `
               <div id="modal-course-empty" class="course-search-empty" style="${matched === 0 ? '' : 'display:none;'}">
-                ${renderMascot('thinking', { size: 80, premium: isPremiumEdition() })}
+                ${renderMascot('thinking', { size: 116, interactive: true, premium: isPremiumEdition() })}
                 <strong>No courses matching “<span id="modal-empty-query">${escapeHtml(rawQ)}</span>” yet</strong>
                 <p>Let us know and we'll prioritize adding it!</p>
                 <button type="button" class="btn btn-primary btn-sm" id="modal-request-lang-btn" data-request-language="${escapeHtml(rawQ)}">

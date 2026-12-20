@@ -6413,3 +6413,50 @@ select.input {
     min-width: 145px;
   }
 }
+
+/* Large Poly The Goat Companions along the Learning Path & Course Lists */
+.path-track {
+  position: relative;
+}
+.path-mascot-companion {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 2;
+  pointer-events: auto;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.22));
+  transition: transform 0.2s ease;
+}
+.path-mascot-companion:hover {
+  transform: translateY(-54%) scale(1.05);
+}
+.path-mascot-companion.side-right {
+  right: max(4%, calc(50% - 250px));
+}
+.path-mascot-companion.side-left {
+  left: max(4%, calc(50% - 250px));
+}
+.path-mascot-companion .polygoat-svg {
+  width: 122px;
+  height: 122px;
+}
+.path-mascot-bubble {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: var(--surface-elevated);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .path-mascot-companion.side-right { right: 2px; }
+  .path-mascot-companion.side-left { left: 2px; }
+  .path-mascot-companion .polygoat-svg { width: 82px; height: 82px; }
+  .path-mascot-bubble { display: none; }
+}
