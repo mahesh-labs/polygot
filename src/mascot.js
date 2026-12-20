@@ -58,9 +58,18 @@ export function initMascotInteractions(onPoke) {
   });
 }
 
+export function getCurrentMascotSeason(date = new Date()) {
+  const month = date.getMonth() + 1; // 1..12
+  const day = date.getDate(); // 1..31
+  if (month === 12) return 'christmas';
+  if (month === 1 && day <= 7) return 'newyear';
+  if ((month === 10 && day >= 24) || (month === 11 && day === 1)) return 'halloween';
+  return 'none';
+}
+
 export function renderMascot(
   mood = 'happy',
-  { size = 112, premium = false, animate = true, interactive = animate, className = '' } = {}
+  { size = 112, premium = false, animate = true, interactive = animate, className = '', season = 'auto' } = {}
 ) {
   const safeMood = ['happy', 'cheer', 'writing', 'thinking', 'sleepy'].includes(mood) ? mood : 'happy';
   const px = Math.max(28, Number(size) || 112);
@@ -279,7 +288,39 @@ export function renderMascot(
         <path d="M93 43 C100 49, 108 58, 114 67" stroke="${hornHi}" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.72"/>
         <path d="M163 74 C172 56, 184 44, 182 38 C172 38, 156 52, 149 70 Z" fill="${horn}"/>
         <path d="M177 43 C170 49, 162 58, 156 67" stroke="${hornHi}" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.72"/>
-        ${crown}
+        ${(() => {
+          const activeSeason = season === 'auto' ? getCurrentMascotSeason() : season;
+          if (activeSeason === 'christmas') {
+            return `
+              <g class="pg-seasonal-hat" transform="translate(135, 68) rotate(-5)">
+                <path d="M-40 2 C-34 -34, -4 -58, 28 -44 C40 -38, 48 -24, 52 -10 C42 -12, 34 -16, 28 -24 C22 -14, 18 -4, 38 2 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M-24 -8 C-16 -28, 2 -40, 22 -34" stroke="#FCA5A5" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+                <rect x="-44" y="-3" width="88" height="17" rx="8.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+                <circle cx="52" cy="-9" r="9.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+              </g>
+            `;
+          }
+          if (activeSeason === 'newyear') {
+            return `
+              <g class="pg-seasonal-hat" transform="translate(135, 66) rotate(-6)">
+                <polygon points="-28,6 0,-48 28,6" fill="#4F46E5" stroke="#312E81" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M-16,-14 L18,-14 M-10,-28 L12,-28" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="0" cy="-50" r="7" fill="#FACC15" stroke="#B45309" stroke-width="1.8"/>
+              </g>
+            `;
+          }
+          if (activeSeason === 'halloween') {
+            return `
+              <g class="pg-seasonal-hat" transform="translate(135, 68) rotate(-4)">
+                <ellipse cx="0" cy="4" rx="48" ry="10" fill="#312E81" stroke="#1E1B4B" stroke-width="2"/>
+                <path d="M-26 3 L-4 -48 C0 -56, 12 -46, 20 -34 L12 -32 L26 3 Z" fill="#4338CA" stroke="#1E1B4B" stroke-width="2.2" stroke-linejoin="round"/>
+                <rect x="-24" y="-6" width="48" height="8" rx="3" fill="#10B981"/>
+                <rect x="-7" y="-8" width="14" height="12" rx="2.5" fill="#FACC15" stroke="#B45309" stroke-width="1.6"/>
+              </g>
+            `;
+          }
+          return crown;
+        })()}
         <path d="M78 119 C78 81, 102 63, 135 63 C168 63, 192 81, 192 119 C192 150, 168 168, 135 168 C102 168, 78 150, 78 119 Z" fill="${fur}" stroke="${furOutline}" stroke-width="2.4"/>
         <path d="M81 124 L72 132 L85 139" fill="${fur}" stroke="${furOutline}" stroke-width="2.2" stroke-linejoin="round"/>
         <path d="M189 124 L198 132 L185 139" fill="${fur}" stroke="${furOutline}" stroke-width="2.2" stroke-linejoin="round"/>

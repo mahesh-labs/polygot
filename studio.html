@@ -996,6 +996,7 @@
               <input type="file" id="studio-import-file" accept=".json,application/json" style="display:none;" />
               <button type="button" class="btn btn-sm" id="studio-download-btn" title="Download Course JSON">⬇ Export JSON</button>
               <button type="button" class="btn btn-sm" id="studio-bug-btn" title="Report Bug">🐞 Report Bug</button>
+              <div id="studio-more-publish-section" style="display:none;flex-direction:column;gap:3px;"></div>
               <div class="studio-more-sep"></div>
             </span>
             <button type="button" class="btn btn-sm" id="studio-theme-btn">🌗 Theme</button>
@@ -5169,6 +5170,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                    </div>`
                             }
                           </div>
+                          <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;flex-shrink:0;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
                         `
                         : `
                           <div class="inspector-label" style="flex-shrink:0;">
@@ -5281,7 +5283,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                             <button type="button" class="btn btn-sm" id="redo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? '' : 'disabled'} title="Redo edit (Ctrl+Y / Ctrl+Shift+Z)${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).redo.length} step(s)` : ''}" style="justify-content:center;">↪ Redo</button>
                             <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn" style="justify-content:center;">✨ Built-In</button>
                           </div>
-                          <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
 
                           <div class="inspector-label" style="margin-top:2px;"><span>Pace &amp; Thickness</span></div>
                           <div class="inspector-seg inspector-seg-2" title="Choose how animation paces along the stroke (does not alter your saved curve)">
@@ -5373,20 +5374,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 `;
               })()}
 
-              ${
-                isAdmin
-                  ? `
-                    <div class="stroke-publish-dock">
-                      <button type="button" class="btn btn-primary btn-sm" id="admin-publish-web-strokes-btn" style="width:100%;justify-content:center;padding:8px 10px;font-size:12px;" ${adminPublishingStrokes ? 'disabled' : ''}>${adminPublishingStrokes ? 'Publishing…' : '🚀 Publish Live to Web'}</button>
-                      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
-                        <button type="button" class="btn btn-sm" id="admin-apply-live-strokes-btn" style="justify-content:center;font-size:10px;padding:4px 4px;" title="Test locally only">💾 Local</button>
-                        <button type="button" class="btn btn-sm" id="admin-export-pack-btn" style="justify-content:center;font-size:10px;padding:4px 4px;" title="Export Pack JSON">⬇ JSON</button>
-                        <button type="button" class="btn btn-sm" id="admin-copy-edited-btn" style="justify-content:center;font-size:10px;padding:4px 4px;" title="Copy edited glyphs">📋 Copy</button>
-                      </div>
-                    </div>
-                  `
-                  : ''
-              }
+
             </aside>
           </div>
         `;
@@ -8457,6 +8445,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             try { el.setSelectionRange(pos, pos); } catch {}
           }
         });
+        const morePubEl = document.getElementById('studio-more-publish-section');
+        if (morePubEl) {
+          if (isAdmin) {
+            morePubEl.style.display = 'flex';
+            morePubEl.innerHTML = `
+              <div class="studio-more-sep"></div>
+              <button type="button" class="btn btn-sm" id="admin-publish-web-strokes-btn" style="color:var(--accent-text);" ${adminPublishingStrokes ? 'disabled' : ''}>${adminPublishingStrokes ? 'Publishing…' : '🚀 Publish Live to Web'}</button>
+              <button type="button" class="btn btn-sm" id="admin-apply-live-strokes-btn" title="Test locally only">💾 Apply Local</button>
+              <button type="button" class="btn btn-sm" id="admin-export-pack-btn" title="Export Pack JSON">⬇ Export Pack JSON</button>
+              <button type="button" class="btn btn-sm" id="admin-copy-edited-btn" title="Copy edited glyphs">📋 Copy Edited Glyphs</button>
+            `;
+          } else {
+            morePubEl.style.display = 'none';
+            morePubEl.innerHTML = '';
+          }
+        }
         document.getElementById('admin-publish-web-strokes-btn')?.addEventListener('click', publishAdminStrokesLive);
         document.getElementById('admin-apply-live-strokes-btn')?.addEventListener('click', applyAdminStrokesLive);
         document.getElementById('admin-export-pack-btn')?.addEventListener('click', exportAdminStrokePack);
