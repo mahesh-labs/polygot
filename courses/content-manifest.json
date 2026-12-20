@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T09:02:59Z",
+  "updatedAt": "2026-12-20T09:10:59Z",
   "bundles": {
     "registry": {
       "path": "courses/registry.json",
-      "hash": "8354f732a3aa"
+      "hash": "771561e1aed6"
     },
     "syllabus": {
       "path": "courses/matrix/syllabus.json",
@@ -173,11 +173,11 @@
     "community": {
       "kerala-tourist-and-history": {
         "path": "courses/community/kerala-tourist-and-history.json",
-        "hash": "af878079cda5"
+        "hash": "3279bc0ba58f"
       },
       "spanish-cognate-quickstart": {
         "path": "courses/community/spanish-cognate-quickstart.json",
-        "hash": "395a2cf11682"
+        "hash": "7e6e5fd50c87"
       }
     }
   }
