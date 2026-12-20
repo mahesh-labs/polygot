@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v122';
+const CACHE_NAME = 'polygot-v123';
 const ASSETS = [
   './',
   './index.html',
@@ -85,7 +85,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== CACHE_NAME && k !== 'polygot-live-courses-v1')
+          .filter((k) => k !== CACHE_NAME && k !== 'polygot-live-courses-v2')
           .map((k) => caches.delete(k))
       )
     )

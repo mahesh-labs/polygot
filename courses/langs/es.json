@@ -2,7 +2,7 @@
   "code": "es",
   "name": "Spanish",
   "nativeName": "Español",
-  "version": "3.0.0",
+  "version": "4.1.0",
   "grammarNotes": {
     "u1": "Primeros pasos y saludos: Spanish uses inverted question (¿...?) and exclamation (¡...!) marks at the start of clauses. Notice 'Buenos días' (masculine plural) vs. 'Buenas tardes / Buenas noches' (feminine plural), and 'Me llamo...' (literally 'I call myself...').",
     "u2": "Personas, familia y pronombres: Subject pronouns (yo, tú, él, ella, nosotros) are often omitted because verb endings identify the subject. Nouns carry grammatical gender (el hermano / la hermana), and adjectives agree in gender and number.",
@@ -2365,7 +2365,7 @@
         },
         {
           "id": "es-x1-l7",
-          "title": "Ser vs Estar Mastery · Mastery Check",
+          "title": "Ser vs Estar Mastery · Roleplay",
           "objective": "Deepen grammar mastery through ser vs estar mastery.",
           "concepts": [
             "c031",
@@ -2379,8 +2379,8 @@
     },
     {
       "id": "es-x2",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u9",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
       "focus": "tenses",
       "title": "Preterite vs Imperfect Lab",
       "subtitle": "ES depth module · Tenses (7 stages)",
@@ -2390,11 +2390,11 @@
           "title": "Preterite vs Imperfect Lab · Core Focus",
           "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
           "concepts": [
-            "c079",
-            "c080",
-            "c081",
-            "c082",
-            "c083"
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008"
           ]
         },
         {
@@ -2402,11 +2402,11 @@
           "title": "Preterite vs Imperfect Lab · Pattern Lab",
           "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
           "concepts": [
-            "c084",
-            "c085",
-            "c086",
-            "c087",
-            "c088"
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013"
           ]
         },
         {
@@ -2414,11 +2414,11 @@
           "title": "Preterite vs Imperfect Lab · Applied Drill",
           "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
           "concepts": [
-            "c089",
-            "c090",
-            "c091",
-            "c092",
-            "c093"
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018"
           ]
         },
         {
@@ -2426,11 +2426,11 @@
           "title": "Preterite vs Imperfect Lab · Context Practice",
           "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
           "concepts": [
-            "c094",
-            "c095",
-            "c096",
-            "c097",
-            "c098"
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
           ]
         },
         {
@@ -2438,11 +2438,11 @@
           "title": "Preterite vs Imperfect Lab · Listening & Recall",
           "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
           "concepts": [
-            "c099",
-            "c100",
-            "c101",
-            "c102",
-            "c103"
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
           ]
         },
         {
@@ -2450,31 +2450,31 @@
           "title": "Preterite vs Imperfect Lab · Speed Review",
           "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
           "concepts": [
-            "c104",
-            "c105",
-            "c106",
-            "c107",
-            "c108"
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
           ]
         },
         {
           "id": "es-x2-l7",
-          "title": "Preterite vs Imperfect Lab · Mastery Check",
+          "title": "Preterite vs Imperfect Lab · Roleplay",
           "objective": "Deepen tenses mastery through preterite vs imperfect lab.",
           "concepts": [
-            "c109",
-            "c110",
-            "c111",
-            "c112",
-            "c113"
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
           ]
         }
       ]
     },
     {
       "id": "es-x3",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u17",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u3",
       "focus": "mood",
       "title": "Subjunctive Triggers & Nuance",
       "subtitle": "ES depth module · Mood (7 stages)",
@@ -2484,11 +2484,11 @@
           "title": "Subjunctive Triggers & Nuance · Core Focus",
           "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
           "concepts": [
-            "c157",
-            "c158",
-            "c159",
-            "c160",
-            "c161"
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011"
           ]
         },
         {
@@ -2496,11 +2496,11 @@
           "title": "Subjunctive Triggers & Nuance · Pattern Lab",
           "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
           "concepts": [
-            "c162",
-            "c163",
-            "c164",
-            "c165",
-            "c166"
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016"
           ]
         },
         {
@@ -2508,11 +2508,11 @@
           "title": "Subjunctive Triggers & Nuance · Applied Drill",
           "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
           "concepts": [
-            "c167",
-            "c168",
-            "c169",
-            "c170",
-            "c171"
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021"
           ]
         },
         {
@@ -2520,11 +2520,11 @@
           "title": "Subjunctive Triggers & Nuance · Context Practice",
           "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
           "concepts": [
-            "c172",
-            "c173",
-            "c174",
-            "c175",
-            "c176"
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
           ]
         },
         {
@@ -2532,11 +2532,11 @@
           "title": "Subjunctive Triggers & Nuance · Listening & Recall",
           "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
           "concepts": [
-            "c177",
-            "c178",
-            "c179",
-            "c180",
-            "c181"
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
           ]
         },
         {
@@ -2544,31 +2544,31 @@
           "title": "Subjunctive Triggers & Nuance · Speed Review",
           "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
           "concepts": [
-            "c182",
-            "c183",
-            "c184",
-            "c185",
-            "c186"
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
           ]
         },
         {
           "id": "es-x3-l7",
-          "title": "Subjunctive Triggers & Nuance · Mastery Check",
+          "title": "Subjunctive Triggers & Nuance · Roleplay",
           "objective": "Deepen mood mastery through subjunctive triggers & nuance.",
           "concepts": [
-            "c187",
-            "c188",
-            "c189",
-            "c190",
-            "c191"
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
           ]
         }
       ]
     },
     {
       "id": "es-x4",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u25",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u4",
       "focus": "grammar",
       "title": "Pronouns & Reflexive Verbs",
       "subtitle": "ES depth module · Grammar (7 stages)",
@@ -2578,6 +2578,2356 @@
           "title": "Pronouns & Reflexive Verbs · Core Focus",
           "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
           "concepts": [
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014"
+          ]
+        },
+        {
+          "id": "es-x4-l2",
+          "title": "Pronouns & Reflexive Verbs · Pattern Lab",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019"
+          ]
+        },
+        {
+          "id": "es-x4-l3",
+          "title": "Pronouns & Reflexive Verbs · Applied Drill",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024"
+          ]
+        },
+        {
+          "id": "es-x4-l4",
+          "title": "Pronouns & Reflexive Verbs · Context Practice",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "es-x4-l5",
+          "title": "Pronouns & Reflexive Verbs · Listening & Recall",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "es-x4-l6",
+          "title": "Pronouns & Reflexive Verbs · Speed Review",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "es-x4-l7",
+          "title": "Pronouns & Reflexive Verbs · Roleplay",
+          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x5",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u5",
+      "focus": "regional",
+      "title": "Latin America vs Spain Expressions",
+      "subtitle": "ES depth module · Regional (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x5-l1",
+          "title": "Latin America vs Spain Expressions · Core Focus",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017"
+          ]
+        },
+        {
+          "id": "es-x5-l2",
+          "title": "Latin America vs Spain Expressions · Pattern Lab",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022"
+          ]
+        },
+        {
+          "id": "es-x5-l3",
+          "title": "Latin America vs Spain Expressions · Applied Drill",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027"
+          ]
+        },
+        {
+          "id": "es-x5-l4",
+          "title": "Latin America vs Spain Expressions · Context Practice",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
+          ]
+        },
+        {
+          "id": "es-x5-l5",
+          "title": "Latin America vs Spain Expressions · Listening & Recall",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
+          ]
+        },
+        {
+          "id": "es-x5-l6",
+          "title": "Latin America vs Spain Expressions · Speed Review",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
+          ]
+        },
+        {
+          "id": "es-x5-l7",
+          "title": "Latin America vs Spain Expressions · Roleplay",
+          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "concepts": [
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x6",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u6",
+      "focus": "spoken",
+      "title": "Everyday Conversation Flow",
+      "subtitle": "ES depth module · Spoken (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x6-l1",
+          "title": "Everyday Conversation Flow · Core Focus",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
+          ]
+        },
+        {
+          "id": "es-x6-l2",
+          "title": "Everyday Conversation Flow · Pattern Lab",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
+          ]
+        },
+        {
+          "id": "es-x6-l3",
+          "title": "Everyday Conversation Flow · Applied Drill",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
+          ]
+        },
+        {
+          "id": "es-x6-l4",
+          "title": "Everyday Conversation Flow · Context Practice",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
+          ]
+        },
+        {
+          "id": "es-x6-l5",
+          "title": "Everyday Conversation Flow · Listening & Recall",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
+          ]
+        },
+        {
+          "id": "es-x6-l6",
+          "title": "Everyday Conversation Flow · Speed Review",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045"
+          ]
+        },
+        {
+          "id": "es-x6-l7",
+          "title": "Everyday Conversation Flow · Roleplay",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x7",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u7",
+      "focus": "listening",
+      "title": "Listening Comprehension Lab",
+      "subtitle": "ES depth module · Listening (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x7-l1",
+          "title": "Listening Comprehension Lab · Core Focus",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "id": "es-x7-l2",
+          "title": "Listening Comprehension Lab · Pattern Lab",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
+          ]
+        },
+        {
+          "id": "es-x7-l3",
+          "title": "Listening Comprehension Lab · Applied Drill",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
+          ]
+        },
+        {
+          "id": "es-x7-l4",
+          "title": "Listening Comprehension Lab · Context Practice",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
+          ]
+        },
+        {
+          "id": "es-x7-l5",
+          "title": "Listening Comprehension Lab · Listening & Recall",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
+          ]
+        },
+        {
+          "id": "es-x7-l6",
+          "title": "Listening Comprehension Lab · Speed Review",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048"
+          ]
+        },
+        {
+          "id": "es-x7-l7",
+          "title": "Listening Comprehension Lab · Roleplay",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x8",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u8",
+      "focus": "review",
+      "title": "Rapid Recall & Speed Drills",
+      "subtitle": "ES depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x8-l1",
+          "title": "Rapid Recall & Speed Drills · Core Focus",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
+          ]
+        },
+        {
+          "id": "es-x8-l2",
+          "title": "Rapid Recall & Speed Drills · Pattern Lab",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "id": "es-x8-l3",
+          "title": "Rapid Recall & Speed Drills · Applied Drill",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
+          ]
+        },
+        {
+          "id": "es-x8-l4",
+          "title": "Rapid Recall & Speed Drills · Context Practice",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
+          ]
+        },
+        {
+          "id": "es-x8-l5",
+          "title": "Rapid Recall & Speed Drills · Listening & Recall",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046"
+          ]
+        },
+        {
+          "id": "es-x8-l6",
+          "title": "Rapid Recall & Speed Drills · Speed Review",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c047",
+            "c048",
+            "c049",
+            "c050",
+            "c051"
+          ]
+        },
+        {
+          "id": "es-x8-l7",
+          "title": "Rapid Recall & Speed Drills · Roleplay",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c052",
+            "c053",
+            "c054",
+            "c055",
+            "c056"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x9",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
+      "focus": "travel",
+      "title": "Practical Travel & Directions",
+      "subtitle": "ES depth module · Travel (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x9-l1",
+          "title": "Practical Travel & Directions · Core Focus",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
+          ]
+        },
+        {
+          "id": "es-x9-l2",
+          "title": "Practical Travel & Directions · Pattern Lab",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
+          ]
+        },
+        {
+          "id": "es-x9-l3",
+          "title": "Practical Travel & Directions · Applied Drill",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
+          ]
+        },
+        {
+          "id": "es-x9-l4",
+          "title": "Practical Travel & Directions · Context Practice",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
+          ]
+        },
+        {
+          "id": "es-x9-l5",
+          "title": "Practical Travel & Directions · Listening & Recall",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049"
+          ]
+        },
+        {
+          "id": "es-x9-l6",
+          "title": "Practical Travel & Directions · Speed Review",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c050",
+            "c051",
+            "c052",
+            "c053",
+            "c054"
+          ]
+        },
+        {
+          "id": "es-x9-l7",
+          "title": "Practical Travel & Directions · Roleplay",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c055",
+            "c056",
+            "c057",
+            "c058",
+            "c059"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x10",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "culture",
+      "title": "Food, Dining & Socializing",
+      "subtitle": "ES depth module · Culture (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x10-l1",
+          "title": "Food, Dining & Socializing · Core Focus",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107"
+          ]
+        },
+        {
+          "id": "es-x10-l2",
+          "title": "Food, Dining & Socializing · Pattern Lab",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112"
+          ]
+        },
+        {
+          "id": "es-x10-l3",
+          "title": "Food, Dining & Socializing · Applied Drill",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117"
+          ]
+        },
+        {
+          "id": "es-x10-l4",
+          "title": "Food, Dining & Socializing · Context Practice",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "es-x10-l5",
+          "title": "Food, Dining & Socializing · Listening & Recall",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "es-x10-l6",
+          "title": "Food, Dining & Socializing · Speed Review",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "es-x10-l7",
+          "title": "Food, Dining & Socializing · Roleplay",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x11",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
+      "focus": "work",
+      "title": "Work, Study & Daily Routines",
+      "subtitle": "ES depth module · Work (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x11-l1",
+          "title": "Work, Study & Daily Routines · Core Focus",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
+          ]
+        },
+        {
+          "id": "es-x11-l2",
+          "title": "Work, Study & Daily Routines · Pattern Lab",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
+          ]
+        },
+        {
+          "id": "es-x11-l3",
+          "title": "Work, Study & Daily Routines · Applied Drill",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
+          ]
+        },
+        {
+          "id": "es-x11-l4",
+          "title": "Work, Study & Daily Routines · Context Practice",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        },
+        {
+          "id": "es-x11-l5",
+          "title": "Work, Study & Daily Routines · Listening & Recall",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
+          ]
+        },
+        {
+          "id": "es-x11-l6",
+          "title": "Work, Study & Daily Routines · Speed Review",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
+          ]
+        },
+        {
+          "id": "es-x11-l7",
+          "title": "Work, Study & Daily Routines · Roleplay",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x12",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
+      "focus": "fluency",
+      "title": "Storytelling & Narration",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x12-l1",
+          "title": "Storytelling & Narration · Core Focus",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
+          ]
+        },
+        {
+          "id": "es-x12-l2",
+          "title": "Storytelling & Narration · Pattern Lab",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
+          ]
+        },
+        {
+          "id": "es-x12-l3",
+          "title": "Storytelling & Narration · Applied Drill",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
+          ]
+        },
+        {
+          "id": "es-x12-l4",
+          "title": "Storytelling & Narration · Context Practice",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        },
+        {
+          "id": "es-x12-l5",
+          "title": "Storytelling & Narration · Listening & Recall",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
+          ]
+        },
+        {
+          "id": "es-x12-l6",
+          "title": "Storytelling & Narration · Speed Review",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
+          ]
+        },
+        {
+          "id": "es-x12-l7",
+          "title": "Storytelling & Narration · Roleplay",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x13",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
+      "focus": "register",
+      "title": "Polite vs Casual Register",
+      "subtitle": "ES depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x13-l1",
+          "title": "Polite vs Casual Register · Core Focus",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
+          ]
+        },
+        {
+          "id": "es-x13-l2",
+          "title": "Polite vs Casual Register · Pattern Lab",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
+          ]
+        },
+        {
+          "id": "es-x13-l3",
+          "title": "Polite vs Casual Register · Applied Drill",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
+          ]
+        },
+        {
+          "id": "es-x13-l4",
+          "title": "Polite vs Casual Register · Context Practice",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        },
+        {
+          "id": "es-x13-l5",
+          "title": "Polite vs Casual Register · Listening & Recall",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
+          ]
+        },
+        {
+          "id": "es-x13-l6",
+          "title": "Polite vs Casual Register · Speed Review",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
+          ]
+        },
+        {
+          "id": "es-x13-l7",
+          "title": "Polite vs Casual Register · Roleplay",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x14",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
+      "focus": "syntax",
+      "title": "Connectors & Sentence Building",
+      "subtitle": "ES depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x14-l1",
+          "title": "Connectors & Sentence Building · Core Focus",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
+          ]
+        },
+        {
+          "id": "es-x14-l2",
+          "title": "Connectors & Sentence Building · Pattern Lab",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
+          ]
+        },
+        {
+          "id": "es-x14-l3",
+          "title": "Connectors & Sentence Building · Applied Drill",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
+          ]
+        },
+        {
+          "id": "es-x14-l4",
+          "title": "Connectors & Sentence Building · Context Practice",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        },
+        {
+          "id": "es-x14-l5",
+          "title": "Connectors & Sentence Building · Listening & Recall",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139"
+          ]
+        },
+        {
+          "id": "es-x14-l6",
+          "title": "Connectors & Sentence Building · Speed Review",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144"
+          ]
+        },
+        {
+          "id": "es-x14-l7",
+          "title": "Connectors & Sentence Building · Roleplay",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x15",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u14",
+      "focus": "numbers",
+      "title": "Numbers, Time & Measurements",
+      "subtitle": "ES depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x15-l1",
+          "title": "Numbers, Time & Measurements · Core Focus",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
+          ]
+        },
+        {
+          "id": "es-x15-l2",
+          "title": "Numbers, Time & Measurements · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
+          ]
+        },
+        {
+          "id": "es-x15-l3",
+          "title": "Numbers, Time & Measurements · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
+          ]
+        },
+        {
+          "id": "es-x15-l4",
+          "title": "Numbers, Time & Measurements · Context Practice",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
+          ]
+        },
+        {
+          "id": "es-x15-l5",
+          "title": "Numbers, Time & Measurements · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142"
+          ]
+        },
+        {
+          "id": "es-x15-l6",
+          "title": "Numbers, Time & Measurements · Speed Review",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147"
+          ]
+        },
+        {
+          "id": "es-x15-l7",
+          "title": "Numbers, Time & Measurements · Roleplay",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c148",
+            "c149",
+            "c150",
+            "c076",
+            "c077"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x16",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u15",
+      "focus": "daily",
+      "title": "Shopping, Markets & Errands",
+      "subtitle": "ES depth module · Daily (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x16-l1",
+          "title": "Shopping, Markets & Errands · Core Focus",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
+          ]
+        },
+        {
+          "id": "es-x16-l2",
+          "title": "Shopping, Markets & Errands · Pattern Lab",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
+          ]
+        },
+        {
+          "id": "es-x16-l3",
+          "title": "Shopping, Markets & Errands · Applied Drill",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
+          ]
+        },
+        {
+          "id": "es-x16-l4",
+          "title": "Shopping, Markets & Errands · Context Practice",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
+          ]
+        },
+        {
+          "id": "es-x16-l5",
+          "title": "Shopping, Markets & Errands · Listening & Recall",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c141",
+            "c142",
+            "c143",
+            "c144",
+            "c145"
+          ]
+        },
+        {
+          "id": "es-x16-l6",
+          "title": "Shopping, Markets & Errands · Speed Review",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c146",
+            "c147",
+            "c148",
+            "c149",
+            "c150"
+          ]
+        },
+        {
+          "id": "es-x16-l7",
+          "title": "Shopping, Markets & Errands · Roleplay",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c076",
+            "c077",
+            "c078",
+            "c079",
+            "c080"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x17",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u16",
+      "focus": "essentials",
+      "title": "Health, Safety & Essentials",
+      "subtitle": "ES depth module · Essentials (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x17-l1",
+          "title": "Health, Safety & Essentials · Core Focus",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
+          ]
+        },
+        {
+          "id": "es-x17-l2",
+          "title": "Health, Safety & Essentials · Pattern Lab",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
+          ]
+        },
+        {
+          "id": "es-x17-l3",
+          "title": "Health, Safety & Essentials · Applied Drill",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
+          ]
+        },
+        {
+          "id": "es-x17-l4",
+          "title": "Health, Safety & Essentials · Context Practice",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
+          ]
+        },
+        {
+          "id": "es-x17-l5",
+          "title": "Health, Safety & Essentials · Listening & Recall",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c144",
+            "c145",
+            "c146",
+            "c147",
+            "c148"
+          ]
+        },
+        {
+          "id": "es-x17-l6",
+          "title": "Health, Safety & Essentials · Speed Review",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c149",
+            "c150",
+            "c076",
+            "c077",
+            "c078"
+          ]
+        },
+        {
+          "id": "es-x17-l7",
+          "title": "Health, Safety & Essentials · Roleplay",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c079",
+            "c080",
+            "c081",
+            "c082",
+            "c083"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x18",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "media",
+      "title": "Media, News & Current Events",
+      "subtitle": "ES depth module · Media (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x18-l1",
+          "title": "Media, News & Current Events · Core Focus",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        },
+        {
+          "id": "es-x18-l2",
+          "title": "Media, News & Current Events · Pattern Lab",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
+          ]
+        },
+        {
+          "id": "es-x18-l3",
+          "title": "Media, News & Current Events · Applied Drill",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
+          ]
+        },
+        {
+          "id": "es-x18-l4",
+          "title": "Media, News & Current Events · Context Practice",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
+          ]
+        },
+        {
+          "id": "es-x18-l5",
+          "title": "Media, News & Current Events · Listening & Recall",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c147",
+            "c148",
+            "c149",
+            "c150",
+            "c076"
+          ]
+        },
+        {
+          "id": "es-x18-l6",
+          "title": "Media, News & Current Events · Speed Review",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c077",
+            "c078",
+            "c079",
+            "c080",
+            "c081"
+          ]
+        },
+        {
+          "id": "es-x18-l7",
+          "title": "Media, News & Current Events · Roleplay",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c082",
+            "c083",
+            "c084",
+            "c085",
+            "c086"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x19",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "idioms",
+      "title": "Idioms & Expressive Language",
+      "subtitle": "ES depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x19-l1",
+          "title": "Idioms & Expressive Language · Core Focus",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209"
+          ]
+        },
+        {
+          "id": "es-x19-l2",
+          "title": "Idioms & Expressive Language · Pattern Lab",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214"
+          ]
+        },
+        {
+          "id": "es-x19-l3",
+          "title": "Idioms & Expressive Language · Applied Drill",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219"
+          ]
+        },
+        {
+          "id": "es-x19-l4",
+          "title": "Idioms & Expressive Language · Context Practice",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        },
+        {
+          "id": "es-x19-l5",
+          "title": "Idioms & Expressive Language · Listening & Recall",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
+          ]
+        },
+        {
+          "id": "es-x19-l6",
+          "title": "Idioms & Expressive Language · Speed Review",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
+          ]
+        },
+        {
+          "id": "es-x19-l7",
+          "title": "Idioms & Expressive Language · Roleplay",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x20",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "vocab",
+      "title": "Describing People & Places",
+      "subtitle": "ES depth module · Vocab (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x20-l1",
+          "title": "Describing People & Places · Core Focus",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "es-x20-l2",
+          "title": "Describing People & Places · Pattern Lab",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "es-x20-l3",
+          "title": "Describing People & Places · Applied Drill",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "es-x20-l4",
+          "title": "Describing People & Places · Context Practice",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "es-x20-l5",
+          "title": "Describing People & Places · Listening & Recall",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "es-x20-l6",
+          "title": "Describing People & Places · Speed Review",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "es-x20-l7",
+          "title": "Describing People & Places · Roleplay",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x21",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "fluency",
+      "title": "Opinions, Reasons & Debate",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x21-l1",
+          "title": "Opinions, Reasons & Debate · Core Focus",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        },
+        {
+          "id": "es-x21-l2",
+          "title": "Opinions, Reasons & Debate · Pattern Lab",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220"
+          ]
+        },
+        {
+          "id": "es-x21-l3",
+          "title": "Opinions, Reasons & Debate · Applied Drill",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225"
+          ]
+        },
+        {
+          "id": "es-x21-l4",
+          "title": "Opinions, Reasons & Debate · Context Practice",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        },
+        {
+          "id": "es-x21-l5",
+          "title": "Opinions, Reasons & Debate · Listening & Recall",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
+          ]
+        },
+        {
+          "id": "es-x21-l6",
+          "title": "Opinions, Reasons & Debate · Speed Review",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
+          ]
+        },
+        {
+          "id": "es-x21-l7",
+          "title": "Opinions, Reasons & Debate · Roleplay",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x22",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "speaking",
+      "title": "Questions & Natural Responses",
+      "subtitle": "ES depth module · Speaking (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x22-l1",
+          "title": "Questions & Natural Responses · Core Focus",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        },
+        {
+          "id": "es-x22-l2",
+          "title": "Questions & Natural Responses · Pattern Lab",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223"
+          ]
+        },
+        {
+          "id": "es-x22-l3",
+          "title": "Questions & Natural Responses · Applied Drill",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c224",
+            "c225",
+            "c151",
+            "c152",
+            "c153"
+          ]
+        },
+        {
+          "id": "es-x22-l4",
+          "title": "Questions & Natural Responses · Context Practice",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        },
+        {
+          "id": "es-x22-l5",
+          "title": "Questions & Natural Responses · Listening & Recall",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
+          ]
+        },
+        {
+          "id": "es-x22-l6",
+          "title": "Questions & Natural Responses · Speed Review",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
+          ]
+        },
+        {
+          "id": "es-x22-l7",
+          "title": "Questions & Natural Responses · Roleplay",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x23",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
+      "focus": "accuracy",
+      "title": "Common Pitfalls & Corrections",
+      "subtitle": "ES depth module · Accuracy (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x23-l1",
+          "title": "Common Pitfalls & Corrections · Core Focus",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        },
+        {
+          "id": "es-x23-l2",
+          "title": "Common Pitfalls & Corrections · Pattern Lab",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c151"
+          ]
+        },
+        {
+          "id": "es-x23-l3",
+          "title": "Common Pitfalls & Corrections · Applied Drill",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156"
+          ]
+        },
+        {
+          "id": "es-x23-l4",
+          "title": "Common Pitfalls & Corrections · Context Practice",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        },
+        {
+          "id": "es-x23-l5",
+          "title": "Common Pitfalls & Corrections · Listening & Recall",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
+          ]
+        },
+        {
+          "id": "es-x23-l6",
+          "title": "Common Pitfalls & Corrections · Speed Review",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
+          ]
+        },
+        {
+          "id": "es-x23-l7",
+          "title": "Common Pitfalls & Corrections · Roleplay",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x24",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u22",
+      "focus": "culture",
+      "title": "Cultural Nuances & Etiquette",
+      "subtitle": "ES depth module · Culture (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x24-l1",
+          "title": "Cultural Nuances & Etiquette · Core Focus",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        },
+        {
+          "id": "es-x24-l2",
+          "title": "Cultural Nuances & Etiquette · Pattern Lab",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
+          ]
+        },
+        {
+          "id": "es-x24-l3",
+          "title": "Cultural Nuances & Etiquette · Applied Drill",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
+          ]
+        },
+        {
+          "id": "es-x24-l4",
+          "title": "Cultural Nuances & Etiquette · Context Practice",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        },
+        {
+          "id": "es-x24-l5",
+          "title": "Cultural Nuances & Etiquette · Listening & Recall",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169"
+          ]
+        },
+        {
+          "id": "es-x24-l6",
+          "title": "Cultural Nuances & Etiquette · Speed Review",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174"
+          ]
+        },
+        {
+          "id": "es-x24-l7",
+          "title": "Cultural Nuances & Etiquette · Roleplay",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x25",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u23",
+      "focus": "review",
+      "title": "Deep Review: Tier Checkpoint I",
+      "subtitle": "ES depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x25-l1",
+          "title": "Deep Review: Tier Checkpoint I · Core Focus",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "es-x25-l2",
+          "title": "Deep Review: Tier Checkpoint I · Pattern Lab",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "es-x25-l3",
+          "title": "Deep Review: Tier Checkpoint I · Applied Drill",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "es-x25-l4",
+          "title": "Deep Review: Tier Checkpoint I · Context Practice",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        },
+        {
+          "id": "es-x25-l5",
+          "title": "Deep Review: Tier Checkpoint I · Listening & Recall",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c168",
+            "c169",
+            "c170",
+            "c171",
+            "c172"
+          ]
+        },
+        {
+          "id": "es-x25-l6",
+          "title": "Deep Review: Tier Checkpoint I · Speed Review",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c173",
+            "c174",
+            "c175",
+            "c176",
+            "c177"
+          ]
+        },
+        {
+          "id": "es-x25-l7",
+          "title": "Deep Review: Tier Checkpoint I · Roleplay",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x26",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u24",
+      "focus": "review",
+      "title": "Deep Review: Tier Checkpoint II",
+      "subtitle": "ES depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x26-l1",
+          "title": "Deep Review: Tier Checkpoint II · Core Focus",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        },
+        {
+          "id": "es-x26-l2",
+          "title": "Deep Review: Tier Checkpoint II · Pattern Lab",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
+          ]
+        },
+        {
+          "id": "es-x26-l3",
+          "title": "Deep Review: Tier Checkpoint II · Applied Drill",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
+          ]
+        },
+        {
+          "id": "es-x26-l4",
+          "title": "Deep Review: Tier Checkpoint II · Context Practice",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
+          ]
+        },
+        {
+          "id": "es-x26-l5",
+          "title": "Deep Review: Tier Checkpoint II · Listening & Recall",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c171",
+            "c172",
+            "c173",
+            "c174",
+            "c175"
+          ]
+        },
+        {
+          "id": "es-x26-l6",
+          "title": "Deep Review: Tier Checkpoint II · Speed Review",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c176",
+            "c177",
+            "c178",
+            "c179",
+            "c180"
+          ]
+        },
+        {
+          "id": "es-x26-l7",
+          "title": "Deep Review: Tier Checkpoint II · Roleplay",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x27",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "phonetics",
+      "title": "Pronunciation & Rhythm Focus",
+      "subtitle": "ES depth module · Phonetics (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x27-l1",
+          "title": "Pronunciation & Rhythm Focus · Core Focus",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c229",
+            "c230",
+            "c231",
+            "c232",
+            "c233"
+          ]
+        },
+        {
+          "id": "es-x27-l2",
+          "title": "Pronunciation & Rhythm Focus · Pattern Lab",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c234",
+            "c235",
+            "c236",
+            "c237",
+            "c238"
+          ]
+        },
+        {
+          "id": "es-x27-l3",
+          "title": "Pronunciation & Rhythm Focus · Applied Drill",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c239",
+            "c240",
+            "c241",
+            "c242",
+            "c243"
+          ]
+        },
+        {
+          "id": "es-x27-l4",
+          "title": "Pronunciation & Rhythm Focus · Context Practice",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        },
+        {
+          "id": "es-x27-l5",
+          "title": "Pronunciation & Rhythm Focus · Listening & Recall",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253"
+          ]
+        },
+        {
+          "id": "es-x27-l6",
+          "title": "Pronunciation & Rhythm Focus · Speed Review",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c254",
+            "c255",
+            "c256",
+            "c257",
+            "c258"
+          ]
+        },
+        {
+          "id": "es-x27-l7",
+          "title": "Pronunciation & Rhythm Focus · Roleplay",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x28",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "reading",
+      "title": "Reading & Comprehension Practice",
+      "subtitle": "ES depth module · Reading (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x28-l1",
+          "title": "Reading & Comprehension Practice · Core Focus",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
+          "concepts": [
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236"
+          ]
+        },
+        {
+          "id": "es-x28-l2",
+          "title": "Reading & Comprehension Practice · Pattern Lab",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
+          "concepts": [
+            "c237",
+            "c238",
+            "c239",
+            "c240",
+            "c241"
+          ]
+        },
+        {
+          "id": "es-x28-l3",
+          "title": "Reading & Comprehension Practice · Applied Drill",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
+          "concepts": [
+            "c242",
+            "c243",
+            "c244",
+            "c245",
+            "c246"
+          ]
+        },
+        {
+          "id": "es-x28-l4",
+          "title": "Reading & Comprehension Practice · Context Practice",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        },
+        {
+          "id": "es-x28-l5",
+          "title": "Reading & Comprehension Practice · Listening & Recall",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
+          "concepts": [
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ]
+        },
+        {
+          "id": "es-x28-l6",
+          "title": "Reading & Comprehension Practice · Speed Review",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
+          "concepts": [
+            "c257",
+            "c258",
+            "c259",
+            "c260",
+            "c261"
+          ]
+        },
+        {
+          "id": "es-x28-l7",
+          "title": "Reading & Comprehension Practice · Roleplay",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x29",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "writing",
+      "title": "Writing & Structure Drills",
+      "subtitle": "ES depth module · Writing (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x29-l1",
+          "title": "Writing & Structure Drills · Core Focus",
+          "objective": "Deepen writing mastery through writing & structure drills.",
+          "concepts": [
             "c235",
             "c236",
             "c237",
@@ -2586,9 +4936,9 @@
           ]
         },
         {
-          "id": "es-x4-l2",
-          "title": "Pronouns & Reflexive Verbs · Pattern Lab",
-          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "id": "es-x29-l2",
+          "title": "Writing & Structure Drills · Pattern Lab",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c240",
             "c241",
@@ -2598,9 +4948,9 @@
           ]
         },
         {
-          "id": "es-x4-l3",
-          "title": "Pronouns & Reflexive Verbs · Applied Drill",
-          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "id": "es-x29-l3",
+          "title": "Writing & Structure Drills · Applied Drill",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c245",
             "c246",
@@ -2610,9 +4960,9 @@
           ]
         },
         {
-          "id": "es-x4-l4",
-          "title": "Pronouns & Reflexive Verbs · Context Practice",
-          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "id": "es-x29-l4",
+          "title": "Writing & Structure Drills · Context Practice",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c250",
             "c251",
@@ -2622,9 +4972,9 @@
           ]
         },
         {
-          "id": "es-x4-l5",
-          "title": "Pronouns & Reflexive Verbs · Listening & Recall",
-          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "id": "es-x29-l5",
+          "title": "Writing & Structure Drills · Listening & Recall",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c255",
             "c256",
@@ -2634,9 +4984,9 @@
           ]
         },
         {
-          "id": "es-x4-l6",
-          "title": "Pronouns & Reflexive Verbs · Speed Review",
-          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "id": "es-x29-l6",
+          "title": "Writing & Structure Drills · Speed Review",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c260",
             "c261",
@@ -2646,9 +4996,9 @@
           ]
         },
         {
-          "id": "es-x4-l7",
-          "title": "Pronouns & Reflexive Verbs · Mastery Check",
-          "objective": "Deepen grammar mastery through pronouns & reflexive verbs.",
+          "id": "es-x29-l7",
+          "title": "Writing & Structure Drills · Roleplay",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c265",
             "c266",
@@ -2660,89 +5010,957 @@
       ]
     },
     {
-      "id": "es-x5",
-      "tierId": "sec-t5",
-      "afterCoreUnit": "core-u33",
-      "focus": "regional",
-      "title": "Latin America vs Spain Expressions",
-      "subtitle": "ES depth module · Regional (7 stages)",
+      "id": "es-x30",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "spoken",
+      "title": "Roleplay: Real-World Scenarios",
+      "subtitle": "ES depth module · Spoken (7 stages)",
       "lessons": [
         {
-          "id": "es-x5-l1",
-          "title": "Latin America vs Spain Expressions · Core Focus",
-          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "id": "es-x30-l1",
+          "title": "Roleplay: Real-World Scenarios · Core Focus",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
-            "c313",
-            "c314",
-            "c315",
-            "c316",
-            "c317"
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
           ]
         },
         {
-          "id": "es-x5-l2",
-          "title": "Latin America vs Spain Expressions · Pattern Lab",
-          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "id": "es-x30-l2",
+          "title": "Roleplay: Real-World Scenarios · Pattern Lab",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
-            "c318",
-            "c319",
-            "c320",
-            "c321",
-            "c322"
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247"
           ]
         },
         {
-          "id": "es-x5-l3",
-          "title": "Latin America vs Spain Expressions · Applied Drill",
-          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "id": "es-x30-l3",
+          "title": "Roleplay: Real-World Scenarios · Applied Drill",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
-            "c323",
-            "c324",
-            "c325",
-            "c326",
-            "c327"
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252"
           ]
         },
         {
-          "id": "es-x5-l4",
-          "title": "Latin America vs Spain Expressions · Context Practice",
-          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "id": "es-x30-l4",
+          "title": "Roleplay: Real-World Scenarios · Context Practice",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
-            "c328",
-            "c329",
-            "c330",
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "es-x30-l5",
+          "title": "Roleplay: Real-World Scenarios · Listening & Recall",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "es-x30-l6",
+          "title": "Roleplay: Real-World Scenarios · Speed Review",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "es-x30-l7",
+          "title": "Roleplay: Real-World Scenarios · Roleplay",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x31",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "vocab",
+      "title": "Advanced Vocabulary Expansion",
+      "subtitle": "ES depth module · Vocab (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x31-l1",
+          "title": "Advanced Vocabulary Expansion · Core Focus",
+          "objective": "Deepen vocab mastery through advanced vocabulary expansion.",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "es-x31-l2",
+          "title": "Advanced Vocabulary Expansion · Pattern Lab",
+          "objective": "Deepen vocab mastery through advanced vocabulary expansion.",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "es-x31-l3",
+          "title": "Advanced Vocabulary Expansion · Applied Drill",
+          "objective": "Deepen vocab mastery through advanced vocabulary expansion.",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "es-x31-l4",
+          "title": "Advanced Vocabulary Expansion · Context Practice",
+          "objective": "Deepen vocab mastery through advanced vocabulary expansion.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "es-x31-l5",
+          "title": "Advanced Vocabulary Expansion · Listening & Recall",
+          "objective": "Deepen vocab mastery through advanced vocabulary expansion.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "es-x31-l6",
+          "title": "Advanced Vocabulary Expansion · Speed Review",
+          "objective": "Deepen vocab mastery through advanced vocabulary expansion.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "es-x31-l7",
+          "title": "Advanced Vocabulary Expansion · Roleplay",
+          "objective": "Deepen vocab mastery through advanced vocabulary expansion.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x32",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u30",
+      "focus": "register",
+      "title": "Formal Letters & Professional Tone",
+      "subtitle": "ES depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x32-l1",
+          "title": "Formal Letters & Professional Tone · Core Focus",
+          "objective": "Deepen register mastery through formal letters & professional tone.",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        },
+        {
+          "id": "es-x32-l2",
+          "title": "Formal Letters & Professional Tone · Pattern Lab",
+          "objective": "Deepen register mastery through formal letters & professional tone.",
+          "concepts": [
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253"
+          ]
+        },
+        {
+          "id": "es-x32-l3",
+          "title": "Formal Letters & Professional Tone · Applied Drill",
+          "objective": "Deepen register mastery through formal letters & professional tone.",
+          "concepts": [
+            "c254",
+            "c255",
+            "c256",
+            "c257",
+            "c258"
+          ]
+        },
+        {
+          "id": "es-x32-l4",
+          "title": "Formal Letters & Professional Tone · Context Practice",
+          "objective": "Deepen register mastery through formal letters & professional tone.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "es-x32-l5",
+          "title": "Formal Letters & Professional Tone · Listening & Recall",
+          "objective": "Deepen register mastery through formal letters & professional tone.",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "es-x32-l6",
+          "title": "Formal Letters & Professional Tone · Speed Review",
+          "objective": "Deepen register mastery through formal letters & professional tone.",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "es-x32-l7",
+          "title": "Formal Letters & Professional Tone · Roleplay",
+          "objective": "Deepen register mastery through formal letters & professional tone.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x33",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u31",
+      "focus": "culture",
+      "title": "Humor, Emotion & Tone",
+      "subtitle": "ES depth module · Culture (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x33-l1",
+          "title": "Humor, Emotion & Tone · Core Focus",
+          "objective": "Deepen culture mastery through humor, emotion & tone.",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        },
+        {
+          "id": "es-x33-l2",
+          "title": "Humor, Emotion & Tone · Pattern Lab",
+          "objective": "Deepen culture mastery through humor, emotion & tone.",
+          "concepts": [
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ]
+        },
+        {
+          "id": "es-x33-l3",
+          "title": "Humor, Emotion & Tone · Applied Drill",
+          "objective": "Deepen culture mastery through humor, emotion & tone.",
+          "concepts": [
+            "c257",
+            "c258",
+            "c259",
+            "c260",
+            "c261"
+          ]
+        },
+        {
+          "id": "es-x33-l4",
+          "title": "Humor, Emotion & Tone · Context Practice",
+          "objective": "Deepen culture mastery through humor, emotion & tone.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "es-x33-l5",
+          "title": "Humor, Emotion & Tone · Listening & Recall",
+          "objective": "Deepen culture mastery through humor, emotion & tone.",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "es-x33-l6",
+          "title": "Humor, Emotion & Tone · Speed Review",
+          "objective": "Deepen culture mastery through humor, emotion & tone.",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "es-x33-l7",
+          "title": "Humor, Emotion & Tone · Roleplay",
+          "objective": "Deepen culture mastery through humor, emotion & tone.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x34",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u32",
+      "focus": "fluency",
+      "title": "Synthesis & Mastery Prep",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x34-l1",
+          "title": "Synthesis & Mastery Prep · Core Focus",
+          "objective": "Deepen fluency mastery through synthesis & mastery prep.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        },
+        {
+          "id": "es-x34-l2",
+          "title": "Synthesis & Mastery Prep · Pattern Lab",
+          "objective": "Deepen fluency mastery through synthesis & mastery prep.",
+          "concepts": [
+            "c255",
+            "c256",
+            "c257",
+            "c258",
+            "c259"
+          ]
+        },
+        {
+          "id": "es-x34-l3",
+          "title": "Synthesis & Mastery Prep · Applied Drill",
+          "objective": "Deepen fluency mastery through synthesis & mastery prep.",
+          "concepts": [
+            "c260",
+            "c261",
+            "c262",
+            "c263",
+            "c264"
+          ]
+        },
+        {
+          "id": "es-x34-l4",
+          "title": "Synthesis & Mastery Prep · Context Practice",
+          "objective": "Deepen fluency mastery through synthesis & mastery prep.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        },
+        {
+          "id": "es-x34-l5",
+          "title": "Synthesis & Mastery Prep · Listening & Recall",
+          "objective": "Deepen fluency mastery through synthesis & mastery prep.",
+          "concepts": [
+            "c270",
+            "c271",
+            "c272",
+            "c273",
+            "c274"
+          ]
+        },
+        {
+          "id": "es-x34-l6",
+          "title": "Synthesis & Mastery Prep · Speed Review",
+          "objective": "Deepen fluency mastery through synthesis & mastery prep.",
+          "concepts": [
+            "c275",
+            "c276",
+            "c277",
+            "c278",
+            "c279"
+          ]
+        },
+        {
+          "id": "es-x34-l7",
+          "title": "Synthesis & Mastery Prep · Roleplay",
+          "objective": "Deepen fluency mastery through synthesis & mastery prep.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x35",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "review",
+      "title": "Final Mastery Marathon",
+      "subtitle": "ES depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x35-l1",
+          "title": "Final Mastery Marathon · Core Focus",
+          "objective": "Deepen review mastery through final mastery marathon.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "es-x35-l2",
+          "title": "Final Mastery Marathon · Pattern Lab",
+          "objective": "Deepen review mastery through final mastery marathon.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "es-x35-l3",
+          "title": "Final Mastery Marathon · Applied Drill",
+          "objective": "Deepen review mastery through final mastery marathon.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "es-x35-l4",
+          "title": "Final Mastery Marathon · Context Practice",
+          "objective": "Deepen review mastery through final mastery marathon.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        },
+        {
+          "id": "es-x35-l5",
+          "title": "Final Mastery Marathon · Listening & Recall",
+          "objective": "Deepen review mastery through final mastery marathon.",
+          "concepts": [
+            "c273",
+            "c274",
+            "c275",
+            "c276",
+            "c277"
+          ]
+        },
+        {
+          "id": "es-x35-l6",
+          "title": "Final Mastery Marathon · Speed Review",
+          "objective": "Deepen review mastery through final mastery marathon.",
+          "concepts": [
+            "c278",
+            "c279",
+            "c280",
+            "c281",
+            "c282"
+          ]
+        },
+        {
+          "id": "es-x35-l7",
+          "title": "Final Mastery Marathon · Roleplay",
+          "objective": "Deepen review mastery through final mastery marathon.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x36",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "fluency",
+      "title": "Fluency Workshop 36",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x36-l1",
+          "title": "Fluency Workshop 36 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 36.",
+          "concepts": [
             "c331",
-            "c332"
+            "c332",
+            "c333",
+            "c334",
+            "c335"
           ]
         },
         {
-          "id": "es-x5-l5",
-          "title": "Latin America vs Spain Expressions · Listening & Recall",
-          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "id": "es-x36-l2",
+          "title": "Fluency Workshop 36 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 36.",
           "concepts": [
-            "c333",
+            "c336",
+            "c337",
+            "c338",
+            "c339",
+            "c340"
+          ]
+        },
+        {
+          "id": "es-x36-l3",
+          "title": "Fluency Workshop 36 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 36.",
+          "concepts": [
+            "c341",
+            "c342",
+            "c343",
+            "c344",
+            "c345"
+          ]
+        },
+        {
+          "id": "es-x36-l4",
+          "title": "Fluency Workshop 36 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 36.",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        },
+        {
+          "id": "es-x36-l5",
+          "title": "Fluency Workshop 36 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 36.",
+          "concepts": [
+            "c351",
+            "c352",
+            "c353",
+            "c354",
+            "c355"
+          ]
+        },
+        {
+          "id": "es-x36-l6",
+          "title": "Fluency Workshop 36 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 36.",
+          "concepts": [
+            "c356",
+            "c357",
+            "c358",
+            "c359",
+            "c360"
+          ]
+        },
+        {
+          "id": "es-x36-l7",
+          "title": "Fluency Workshop 36 · Roleplay",
+          "objective": "Deepen fluency mastery through fluency workshop 36.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x37",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "fluency",
+      "title": "Fluency Workshop 37",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x37-l1",
+          "title": "Fluency Workshop 37 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 37.",
+          "concepts": [
             "c334",
             "c335",
             "c336",
-            "c337"
+            "c337",
+            "c338"
           ]
         },
         {
-          "id": "es-x5-l6",
-          "title": "Latin America vs Spain Expressions · Speed Review",
-          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "id": "es-x37-l2",
+          "title": "Fluency Workshop 37 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 37.",
           "concepts": [
-            "c338",
             "c339",
             "c340",
             "c341",
-            "c342"
+            "c342",
+            "c343"
           ]
         },
         {
-          "id": "es-x5-l7",
-          "title": "Latin America vs Spain Expressions · Mastery Check",
-          "objective": "Deepen regional mastery through latin america vs spain expressions.",
+          "id": "es-x37-l3",
+          "title": "Fluency Workshop 37 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 37.",
+          "concepts": [
+            "c344",
+            "c345",
+            "c346",
+            "c347",
+            "c348"
+          ]
+        },
+        {
+          "id": "es-x37-l4",
+          "title": "Fluency Workshop 37 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 37.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "es-x37-l5",
+          "title": "Fluency Workshop 37 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 37.",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "es-x37-l6",
+          "title": "Fluency Workshop 37 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 37.",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "es-x37-l7",
+          "title": "Fluency Workshop 37 · Roleplay",
+          "objective": "Deepen fluency mastery through fluency workshop 37.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x38",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "fluency",
+      "title": "Fluency Workshop 38",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x38-l1",
+          "title": "Fluency Workshop 38 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 38.",
+          "concepts": [
+            "c337",
+            "c338",
+            "c339",
+            "c340",
+            "c341"
+          ]
+        },
+        {
+          "id": "es-x38-l2",
+          "title": "Fluency Workshop 38 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 38.",
+          "concepts": [
+            "c342",
+            "c343",
+            "c344",
+            "c345",
+            "c346"
+          ]
+        },
+        {
+          "id": "es-x38-l3",
+          "title": "Fluency Workshop 38 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 38.",
+          "concepts": [
+            "c347",
+            "c348",
+            "c349",
+            "c350",
+            "c351"
+          ]
+        },
+        {
+          "id": "es-x38-l4",
+          "title": "Fluency Workshop 38 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 38.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "es-x38-l5",
+          "title": "Fluency Workshop 38 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 38.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "es-x38-l6",
+          "title": "Fluency Workshop 38 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 38.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "es-x38-l7",
+          "title": "Fluency Workshop 38 · Roleplay",
+          "objective": "Deepen fluency mastery through fluency workshop 38.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x39",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "fluency",
+      "title": "Fluency Workshop 39",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x39-l1",
+          "title": "Fluency Workshop 39 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 39.",
+          "concepts": [
+            "c340",
+            "c341",
+            "c342",
+            "c343",
+            "c344"
+          ]
+        },
+        {
+          "id": "es-x39-l2",
+          "title": "Fluency Workshop 39 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 39.",
+          "concepts": [
+            "c345",
+            "c346",
+            "c347",
+            "c348",
+            "c349"
+          ]
+        },
+        {
+          "id": "es-x39-l3",
+          "title": "Fluency Workshop 39 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 39.",
+          "concepts": [
+            "c350",
+            "c351",
+            "c352",
+            "c353",
+            "c354"
+          ]
+        },
+        {
+          "id": "es-x39-l4",
+          "title": "Fluency Workshop 39 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 39.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        },
+        {
+          "id": "es-x39-l5",
+          "title": "Fluency Workshop 39 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 39.",
+          "concepts": [
+            "c360",
+            "c361",
+            "c362",
+            "c363",
+            "c364"
+          ]
+        },
+        {
+          "id": "es-x39-l6",
+          "title": "Fluency Workshop 39 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 39.",
+          "concepts": [
+            "c365",
+            "c366",
+            "c367",
+            "c368",
+            "c369"
+          ]
+        },
+        {
+          "id": "es-x39-l7",
+          "title": "Fluency Workshop 39 · Roleplay",
+          "objective": "Deepen fluency mastery through fluency workshop 39.",
+          "concepts": [
+            "c370",
+            "c371",
+            "c372",
+            "c373",
+            "c374"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x40",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u37",
+      "focus": "fluency",
+      "title": "Fluency Workshop 40",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x40-l1",
+          "title": "Fluency Workshop 40 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 40.",
           "concepts": [
             "c343",
             "c344",
@@ -2750,10 +5968,352 @@
             "c346",
             "c347"
           ]
+        },
+        {
+          "id": "es-x40-l2",
+          "title": "Fluency Workshop 40 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 40.",
+          "concepts": [
+            "c348",
+            "c349",
+            "c350",
+            "c351",
+            "c352"
+          ]
+        },
+        {
+          "id": "es-x40-l3",
+          "title": "Fluency Workshop 40 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 40.",
+          "concepts": [
+            "c353",
+            "c354",
+            "c355",
+            "c356",
+            "c357"
+          ]
+        },
+        {
+          "id": "es-x40-l4",
+          "title": "Fluency Workshop 40 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 40.",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        },
+        {
+          "id": "es-x40-l5",
+          "title": "Fluency Workshop 40 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 40.",
+          "concepts": [
+            "c363",
+            "c364",
+            "c365",
+            "c366",
+            "c367"
+          ]
+        },
+        {
+          "id": "es-x40-l6",
+          "title": "Fluency Workshop 40 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 40.",
+          "concepts": [
+            "c368",
+            "c369",
+            "c370",
+            "c371",
+            "c372"
+          ]
+        },
+        {
+          "id": "es-x40-l7",
+          "title": "Fluency Workshop 40 · Roleplay",
+          "objective": "Deepen fluency mastery through fluency workshop 40.",
+          "concepts": [
+            "c373",
+            "c374",
+            "c375",
+            "c301",
+            "c302"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x41",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u38",
+      "focus": "fluency",
+      "title": "Fluency Workshop 41",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x41-l1",
+          "title": "Fluency Workshop 41 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 41.",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        },
+        {
+          "id": "es-x41-l2",
+          "title": "Fluency Workshop 41 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 41.",
+          "concepts": [
+            "c351",
+            "c352",
+            "c353",
+            "c354",
+            "c355"
+          ]
+        },
+        {
+          "id": "es-x41-l3",
+          "title": "Fluency Workshop 41 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 41.",
+          "concepts": [
+            "c356",
+            "c357",
+            "c358",
+            "c359",
+            "c360"
+          ]
+        },
+        {
+          "id": "es-x41-l4",
+          "title": "Fluency Workshop 41 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 41.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "es-x41-l5",
+          "title": "Fluency Workshop 41 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 41.",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "es-x41-l6",
+          "title": "Fluency Workshop 41 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 41.",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        },
+        {
+          "id": "es-x41-l7",
+          "title": "Fluency Workshop 41 · Roleplay",
+          "objective": "Deepen fluency mastery through fluency workshop 41.",
+          "concepts": [
+            "c301",
+            "c302",
+            "c303",
+            "c304",
+            "c305"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x42",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u39",
+      "focus": "fluency",
+      "title": "Fluency Workshop 42",
+      "subtitle": "ES depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "es-x42-l1",
+          "title": "Fluency Workshop 42 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 42.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "es-x42-l2",
+          "title": "Fluency Workshop 42 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 42.",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "es-x42-l3",
+          "title": "Fluency Workshop 42 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 42.",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "es-x42-l4",
+          "title": "Fluency Workshop 42 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 42.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "es-x42-l5",
+          "title": "Fluency Workshop 42 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 42.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "es-x42-l6",
+          "title": "Fluency Workshop 42 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 42.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        },
+        {
+          "id": "es-x42-l7",
+          "title": "Fluency Workshop 42 · Roleplay",
+          "objective": "Deepen fluency mastery through fluency workshop 42.",
+          "concepts": [
+            "c304",
+            "c305",
+            "c306",
+            "c307",
+            "c308"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-x43",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u40",
+      "focus": "fluency",
+      "title": "Fluency Workshop 43",
+      "subtitle": "ES depth module · Fluency (6 stages)",
+      "lessons": [
+        {
+          "id": "es-x43-l1",
+          "title": "Fluency Workshop 43 · Core Focus",
+          "objective": "Deepen fluency mastery through fluency workshop 43.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "es-x43-l2",
+          "title": "Fluency Workshop 43 · Pattern Lab",
+          "objective": "Deepen fluency mastery through fluency workshop 43.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "es-x43-l3",
+          "title": "Fluency Workshop 43 · Applied Drill",
+          "objective": "Deepen fluency mastery through fluency workshop 43.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "es-x43-l4",
+          "title": "Fluency Workshop 43 · Context Practice",
+          "objective": "Deepen fluency mastery through fluency workshop 43.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "es-x43-l5",
+          "title": "Fluency Workshop 43 · Listening & Recall",
+          "objective": "Deepen fluency mastery through fluency workshop 43.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "es-x43-l6",
+          "title": "Fluency Workshop 43 · Speed Review",
+          "objective": "Deepen fluency mastery through fluency workshop 43.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
         }
       ]
     }
   ],
-  "targetUnitCount": 45,
-  "targetStageCount": 195
+  "targetUnitCount": 83,
+  "targetStageCount": 460
 }

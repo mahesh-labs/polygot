@@ -2,7 +2,7 @@
   "code": "ta",
   "name": "Tamil",
   "nativeName": "தமிழ்",
-  "version": "3.0.0",
+  "version": "4.1.0",
   "grammarNotes": {
     "u1": "Tamil Greetings & Politeness: 'வணக்கம்' (Vanakkam) is the universal respectful greeting at any time of day. Add '-ஆ' (-aa) to the end of a word or verb to ask a yes/no question, e.g., 'நன்றாக இருக்கிறீர்களா?' (Are you doing well?).",
     "u2": "Pronouns, Honorifics & Verb Agreement: Unlike Malayalam, Tamil finite verbs agree with the subject's person, number, and gender: 'நான் கற்கிறேன்' (I learn, -ēn), 'அவன் விளையாடுகிறான்' (he plays, -aan), 'அவள் படிக்கிறாள்' (she studies, -aal), and polite 'நீங்கள் பேசுகிறீர்கள்' (you speak, -eergal).",
@@ -2365,7 +2365,7 @@
         },
         {
           "id": "ta-x1-l7",
-          "title": "Tamil Vowels (Uyir Ezhuthu) · Mastery Check",
+          "title": "Tamil Vowels (Uyir Ezhuthu) · Roleplay",
           "objective": "Deepen script mastery through tamil vowels (uyir ezhuthu).",
           "concepts": [
             "c031",
@@ -2459,7 +2459,7 @@
         },
         {
           "id": "ta-x2-l7",
-          "title": "Consonants & Pulli (Mei Ezhuthu) · Mastery Check",
+          "title": "Consonants & Pulli (Mei Ezhuthu) · Roleplay",
           "objective": "Deepen script mastery through consonants & pulli (mei ezhuthu).",
           "concepts": [
             "c034",
@@ -2553,7 +2553,7 @@
         },
         {
           "id": "ta-x3-l7",
-          "title": "Vowel-Consonant Grid (Uyirmei) · Mastery Check",
+          "title": "Vowel-Consonant Grid (Uyirmei) · Roleplay",
           "objective": "Deepen script mastery through vowel-consonant grid (uyirmei).",
           "concepts": [
             "c037",
@@ -2647,7 +2647,7 @@
         },
         {
           "id": "ta-x4-l7",
-          "title": "Retroflex Laterals (ள · ழ · ல) · Mastery Check",
+          "title": "Retroflex Laterals (ள · ழ · ல) · Roleplay",
           "objective": "Deepen phonetics mastery through retroflex laterals (ள · ழ · ல).",
           "concepts": [
             "c040",
@@ -2741,7 +2741,7 @@
         },
         {
           "id": "ta-x5-l7",
-          "title": "Case Suffixes (Vetrumai) · Mastery Check",
+          "title": "Case Suffixes (Vetrumai) · Roleplay",
           "objective": "Deepen cases mastery through case suffixes (vetrumai).",
           "concepts": [
             "c043",
@@ -2755,8 +2755,8 @@
     },
     {
       "id": "ta-x6",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u9",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u6",
       "focus": "register",
       "title": "Pronouns & Respect Forms",
       "subtitle": "TA depth module · Register (7 stages)",
@@ -2766,11 +2766,11 @@
           "title": "Pronouns & Respect Forms · Core Focus",
           "objective": "Deepen register mastery through pronouns & respect forms.",
           "concepts": [
-            "c091",
-            "c092",
-            "c093",
-            "c094",
-            "c095"
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020"
           ]
         },
         {
@@ -2778,11 +2778,11 @@
           "title": "Pronouns & Respect Forms · Pattern Lab",
           "objective": "Deepen register mastery through pronouns & respect forms.",
           "concepts": [
-            "c096",
-            "c097",
-            "c098",
-            "c099",
-            "c100"
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025"
           ]
         },
         {
@@ -2790,11 +2790,11 @@
           "title": "Pronouns & Respect Forms · Applied Drill",
           "objective": "Deepen register mastery through pronouns & respect forms.",
           "concepts": [
-            "c101",
-            "c102",
-            "c103",
-            "c104",
-            "c105"
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030"
           ]
         },
         {
@@ -2802,11 +2802,11 @@
           "title": "Pronouns & Respect Forms · Context Practice",
           "objective": "Deepen register mastery through pronouns & respect forms.",
           "concepts": [
-            "c106",
-            "c107",
-            "c108",
-            "c109",
-            "c110"
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035"
           ]
         },
         {
@@ -2814,11 +2814,11 @@
           "title": "Pronouns & Respect Forms · Listening & Recall",
           "objective": "Deepen register mastery through pronouns & respect forms.",
           "concepts": [
-            "c111",
-            "c112",
-            "c113",
-            "c114",
-            "c115"
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040"
           ]
         },
         {
@@ -2826,31 +2826,31 @@
           "title": "Pronouns & Respect Forms · Speed Review",
           "objective": "Deepen register mastery through pronouns & respect forms.",
           "concepts": [
-            "c116",
-            "c117",
-            "c118",
-            "c119",
-            "c120"
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045"
           ]
         },
         {
           "id": "ta-x6-l7",
-          "title": "Pronouns & Respect Forms · Mastery Check",
+          "title": "Pronouns & Respect Forms · Roleplay",
           "objective": "Deepen register mastery through pronouns & respect forms.",
           "concepts": [
-            "c121",
-            "c122",
-            "c123",
-            "c124",
-            "c125"
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050"
           ]
         }
       ]
     },
     {
       "id": "ta-x7",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u10",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u7",
       "focus": "morphology",
       "title": "Agglutinative Verb Endings",
       "subtitle": "TA depth module · Morphology (7 stages)",
@@ -2860,11 +2860,11 @@
           "title": "Agglutinative Verb Endings · Core Focus",
           "objective": "Deepen morphology mastery through agglutinative verb endings.",
           "concepts": [
-            "c094",
-            "c095",
-            "c096",
-            "c097",
-            "c098"
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
           ]
         },
         {
@@ -2872,11 +2872,11 @@
           "title": "Agglutinative Verb Endings · Pattern Lab",
           "objective": "Deepen morphology mastery through agglutinative verb endings.",
           "concepts": [
-            "c099",
-            "c100",
-            "c101",
-            "c102",
-            "c103"
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
           ]
         },
         {
@@ -2884,11 +2884,11 @@
           "title": "Agglutinative Verb Endings · Applied Drill",
           "objective": "Deepen morphology mastery through agglutinative verb endings.",
           "concepts": [
-            "c104",
-            "c105",
-            "c106",
-            "c107",
-            "c108"
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
           ]
         },
         {
@@ -2896,11 +2896,11 @@
           "title": "Agglutinative Verb Endings · Context Practice",
           "objective": "Deepen morphology mastery through agglutinative verb endings.",
           "concepts": [
-            "c109",
-            "c110",
-            "c111",
-            "c112",
-            "c113"
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
           ]
         },
         {
@@ -2908,11 +2908,11 @@
           "title": "Agglutinative Verb Endings · Listening & Recall",
           "objective": "Deepen morphology mastery through agglutinative verb endings.",
           "concepts": [
-            "c114",
-            "c115",
-            "c116",
-            "c117",
-            "c118"
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
           ]
         },
         {
@@ -2920,31 +2920,31 @@
           "title": "Agglutinative Verb Endings · Speed Review",
           "objective": "Deepen morphology mastery through agglutinative verb endings.",
           "concepts": [
-            "c119",
-            "c120",
-            "c121",
-            "c122",
-            "c123"
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048"
           ]
         },
         {
           "id": "ta-x7-l7",
-          "title": "Agglutinative Verb Endings · Mastery Check",
+          "title": "Agglutinative Verb Endings · Roleplay",
           "objective": "Deepen morphology mastery through agglutinative verb endings.",
           "concepts": [
-            "c124",
-            "c125",
-            "c126",
-            "c127",
-            "c128"
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053"
           ]
         }
       ]
     },
     {
       "id": "ta-x8",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u11",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u8",
       "focus": "tenses",
       "title": "Present, Past & Future Stems",
       "subtitle": "TA depth module · Tenses (7 stages)",
@@ -2954,11 +2954,11 @@
           "title": "Present, Past & Future Stems · Core Focus",
           "objective": "Deepen tenses mastery through present, past & future stems.",
           "concepts": [
-            "c097",
-            "c098",
-            "c099",
-            "c100",
-            "c101"
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
           ]
         },
         {
@@ -2966,11 +2966,11 @@
           "title": "Present, Past & Future Stems · Pattern Lab",
           "objective": "Deepen tenses mastery through present, past & future stems.",
           "concepts": [
-            "c102",
-            "c103",
-            "c104",
-            "c105",
-            "c106"
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
           ]
         },
         {
@@ -2978,11 +2978,11 @@
           "title": "Present, Past & Future Stems · Applied Drill",
           "objective": "Deepen tenses mastery through present, past & future stems.",
           "concepts": [
-            "c107",
-            "c108",
-            "c109",
-            "c110",
-            "c111"
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
           ]
         },
         {
@@ -2990,11 +2990,11 @@
           "title": "Present, Past & Future Stems · Context Practice",
           "objective": "Deepen tenses mastery through present, past & future stems.",
           "concepts": [
-            "c112",
-            "c113",
-            "c114",
-            "c115",
-            "c116"
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
           ]
         },
         {
@@ -3002,11 +3002,11 @@
           "title": "Present, Past & Future Stems · Listening & Recall",
           "objective": "Deepen tenses mastery through present, past & future stems.",
           "concepts": [
-            "c117",
-            "c118",
-            "c119",
-            "c120",
-            "c121"
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046"
           ]
         },
         {
@@ -3014,31 +3014,31 @@
           "title": "Present, Past & Future Stems · Speed Review",
           "objective": "Deepen tenses mastery through present, past & future stems.",
           "concepts": [
-            "c122",
-            "c123",
-            "c124",
-            "c125",
-            "c126"
+            "c047",
+            "c048",
+            "c049",
+            "c050",
+            "c051"
           ]
         },
         {
           "id": "ta-x8-l7",
-          "title": "Present, Past & Future Stems · Mastery Check",
+          "title": "Present, Past & Future Stems · Roleplay",
           "objective": "Deepen tenses mastery through present, past & future stems.",
           "concepts": [
-            "c127",
-            "c128",
-            "c129",
-            "c130",
-            "c131"
+            "c052",
+            "c053",
+            "c054",
+            "c055",
+            "c056"
           ]
         }
       ]
     },
     {
       "id": "ta-x9",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u12",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
       "focus": "grammar",
       "title": "Negative Verb Constructions",
       "subtitle": "TA depth module · Grammar (7 stages)",
@@ -3048,11 +3048,11 @@
           "title": "Negative Verb Constructions · Core Focus",
           "objective": "Deepen grammar mastery through negative verb constructions.",
           "concepts": [
-            "c100",
-            "c101",
-            "c102",
-            "c103",
-            "c104"
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
           ]
         },
         {
@@ -3060,11 +3060,11 @@
           "title": "Negative Verb Constructions · Pattern Lab",
           "objective": "Deepen grammar mastery through negative verb constructions.",
           "concepts": [
-            "c105",
-            "c106",
-            "c107",
-            "c108",
-            "c109"
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
           ]
         },
         {
@@ -3072,11 +3072,11 @@
           "title": "Negative Verb Constructions · Applied Drill",
           "objective": "Deepen grammar mastery through negative verb constructions.",
           "concepts": [
-            "c110",
-            "c111",
-            "c112",
-            "c113",
-            "c114"
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
           ]
         },
         {
@@ -3084,11 +3084,11 @@
           "title": "Negative Verb Constructions · Context Practice",
           "objective": "Deepen grammar mastery through negative verb constructions.",
           "concepts": [
-            "c115",
-            "c116",
-            "c117",
-            "c118",
-            "c119"
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
           ]
         },
         {
@@ -3096,11 +3096,11 @@
           "title": "Negative Verb Constructions · Listening & Recall",
           "objective": "Deepen grammar mastery through negative verb constructions.",
           "concepts": [
-            "c120",
-            "c121",
-            "c122",
-            "c123",
-            "c124"
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049"
           ]
         },
         {
@@ -3108,31 +3108,31 @@
           "title": "Negative Verb Constructions · Speed Review",
           "objective": "Deepen grammar mastery through negative verb constructions.",
           "concepts": [
-            "c125",
-            "c126",
-            "c127",
-            "c128",
-            "c129"
+            "c050",
+            "c051",
+            "c052",
+            "c053",
+            "c054"
           ]
         },
         {
           "id": "ta-x9-l7",
-          "title": "Negative Verb Constructions · Mastery Check",
+          "title": "Negative Verb Constructions · Roleplay",
           "objective": "Deepen grammar mastery through negative verb constructions.",
           "concepts": [
-            "c130",
-            "c131",
-            "c132",
-            "c133",
-            "c134"
+            "c055",
+            "c056",
+            "c057",
+            "c058",
+            "c059"
           ]
         }
       ]
     },
     {
       "id": "ta-x10",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u17",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
       "focus": "syntax",
       "title": "Participles & Relative Clauses",
       "subtitle": "TA depth module · Syntax (7 stages)",
@@ -3142,11 +3142,11 @@
           "title": "Participles & Relative Clauses · Core Focus",
           "objective": "Deepen syntax mastery through participles & relative clauses.",
           "concepts": [
-            "c178",
-            "c179",
-            "c180",
-            "c181",
-            "c182"
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
           ]
         },
         {
@@ -3154,11 +3154,11 @@
           "title": "Participles & Relative Clauses · Pattern Lab",
           "objective": "Deepen syntax mastery through participles & relative clauses.",
           "concepts": [
-            "c183",
-            "c184",
-            "c185",
-            "c186",
-            "c187"
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
           ]
         },
         {
@@ -3166,11 +3166,11 @@
           "title": "Participles & Relative Clauses · Applied Drill",
           "objective": "Deepen syntax mastery through participles & relative clauses.",
           "concepts": [
-            "c188",
-            "c189",
-            "c190",
-            "c191",
-            "c192"
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
           ]
         },
         {
@@ -3178,11 +3178,11 @@
           "title": "Participles & Relative Clauses · Context Practice",
           "objective": "Deepen syntax mastery through participles & relative clauses.",
           "concepts": [
-            "c193",
-            "c194",
-            "c195",
-            "c196",
-            "c197"
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
           ]
         },
         {
@@ -3190,11 +3190,11 @@
           "title": "Participles & Relative Clauses · Listening & Recall",
           "objective": "Deepen syntax mastery through participles & relative clauses.",
           "concepts": [
-            "c198",
-            "c199",
-            "c200",
-            "c201",
-            "c202"
+            "c048",
+            "c049",
+            "c050",
+            "c051",
+            "c052"
           ]
         },
         {
@@ -3202,31 +3202,31 @@
           "title": "Participles & Relative Clauses · Speed Review",
           "objective": "Deepen syntax mastery through participles & relative clauses.",
           "concepts": [
-            "c203",
-            "c204",
-            "c205",
-            "c206",
-            "c207"
+            "c053",
+            "c054",
+            "c055",
+            "c056",
+            "c057"
           ]
         },
         {
           "id": "ta-x10-l7",
-          "title": "Participles & Relative Clauses · Mastery Check",
+          "title": "Participles & Relative Clauses · Roleplay",
           "objective": "Deepen syntax mastery through participles & relative clauses.",
           "concepts": [
-            "c208",
-            "c209",
-            "c210",
-            "c211",
-            "c212"
+            "c058",
+            "c059",
+            "c060",
+            "c061",
+            "c062"
           ]
         }
       ]
     },
     {
       "id": "ta-x11",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u18",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
       "focus": "diglossia",
       "title": "Spoken vs Literary Tamil (Intro)",
       "subtitle": "TA depth module · Diglossia (7 stages)",
@@ -3236,11 +3236,11 @@
           "title": "Spoken vs Literary Tamil (Intro) · Core Focus",
           "objective": "Deepen diglossia mastery through spoken vs literary tamil (intro).",
           "concepts": [
-            "c181",
-            "c182",
-            "c183",
-            "c184",
-            "c185"
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110"
           ]
         },
         {
@@ -3248,11 +3248,11 @@
           "title": "Spoken vs Literary Tamil (Intro) · Pattern Lab",
           "objective": "Deepen diglossia mastery through spoken vs literary tamil (intro).",
           "concepts": [
-            "c186",
-            "c187",
-            "c188",
-            "c189",
-            "c190"
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115"
           ]
         },
         {
@@ -3260,11 +3260,11 @@
           "title": "Spoken vs Literary Tamil (Intro) · Applied Drill",
           "objective": "Deepen diglossia mastery through spoken vs literary tamil (intro).",
           "concepts": [
-            "c191",
-            "c192",
-            "c193",
-            "c194",
-            "c195"
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120"
           ]
         },
         {
@@ -3272,11 +3272,11 @@
           "title": "Spoken vs Literary Tamil (Intro) · Context Practice",
           "objective": "Deepen diglossia mastery through spoken vs literary tamil (intro).",
           "concepts": [
-            "c196",
-            "c197",
-            "c198",
-            "c199",
-            "c200"
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
           ]
         },
         {
@@ -3284,11 +3284,11 @@
           "title": "Spoken vs Literary Tamil (Intro) · Listening & Recall",
           "objective": "Deepen diglossia mastery through spoken vs literary tamil (intro).",
           "concepts": [
-            "c201",
-            "c202",
-            "c203",
-            "c204",
-            "c205"
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
           ]
         },
         {
@@ -3296,31 +3296,31 @@
           "title": "Spoken vs Literary Tamil (Intro) · Speed Review",
           "objective": "Deepen diglossia mastery through spoken vs literary tamil (intro).",
           "concepts": [
-            "c206",
-            "c207",
-            "c208",
-            "c209",
-            "c210"
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
           ]
         },
         {
           "id": "ta-x11-l7",
-          "title": "Spoken vs Literary Tamil (Intro) · Mastery Check",
+          "title": "Spoken vs Literary Tamil (Intro) · Roleplay",
           "objective": "Deepen diglossia mastery through spoken vs literary tamil (intro).",
           "concepts": [
-            "c211",
-            "c212",
-            "c213",
-            "c214",
-            "c215"
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
           ]
         }
       ]
     },
     {
       "id": "ta-x12",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u19",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
       "focus": "diglossia",
       "title": "Spoken Tamil Contractions & Flow",
       "subtitle": "TA depth module · Diglossia (7 stages)",
@@ -3330,11 +3330,11 @@
           "title": "Spoken Tamil Contractions & Flow · Core Focus",
           "objective": "Deepen diglossia mastery through spoken tamil contractions & flow.",
           "concepts": [
-            "c184",
-            "c185",
-            "c186",
-            "c187",
-            "c188"
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113"
           ]
         },
         {
@@ -3342,11 +3342,11 @@
           "title": "Spoken Tamil Contractions & Flow · Pattern Lab",
           "objective": "Deepen diglossia mastery through spoken tamil contractions & flow.",
           "concepts": [
-            "c189",
-            "c190",
-            "c191",
-            "c192",
-            "c193"
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118"
           ]
         },
         {
@@ -3354,11 +3354,11 @@
           "title": "Spoken Tamil Contractions & Flow · Applied Drill",
           "objective": "Deepen diglossia mastery through spoken tamil contractions & flow.",
           "concepts": [
-            "c194",
-            "c195",
-            "c196",
-            "c197",
-            "c198"
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123"
           ]
         },
         {
@@ -3366,11 +3366,11 @@
           "title": "Spoken Tamil Contractions & Flow · Context Practice",
           "objective": "Deepen diglossia mastery through spoken tamil contractions & flow.",
           "concepts": [
-            "c199",
-            "c200",
-            "c201",
-            "c202",
-            "c203"
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
           ]
         },
         {
@@ -3378,11 +3378,11 @@
           "title": "Spoken Tamil Contractions & Flow · Listening & Recall",
           "objective": "Deepen diglossia mastery through spoken tamil contractions & flow.",
           "concepts": [
-            "c204",
-            "c205",
-            "c206",
-            "c207",
-            "c208"
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
           ]
         },
         {
@@ -3390,31 +3390,31 @@
           "title": "Spoken Tamil Contractions & Flow · Speed Review",
           "objective": "Deepen diglossia mastery through spoken tamil contractions & flow.",
           "concepts": [
-            "c209",
-            "c210",
-            "c211",
-            "c212",
-            "c213"
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
           ]
         },
         {
           "id": "ta-x12-l7",
-          "title": "Spoken Tamil Contractions & Flow · Mastery Check",
+          "title": "Spoken Tamil Contractions & Flow · Roleplay",
           "objective": "Deepen diglossia mastery through spoken tamil contractions & flow.",
           "concepts": [
-            "c214",
-            "c215",
-            "c216",
-            "c217",
-            "c218"
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
           ]
         }
       ]
     },
     {
       "id": "ta-x13",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u20",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
       "focus": "verbs",
       "title": "Compound Verbs & Auxiliaries",
       "subtitle": "TA depth module · Verbs (7 stages)",
@@ -3424,11 +3424,11 @@
           "title": "Compound Verbs & Auxiliaries · Core Focus",
           "objective": "Deepen verbs mastery through compound verbs & auxiliaries.",
           "concepts": [
-            "c187",
-            "c188",
-            "c189",
-            "c190",
-            "c191"
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
           ]
         },
         {
@@ -3436,11 +3436,11 @@
           "title": "Compound Verbs & Auxiliaries · Pattern Lab",
           "objective": "Deepen verbs mastery through compound verbs & auxiliaries.",
           "concepts": [
-            "c192",
-            "c193",
-            "c194",
-            "c195",
-            "c196"
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
           ]
         },
         {
@@ -3448,11 +3448,11 @@
           "title": "Compound Verbs & Auxiliaries · Applied Drill",
           "objective": "Deepen verbs mastery through compound verbs & auxiliaries.",
           "concepts": [
-            "c197",
-            "c198",
-            "c199",
-            "c200",
-            "c201"
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
           ]
         },
         {
@@ -3460,11 +3460,11 @@
           "title": "Compound Verbs & Auxiliaries · Context Practice",
           "objective": "Deepen verbs mastery through compound verbs & auxiliaries.",
           "concepts": [
-            "c202",
-            "c203",
-            "c204",
-            "c205",
-            "c206"
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
           ]
         },
         {
@@ -3472,11 +3472,11 @@
           "title": "Compound Verbs & Auxiliaries · Listening & Recall",
           "objective": "Deepen verbs mastery through compound verbs & auxiliaries.",
           "concepts": [
-            "c207",
-            "c208",
-            "c209",
-            "c210",
-            "c211"
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
           ]
         },
         {
@@ -3484,31 +3484,31 @@
           "title": "Compound Verbs & Auxiliaries · Speed Review",
           "objective": "Deepen verbs mastery through compound verbs & auxiliaries.",
           "concepts": [
-            "c212",
-            "c213",
-            "c214",
-            "c215",
-            "c216"
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
           ]
         },
         {
           "id": "ta-x13-l7",
-          "title": "Compound Verbs & Auxiliaries · Mastery Check",
+          "title": "Compound Verbs & Auxiliaries · Roleplay",
           "objective": "Deepen verbs mastery through compound verbs & auxiliaries.",
           "concepts": [
-            "c217",
-            "c218",
-            "c219",
-            "c220",
-            "c221"
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
           ]
         }
       ]
     },
     {
       "id": "ta-x14",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u21",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
       "focus": "grammar",
       "title": "Postpositions & Spatial Terms",
       "subtitle": "TA depth module · Grammar (7 stages)",
@@ -3518,11 +3518,11 @@
           "title": "Postpositions & Spatial Terms · Core Focus",
           "objective": "Deepen grammar mastery through postpositions & spatial terms.",
           "concepts": [
-            "c190",
-            "c191",
-            "c192",
-            "c193",
-            "c194"
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
           ]
         },
         {
@@ -3530,11 +3530,11 @@
           "title": "Postpositions & Spatial Terms · Pattern Lab",
           "objective": "Deepen grammar mastery through postpositions & spatial terms.",
           "concepts": [
-            "c195",
-            "c196",
-            "c197",
-            "c198",
-            "c199"
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
           ]
         },
         {
@@ -3542,11 +3542,11 @@
           "title": "Postpositions & Spatial Terms · Applied Drill",
           "objective": "Deepen grammar mastery through postpositions & spatial terms.",
           "concepts": [
-            "c200",
-            "c201",
-            "c202",
-            "c203",
-            "c204"
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
           ]
         },
         {
@@ -3554,11 +3554,11 @@
           "title": "Postpositions & Spatial Terms · Context Practice",
           "objective": "Deepen grammar mastery through postpositions & spatial terms.",
           "concepts": [
-            "c205",
-            "c206",
-            "c207",
-            "c208",
-            "c209"
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
           ]
         },
         {
@@ -3566,11 +3566,11 @@
           "title": "Postpositions & Spatial Terms · Listening & Recall",
           "objective": "Deepen grammar mastery through postpositions & spatial terms.",
           "concepts": [
-            "c210",
-            "c211",
-            "c212",
-            "c213",
-            "c214"
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139"
           ]
         },
         {
@@ -3578,31 +3578,31 @@
           "title": "Postpositions & Spatial Terms · Speed Review",
           "objective": "Deepen grammar mastery through postpositions & spatial terms.",
           "concepts": [
-            "c215",
-            "c216",
-            "c217",
-            "c218",
-            "c219"
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144"
           ]
         },
         {
           "id": "ta-x14-l7",
-          "title": "Postpositions & Spatial Terms · Mastery Check",
+          "title": "Postpositions & Spatial Terms · Roleplay",
           "objective": "Deepen grammar mastery through postpositions & spatial terms.",
           "concepts": [
-            "c220",
-            "c221",
-            "c222",
-            "c223",
-            "c224"
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149"
           ]
         }
       ]
     },
     {
       "id": "ta-x15",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u25",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
       "focus": "numbers",
       "title": "Numbers, Time & Counters",
       "subtitle": "TA depth module · Numbers (7 stages)",
@@ -3612,11 +3612,11 @@
           "title": "Numbers, Time & Counters · Core Focus",
           "objective": "Deepen numbers mastery through numbers, time & counters.",
           "concepts": [
-            "c268",
-            "c269",
-            "c270",
-            "c271",
-            "c272"
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
           ]
         },
         {
@@ -3624,11 +3624,11 @@
           "title": "Numbers, Time & Counters · Pattern Lab",
           "objective": "Deepen numbers mastery through numbers, time & counters.",
           "concepts": [
-            "c273",
-            "c274",
-            "c275",
-            "c276",
-            "c277"
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
           ]
         },
         {
@@ -3636,11 +3636,11 @@
           "title": "Numbers, Time & Counters · Applied Drill",
           "objective": "Deepen numbers mastery through numbers, time & counters.",
           "concepts": [
-            "c278",
-            "c279",
-            "c280",
-            "c281",
-            "c282"
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
           ]
         },
         {
@@ -3648,11 +3648,11 @@
           "title": "Numbers, Time & Counters · Context Practice",
           "objective": "Deepen numbers mastery through numbers, time & counters.",
           "concepts": [
-            "c283",
-            "c284",
-            "c285",
-            "c286",
-            "c287"
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
           ]
         },
         {
@@ -3660,11 +3660,11 @@
           "title": "Numbers, Time & Counters · Listening & Recall",
           "objective": "Deepen numbers mastery through numbers, time & counters.",
           "concepts": [
-            "c288",
-            "c289",
-            "c290",
-            "c291",
-            "c292"
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142"
           ]
         },
         {
@@ -3672,31 +3672,31 @@
           "title": "Numbers, Time & Counters · Speed Review",
           "objective": "Deepen numbers mastery through numbers, time & counters.",
           "concepts": [
-            "c293",
-            "c294",
-            "c295",
-            "c296",
-            "c297"
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147"
           ]
         },
         {
           "id": "ta-x15-l7",
-          "title": "Numbers, Time & Counters · Mastery Check",
+          "title": "Numbers, Time & Counters · Roleplay",
           "objective": "Deepen numbers mastery through numbers, time & counters.",
           "concepts": [
-            "c298",
-            "c299",
-            "c300",
-            "c226",
-            "c227"
+            "c148",
+            "c149",
+            "c150",
+            "c076",
+            "c077"
           ]
         }
       ]
     },
     {
       "id": "ta-x16",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u26",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u14",
       "focus": "syntax",
       "title": "Conditional & Causal Clauses",
       "subtitle": "TA depth module · Syntax (7 stages)",
@@ -3706,11 +3706,11 @@
           "title": "Conditional & Causal Clauses · Core Focus",
           "objective": "Deepen syntax mastery through conditional & causal clauses.",
           "concepts": [
-            "c271",
-            "c272",
-            "c273",
-            "c274",
-            "c275"
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
           ]
         },
         {
@@ -3718,11 +3718,11 @@
           "title": "Conditional & Causal Clauses · Pattern Lab",
           "objective": "Deepen syntax mastery through conditional & causal clauses.",
           "concepts": [
-            "c276",
-            "c277",
-            "c278",
-            "c279",
-            "c280"
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
           ]
         },
         {
@@ -3730,11 +3730,11 @@
           "title": "Conditional & Causal Clauses · Applied Drill",
           "objective": "Deepen syntax mastery through conditional & causal clauses.",
           "concepts": [
-            "c281",
-            "c282",
-            "c283",
-            "c284",
-            "c285"
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
           ]
         },
         {
@@ -3742,11 +3742,11 @@
           "title": "Conditional & Causal Clauses · Context Practice",
           "objective": "Deepen syntax mastery through conditional & causal clauses.",
           "concepts": [
-            "c286",
-            "c287",
-            "c288",
-            "c289",
-            "c290"
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
           ]
         },
         {
@@ -3754,11 +3754,11 @@
           "title": "Conditional & Causal Clauses · Listening & Recall",
           "objective": "Deepen syntax mastery through conditional & causal clauses.",
           "concepts": [
-            "c291",
-            "c292",
-            "c293",
-            "c294",
-            "c295"
+            "c141",
+            "c142",
+            "c143",
+            "c144",
+            "c145"
           ]
         },
         {
@@ -3766,31 +3766,31 @@
           "title": "Conditional & Causal Clauses · Speed Review",
           "objective": "Deepen syntax mastery through conditional & causal clauses.",
           "concepts": [
-            "c296",
-            "c297",
-            "c298",
-            "c299",
-            "c300"
+            "c146",
+            "c147",
+            "c148",
+            "c149",
+            "c150"
           ]
         },
         {
           "id": "ta-x16-l7",
-          "title": "Conditional & Causal Clauses · Mastery Check",
+          "title": "Conditional & Causal Clauses · Roleplay",
           "objective": "Deepen syntax mastery through conditional & causal clauses.",
           "concepts": [
-            "c226",
-            "c227",
-            "c228",
-            "c229",
-            "c230"
+            "c076",
+            "c077",
+            "c078",
+            "c079",
+            "c080"
           ]
         }
       ]
     },
     {
       "id": "ta-x17",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u27",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u15",
       "focus": "diglossia",
       "title": "Respectful Formal Tamil (Senthamizh)",
       "subtitle": "TA depth module · Diglossia (7 stages)",
@@ -3800,11 +3800,11 @@
           "title": "Respectful Formal Tamil (Senthamizh) · Core Focus",
           "objective": "Deepen diglossia mastery through respectful formal tamil (senthamizh).",
           "concepts": [
-            "c274",
-            "c275",
-            "c276",
-            "c277",
-            "c278"
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
           ]
         },
         {
@@ -3812,11 +3812,11 @@
           "title": "Respectful Formal Tamil (Senthamizh) · Pattern Lab",
           "objective": "Deepen diglossia mastery through respectful formal tamil (senthamizh).",
           "concepts": [
-            "c279",
-            "c280",
-            "c281",
-            "c282",
-            "c283"
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
           ]
         },
         {
@@ -3824,11 +3824,11 @@
           "title": "Respectful Formal Tamil (Senthamizh) · Applied Drill",
           "objective": "Deepen diglossia mastery through respectful formal tamil (senthamizh).",
           "concepts": [
-            "c284",
-            "c285",
-            "c286",
-            "c287",
-            "c288"
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
           ]
         },
         {
@@ -3836,11 +3836,11 @@
           "title": "Respectful Formal Tamil (Senthamizh) · Context Practice",
           "objective": "Deepen diglossia mastery through respectful formal tamil (senthamizh).",
           "concepts": [
-            "c289",
-            "c290",
-            "c291",
-            "c292",
-            "c293"
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
           ]
         },
         {
@@ -3848,11 +3848,11 @@
           "title": "Respectful Formal Tamil (Senthamizh) · Listening & Recall",
           "objective": "Deepen diglossia mastery through respectful formal tamil (senthamizh).",
           "concepts": [
-            "c294",
-            "c295",
-            "c296",
-            "c297",
-            "c298"
+            "c144",
+            "c145",
+            "c146",
+            "c147",
+            "c148"
           ]
         },
         {
@@ -3860,31 +3860,31 @@
           "title": "Respectful Formal Tamil (Senthamizh) · Speed Review",
           "objective": "Deepen diglossia mastery through respectful formal tamil (senthamizh).",
           "concepts": [
-            "c299",
-            "c300",
-            "c226",
-            "c227",
-            "c228"
+            "c149",
+            "c150",
+            "c076",
+            "c077",
+            "c078"
           ]
         },
         {
           "id": "ta-x17-l7",
-          "title": "Respectful Formal Tamil (Senthamizh) · Mastery Check",
+          "title": "Respectful Formal Tamil (Senthamizh) · Roleplay",
           "objective": "Deepen diglossia mastery through respectful formal tamil (senthamizh).",
           "concepts": [
-            "c229",
-            "c230",
-            "c231",
-            "c232",
-            "c233"
+            "c079",
+            "c080",
+            "c081",
+            "c082",
+            "c083"
           ]
         }
       ]
     },
     {
       "id": "ta-x18",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u28",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u16",
       "focus": "idioms",
       "title": "Tamil Idioms & Proverbs (Pazhamozhi)",
       "subtitle": "TA depth module · Idioms (7 stages)",
@@ -3894,6 +3894,1922 @@
           "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Core Focus",
           "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
           "concepts": [
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
+          ]
+        },
+        {
+          "id": "ta-x18-l2",
+          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Pattern Lab",
+          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "concepts": [
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
+          ]
+        },
+        {
+          "id": "ta-x18-l3",
+          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Applied Drill",
+          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "concepts": [
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
+          ]
+        },
+        {
+          "id": "ta-x18-l4",
+          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Context Practice",
+          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "concepts": [
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
+          ]
+        },
+        {
+          "id": "ta-x18-l5",
+          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Listening & Recall",
+          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "concepts": [
+            "c147",
+            "c148",
+            "c149",
+            "c150",
+            "c076"
+          ]
+        },
+        {
+          "id": "ta-x18-l6",
+          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Speed Review",
+          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "concepts": [
+            "c077",
+            "c078",
+            "c079",
+            "c080",
+            "c081"
+          ]
+        },
+        {
+          "id": "ta-x18-l7",
+          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Roleplay",
+          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "concepts": [
+            "c082",
+            "c083",
+            "c084",
+            "c085",
+            "c086"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x19",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
+      "focus": "fluency",
+      "title": "News & Broadcast Comprehension",
+      "subtitle": "TA depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x19-l1",
+          "title": "News & Broadcast Comprehension · Core Focus",
+          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "concepts": [
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
+          ]
+        },
+        {
+          "id": "ta-x19-l2",
+          "title": "News & Broadcast Comprehension · Pattern Lab",
+          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "concepts": [
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139"
+          ]
+        },
+        {
+          "id": "ta-x19-l3",
+          "title": "News & Broadcast Comprehension · Applied Drill",
+          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "concepts": [
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144"
+          ]
+        },
+        {
+          "id": "ta-x19-l4",
+          "title": "News & Broadcast Comprehension · Context Practice",
+          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "concepts": [
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149"
+          ]
+        },
+        {
+          "id": "ta-x19-l5",
+          "title": "News & Broadcast Comprehension · Listening & Recall",
+          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "concepts": [
+            "c150",
+            "c076",
+            "c077",
+            "c078",
+            "c079"
+          ]
+        },
+        {
+          "id": "ta-x19-l6",
+          "title": "News & Broadcast Comprehension · Speed Review",
+          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "concepts": [
+            "c080",
+            "c081",
+            "c082",
+            "c083",
+            "c084"
+          ]
+        },
+        {
+          "id": "ta-x19-l7",
+          "title": "News & Broadcast Comprehension · Roleplay",
+          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "concepts": [
+            "c085",
+            "c086",
+            "c087",
+            "c088",
+            "c089"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x20",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "fluency",
+      "title": "Dialogue Nuances & Humor",
+      "subtitle": "TA depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x20-l1",
+          "title": "Dialogue Nuances & Humor · Core Focus",
+          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "concepts": [
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212"
+          ]
+        },
+        {
+          "id": "ta-x20-l2",
+          "title": "Dialogue Nuances & Humor · Pattern Lab",
+          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "concepts": [
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217"
+          ]
+        },
+        {
+          "id": "ta-x20-l3",
+          "title": "Dialogue Nuances & Humor · Applied Drill",
+          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "concepts": [
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222"
+          ]
+        },
+        {
+          "id": "ta-x20-l4",
+          "title": "Dialogue Nuances & Humor · Context Practice",
+          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "ta-x20-l5",
+          "title": "Dialogue Nuances & Humor · Listening & Recall",
+          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "ta-x20-l6",
+          "title": "Dialogue Nuances & Humor · Speed Review",
+          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "ta-x20-l7",
+          "title": "Dialogue Nuances & Humor · Roleplay",
+          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x21",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "fluency",
+      "title": "Literature & Cultural Context",
+      "subtitle": "TA depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x21-l1",
+          "title": "Literature & Cultural Context · Core Focus",
+          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "concepts": [
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
+          ]
+        },
+        {
+          "id": "ta-x21-l2",
+          "title": "Literature & Cultural Context · Pattern Lab",
+          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "concepts": [
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220"
+          ]
+        },
+        {
+          "id": "ta-x21-l3",
+          "title": "Literature & Cultural Context · Applied Drill",
+          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "concepts": [
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225"
+          ]
+        },
+        {
+          "id": "ta-x21-l4",
+          "title": "Literature & Cultural Context · Context Practice",
+          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        },
+        {
+          "id": "ta-x21-l5",
+          "title": "Literature & Cultural Context · Listening & Recall",
+          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "concepts": [
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
+          ]
+        },
+        {
+          "id": "ta-x21-l6",
+          "title": "Literature & Cultural Context · Speed Review",
+          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "concepts": [
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
+          ]
+        },
+        {
+          "id": "ta-x21-l7",
+          "title": "Literature & Cultural Context · Roleplay",
+          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "concepts": [
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x22",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
+      "focus": "fluency",
+      "title": "Mastery Rhetoric & Synthesis",
+      "subtitle": "TA depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x22-l1",
+          "title": "Mastery Rhetoric & Synthesis · Core Focus",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
+          ]
+        },
+        {
+          "id": "ta-x22-l2",
+          "title": "Mastery Rhetoric & Synthesis · Pattern Lab",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223"
+          ]
+        },
+        {
+          "id": "ta-x22-l3",
+          "title": "Mastery Rhetoric & Synthesis · Applied Drill",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c224",
+            "c225",
+            "c151",
+            "c152",
+            "c153"
+          ]
+        },
+        {
+          "id": "ta-x22-l4",
+          "title": "Mastery Rhetoric & Synthesis · Context Practice",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        },
+        {
+          "id": "ta-x22-l5",
+          "title": "Mastery Rhetoric & Synthesis · Listening & Recall",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
+          ]
+        },
+        {
+          "id": "ta-x22-l6",
+          "title": "Mastery Rhetoric & Synthesis · Speed Review",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
+          ]
+        },
+        {
+          "id": "ta-x22-l7",
+          "title": "Mastery Rhetoric & Synthesis · Roleplay",
+          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x23",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
+      "focus": "spoken",
+      "title": "Everyday Conversation Flow",
+      "subtitle": "TA depth module · Spoken (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x23-l1",
+          "title": "Everyday Conversation Flow · Core Focus",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
+          ]
+        },
+        {
+          "id": "ta-x23-l2",
+          "title": "Everyday Conversation Flow · Pattern Lab",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c151"
+          ]
+        },
+        {
+          "id": "ta-x23-l3",
+          "title": "Everyday Conversation Flow · Applied Drill",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156"
+          ]
+        },
+        {
+          "id": "ta-x23-l4",
+          "title": "Everyday Conversation Flow · Context Practice",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        },
+        {
+          "id": "ta-x23-l5",
+          "title": "Everyday Conversation Flow · Listening & Recall",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
+          ]
+        },
+        {
+          "id": "ta-x23-l6",
+          "title": "Everyday Conversation Flow · Speed Review",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
+          ]
+        },
+        {
+          "id": "ta-x23-l7",
+          "title": "Everyday Conversation Flow · Roleplay",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x24",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
+      "focus": "listening",
+      "title": "Listening Comprehension Lab",
+      "subtitle": "TA depth module · Listening (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x24-l1",
+          "title": "Listening Comprehension Lab · Core Focus",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
+          ]
+        },
+        {
+          "id": "ta-x24-l2",
+          "title": "Listening Comprehension Lab · Pattern Lab",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
+          ]
+        },
+        {
+          "id": "ta-x24-l3",
+          "title": "Listening Comprehension Lab · Applied Drill",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
+          ]
+        },
+        {
+          "id": "ta-x24-l4",
+          "title": "Listening Comprehension Lab · Context Practice",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        },
+        {
+          "id": "ta-x24-l5",
+          "title": "Listening Comprehension Lab · Listening & Recall",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169"
+          ]
+        },
+        {
+          "id": "ta-x24-l6",
+          "title": "Listening Comprehension Lab · Speed Review",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174"
+          ]
+        },
+        {
+          "id": "ta-x24-l7",
+          "title": "Listening Comprehension Lab · Roleplay",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x25",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u22",
+      "focus": "review",
+      "title": "Rapid Recall & Speed Drills",
+      "subtitle": "TA depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x25-l1",
+          "title": "Rapid Recall & Speed Drills · Core Focus",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
+          ]
+        },
+        {
+          "id": "ta-x25-l2",
+          "title": "Rapid Recall & Speed Drills · Pattern Lab",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
+          ]
+        },
+        {
+          "id": "ta-x25-l3",
+          "title": "Rapid Recall & Speed Drills · Applied Drill",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
+          ]
+        },
+        {
+          "id": "ta-x25-l4",
+          "title": "Rapid Recall & Speed Drills · Context Practice",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
+          ]
+        },
+        {
+          "id": "ta-x25-l5",
+          "title": "Rapid Recall & Speed Drills · Listening & Recall",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c168",
+            "c169",
+            "c170",
+            "c171",
+            "c172"
+          ]
+        },
+        {
+          "id": "ta-x25-l6",
+          "title": "Rapid Recall & Speed Drills · Speed Review",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c173",
+            "c174",
+            "c175",
+            "c176",
+            "c177"
+          ]
+        },
+        {
+          "id": "ta-x25-l7",
+          "title": "Rapid Recall & Speed Drills · Roleplay",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x26",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u23",
+      "focus": "travel",
+      "title": "Practical Travel & Directions",
+      "subtitle": "TA depth module · Travel (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x26-l1",
+          "title": "Practical Travel & Directions · Core Focus",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
+          ]
+        },
+        {
+          "id": "ta-x26-l2",
+          "title": "Practical Travel & Directions · Pattern Lab",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
+          ]
+        },
+        {
+          "id": "ta-x26-l3",
+          "title": "Practical Travel & Directions · Applied Drill",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
+          ]
+        },
+        {
+          "id": "ta-x26-l4",
+          "title": "Practical Travel & Directions · Context Practice",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
+          ]
+        },
+        {
+          "id": "ta-x26-l5",
+          "title": "Practical Travel & Directions · Listening & Recall",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c171",
+            "c172",
+            "c173",
+            "c174",
+            "c175"
+          ]
+        },
+        {
+          "id": "ta-x26-l6",
+          "title": "Practical Travel & Directions · Speed Review",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c176",
+            "c177",
+            "c178",
+            "c179",
+            "c180"
+          ]
+        },
+        {
+          "id": "ta-x26-l7",
+          "title": "Practical Travel & Directions · Roleplay",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x27",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u24",
+      "focus": "culture",
+      "title": "Food, Dining & Socializing",
+      "subtitle": "TA depth module · Culture (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x27-l1",
+          "title": "Food, Dining & Socializing · Core Focus",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
+          ]
+        },
+        {
+          "id": "ta-x27-l2",
+          "title": "Food, Dining & Socializing · Pattern Lab",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
+          ]
+        },
+        {
+          "id": "ta-x27-l3",
+          "title": "Food, Dining & Socializing · Applied Drill",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
+          ]
+        },
+        {
+          "id": "ta-x27-l4",
+          "title": "Food, Dining & Socializing · Context Practice",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
+          ]
+        },
+        {
+          "id": "ta-x27-l5",
+          "title": "Food, Dining & Socializing · Listening & Recall",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c174",
+            "c175",
+            "c176",
+            "c177",
+            "c178"
+          ]
+        },
+        {
+          "id": "ta-x27-l6",
+          "title": "Food, Dining & Socializing · Speed Review",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c179",
+            "c180",
+            "c181",
+            "c182",
+            "c183"
+          ]
+        },
+        {
+          "id": "ta-x27-l7",
+          "title": "Food, Dining & Socializing · Roleplay",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x28",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "work",
+      "title": "Work, Study & Daily Routines",
+      "subtitle": "TA depth module · Work (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x28-l1",
+          "title": "Work, Study & Daily Routines · Core Focus",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        },
+        {
+          "id": "ta-x28-l2",
+          "title": "Work, Study & Daily Routines · Pattern Lab",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
+          ]
+        },
+        {
+          "id": "ta-x28-l3",
+          "title": "Work, Study & Daily Routines · Applied Drill",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
+          ]
+        },
+        {
+          "id": "ta-x28-l4",
+          "title": "Work, Study & Daily Routines · Context Practice",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        },
+        {
+          "id": "ta-x28-l5",
+          "title": "Work, Study & Daily Routines · Listening & Recall",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c177",
+            "c178",
+            "c179",
+            "c180",
+            "c181"
+          ]
+        },
+        {
+          "id": "ta-x28-l6",
+          "title": "Work, Study & Daily Routines · Speed Review",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c182",
+            "c183",
+            "c184",
+            "c185",
+            "c186"
+          ]
+        },
+        {
+          "id": "ta-x28-l7",
+          "title": "Work, Study & Daily Routines · Roleplay",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x29",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
+      "focus": "fluency",
+      "title": "Storytelling & Narration",
+      "subtitle": "TA depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x29-l1",
+          "title": "Storytelling & Narration · Core Focus",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        },
+        {
+          "id": "ta-x29-l2",
+          "title": "Storytelling & Narration · Pattern Lab",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169"
+          ]
+        },
+        {
+          "id": "ta-x29-l3",
+          "title": "Storytelling & Narration · Applied Drill",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174"
+          ]
+        },
+        {
+          "id": "ta-x29-l4",
+          "title": "Storytelling & Narration · Context Practice",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        },
+        {
+          "id": "ta-x29-l5",
+          "title": "Storytelling & Narration · Listening & Recall",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c180",
+            "c181",
+            "c182",
+            "c183",
+            "c184"
+          ]
+        },
+        {
+          "id": "ta-x29-l6",
+          "title": "Storytelling & Narration · Speed Review",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c185",
+            "c186",
+            "c187",
+            "c188",
+            "c189"
+          ]
+        },
+        {
+          "id": "ta-x29-l7",
+          "title": "Storytelling & Narration · Roleplay",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x30",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "register",
+      "title": "Polite vs Casual Register",
+      "subtitle": "TA depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x30-l1",
+          "title": "Polite vs Casual Register · Core Focus",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        },
+        {
+          "id": "ta-x30-l2",
+          "title": "Polite vs Casual Register · Pattern Lab",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247"
+          ]
+        },
+        {
+          "id": "ta-x30-l3",
+          "title": "Polite vs Casual Register · Applied Drill",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252"
+          ]
+        },
+        {
+          "id": "ta-x30-l4",
+          "title": "Polite vs Casual Register · Context Practice",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "ta-x30-l5",
+          "title": "Polite vs Casual Register · Listening & Recall",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "ta-x30-l6",
+          "title": "Polite vs Casual Register · Speed Review",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "ta-x30-l7",
+          "title": "Polite vs Casual Register · Roleplay",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x31",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "syntax",
+      "title": "Connectors & Sentence Building",
+      "subtitle": "TA depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x31-l1",
+          "title": "Connectors & Sentence Building · Core Focus",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "ta-x31-l2",
+          "title": "Connectors & Sentence Building · Pattern Lab",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "ta-x31-l3",
+          "title": "Connectors & Sentence Building · Applied Drill",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "ta-x31-l4",
+          "title": "Connectors & Sentence Building · Context Practice",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "ta-x31-l5",
+          "title": "Connectors & Sentence Building · Listening & Recall",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "ta-x31-l6",
+          "title": "Connectors & Sentence Building · Speed Review",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "ta-x31-l7",
+          "title": "Connectors & Sentence Building · Roleplay",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x32",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "numbers",
+      "title": "Numbers, Time & Measurements",
+      "subtitle": "TA depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x32-l1",
+          "title": "Numbers, Time & Measurements · Core Focus",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        },
+        {
+          "id": "ta-x32-l2",
+          "title": "Numbers, Time & Measurements · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253"
+          ]
+        },
+        {
+          "id": "ta-x32-l3",
+          "title": "Numbers, Time & Measurements · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c254",
+            "c255",
+            "c256",
+            "c257",
+            "c258"
+          ]
+        },
+        {
+          "id": "ta-x32-l4",
+          "title": "Numbers, Time & Measurements · Context Practice",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "ta-x32-l5",
+          "title": "Numbers, Time & Measurements · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "ta-x32-l6",
+          "title": "Numbers, Time & Measurements · Speed Review",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "ta-x32-l7",
+          "title": "Numbers, Time & Measurements · Roleplay",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x33",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "daily",
+      "title": "Shopping, Markets & Errands",
+      "subtitle": "TA depth module · Daily (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x33-l1",
+          "title": "Shopping, Markets & Errands · Core Focus",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        },
+        {
+          "id": "ta-x33-l2",
+          "title": "Shopping, Markets & Errands · Pattern Lab",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ]
+        },
+        {
+          "id": "ta-x33-l3",
+          "title": "Shopping, Markets & Errands · Applied Drill",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c257",
+            "c258",
+            "c259",
+            "c260",
+            "c261"
+          ]
+        },
+        {
+          "id": "ta-x33-l4",
+          "title": "Shopping, Markets & Errands · Context Practice",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "ta-x33-l5",
+          "title": "Shopping, Markets & Errands · Listening & Recall",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "ta-x33-l6",
+          "title": "Shopping, Markets & Errands · Speed Review",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "ta-x33-l7",
+          "title": "Shopping, Markets & Errands · Roleplay",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x34",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "essentials",
+      "title": "Health, Safety & Essentials",
+      "subtitle": "TA depth module · Essentials (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x34-l1",
+          "title": "Health, Safety & Essentials · Core Focus",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        },
+        {
+          "id": "ta-x34-l2",
+          "title": "Health, Safety & Essentials · Pattern Lab",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c255",
+            "c256",
+            "c257",
+            "c258",
+            "c259"
+          ]
+        },
+        {
+          "id": "ta-x34-l3",
+          "title": "Health, Safety & Essentials · Applied Drill",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c260",
+            "c261",
+            "c262",
+            "c263",
+            "c264"
+          ]
+        },
+        {
+          "id": "ta-x34-l4",
+          "title": "Health, Safety & Essentials · Context Practice",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        },
+        {
+          "id": "ta-x34-l5",
+          "title": "Health, Safety & Essentials · Listening & Recall",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c270",
+            "c271",
+            "c272",
+            "c273",
+            "c274"
+          ]
+        },
+        {
+          "id": "ta-x34-l6",
+          "title": "Health, Safety & Essentials · Speed Review",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c275",
+            "c276",
+            "c277",
+            "c278",
+            "c279"
+          ]
+        },
+        {
+          "id": "ta-x34-l7",
+          "title": "Health, Safety & Essentials · Roleplay",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x35",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u30",
+      "focus": "media",
+      "title": "Media, News & Current Events",
+      "subtitle": "TA depth module · Media (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x35-l1",
+          "title": "Media, News & Current Events · Core Focus",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "ta-x35-l2",
+          "title": "Media, News & Current Events · Pattern Lab",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "ta-x35-l3",
+          "title": "Media, News & Current Events · Applied Drill",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "ta-x35-l4",
+          "title": "Media, News & Current Events · Context Practice",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        },
+        {
+          "id": "ta-x35-l5",
+          "title": "Media, News & Current Events · Listening & Recall",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c273",
+            "c274",
+            "c275",
+            "c276",
+            "c277"
+          ]
+        },
+        {
+          "id": "ta-x35-l6",
+          "title": "Media, News & Current Events · Speed Review",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c278",
+            "c279",
+            "c280",
+            "c281",
+            "c282"
+          ]
+        },
+        {
+          "id": "ta-x35-l7",
+          "title": "Media, News & Current Events · Roleplay",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x36",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u31",
+      "focus": "idioms",
+      "title": "Idioms & Expressive Language",
+      "subtitle": "TA depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x36-l1",
+          "title": "Idioms & Expressive Language · Core Focus",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "ta-x36-l2",
+          "title": "Idioms & Expressive Language · Pattern Lab",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "ta-x36-l3",
+          "title": "Idioms & Expressive Language · Applied Drill",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "ta-x36-l4",
+          "title": "Idioms & Expressive Language · Context Practice",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        },
+        {
+          "id": "ta-x36-l5",
+          "title": "Idioms & Expressive Language · Listening & Recall",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c276",
+            "c277",
+            "c278",
+            "c279",
+            "c280"
+          ]
+        },
+        {
+          "id": "ta-x36-l6",
+          "title": "Idioms & Expressive Language · Speed Review",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c281",
+            "c282",
+            "c283",
+            "c284",
+            "c285"
+          ]
+        },
+        {
+          "id": "ta-x36-l7",
+          "title": "Idioms & Expressive Language · Roleplay",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c286",
+            "c287",
+            "c288",
+            "c289",
+            "c290"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x37",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u32",
+      "focus": "vocab",
+      "title": "Describing People & Places",
+      "subtitle": "TA depth module · Vocab (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x37-l1",
+          "title": "Describing People & Places · Core Focus",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "ta-x37-l2",
+          "title": "Describing People & Places · Pattern Lab",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "ta-x37-l3",
+          "title": "Describing People & Places · Applied Drill",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "ta-x37-l4",
+          "title": "Describing People & Places · Context Practice",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        },
+        {
+          "id": "ta-x37-l5",
+          "title": "Describing People & Places · Listening & Recall",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c279",
+            "c280",
+            "c281",
+            "c282",
+            "c283"
+          ]
+        },
+        {
+          "id": "ta-x37-l6",
+          "title": "Describing People & Places · Speed Review",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c284",
+            "c285",
+            "c286",
+            "c287",
+            "c288"
+          ]
+        },
+        {
+          "id": "ta-x37-l7",
+          "title": "Describing People & Places · Roleplay",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c289",
+            "c290",
+            "c291",
+            "c292",
+            "c293"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x38",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "fluency",
+      "title": "Opinions, Reasons & Debate",
+      "subtitle": "TA depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x38-l1",
+          "title": "Opinions, Reasons & Debate · Core Focus",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "ta-x38-l2",
+          "title": "Opinions, Reasons & Debate · Pattern Lab",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "ta-x38-l3",
+          "title": "Opinions, Reasons & Debate · Applied Drill",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "ta-x38-l4",
+          "title": "Opinions, Reasons & Debate · Context Practice",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
             "c277",
             "c278",
             "c279",
@@ -3902,9 +5818,9 @@
           ]
         },
         {
-          "id": "ta-x18-l2",
-          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Pattern Lab",
-          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "id": "ta-x38-l5",
+          "title": "Opinions, Reasons & Debate · Listening & Recall",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
           "concepts": [
             "c282",
             "c283",
@@ -3914,9 +5830,9 @@
           ]
         },
         {
-          "id": "ta-x18-l3",
-          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Applied Drill",
-          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "id": "ta-x38-l6",
+          "title": "Opinions, Reasons & Debate · Speed Review",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
           "concepts": [
             "c287",
             "c288",
@@ -3926,9 +5842,9 @@
           ]
         },
         {
-          "id": "ta-x18-l4",
-          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Context Practice",
-          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
+          "id": "ta-x38-l7",
+          "title": "Opinions, Reasons & Debate · Roleplay",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
           "concepts": [
             "c292",
             "c293",
@@ -3936,57 +5852,57 @@
             "c295",
             "c296"
           ]
-        },
-        {
-          "id": "ta-x18-l5",
-          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Listening & Recall",
-          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
-          "concepts": [
-            "c297",
-            "c298",
-            "c299",
-            "c300",
-            "c226"
-          ]
-        },
-        {
-          "id": "ta-x18-l6",
-          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Speed Review",
-          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
-          "concepts": [
-            "c227",
-            "c228",
-            "c229",
-            "c230",
-            "c231"
-          ]
-        },
-        {
-          "id": "ta-x18-l7",
-          "title": "Tamil Idioms & Proverbs (Pazhamozhi) · Mastery Check",
-          "objective": "Deepen idioms mastery through tamil idioms & proverbs (pazhamozhi).",
-          "concepts": [
-            "c232",
-            "c233",
-            "c234",
-            "c235",
-            "c236"
-          ]
         }
       ]
     },
     {
-      "id": "ta-x19",
+      "id": "ta-x39",
       "tierId": "sec-t5",
       "afterCoreUnit": "core-u33",
-      "focus": "fluency",
-      "title": "News & Broadcast Comprehension",
-      "subtitle": "TA depth module · Fluency (6 stages)",
+      "focus": "speaking",
+      "title": "Questions & Natural Responses",
+      "subtitle": "TA depth module · Speaking (7 stages)",
       "lessons": [
         {
-          "id": "ta-x19-l1",
-          "title": "News & Broadcast Comprehension · Core Focus",
-          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "id": "ta-x39-l1",
+          "title": "Questions & Natural Responses · Core Focus",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c340",
+            "c341",
+            "c342",
+            "c343",
+            "c344"
+          ]
+        },
+        {
+          "id": "ta-x39-l2",
+          "title": "Questions & Natural Responses · Pattern Lab",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c345",
+            "c346",
+            "c347",
+            "c348",
+            "c349"
+          ]
+        },
+        {
+          "id": "ta-x39-l3",
+          "title": "Questions & Natural Responses · Applied Drill",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c350",
+            "c351",
+            "c352",
+            "c353",
+            "c354"
+          ]
+        },
+        {
+          "id": "ta-x39-l4",
+          "title": "Questions & Natural Responses · Context Practice",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
           "concepts": [
             "c355",
             "c356",
@@ -3996,9 +5912,9 @@
           ]
         },
         {
-          "id": "ta-x19-l2",
-          "title": "News & Broadcast Comprehension · Pattern Lab",
-          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "id": "ta-x39-l5",
+          "title": "Questions & Natural Responses · Listening & Recall",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
           "concepts": [
             "c360",
             "c361",
@@ -4008,9 +5924,9 @@
           ]
         },
         {
-          "id": "ta-x19-l3",
-          "title": "News & Broadcast Comprehension · Applied Drill",
-          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "id": "ta-x39-l6",
+          "title": "Questions & Natural Responses · Speed Review",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
           "concepts": [
             "c365",
             "c366",
@@ -4020,9 +5936,443 @@
           ]
         },
         {
-          "id": "ta-x19-l4",
-          "title": "News & Broadcast Comprehension · Context Practice",
-          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "id": "ta-x39-l7",
+          "title": "Questions & Natural Responses · Roleplay",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c370",
+            "c371",
+            "c372",
+            "c373",
+            "c374"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x40",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "accuracy",
+      "title": "Common Pitfalls & Corrections",
+      "subtitle": "TA depth module · Accuracy (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x40-l1",
+          "title": "Common Pitfalls & Corrections · Core Focus",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c343",
+            "c344",
+            "c345",
+            "c346",
+            "c347"
+          ]
+        },
+        {
+          "id": "ta-x40-l2",
+          "title": "Common Pitfalls & Corrections · Pattern Lab",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c348",
+            "c349",
+            "c350",
+            "c351",
+            "c352"
+          ]
+        },
+        {
+          "id": "ta-x40-l3",
+          "title": "Common Pitfalls & Corrections · Applied Drill",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c353",
+            "c354",
+            "c355",
+            "c356",
+            "c357"
+          ]
+        },
+        {
+          "id": "ta-x40-l4",
+          "title": "Common Pitfalls & Corrections · Context Practice",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        },
+        {
+          "id": "ta-x40-l5",
+          "title": "Common Pitfalls & Corrections · Listening & Recall",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c363",
+            "c364",
+            "c365",
+            "c366",
+            "c367"
+          ]
+        },
+        {
+          "id": "ta-x40-l6",
+          "title": "Common Pitfalls & Corrections · Speed Review",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c368",
+            "c369",
+            "c370",
+            "c371",
+            "c372"
+          ]
+        },
+        {
+          "id": "ta-x40-l7",
+          "title": "Common Pitfalls & Corrections · Roleplay",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c373",
+            "c374",
+            "c375",
+            "c301",
+            "c302"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x41",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "culture",
+      "title": "Cultural Nuances & Etiquette",
+      "subtitle": "TA depth module · Culture (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x41-l1",
+          "title": "Cultural Nuances & Etiquette · Core Focus",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        },
+        {
+          "id": "ta-x41-l2",
+          "title": "Cultural Nuances & Etiquette · Pattern Lab",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c351",
+            "c352",
+            "c353",
+            "c354",
+            "c355"
+          ]
+        },
+        {
+          "id": "ta-x41-l3",
+          "title": "Cultural Nuances & Etiquette · Applied Drill",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c356",
+            "c357",
+            "c358",
+            "c359",
+            "c360"
+          ]
+        },
+        {
+          "id": "ta-x41-l4",
+          "title": "Cultural Nuances & Etiquette · Context Practice",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "ta-x41-l5",
+          "title": "Cultural Nuances & Etiquette · Listening & Recall",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "ta-x41-l6",
+          "title": "Cultural Nuances & Etiquette · Speed Review",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        },
+        {
+          "id": "ta-x41-l7",
+          "title": "Cultural Nuances & Etiquette · Roleplay",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c301",
+            "c302",
+            "c303",
+            "c304",
+            "c305"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x42",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "review",
+      "title": "Deep Review: Tier Checkpoint I",
+      "subtitle": "TA depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x42-l1",
+          "title": "Deep Review: Tier Checkpoint I · Core Focus",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "ta-x42-l2",
+          "title": "Deep Review: Tier Checkpoint I · Pattern Lab",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "ta-x42-l3",
+          "title": "Deep Review: Tier Checkpoint I · Applied Drill",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "ta-x42-l4",
+          "title": "Deep Review: Tier Checkpoint I · Context Practice",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "ta-x42-l5",
+          "title": "Deep Review: Tier Checkpoint I · Listening & Recall",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "ta-x42-l6",
+          "title": "Deep Review: Tier Checkpoint I · Speed Review",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        },
+        {
+          "id": "ta-x42-l7",
+          "title": "Deep Review: Tier Checkpoint I · Roleplay",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c304",
+            "c305",
+            "c306",
+            "c307",
+            "c308"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x43",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u37",
+      "focus": "review",
+      "title": "Deep Review: Tier Checkpoint II",
+      "subtitle": "TA depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "ta-x43-l1",
+          "title": "Deep Review: Tier Checkpoint II · Core Focus",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "ta-x43-l2",
+          "title": "Deep Review: Tier Checkpoint II · Pattern Lab",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "ta-x43-l3",
+          "title": "Deep Review: Tier Checkpoint II · Applied Drill",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "ta-x43-l4",
+          "title": "Deep Review: Tier Checkpoint II · Context Practice",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "ta-x43-l5",
+          "title": "Deep Review: Tier Checkpoint II · Listening & Recall",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "ta-x43-l6",
+          "title": "Deep Review: Tier Checkpoint II · Speed Review",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        },
+        {
+          "id": "ta-x43-l7",
+          "title": "Deep Review: Tier Checkpoint II · Roleplay",
+          "objective": "Deepen review mastery through deep review: tier checkpoint ii.",
+          "concepts": [
+            "c307",
+            "c308",
+            "c309",
+            "c310",
+            "c311"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-x44",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u38",
+      "focus": "phonetics",
+      "title": "Pronunciation & Rhythm Focus",
+      "subtitle": "TA depth module · Phonetics (6 stages)",
+      "lessons": [
+        {
+          "id": "ta-x44-l1",
+          "title": "Pronunciation & Rhythm Focus · Core Focus",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        },
+        {
+          "id": "ta-x44-l2",
+          "title": "Pronunciation & Rhythm Focus · Pattern Lab",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c360",
+            "c361",
+            "c362",
+            "c363",
+            "c364"
+          ]
+        },
+        {
+          "id": "ta-x44-l3",
+          "title": "Pronunciation & Rhythm Focus · Applied Drill",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
+          "concepts": [
+            "c365",
+            "c366",
+            "c367",
+            "c368",
+            "c369"
+          ]
+        },
+        {
+          "id": "ta-x44-l4",
+          "title": "Pronunciation & Rhythm Focus · Context Practice",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
           "concepts": [
             "c370",
             "c371",
@@ -4032,9 +6382,9 @@
           ]
         },
         {
-          "id": "ta-x19-l5",
-          "title": "News & Broadcast Comprehension · Listening & Recall",
-          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "id": "ta-x44-l5",
+          "title": "Pronunciation & Rhythm Focus · Listening & Recall",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
           "concepts": [
             "c375",
             "c301",
@@ -4044,9 +6394,9 @@
           ]
         },
         {
-          "id": "ta-x19-l6",
-          "title": "News & Broadcast Comprehension · Speed Review",
-          "objective": "Deepen fluency mastery through news & broadcast comprehension.",
+          "id": "ta-x44-l6",
+          "title": "Pronunciation & Rhythm Focus · Speed Review",
+          "objective": "Deepen phonetics mastery through pronunciation & rhythm focus.",
           "concepts": [
             "c305",
             "c306",
@@ -4058,17 +6408,17 @@
       ]
     },
     {
-      "id": "ta-x20",
+      "id": "ta-x45",
       "tierId": "sec-t5",
-      "afterCoreUnit": "core-u34",
-      "focus": "fluency",
-      "title": "Dialogue Nuances & Humor",
-      "subtitle": "TA depth module · Fluency (6 stages)",
+      "afterCoreUnit": "core-u39",
+      "focus": "reading",
+      "title": "Reading & Comprehension Practice",
+      "subtitle": "TA depth module · Reading (6 stages)",
       "lessons": [
         {
-          "id": "ta-x20-l1",
-          "title": "Dialogue Nuances & Humor · Core Focus",
-          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "id": "ta-x45-l1",
+          "title": "Reading & Comprehension Practice · Core Focus",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
           "concepts": [
             "c358",
             "c359",
@@ -4078,9 +6428,9 @@
           ]
         },
         {
-          "id": "ta-x20-l2",
-          "title": "Dialogue Nuances & Humor · Pattern Lab",
-          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "id": "ta-x45-l2",
+          "title": "Reading & Comprehension Practice · Pattern Lab",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
           "concepts": [
             "c363",
             "c364",
@@ -4090,9 +6440,9 @@
           ]
         },
         {
-          "id": "ta-x20-l3",
-          "title": "Dialogue Nuances & Humor · Applied Drill",
-          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "id": "ta-x45-l3",
+          "title": "Reading & Comprehension Practice · Applied Drill",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
           "concepts": [
             "c368",
             "c369",
@@ -4102,9 +6452,9 @@
           ]
         },
         {
-          "id": "ta-x20-l4",
-          "title": "Dialogue Nuances & Humor · Context Practice",
-          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "id": "ta-x45-l4",
+          "title": "Reading & Comprehension Practice · Context Practice",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
           "concepts": [
             "c373",
             "c374",
@@ -4114,9 +6464,9 @@
           ]
         },
         {
-          "id": "ta-x20-l5",
-          "title": "Dialogue Nuances & Humor · Listening & Recall",
-          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "id": "ta-x45-l5",
+          "title": "Reading & Comprehension Practice · Listening & Recall",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
           "concepts": [
             "c303",
             "c304",
@@ -4126,9 +6476,9 @@
           ]
         },
         {
-          "id": "ta-x20-l6",
-          "title": "Dialogue Nuances & Humor · Speed Review",
-          "objective": "Deepen fluency mastery through dialogue nuances & humor.",
+          "id": "ta-x45-l6",
+          "title": "Reading & Comprehension Practice · Speed Review",
+          "objective": "Deepen reading mastery through reading & comprehension practice.",
           "concepts": [
             "c308",
             "c309",
@@ -4140,17 +6490,17 @@
       ]
     },
     {
-      "id": "ta-x21",
+      "id": "ta-x46",
       "tierId": "sec-t5",
-      "afterCoreUnit": "core-u35",
-      "focus": "fluency",
-      "title": "Literature & Cultural Context",
-      "subtitle": "TA depth module · Fluency (6 stages)",
+      "afterCoreUnit": "core-u40",
+      "focus": "writing",
+      "title": "Writing & Structure Drills",
+      "subtitle": "TA depth module · Writing (6 stages)",
       "lessons": [
         {
-          "id": "ta-x21-l1",
-          "title": "Literature & Cultural Context · Core Focus",
-          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "id": "ta-x46-l1",
+          "title": "Writing & Structure Drills · Core Focus",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c361",
             "c362",
@@ -4160,9 +6510,9 @@
           ]
         },
         {
-          "id": "ta-x21-l2",
-          "title": "Literature & Cultural Context · Pattern Lab",
-          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "id": "ta-x46-l2",
+          "title": "Writing & Structure Drills · Pattern Lab",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c366",
             "c367",
@@ -4172,9 +6522,9 @@
           ]
         },
         {
-          "id": "ta-x21-l3",
-          "title": "Literature & Cultural Context · Applied Drill",
-          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "id": "ta-x46-l3",
+          "title": "Writing & Structure Drills · Applied Drill",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c371",
             "c372",
@@ -4184,9 +6534,9 @@
           ]
         },
         {
-          "id": "ta-x21-l4",
-          "title": "Literature & Cultural Context · Context Practice",
-          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "id": "ta-x46-l4",
+          "title": "Writing & Structure Drills · Context Practice",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c301",
             "c302",
@@ -4196,9 +6546,9 @@
           ]
         },
         {
-          "id": "ta-x21-l5",
-          "title": "Literature & Cultural Context · Listening & Recall",
-          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "id": "ta-x46-l5",
+          "title": "Writing & Structure Drills · Listening & Recall",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c306",
             "c307",
@@ -4208,9 +6558,9 @@
           ]
         },
         {
-          "id": "ta-x21-l6",
-          "title": "Literature & Cultural Context · Speed Review",
-          "objective": "Deepen fluency mastery through literature & cultural context.",
+          "id": "ta-x46-l6",
+          "title": "Writing & Structure Drills · Speed Review",
+          "objective": "Deepen writing mastery through writing & structure drills.",
           "concepts": [
             "c311",
             "c312",
@@ -4222,17 +6572,17 @@
       ]
     },
     {
-      "id": "ta-x22",
+      "id": "ta-x47",
       "tierId": "sec-t5",
-      "afterCoreUnit": "core-u36",
-      "focus": "fluency",
-      "title": "Mastery Rhetoric & Synthesis",
-      "subtitle": "TA depth module · Fluency (6 stages)",
+      "afterCoreUnit": "core-u33",
+      "focus": "spoken",
+      "title": "Roleplay: Real-World Scenarios",
+      "subtitle": "TA depth module · Spoken (6 stages)",
       "lessons": [
         {
-          "id": "ta-x22-l1",
-          "title": "Mastery Rhetoric & Synthesis · Core Focus",
-          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "id": "ta-x47-l1",
+          "title": "Roleplay: Real-World Scenarios · Core Focus",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
             "c364",
             "c365",
@@ -4242,9 +6592,9 @@
           ]
         },
         {
-          "id": "ta-x22-l2",
-          "title": "Mastery Rhetoric & Synthesis · Pattern Lab",
-          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "id": "ta-x47-l2",
+          "title": "Roleplay: Real-World Scenarios · Pattern Lab",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
             "c369",
             "c370",
@@ -4254,9 +6604,9 @@
           ]
         },
         {
-          "id": "ta-x22-l3",
-          "title": "Mastery Rhetoric & Synthesis · Applied Drill",
-          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "id": "ta-x47-l3",
+          "title": "Roleplay: Real-World Scenarios · Applied Drill",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
             "c374",
             "c375",
@@ -4266,9 +6616,9 @@
           ]
         },
         {
-          "id": "ta-x22-l4",
-          "title": "Mastery Rhetoric & Synthesis · Context Practice",
-          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "id": "ta-x47-l4",
+          "title": "Roleplay: Real-World Scenarios · Context Practice",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
             "c304",
             "c305",
@@ -4278,9 +6628,9 @@
           ]
         },
         {
-          "id": "ta-x22-l5",
-          "title": "Mastery Rhetoric & Synthesis · Listening & Recall",
-          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "id": "ta-x47-l5",
+          "title": "Roleplay: Real-World Scenarios · Listening & Recall",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
             "c309",
             "c310",
@@ -4290,9 +6640,9 @@
           ]
         },
         {
-          "id": "ta-x22-l6",
-          "title": "Mastery Rhetoric & Synthesis · Speed Review",
-          "objective": "Deepen fluency mastery through mastery rhetoric & synthesis.",
+          "id": "ta-x47-l6",
+          "title": "Roleplay: Real-World Scenarios · Speed Review",
+          "objective": "Deepen spoken mastery through roleplay: real-world scenarios.",
           "concepts": [
             "c314",
             "c315",
@@ -4304,6 +6654,6 @@
       ]
     }
   ],
-  "targetUnitCount": 62,
-  "targetStageCount": 310
+  "targetUnitCount": 87,
+  "targetStageCount": 485
 }

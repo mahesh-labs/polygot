@@ -2,7 +2,7 @@
   "code": "ml",
   "name": "Malayalam",
   "nativeName": "മലയാളം",
-  "version": "3.0.0",
+  "version": "4.1.0",
   "grammarNotes": {
     "u1": "Malayalam Greetings & Politeness: 'നമസ്കാരം' (Namaskaaram) works at any hour. Unlike English, Malayalam verbs do not change for person, number, or gender. Add '-ഓ' (-o) to a statement to form a yes/no question, e.g., 'സുഖമാണ്' (is well) → 'സുഖമാണോ?' (are you well?).",
     "u2": "Pronouns & Family Relations: Malayalam distinguishes inclusive 'നമ്മൾ' (nammal, we including listener) and exclusive 'ഞങ്ങൾ' (njangal, we excluding listener). Use polite 'നിങ്ങൾ' (ningal) or 'താങ്കൾ' (thaankal) for respect. Possessives use '-ന്റെ' (-nte) or '-ഉടെ' (-ude), as in 'എന്റെ അമ്മ' (ente amma, my mother).",
@@ -2289,7 +2289,7 @@
       "afterCoreUnit": "core-u1",
       "focus": "script",
       "title": "Malayalam Vowels (Swarangal)",
-      "subtitle": "ML depth module · Script (8 stages)",
+      "subtitle": "ML depth module · Script (7 stages)",
       "lessons": [
         {
           "id": "ml-x1-l1",
@@ -2365,7 +2365,7 @@
         },
         {
           "id": "ml-x1-l7",
-          "title": "Malayalam Vowels (Swarangal) · Mastery Check",
+          "title": "Malayalam Vowels (Swarangal) · Roleplay",
           "objective": "Deepen script mastery through malayalam vowels (swarangal).",
           "concepts": [
             "c031",
@@ -2373,18 +2373,6 @@
             "c033",
             "c034",
             "c035"
-          ]
-        },
-        {
-          "id": "ml-x1-l8",
-          "title": "Malayalam Vowels (Swarangal) · Synthesis",
-          "objective": "Deepen script mastery through malayalam vowels (swarangal).",
-          "concepts": [
-            "c036",
-            "c037",
-            "c038",
-            "c039",
-            "c040"
           ]
         }
       ]
@@ -2395,7 +2383,7 @@
       "afterCoreUnit": "core-u2",
       "focus": "script",
       "title": "Consonants & Ka–Pa Vargas",
-      "subtitle": "ML depth module · Script (8 stages)",
+      "subtitle": "ML depth module · Script (7 stages)",
       "lessons": [
         {
           "id": "ml-x2-l1",
@@ -2471,7 +2459,7 @@
         },
         {
           "id": "ml-x2-l7",
-          "title": "Consonants & Ka–Pa Vargas · Mastery Check",
+          "title": "Consonants & Ka–Pa Vargas · Roleplay",
           "objective": "Deepen script mastery through consonants & ka–pa vargas.",
           "concepts": [
             "c034",
@@ -2479,18 +2467,6 @@
             "c036",
             "c037",
             "c038"
-          ]
-        },
-        {
-          "id": "ml-x2-l8",
-          "title": "Consonants & Ka–Pa Vargas · Synthesis",
-          "objective": "Deepen script mastery through consonants & ka–pa vargas.",
-          "concepts": [
-            "c039",
-            "c040",
-            "c041",
-            "c042",
-            "c043"
           ]
         }
       ]
@@ -2501,7 +2477,7 @@
       "afterCoreUnit": "core-u3",
       "focus": "phonetics",
       "title": "Sibilants & Distinctive ള · ഴ · റ",
-      "subtitle": "ML depth module · Phonetics (8 stages)",
+      "subtitle": "ML depth module · Phonetics (7 stages)",
       "lessons": [
         {
           "id": "ml-x3-l1",
@@ -2577,7 +2553,7 @@
         },
         {
           "id": "ml-x3-l7",
-          "title": "Sibilants & Distinctive ള · ഴ · റ · Mastery Check",
+          "title": "Sibilants & Distinctive ള · ഴ · റ · Roleplay",
           "objective": "Deepen phonetics mastery through sibilants & distinctive ള · ഴ · റ.",
           "concepts": [
             "c037",
@@ -2585,18 +2561,6 @@
             "c039",
             "c040",
             "c041"
-          ]
-        },
-        {
-          "id": "ml-x3-l8",
-          "title": "Sibilants & Distinctive ള · ഴ · റ · Synthesis",
-          "objective": "Deepen phonetics mastery through sibilants & distinctive ള · ഴ · റ.",
-          "concepts": [
-            "c042",
-            "c043",
-            "c044",
-            "c045",
-            "c046"
           ]
         }
       ]
@@ -2607,7 +2571,7 @@
       "afterCoreUnit": "core-u4",
       "focus": "script",
       "title": "Chillu Letters (ൺ · ൻ · ർ · ൽ · ൾ)",
-      "subtitle": "ML depth module · Script (8 stages)",
+      "subtitle": "ML depth module · Script (7 stages)",
       "lessons": [
         {
           "id": "ml-x4-l1",
@@ -2683,7 +2647,7 @@
         },
         {
           "id": "ml-x4-l7",
-          "title": "Chillu Letters (ൺ · ൻ · ർ · ൽ · ൾ) · Mastery Check",
+          "title": "Chillu Letters (ൺ · ൻ · ർ · ൽ · ൾ) · Roleplay",
           "objective": "Deepen script mastery through chillu letters (ൺ · ൻ · ർ · ൽ · ൾ).",
           "concepts": [
             "c040",
@@ -2691,18 +2655,6 @@
             "c042",
             "c043",
             "c044"
-          ]
-        },
-        {
-          "id": "ml-x4-l8",
-          "title": "Chillu Letters (ൺ · ൻ · ർ · ൽ · ൾ) · Synthesis",
-          "objective": "Deepen script mastery through chillu letters (ൺ · ൻ · ർ · ൽ · ൾ).",
-          "concepts": [
-            "c045",
-            "c046",
-            "c047",
-            "c048",
-            "c049"
           ]
         }
       ]
@@ -2789,7 +2741,7 @@
         },
         {
           "id": "ml-x5-l7",
-          "title": "Geminate / Doubled Conjuncts (ഇരട്ടിപ്പുകൾ) · Mastery Check",
+          "title": "Geminate / Doubled Conjuncts (ഇരട്ടിപ്പുകൾ) · Roleplay",
           "objective": "Deepen script mastery through geminate / doubled conjuncts (ഇരട്ടിപ്പുകൾ).",
           "concepts": [
             "c043",
@@ -2883,7 +2835,7 @@
         },
         {
           "id": "ml-x6-l7",
-          "title": "Complex Ligatures & Stacked Conjuncts · Mastery Check",
+          "title": "Complex Ligatures & Stacked Conjuncts · Roleplay",
           "objective": "Deepen script mastery through complex ligatures & stacked conjuncts.",
           "concepts": [
             "c046",
@@ -2897,8 +2849,8 @@
     },
     {
       "id": "ml-x7",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u9",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u7",
       "focus": "script",
       "title": "Ra, Ya, La & Va Conjuncts",
       "subtitle": "ML depth module · Script (7 stages)",
@@ -2908,11 +2860,11 @@
           "title": "Ra, Ya, La & Va Conjuncts · Core Focus",
           "objective": "Deepen script mastery through ra, ya, la & va conjuncts.",
           "concepts": [
-            "c094",
-            "c095",
-            "c096",
-            "c097",
-            "c098"
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023"
           ]
         },
         {
@@ -2920,11 +2872,11 @@
           "title": "Ra, Ya, La & Va Conjuncts · Pattern Lab",
           "objective": "Deepen script mastery through ra, ya, la & va conjuncts.",
           "concepts": [
-            "c099",
-            "c100",
-            "c101",
-            "c102",
-            "c103"
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028"
           ]
         },
         {
@@ -2932,11 +2884,11 @@
           "title": "Ra, Ya, La & Va Conjuncts · Applied Drill",
           "objective": "Deepen script mastery through ra, ya, la & va conjuncts.",
           "concepts": [
-            "c104",
-            "c105",
-            "c106",
-            "c107",
-            "c108"
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033"
           ]
         },
         {
@@ -2944,11 +2896,11 @@
           "title": "Ra, Ya, La & Va Conjuncts · Context Practice",
           "objective": "Deepen script mastery through ra, ya, la & va conjuncts.",
           "concepts": [
-            "c109",
-            "c110",
-            "c111",
-            "c112",
-            "c113"
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038"
           ]
         },
         {
@@ -2956,11 +2908,11 @@
           "title": "Ra, Ya, La & Va Conjuncts · Listening & Recall",
           "objective": "Deepen script mastery through ra, ya, la & va conjuncts.",
           "concepts": [
-            "c114",
-            "c115",
-            "c116",
-            "c117",
-            "c118"
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043"
           ]
         },
         {
@@ -2968,31 +2920,31 @@
           "title": "Ra, Ya, La & Va Conjuncts · Speed Review",
           "objective": "Deepen script mastery through ra, ya, la & va conjuncts.",
           "concepts": [
-            "c119",
-            "c120",
-            "c121",
-            "c122",
-            "c123"
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048"
           ]
         },
         {
           "id": "ml-x7-l7",
-          "title": "Ra, Ya, La & Va Conjuncts · Mastery Check",
+          "title": "Ra, Ya, La & Va Conjuncts · Roleplay",
           "objective": "Deepen script mastery through ra, ya, la & va conjuncts.",
           "concepts": [
-            "c124",
-            "c125",
-            "c126",
-            "c127",
-            "c128"
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053"
           ]
         }
       ]
     },
     {
       "id": "ml-x8",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u10",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u8",
       "focus": "sandhi",
       "title": "Sandhi Rules (Joining Sounds)",
       "subtitle": "ML depth module · Sandhi (7 stages)",
@@ -3002,11 +2954,11 @@
           "title": "Sandhi Rules (Joining Sounds) · Core Focus",
           "objective": "Deepen sandhi mastery through sandhi rules (joining sounds).",
           "concepts": [
-            "c097",
-            "c098",
-            "c099",
-            "c100",
-            "c101"
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026"
           ]
         },
         {
@@ -3014,11 +2966,11 @@
           "title": "Sandhi Rules (Joining Sounds) · Pattern Lab",
           "objective": "Deepen sandhi mastery through sandhi rules (joining sounds).",
           "concepts": [
-            "c102",
-            "c103",
-            "c104",
-            "c105",
-            "c106"
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031"
           ]
         },
         {
@@ -3026,11 +2978,11 @@
           "title": "Sandhi Rules (Joining Sounds) · Applied Drill",
           "objective": "Deepen sandhi mastery through sandhi rules (joining sounds).",
           "concepts": [
-            "c107",
-            "c108",
-            "c109",
-            "c110",
-            "c111"
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036"
           ]
         },
         {
@@ -3038,11 +2990,11 @@
           "title": "Sandhi Rules (Joining Sounds) · Context Practice",
           "objective": "Deepen sandhi mastery through sandhi rules (joining sounds).",
           "concepts": [
-            "c112",
-            "c113",
-            "c114",
-            "c115",
-            "c116"
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041"
           ]
         },
         {
@@ -3050,11 +3002,11 @@
           "title": "Sandhi Rules (Joining Sounds) · Listening & Recall",
           "objective": "Deepen sandhi mastery through sandhi rules (joining sounds).",
           "concepts": [
-            "c117",
-            "c118",
-            "c119",
-            "c120",
-            "c121"
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046"
           ]
         },
         {
@@ -3062,31 +3014,31 @@
           "title": "Sandhi Rules (Joining Sounds) · Speed Review",
           "objective": "Deepen sandhi mastery through sandhi rules (joining sounds).",
           "concepts": [
-            "c122",
-            "c123",
-            "c124",
-            "c125",
-            "c126"
+            "c047",
+            "c048",
+            "c049",
+            "c050",
+            "c051"
           ]
         },
         {
           "id": "ml-x8-l7",
-          "title": "Sandhi Rules (Joining Sounds) · Mastery Check",
+          "title": "Sandhi Rules (Joining Sounds) · Roleplay",
           "objective": "Deepen sandhi mastery through sandhi rules (joining sounds).",
           "concepts": [
-            "c127",
-            "c128",
-            "c129",
-            "c130",
-            "c131"
+            "c052",
+            "c053",
+            "c054",
+            "c055",
+            "c056"
           ]
         }
       ]
     },
     {
       "id": "ml-x9",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u11",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u1",
       "focus": "cases",
       "title": "Case Suffixes (Vibhakthi)",
       "subtitle": "ML depth module · Cases (7 stages)",
@@ -3096,11 +3048,11 @@
           "title": "Case Suffixes (Vibhakthi) · Core Focus",
           "objective": "Deepen cases mastery through case suffixes (vibhakthi).",
           "concepts": [
-            "c100",
-            "c101",
-            "c102",
-            "c103",
-            "c104"
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029"
           ]
         },
         {
@@ -3108,11 +3060,11 @@
           "title": "Case Suffixes (Vibhakthi) · Pattern Lab",
           "objective": "Deepen cases mastery through case suffixes (vibhakthi).",
           "concepts": [
-            "c105",
-            "c106",
-            "c107",
-            "c108",
-            "c109"
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034"
           ]
         },
         {
@@ -3120,11 +3072,11 @@
           "title": "Case Suffixes (Vibhakthi) · Applied Drill",
           "objective": "Deepen cases mastery through case suffixes (vibhakthi).",
           "concepts": [
-            "c110",
-            "c111",
-            "c112",
-            "c113",
-            "c114"
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039"
           ]
         },
         {
@@ -3132,11 +3084,11 @@
           "title": "Case Suffixes (Vibhakthi) · Context Practice",
           "objective": "Deepen cases mastery through case suffixes (vibhakthi).",
           "concepts": [
-            "c115",
-            "c116",
-            "c117",
-            "c118",
-            "c119"
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044"
           ]
         },
         {
@@ -3144,11 +3096,11 @@
           "title": "Case Suffixes (Vibhakthi) · Listening & Recall",
           "objective": "Deepen cases mastery through case suffixes (vibhakthi).",
           "concepts": [
-            "c120",
-            "c121",
-            "c122",
-            "c123",
-            "c124"
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049"
           ]
         },
         {
@@ -3156,31 +3108,31 @@
           "title": "Case Suffixes (Vibhakthi) · Speed Review",
           "objective": "Deepen cases mastery through case suffixes (vibhakthi).",
           "concepts": [
-            "c125",
-            "c126",
-            "c127",
-            "c128",
-            "c129"
+            "c050",
+            "c051",
+            "c052",
+            "c053",
+            "c054"
           ]
         },
         {
           "id": "ml-x9-l7",
-          "title": "Case Suffixes (Vibhakthi) · Mastery Check",
+          "title": "Case Suffixes (Vibhakthi) · Roleplay",
           "objective": "Deepen cases mastery through case suffixes (vibhakthi).",
           "concepts": [
-            "c130",
-            "c131",
-            "c132",
-            "c133",
-            "c134"
+            "c055",
+            "c056",
+            "c057",
+            "c058",
+            "c059"
           ]
         }
       ]
     },
     {
       "id": "ml-x10",
-      "tierId": "sec-t2",
-      "afterCoreUnit": "core-u12",
+      "tierId": "sec-t1",
+      "afterCoreUnit": "core-u2",
       "focus": "register",
       "title": "Pronouns & Politeness Levels",
       "subtitle": "ML depth module · Register (7 stages)",
@@ -3190,11 +3142,11 @@
           "title": "Pronouns & Politeness Levels · Core Focus",
           "objective": "Deepen register mastery through pronouns & politeness levels.",
           "concepts": [
-            "c103",
-            "c104",
-            "c105",
-            "c106",
-            "c107"
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032"
           ]
         },
         {
@@ -3202,11 +3154,11 @@
           "title": "Pronouns & Politeness Levels · Pattern Lab",
           "objective": "Deepen register mastery through pronouns & politeness levels.",
           "concepts": [
-            "c108",
-            "c109",
-            "c110",
-            "c111",
-            "c112"
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037"
           ]
         },
         {
@@ -3214,11 +3166,11 @@
           "title": "Pronouns & Politeness Levels · Applied Drill",
           "objective": "Deepen register mastery through pronouns & politeness levels.",
           "concepts": [
-            "c113",
-            "c114",
-            "c115",
-            "c116",
-            "c117"
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042"
           ]
         },
         {
@@ -3226,11 +3178,11 @@
           "title": "Pronouns & Politeness Levels · Context Practice",
           "objective": "Deepen register mastery through pronouns & politeness levels.",
           "concepts": [
-            "c118",
-            "c119",
-            "c120",
-            "c121",
-            "c122"
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047"
           ]
         },
         {
@@ -3238,11 +3190,11 @@
           "title": "Pronouns & Politeness Levels · Listening & Recall",
           "objective": "Deepen register mastery through pronouns & politeness levels.",
           "concepts": [
-            "c123",
-            "c124",
-            "c125",
-            "c126",
-            "c127"
+            "c048",
+            "c049",
+            "c050",
+            "c051",
+            "c052"
           ]
         },
         {
@@ -3250,23 +3202,23 @@
           "title": "Pronouns & Politeness Levels · Speed Review",
           "objective": "Deepen register mastery through pronouns & politeness levels.",
           "concepts": [
-            "c128",
-            "c129",
-            "c130",
-            "c131",
-            "c132"
+            "c053",
+            "c054",
+            "c055",
+            "c056",
+            "c057"
           ]
         },
         {
           "id": "ml-x10-l7",
-          "title": "Pronouns & Politeness Levels · Mastery Check",
+          "title": "Pronouns & Politeness Levels · Roleplay",
           "objective": "Deepen register mastery through pronouns & politeness levels.",
           "concepts": [
-            "c133",
-            "c134",
-            "c135",
-            "c136",
-            "c137"
+            "c058",
+            "c059",
+            "c060",
+            "c061",
+            "c062"
           ]
         }
       ]
@@ -3274,7 +3226,7 @@
     {
       "id": "ml-x11",
       "tierId": "sec-t2",
-      "afterCoreUnit": "core-u13",
+      "afterCoreUnit": "core-u9",
       "focus": "morphology",
       "title": "Agglutinative Verb Suffixes",
       "subtitle": "ML depth module · Morphology (7 stages)",
@@ -3353,7 +3305,7 @@
         },
         {
           "id": "ml-x11-l7",
-          "title": "Agglutinative Verb Suffixes · Mastery Check",
+          "title": "Agglutinative Verb Suffixes · Roleplay",
           "objective": "Deepen morphology mastery through agglutinative verb suffixes.",
           "concepts": [
             "c136",
@@ -3368,7 +3320,7 @@
     {
       "id": "ml-x12",
       "tierId": "sec-t2",
-      "afterCoreUnit": "core-u14",
+      "afterCoreUnit": "core-u10",
       "focus": "tenses",
       "title": "Tense Markers (Present, Past, Future)",
       "subtitle": "ML depth module · Tenses (7 stages)",
@@ -3447,7 +3399,7 @@
         },
         {
           "id": "ml-x12-l7",
-          "title": "Tense Markers (Present, Past, Future) · Mastery Check",
+          "title": "Tense Markers (Present, Past, Future) · Roleplay",
           "objective": "Deepen tenses mastery through tense markers (present, past, future).",
           "concepts": [
             "c139",
@@ -3461,8 +3413,8 @@
     },
     {
       "id": "ml-x13",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u17",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u11",
       "focus": "grammar",
       "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്)",
       "subtitle": "ML depth module · Grammar (7 stages)",
@@ -3472,11 +3424,11 @@
           "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Core Focus",
           "objective": "Deepen grammar mastery through negation (-ഇല്ല · -അല്ല · -അരുത്).",
           "concepts": [
-            "c187",
-            "c188",
-            "c189",
-            "c190",
-            "c191"
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116"
           ]
         },
         {
@@ -3484,11 +3436,11 @@
           "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Pattern Lab",
           "objective": "Deepen grammar mastery through negation (-ഇല്ല · -അല്ല · -അരുത്).",
           "concepts": [
-            "c192",
-            "c193",
-            "c194",
-            "c195",
-            "c196"
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121"
           ]
         },
         {
@@ -3496,11 +3448,11 @@
           "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Applied Drill",
           "objective": "Deepen grammar mastery through negation (-ഇല്ല · -അല്ല · -അരുത്).",
           "concepts": [
-            "c197",
-            "c198",
-            "c199",
-            "c200",
-            "c201"
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126"
           ]
         },
         {
@@ -3508,11 +3460,11 @@
           "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Context Practice",
           "objective": "Deepen grammar mastery through negation (-ഇല്ല · -അല്ല · -അരുത്).",
           "concepts": [
-            "c202",
-            "c203",
-            "c204",
-            "c205",
-            "c206"
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
           ]
         },
         {
@@ -3520,11 +3472,11 @@
           "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Listening & Recall",
           "objective": "Deepen grammar mastery through negation (-ഇല്ല · -അല്ല · -അരുത്).",
           "concepts": [
-            "c207",
-            "c208",
-            "c209",
-            "c210",
-            "c211"
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
           ]
         },
         {
@@ -3532,31 +3484,31 @@
           "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Speed Review",
           "objective": "Deepen grammar mastery through negation (-ഇല്ല · -അല്ല · -അരുത്).",
           "concepts": [
-            "c212",
-            "c213",
-            "c214",
-            "c215",
-            "c216"
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
           ]
         },
         {
           "id": "ml-x13-l7",
-          "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Mastery Check",
+          "title": "Negation (-ഇല്ല · -അല്ല · -അരുത്) · Roleplay",
           "objective": "Deepen grammar mastery through negation (-ഇല്ല · -അല്ല · -അരുത്).",
           "concepts": [
-            "c217",
-            "c218",
-            "c219",
-            "c220",
-            "c221"
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
           ]
         }
       ]
     },
     {
       "id": "ml-x14",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u18",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u12",
       "focus": "syntax",
       "title": "Verbal Participles & Chaining",
       "subtitle": "ML depth module · Syntax (7 stages)",
@@ -3566,11 +3518,11 @@
           "title": "Verbal Participles & Chaining · Core Focus",
           "objective": "Deepen syntax mastery through verbal participles & chaining.",
           "concepts": [
-            "c190",
-            "c191",
-            "c192",
-            "c193",
-            "c194"
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119"
           ]
         },
         {
@@ -3578,11 +3530,11 @@
           "title": "Verbal Participles & Chaining · Pattern Lab",
           "objective": "Deepen syntax mastery through verbal participles & chaining.",
           "concepts": [
-            "c195",
-            "c196",
-            "c197",
-            "c198",
-            "c199"
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124"
           ]
         },
         {
@@ -3590,11 +3542,11 @@
           "title": "Verbal Participles & Chaining · Applied Drill",
           "objective": "Deepen syntax mastery through verbal participles & chaining.",
           "concepts": [
-            "c200",
-            "c201",
-            "c202",
-            "c203",
-            "c204"
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129"
           ]
         },
         {
@@ -3602,11 +3554,11 @@
           "title": "Verbal Participles & Chaining · Context Practice",
           "objective": "Deepen syntax mastery through verbal participles & chaining.",
           "concepts": [
-            "c205",
-            "c206",
-            "c207",
-            "c208",
-            "c209"
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
           ]
         },
         {
@@ -3614,11 +3566,11 @@
           "title": "Verbal Participles & Chaining · Listening & Recall",
           "objective": "Deepen syntax mastery through verbal participles & chaining.",
           "concepts": [
-            "c210",
-            "c211",
-            "c212",
-            "c213",
-            "c214"
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139"
           ]
         },
         {
@@ -3626,31 +3578,31 @@
           "title": "Verbal Participles & Chaining · Speed Review",
           "objective": "Deepen syntax mastery through verbal participles & chaining.",
           "concepts": [
-            "c215",
-            "c216",
-            "c217",
-            "c218",
-            "c219"
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144"
           ]
         },
         {
           "id": "ml-x14-l7",
-          "title": "Verbal Participles & Chaining · Mastery Check",
+          "title": "Verbal Participles & Chaining · Roleplay",
           "objective": "Deepen syntax mastery through verbal participles & chaining.",
           "concepts": [
-            "c220",
-            "c221",
-            "c222",
-            "c223",
-            "c224"
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149"
           ]
         }
       ]
     },
     {
       "id": "ml-x15",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u19",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u13",
       "focus": "syntax",
       "title": "Relative Clauses & Nominalizers",
       "subtitle": "ML depth module · Syntax (7 stages)",
@@ -3660,11 +3612,11 @@
           "title": "Relative Clauses & Nominalizers · Core Focus",
           "objective": "Deepen syntax mastery through relative clauses & nominalizers.",
           "concepts": [
-            "c193",
-            "c194",
-            "c195",
-            "c196",
-            "c197"
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122"
           ]
         },
         {
@@ -3672,11 +3624,11 @@
           "title": "Relative Clauses & Nominalizers · Pattern Lab",
           "objective": "Deepen syntax mastery through relative clauses & nominalizers.",
           "concepts": [
-            "c198",
-            "c199",
-            "c200",
-            "c201",
-            "c202"
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127"
           ]
         },
         {
@@ -3684,11 +3636,11 @@
           "title": "Relative Clauses & Nominalizers · Applied Drill",
           "objective": "Deepen syntax mastery through relative clauses & nominalizers.",
           "concepts": [
-            "c203",
-            "c204",
-            "c205",
-            "c206",
-            "c207"
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132"
           ]
         },
         {
@@ -3696,11 +3648,11 @@
           "title": "Relative Clauses & Nominalizers · Context Practice",
           "objective": "Deepen syntax mastery through relative clauses & nominalizers.",
           "concepts": [
-            "c208",
-            "c209",
-            "c210",
-            "c211",
-            "c212"
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
           ]
         },
         {
@@ -3708,11 +3660,11 @@
           "title": "Relative Clauses & Nominalizers · Listening & Recall",
           "objective": "Deepen syntax mastery through relative clauses & nominalizers.",
           "concepts": [
-            "c213",
-            "c214",
-            "c215",
-            "c216",
-            "c217"
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142"
           ]
         },
         {
@@ -3720,31 +3672,31 @@
           "title": "Relative Clauses & Nominalizers · Speed Review",
           "objective": "Deepen syntax mastery through relative clauses & nominalizers.",
           "concepts": [
-            "c218",
-            "c219",
-            "c220",
-            "c221",
-            "c222"
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147"
           ]
         },
         {
           "id": "ml-x15-l7",
-          "title": "Relative Clauses & Nominalizers · Mastery Check",
+          "title": "Relative Clauses & Nominalizers · Roleplay",
           "objective": "Deepen syntax mastery through relative clauses & nominalizers.",
           "concepts": [
-            "c223",
-            "c224",
-            "c225",
-            "c151",
-            "c152"
+            "c148",
+            "c149",
+            "c150",
+            "c076",
+            "c077"
           ]
         }
       ]
     },
     {
       "id": "ml-x16",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u20",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u14",
       "focus": "verbs",
       "title": "Auxiliary & Modal Constructions",
       "subtitle": "ML depth module · Verbs (7 stages)",
@@ -3754,11 +3706,11 @@
           "title": "Auxiliary & Modal Constructions · Core Focus",
           "objective": "Deepen verbs mastery through auxiliary & modal constructions.",
           "concepts": [
-            "c196",
-            "c197",
-            "c198",
-            "c199",
-            "c200"
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125"
           ]
         },
         {
@@ -3766,11 +3718,11 @@
           "title": "Auxiliary & Modal Constructions · Pattern Lab",
           "objective": "Deepen verbs mastery through auxiliary & modal constructions.",
           "concepts": [
-            "c201",
-            "c202",
-            "c203",
-            "c204",
-            "c205"
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130"
           ]
         },
         {
@@ -3778,11 +3730,11 @@
           "title": "Auxiliary & Modal Constructions · Applied Drill",
           "objective": "Deepen verbs mastery through auxiliary & modal constructions.",
           "concepts": [
-            "c206",
-            "c207",
-            "c208",
-            "c209",
-            "c210"
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135"
           ]
         },
         {
@@ -3790,11 +3742,11 @@
           "title": "Auxiliary & Modal Constructions · Context Practice",
           "objective": "Deepen verbs mastery through auxiliary & modal constructions.",
           "concepts": [
-            "c211",
-            "c212",
-            "c213",
-            "c214",
-            "c215"
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140"
           ]
         },
         {
@@ -3802,11 +3754,11 @@
           "title": "Auxiliary & Modal Constructions · Listening & Recall",
           "objective": "Deepen verbs mastery through auxiliary & modal constructions.",
           "concepts": [
-            "c216",
-            "c217",
-            "c218",
-            "c219",
-            "c220"
+            "c141",
+            "c142",
+            "c143",
+            "c144",
+            "c145"
           ]
         },
         {
@@ -3814,31 +3766,31 @@
           "title": "Auxiliary & Modal Constructions · Speed Review",
           "objective": "Deepen verbs mastery through auxiliary & modal constructions.",
           "concepts": [
-            "c221",
-            "c222",
-            "c223",
-            "c224",
-            "c225"
+            "c146",
+            "c147",
+            "c148",
+            "c149",
+            "c150"
           ]
         },
         {
           "id": "ml-x16-l7",
-          "title": "Auxiliary & Modal Constructions · Mastery Check",
+          "title": "Auxiliary & Modal Constructions · Roleplay",
           "objective": "Deepen verbs mastery through auxiliary & modal constructions.",
           "concepts": [
-            "c151",
-            "c152",
-            "c153",
-            "c154",
-            "c155"
+            "c076",
+            "c077",
+            "c078",
+            "c079",
+            "c080"
           ]
         }
       ]
     },
     {
       "id": "ml-x17",
-      "tierId": "sec-t3",
-      "afterCoreUnit": "core-u21",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u15",
       "focus": "verbs",
       "title": "Causative & Passive Verbs",
       "subtitle": "ML depth module · Verbs (7 stages)",
@@ -3848,11 +3800,11 @@
           "title": "Causative & Passive Verbs · Core Focus",
           "objective": "Deepen verbs mastery through causative & passive verbs.",
           "concepts": [
-            "c199",
-            "c200",
-            "c201",
-            "c202",
-            "c203"
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128"
           ]
         },
         {
@@ -3860,11 +3812,11 @@
           "title": "Causative & Passive Verbs · Pattern Lab",
           "objective": "Deepen verbs mastery through causative & passive verbs.",
           "concepts": [
-            "c204",
-            "c205",
-            "c206",
-            "c207",
-            "c208"
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133"
           ]
         },
         {
@@ -3872,11 +3824,11 @@
           "title": "Causative & Passive Verbs · Applied Drill",
           "objective": "Deepen verbs mastery through causative & passive verbs.",
           "concepts": [
-            "c209",
-            "c210",
-            "c211",
-            "c212",
-            "c213"
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138"
           ]
         },
         {
@@ -3884,11 +3836,11 @@
           "title": "Causative & Passive Verbs · Context Practice",
           "objective": "Deepen verbs mastery through causative & passive verbs.",
           "concepts": [
-            "c214",
-            "c215",
-            "c216",
-            "c217",
-            "c218"
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143"
           ]
         },
         {
@@ -3896,11 +3848,11 @@
           "title": "Causative & Passive Verbs · Listening & Recall",
           "objective": "Deepen verbs mastery through causative & passive verbs.",
           "concepts": [
-            "c219",
-            "c220",
-            "c221",
-            "c222",
-            "c223"
+            "c144",
+            "c145",
+            "c146",
+            "c147",
+            "c148"
           ]
         },
         {
@@ -3908,31 +3860,31 @@
           "title": "Causative & Passive Verbs · Speed Review",
           "objective": "Deepen verbs mastery through causative & passive verbs.",
           "concepts": [
-            "c224",
-            "c225",
-            "c151",
-            "c152",
-            "c153"
+            "c149",
+            "c150",
+            "c076",
+            "c077",
+            "c078"
           ]
         },
         {
           "id": "ml-x17-l7",
-          "title": "Causative & Passive Verbs · Mastery Check",
+          "title": "Causative & Passive Verbs · Roleplay",
           "objective": "Deepen verbs mastery through causative & passive verbs.",
           "concepts": [
-            "c154",
-            "c155",
-            "c156",
-            "c157",
-            "c158"
+            "c079",
+            "c080",
+            "c081",
+            "c082",
+            "c083"
           ]
         }
       ]
     },
     {
       "id": "ml-x18",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u25",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u16",
       "focus": "numbers",
       "title": "Numbers, Money & Counters",
       "subtitle": "ML depth module · Numbers (7 stages)",
@@ -3942,11 +3894,11 @@
           "title": "Numbers, Money & Counters · Core Focus",
           "objective": "Deepen numbers mastery through numbers, money & counters.",
           "concepts": [
-            "c277",
-            "c278",
-            "c279",
-            "c280",
-            "c281"
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131"
           ]
         },
         {
@@ -3954,11 +3906,11 @@
           "title": "Numbers, Money & Counters · Pattern Lab",
           "objective": "Deepen numbers mastery through numbers, money & counters.",
           "concepts": [
-            "c282",
-            "c283",
-            "c284",
-            "c285",
-            "c286"
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136"
           ]
         },
         {
@@ -3966,11 +3918,11 @@
           "title": "Numbers, Money & Counters · Applied Drill",
           "objective": "Deepen numbers mastery through numbers, money & counters.",
           "concepts": [
-            "c287",
-            "c288",
-            "c289",
-            "c290",
-            "c291"
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141"
           ]
         },
         {
@@ -3978,11 +3930,11 @@
           "title": "Numbers, Money & Counters · Context Practice",
           "objective": "Deepen numbers mastery through numbers, money & counters.",
           "concepts": [
-            "c292",
-            "c293",
-            "c294",
-            "c295",
-            "c296"
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146"
           ]
         },
         {
@@ -3990,11 +3942,11 @@
           "title": "Numbers, Money & Counters · Listening & Recall",
           "objective": "Deepen numbers mastery through numbers, money & counters.",
           "concepts": [
-            "c297",
-            "c298",
-            "c299",
-            "c300",
-            "c226"
+            "c147",
+            "c148",
+            "c149",
+            "c150",
+            "c076"
           ]
         },
         {
@@ -4002,31 +3954,31 @@
           "title": "Numbers, Money & Counters · Speed Review",
           "objective": "Deepen numbers mastery through numbers, money & counters.",
           "concepts": [
-            "c227",
-            "c228",
-            "c229",
-            "c230",
-            "c231"
+            "c077",
+            "c078",
+            "c079",
+            "c080",
+            "c081"
           ]
         },
         {
           "id": "ml-x18-l7",
-          "title": "Numbers, Money & Counters · Mastery Check",
+          "title": "Numbers, Money & Counters · Roleplay",
           "objective": "Deepen numbers mastery through numbers, money & counters.",
           "concepts": [
-            "c232",
-            "c233",
-            "c234",
-            "c235",
-            "c236"
+            "c082",
+            "c083",
+            "c084",
+            "c085",
+            "c086"
           ]
         }
       ]
     },
     {
       "id": "ml-x19",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u26",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u9",
       "focus": "diglossia",
       "title": "Spoken vs Formal Written Malayalam",
       "subtitle": "ML depth module · Diglossia (7 stages)",
@@ -4036,11 +3988,11 @@
           "title": "Spoken vs Formal Written Malayalam · Core Focus",
           "objective": "Deepen diglossia mastery through spoken vs formal written malayalam.",
           "concepts": [
-            "c280",
-            "c281",
-            "c282",
-            "c283",
-            "c284"
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134"
           ]
         },
         {
@@ -4048,11 +4000,11 @@
           "title": "Spoken vs Formal Written Malayalam · Pattern Lab",
           "objective": "Deepen diglossia mastery through spoken vs formal written malayalam.",
           "concepts": [
-            "c285",
-            "c286",
-            "c287",
-            "c288",
-            "c289"
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139"
           ]
         },
         {
@@ -4060,11 +4012,11 @@
           "title": "Spoken vs Formal Written Malayalam · Applied Drill",
           "objective": "Deepen diglossia mastery through spoken vs formal written malayalam.",
           "concepts": [
-            "c290",
-            "c291",
-            "c292",
-            "c293",
-            "c294"
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144"
           ]
         },
         {
@@ -4072,11 +4024,11 @@
           "title": "Spoken vs Formal Written Malayalam · Context Practice",
           "objective": "Deepen diglossia mastery through spoken vs formal written malayalam.",
           "concepts": [
-            "c295",
-            "c296",
-            "c297",
-            "c298",
-            "c299"
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149"
           ]
         },
         {
@@ -4084,11 +4036,11 @@
           "title": "Spoken vs Formal Written Malayalam · Listening & Recall",
           "objective": "Deepen diglossia mastery through spoken vs formal written malayalam.",
           "concepts": [
-            "c300",
-            "c226",
-            "c227",
-            "c228",
-            "c229"
+            "c150",
+            "c076",
+            "c077",
+            "c078",
+            "c079"
           ]
         },
         {
@@ -4096,31 +4048,31 @@
           "title": "Spoken vs Formal Written Malayalam · Speed Review",
           "objective": "Deepen diglossia mastery through spoken vs formal written malayalam.",
           "concepts": [
-            "c230",
-            "c231",
-            "c232",
-            "c233",
-            "c234"
+            "c080",
+            "c081",
+            "c082",
+            "c083",
+            "c084"
           ]
         },
         {
           "id": "ml-x19-l7",
-          "title": "Spoken vs Formal Written Malayalam · Mastery Check",
+          "title": "Spoken vs Formal Written Malayalam · Roleplay",
           "objective": "Deepen diglossia mastery through spoken vs formal written malayalam.",
           "concepts": [
-            "c235",
-            "c236",
-            "c237",
-            "c238",
-            "c239"
+            "c085",
+            "c086",
+            "c087",
+            "c088",
+            "c089"
           ]
         }
       ]
     },
     {
       "id": "ml-x20",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u27",
+      "tierId": "sec-t2",
+      "afterCoreUnit": "core-u10",
       "focus": "spoken",
       "title": "Everyday Spoken Contractions",
       "subtitle": "ML depth module · Spoken (7 stages)",
@@ -4130,11 +4082,11 @@
           "title": "Everyday Spoken Contractions · Core Focus",
           "objective": "Deepen spoken mastery through everyday spoken contractions.",
           "concepts": [
-            "c283",
-            "c284",
-            "c285",
-            "c286",
-            "c287"
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137"
           ]
         },
         {
@@ -4142,11 +4094,11 @@
           "title": "Everyday Spoken Contractions · Pattern Lab",
           "objective": "Deepen spoken mastery through everyday spoken contractions.",
           "concepts": [
-            "c288",
-            "c289",
-            "c290",
-            "c291",
-            "c292"
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142"
           ]
         },
         {
@@ -4154,11 +4106,11 @@
           "title": "Everyday Spoken Contractions · Applied Drill",
           "objective": "Deepen spoken mastery through everyday spoken contractions.",
           "concepts": [
-            "c293",
-            "c294",
-            "c295",
-            "c296",
-            "c297"
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147"
           ]
         },
         {
@@ -4166,11 +4118,11 @@
           "title": "Everyday Spoken Contractions · Context Practice",
           "objective": "Deepen spoken mastery through everyday spoken contractions.",
           "concepts": [
-            "c298",
-            "c299",
-            "c300",
-            "c226",
-            "c227"
+            "c148",
+            "c149",
+            "c150",
+            "c076",
+            "c077"
           ]
         },
         {
@@ -4178,11 +4130,11 @@
           "title": "Everyday Spoken Contractions · Listening & Recall",
           "objective": "Deepen spoken mastery through everyday spoken contractions.",
           "concepts": [
-            "c228",
-            "c229",
-            "c230",
-            "c231",
-            "c232"
+            "c078",
+            "c079",
+            "c080",
+            "c081",
+            "c082"
           ]
         },
         {
@@ -4190,31 +4142,31 @@
           "title": "Everyday Spoken Contractions · Speed Review",
           "objective": "Deepen spoken mastery through everyday spoken contractions.",
           "concepts": [
-            "c233",
-            "c234",
-            "c235",
-            "c236",
-            "c237"
+            "c083",
+            "c084",
+            "c085",
+            "c086",
+            "c087"
           ]
         },
         {
           "id": "ml-x20-l7",
-          "title": "Everyday Spoken Contractions · Mastery Check",
+          "title": "Everyday Spoken Contractions · Roleplay",
           "objective": "Deepen spoken mastery through everyday spoken contractions.",
           "concepts": [
-            "c238",
-            "c239",
-            "c240",
-            "c241",
-            "c242"
+            "c088",
+            "c089",
+            "c090",
+            "c091",
+            "c092"
           ]
         }
       ]
     },
     {
       "id": "ml-x21",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u28",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
       "focus": "regional",
       "title": "Malayalam Regional Flavor & Idioms",
       "subtitle": "ML depth module · Regional (7 stages)",
@@ -4224,11 +4176,11 @@
           "title": "Malayalam Regional Flavor & Idioms · Core Focus",
           "objective": "Deepen regional mastery through malayalam regional flavor & idioms.",
           "concepts": [
-            "c286",
-            "c287",
-            "c288",
-            "c289",
-            "c290"
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215"
           ]
         },
         {
@@ -4236,11 +4188,11 @@
           "title": "Malayalam Regional Flavor & Idioms · Pattern Lab",
           "objective": "Deepen regional mastery through malayalam regional flavor & idioms.",
           "concepts": [
-            "c291",
-            "c292",
-            "c293",
-            "c294",
-            "c295"
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220"
           ]
         },
         {
@@ -4248,11 +4200,11 @@
           "title": "Malayalam Regional Flavor & Idioms · Applied Drill",
           "objective": "Deepen regional mastery through malayalam regional flavor & idioms.",
           "concepts": [
-            "c296",
-            "c297",
-            "c298",
-            "c299",
-            "c300"
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225"
           ]
         },
         {
@@ -4260,11 +4212,11 @@
           "title": "Malayalam Regional Flavor & Idioms · Context Practice",
           "objective": "Deepen regional mastery through malayalam regional flavor & idioms.",
           "concepts": [
-            "c226",
-            "c227",
-            "c228",
-            "c229",
-            "c230"
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
           ]
         },
         {
@@ -4272,11 +4224,11 @@
           "title": "Malayalam Regional Flavor & Idioms · Listening & Recall",
           "objective": "Deepen regional mastery through malayalam regional flavor & idioms.",
           "concepts": [
-            "c231",
-            "c232",
-            "c233",
-            "c234",
-            "c235"
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
           ]
         },
         {
@@ -4284,31 +4236,31 @@
           "title": "Malayalam Regional Flavor & Idioms · Speed Review",
           "objective": "Deepen regional mastery through malayalam regional flavor & idioms.",
           "concepts": [
-            "c236",
-            "c237",
-            "c238",
-            "c239",
-            "c240"
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
           ]
         },
         {
           "id": "ml-x21-l7",
-          "title": "Malayalam Regional Flavor & Idioms · Mastery Check",
+          "title": "Malayalam Regional Flavor & Idioms · Roleplay",
           "objective": "Deepen regional mastery through malayalam regional flavor & idioms.",
           "concepts": [
-            "c241",
-            "c242",
-            "c243",
-            "c244",
-            "c245"
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
           ]
         }
       ]
     },
     {
       "id": "ml-x22",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u29",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u18",
       "focus": "idioms",
       "title": "Proverbs (Pazhamchollukal)",
       "subtitle": "ML depth module · Idioms (7 stages)",
@@ -4318,11 +4270,11 @@
           "title": "Proverbs (Pazhamchollukal) · Core Focus",
           "objective": "Deepen idioms mastery through proverbs (pazhamchollukal).",
           "concepts": [
-            "c289",
-            "c290",
-            "c291",
-            "c292",
-            "c293"
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218"
           ]
         },
         {
@@ -4330,11 +4282,11 @@
           "title": "Proverbs (Pazhamchollukal) · Pattern Lab",
           "objective": "Deepen idioms mastery through proverbs (pazhamchollukal).",
           "concepts": [
-            "c294",
-            "c295",
-            "c296",
-            "c297",
-            "c298"
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223"
           ]
         },
         {
@@ -4342,11 +4294,11 @@
           "title": "Proverbs (Pazhamchollukal) · Applied Drill",
           "objective": "Deepen idioms mastery through proverbs (pazhamchollukal).",
           "concepts": [
-            "c299",
-            "c300",
-            "c226",
-            "c227",
-            "c228"
+            "c224",
+            "c225",
+            "c151",
+            "c152",
+            "c153"
           ]
         },
         {
@@ -4354,11 +4306,11 @@
           "title": "Proverbs (Pazhamchollukal) · Context Practice",
           "objective": "Deepen idioms mastery through proverbs (pazhamchollukal).",
           "concepts": [
-            "c229",
-            "c230",
-            "c231",
-            "c232",
-            "c233"
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
           ]
         },
         {
@@ -4366,11 +4318,11 @@
           "title": "Proverbs (Pazhamchollukal) · Listening & Recall",
           "objective": "Deepen idioms mastery through proverbs (pazhamchollukal).",
           "concepts": [
-            "c234",
-            "c235",
-            "c236",
-            "c237",
-            "c238"
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
           ]
         },
         {
@@ -4378,31 +4330,31 @@
           "title": "Proverbs (Pazhamchollukal) · Speed Review",
           "objective": "Deepen idioms mastery through proverbs (pazhamchollukal).",
           "concepts": [
-            "c239",
-            "c240",
-            "c241",
-            "c242",
-            "c243"
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
           ]
         },
         {
           "id": "ml-x22-l7",
-          "title": "Proverbs (Pazhamchollukal) · Mastery Check",
+          "title": "Proverbs (Pazhamchollukal) · Roleplay",
           "objective": "Deepen idioms mastery through proverbs (pazhamchollukal).",
           "concepts": [
-            "c244",
-            "c245",
-            "c246",
-            "c247",
-            "c248"
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
           ]
         }
       ]
     },
     {
       "id": "ml-x23",
-      "tierId": "sec-t4",
-      "afterCoreUnit": "core-u30",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u19",
       "focus": "culture",
       "title": "Cinema, Culture & Humor Nuances",
       "subtitle": "ML depth module · Culture (7 stages)",
@@ -4412,11 +4364,11 @@
           "title": "Cinema, Culture & Humor Nuances · Core Focus",
           "objective": "Deepen culture mastery through cinema, culture & humor nuances.",
           "concepts": [
-            "c292",
-            "c293",
-            "c294",
-            "c295",
-            "c296"
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221"
           ]
         },
         {
@@ -4424,11 +4376,11 @@
           "title": "Cinema, Culture & Humor Nuances · Pattern Lab",
           "objective": "Deepen culture mastery through cinema, culture & humor nuances.",
           "concepts": [
-            "c297",
-            "c298",
-            "c299",
-            "c300",
-            "c226"
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c151"
           ]
         },
         {
@@ -4436,11 +4388,11 @@
           "title": "Cinema, Culture & Humor Nuances · Applied Drill",
           "objective": "Deepen culture mastery through cinema, culture & humor nuances.",
           "concepts": [
-            "c227",
-            "c228",
-            "c229",
-            "c230",
-            "c231"
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156"
           ]
         },
         {
@@ -4448,11 +4400,11 @@
           "title": "Cinema, Culture & Humor Nuances · Context Practice",
           "objective": "Deepen culture mastery through cinema, culture & humor nuances.",
           "concepts": [
-            "c232",
-            "c233",
-            "c234",
-            "c235",
-            "c236"
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
           ]
         },
         {
@@ -4460,11 +4412,11 @@
           "title": "Cinema, Culture & Humor Nuances · Listening & Recall",
           "objective": "Deepen culture mastery through cinema, culture & humor nuances.",
           "concepts": [
-            "c237",
-            "c238",
-            "c239",
-            "c240",
-            "c241"
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
           ]
         },
         {
@@ -4472,31 +4424,31 @@
           "title": "Cinema, Culture & Humor Nuances · Speed Review",
           "objective": "Deepen culture mastery through cinema, culture & humor nuances.",
           "concepts": [
-            "c242",
-            "c243",
-            "c244",
-            "c245",
-            "c246"
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
           ]
         },
         {
           "id": "ml-x23-l7",
-          "title": "Cinema, Culture & Humor Nuances · Mastery Check",
+          "title": "Cinema, Culture & Humor Nuances · Roleplay",
           "objective": "Deepen culture mastery through cinema, culture & humor nuances.",
           "concepts": [
-            "c247",
-            "c248",
-            "c249",
-            "c250",
-            "c251"
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
           ]
         }
       ]
     },
     {
       "id": "ml-x24",
-      "tierId": "sec-t5",
-      "afterCoreUnit": "core-u33",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u20",
       "focus": "register",
       "title": "Formal Letters & Official Register",
       "subtitle": "ML depth module · Register (7 stages)",
@@ -4506,11 +4458,11 @@
           "title": "Formal Letters & Official Register · Core Focus",
           "objective": "Deepen register mastery through formal letters & official register.",
           "concepts": [
-            "c370",
-            "c371",
-            "c372",
-            "c373",
-            "c374"
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224"
           ]
         },
         {
@@ -4518,11 +4470,11 @@
           "title": "Formal Letters & Official Register · Pattern Lab",
           "objective": "Deepen register mastery through formal letters & official register.",
           "concepts": [
-            "c375",
-            "c301",
-            "c302",
-            "c303",
-            "c304"
+            "c225",
+            "c151",
+            "c152",
+            "c153",
+            "c154"
           ]
         },
         {
@@ -4530,11 +4482,11 @@
           "title": "Formal Letters & Official Register · Applied Drill",
           "objective": "Deepen register mastery through formal letters & official register.",
           "concepts": [
-            "c305",
-            "c306",
-            "c307",
-            "c308",
-            "c309"
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159"
           ]
         },
         {
@@ -4542,11 +4494,11 @@
           "title": "Formal Letters & Official Register · Context Practice",
           "objective": "Deepen register mastery through formal letters & official register.",
           "concepts": [
-            "c310",
-            "c311",
-            "c312",
-            "c313",
-            "c314"
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
           ]
         },
         {
@@ -4554,11 +4506,11 @@
           "title": "Formal Letters & Official Register · Listening & Recall",
           "objective": "Deepen register mastery through formal letters & official register.",
           "concepts": [
-            "c315",
-            "c316",
-            "c317",
-            "c318",
-            "c319"
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169"
           ]
         },
         {
@@ -4566,31 +4518,31 @@
           "title": "Formal Letters & Official Register · Speed Review",
           "objective": "Deepen register mastery through formal letters & official register.",
           "concepts": [
-            "c320",
-            "c321",
-            "c322",
-            "c323",
-            "c324"
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174"
           ]
         },
         {
           "id": "ml-x24-l7",
-          "title": "Formal Letters & Official Register · Mastery Check",
+          "title": "Formal Letters & Official Register · Roleplay",
           "objective": "Deepen register mastery through formal letters & official register.",
           "concepts": [
-            "c325",
-            "c326",
-            "c327",
-            "c328",
-            "c329"
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
           ]
         }
       ]
     },
     {
       "id": "ml-x25",
-      "tierId": "sec-t5",
-      "afterCoreUnit": "core-u34",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u21",
       "focus": "fluency",
       "title": "News Broadcast & Reading Fluency",
       "subtitle": "ML depth module · Fluency (7 stages)",
@@ -4600,11 +4552,11 @@
           "title": "News Broadcast & Reading Fluency · Core Focus",
           "objective": "Deepen fluency mastery through news broadcast & reading fluency.",
           "concepts": [
-            "c373",
-            "c374",
-            "c375",
-            "c301",
-            "c302"
+            "c223",
+            "c224",
+            "c225",
+            "c151",
+            "c152"
           ]
         },
         {
@@ -4612,11 +4564,11 @@
           "title": "News Broadcast & Reading Fluency · Pattern Lab",
           "objective": "Deepen fluency mastery through news broadcast & reading fluency.",
           "concepts": [
-            "c303",
-            "c304",
-            "c305",
-            "c306",
-            "c307"
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157"
           ]
         },
         {
@@ -4624,11 +4576,11 @@
           "title": "News Broadcast & Reading Fluency · Applied Drill",
           "objective": "Deepen fluency mastery through news broadcast & reading fluency.",
           "concepts": [
-            "c308",
-            "c309",
-            "c310",
-            "c311",
-            "c312"
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162"
           ]
         },
         {
@@ -4636,11 +4588,11 @@
           "title": "News Broadcast & Reading Fluency · Context Practice",
           "objective": "Deepen fluency mastery through news broadcast & reading fluency.",
           "concepts": [
-            "c313",
-            "c314",
-            "c315",
-            "c316",
-            "c317"
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167"
           ]
         },
         {
@@ -4648,11 +4600,11 @@
           "title": "News Broadcast & Reading Fluency · Listening & Recall",
           "objective": "Deepen fluency mastery through news broadcast & reading fluency.",
           "concepts": [
-            "c318",
-            "c319",
-            "c320",
-            "c321",
-            "c322"
+            "c168",
+            "c169",
+            "c170",
+            "c171",
+            "c172"
           ]
         },
         {
@@ -4660,31 +4612,31 @@
           "title": "News Broadcast & Reading Fluency · Speed Review",
           "objective": "Deepen fluency mastery through news broadcast & reading fluency.",
           "concepts": [
-            "c323",
-            "c324",
-            "c325",
-            "c326",
-            "c327"
+            "c173",
+            "c174",
+            "c175",
+            "c176",
+            "c177"
           ]
         },
         {
           "id": "ml-x25-l7",
-          "title": "News Broadcast & Reading Fluency · Mastery Check",
+          "title": "News Broadcast & Reading Fluency · Roleplay",
           "objective": "Deepen fluency mastery through news broadcast & reading fluency.",
           "concepts": [
-            "c328",
-            "c329",
-            "c330",
-            "c331",
-            "c332"
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182"
           ]
         }
       ]
     },
     {
       "id": "ml-x26",
-      "tierId": "sec-t5",
-      "afterCoreUnit": "core-u35",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u22",
       "focus": "fluency",
       "title": "Academic & Opinion Discourse",
       "subtitle": "ML depth module · Fluency (7 stages)",
@@ -4694,11 +4646,11 @@
           "title": "Academic & Opinion Discourse · Core Focus",
           "objective": "Deepen fluency mastery through academic & opinion discourse.",
           "concepts": [
-            "c301",
-            "c302",
-            "c303",
-            "c304",
-            "c305"
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155"
           ]
         },
         {
@@ -4706,11 +4658,11 @@
           "title": "Academic & Opinion Discourse · Pattern Lab",
           "objective": "Deepen fluency mastery through academic & opinion discourse.",
           "concepts": [
-            "c306",
-            "c307",
-            "c308",
-            "c309",
-            "c310"
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160"
           ]
         },
         {
@@ -4718,11 +4670,11 @@
           "title": "Academic & Opinion Discourse · Applied Drill",
           "objective": "Deepen fluency mastery through academic & opinion discourse.",
           "concepts": [
-            "c311",
-            "c312",
-            "c313",
-            "c314",
-            "c315"
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165"
           ]
         },
         {
@@ -4730,11 +4682,11 @@
           "title": "Academic & Opinion Discourse · Context Practice",
           "objective": "Deepen fluency mastery through academic & opinion discourse.",
           "concepts": [
-            "c316",
-            "c317",
-            "c318",
-            "c319",
-            "c320"
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170"
           ]
         },
         {
@@ -4742,11 +4694,11 @@
           "title": "Academic & Opinion Discourse · Listening & Recall",
           "objective": "Deepen fluency mastery through academic & opinion discourse.",
           "concepts": [
-            "c321",
-            "c322",
-            "c323",
-            "c324",
-            "c325"
+            "c171",
+            "c172",
+            "c173",
+            "c174",
+            "c175"
           ]
         },
         {
@@ -4754,31 +4706,31 @@
           "title": "Academic & Opinion Discourse · Speed Review",
           "objective": "Deepen fluency mastery through academic & opinion discourse.",
           "concepts": [
-            "c326",
-            "c327",
-            "c328",
-            "c329",
-            "c330"
+            "c176",
+            "c177",
+            "c178",
+            "c179",
+            "c180"
           ]
         },
         {
           "id": "ml-x26-l7",
-          "title": "Academic & Opinion Discourse · Mastery Check",
+          "title": "Academic & Opinion Discourse · Roleplay",
           "objective": "Deepen fluency mastery through academic & opinion discourse.",
           "concepts": [
-            "c331",
-            "c332",
-            "c333",
-            "c334",
-            "c335"
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185"
           ]
         }
       ]
     },
     {
       "id": "ml-x27",
-      "tierId": "sec-t5",
-      "afterCoreUnit": "core-u36",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u23",
       "focus": "fluency",
       "title": "Storytelling & Expressive Speech",
       "subtitle": "ML depth module · Fluency (7 stages)",
@@ -4788,11 +4740,11 @@
           "title": "Storytelling & Expressive Speech · Core Focus",
           "objective": "Deepen fluency mastery through storytelling & expressive speech.",
           "concepts": [
-            "c304",
-            "c305",
-            "c306",
-            "c307",
-            "c308"
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158"
           ]
         },
         {
@@ -4800,11 +4752,11 @@
           "title": "Storytelling & Expressive Speech · Pattern Lab",
           "objective": "Deepen fluency mastery through storytelling & expressive speech.",
           "concepts": [
-            "c309",
-            "c310",
-            "c311",
-            "c312",
-            "c313"
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163"
           ]
         },
         {
@@ -4812,11 +4764,11 @@
           "title": "Storytelling & Expressive Speech · Applied Drill",
           "objective": "Deepen fluency mastery through storytelling & expressive speech.",
           "concepts": [
-            "c314",
-            "c315",
-            "c316",
-            "c317",
-            "c318"
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168"
           ]
         },
         {
@@ -4824,11 +4776,11 @@
           "title": "Storytelling & Expressive Speech · Context Practice",
           "objective": "Deepen fluency mastery through storytelling & expressive speech.",
           "concepts": [
-            "c319",
-            "c320",
-            "c321",
-            "c322",
-            "c323"
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173"
           ]
         },
         {
@@ -4836,11 +4788,11 @@
           "title": "Storytelling & Expressive Speech · Listening & Recall",
           "objective": "Deepen fluency mastery through storytelling & expressive speech.",
           "concepts": [
-            "c324",
-            "c325",
-            "c326",
-            "c327",
-            "c328"
+            "c174",
+            "c175",
+            "c176",
+            "c177",
+            "c178"
           ]
         },
         {
@@ -4848,31 +4800,31 @@
           "title": "Storytelling & Expressive Speech · Speed Review",
           "objective": "Deepen fluency mastery through storytelling & expressive speech.",
           "concepts": [
-            "c329",
-            "c330",
-            "c331",
-            "c332",
-            "c333"
+            "c179",
+            "c180",
+            "c181",
+            "c182",
+            "c183"
           ]
         },
         {
           "id": "ml-x27-l7",
-          "title": "Storytelling & Expressive Speech · Mastery Check",
+          "title": "Storytelling & Expressive Speech · Roleplay",
           "objective": "Deepen fluency mastery through storytelling & expressive speech.",
           "concepts": [
-            "c334",
-            "c335",
-            "c336",
-            "c337",
-            "c338"
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188"
           ]
         }
       ]
     },
     {
       "id": "ml-x28",
-      "tierId": "sec-t5",
-      "afterCoreUnit": "core-u37",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u24",
       "focus": "fluency",
       "title": "Mastery Synthesis & Debate",
       "subtitle": "ML depth module · Fluency (7 stages)",
@@ -4882,6 +4834,1886 @@
           "title": "Mastery Synthesis & Debate · Core Focus",
           "objective": "Deepen fluency mastery through mastery synthesis & debate.",
           "concepts": [
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161"
+          ]
+        },
+        {
+          "id": "ml-x28-l2",
+          "title": "Mastery Synthesis & Debate · Pattern Lab",
+          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "concepts": [
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166"
+          ]
+        },
+        {
+          "id": "ml-x28-l3",
+          "title": "Mastery Synthesis & Debate · Applied Drill",
+          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "concepts": [
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171"
+          ]
+        },
+        {
+          "id": "ml-x28-l4",
+          "title": "Mastery Synthesis & Debate · Context Practice",
+          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "concepts": [
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176"
+          ]
+        },
+        {
+          "id": "ml-x28-l5",
+          "title": "Mastery Synthesis & Debate · Listening & Recall",
+          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "concepts": [
+            "c177",
+            "c178",
+            "c179",
+            "c180",
+            "c181"
+          ]
+        },
+        {
+          "id": "ml-x28-l6",
+          "title": "Mastery Synthesis & Debate · Speed Review",
+          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "concepts": [
+            "c182",
+            "c183",
+            "c184",
+            "c185",
+            "c186"
+          ]
+        },
+        {
+          "id": "ml-x28-l7",
+          "title": "Mastery Synthesis & Debate · Roleplay",
+          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "concepts": [
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x29",
+      "tierId": "sec-t3",
+      "afterCoreUnit": "core-u17",
+      "focus": "spoken",
+      "title": "Everyday Conversation Flow",
+      "subtitle": "ML depth module · Spoken (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x29-l1",
+          "title": "Everyday Conversation Flow · Core Focus",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164"
+          ]
+        },
+        {
+          "id": "ml-x29-l2",
+          "title": "Everyday Conversation Flow · Pattern Lab",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169"
+          ]
+        },
+        {
+          "id": "ml-x29-l3",
+          "title": "Everyday Conversation Flow · Applied Drill",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174"
+          ]
+        },
+        {
+          "id": "ml-x29-l4",
+          "title": "Everyday Conversation Flow · Context Practice",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179"
+          ]
+        },
+        {
+          "id": "ml-x29-l5",
+          "title": "Everyday Conversation Flow · Listening & Recall",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c180",
+            "c181",
+            "c182",
+            "c183",
+            "c184"
+          ]
+        },
+        {
+          "id": "ml-x29-l6",
+          "title": "Everyday Conversation Flow · Speed Review",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c185",
+            "c186",
+            "c187",
+            "c188",
+            "c189"
+          ]
+        },
+        {
+          "id": "ml-x29-l7",
+          "title": "Everyday Conversation Flow · Roleplay",
+          "objective": "Deepen spoken mastery through everyday conversation flow.",
+          "concepts": [
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x30",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "listening",
+      "title": "Listening Comprehension Lab",
+      "subtitle": "ML depth module · Listening (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x30-l1",
+          "title": "Listening Comprehension Lab · Core Focus",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242"
+          ]
+        },
+        {
+          "id": "ml-x30-l2",
+          "title": "Listening Comprehension Lab · Pattern Lab",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247"
+          ]
+        },
+        {
+          "id": "ml-x30-l3",
+          "title": "Listening Comprehension Lab · Applied Drill",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252"
+          ]
+        },
+        {
+          "id": "ml-x30-l4",
+          "title": "Listening Comprehension Lab · Context Practice",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "ml-x30-l5",
+          "title": "Listening Comprehension Lab · Listening & Recall",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "ml-x30-l6",
+          "title": "Listening Comprehension Lab · Speed Review",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "ml-x30-l7",
+          "title": "Listening Comprehension Lab · Roleplay",
+          "objective": "Deepen listening mastery through listening comprehension lab.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x31",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "review",
+      "title": "Rapid Recall & Speed Drills",
+      "subtitle": "ML depth module · Review (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x31-l1",
+          "title": "Rapid Recall & Speed Drills · Core Focus",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245"
+          ]
+        },
+        {
+          "id": "ml-x31-l2",
+          "title": "Rapid Recall & Speed Drills · Pattern Lab",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250"
+          ]
+        },
+        {
+          "id": "ml-x31-l3",
+          "title": "Rapid Recall & Speed Drills · Applied Drill",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ]
+        },
+        {
+          "id": "ml-x31-l4",
+          "title": "Rapid Recall & Speed Drills · Context Practice",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "ml-x31-l5",
+          "title": "Rapid Recall & Speed Drills · Listening & Recall",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "ml-x31-l6",
+          "title": "Rapid Recall & Speed Drills · Speed Review",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "ml-x31-l7",
+          "title": "Rapid Recall & Speed Drills · Roleplay",
+          "objective": "Deepen review mastery through rapid recall & speed drills.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x32",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u27",
+      "focus": "travel",
+      "title": "Practical Travel & Directions",
+      "subtitle": "ML depth module · Travel (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x32-l1",
+          "title": "Practical Travel & Directions · Core Focus",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248"
+          ]
+        },
+        {
+          "id": "ml-x32-l2",
+          "title": "Practical Travel & Directions · Pattern Lab",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253"
+          ]
+        },
+        {
+          "id": "ml-x32-l3",
+          "title": "Practical Travel & Directions · Applied Drill",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c254",
+            "c255",
+            "c256",
+            "c257",
+            "c258"
+          ]
+        },
+        {
+          "id": "ml-x32-l4",
+          "title": "Practical Travel & Directions · Context Practice",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "ml-x32-l5",
+          "title": "Practical Travel & Directions · Listening & Recall",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "ml-x32-l6",
+          "title": "Practical Travel & Directions · Speed Review",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "ml-x32-l7",
+          "title": "Practical Travel & Directions · Roleplay",
+          "objective": "Deepen travel mastery through practical travel & directions.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x33",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u28",
+      "focus": "culture",
+      "title": "Food, Dining & Socializing",
+      "subtitle": "ML depth module · Culture (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x33-l1",
+          "title": "Food, Dining & Socializing · Core Focus",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251"
+          ]
+        },
+        {
+          "id": "ml-x33-l2",
+          "title": "Food, Dining & Socializing · Pattern Lab",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ]
+        },
+        {
+          "id": "ml-x33-l3",
+          "title": "Food, Dining & Socializing · Applied Drill",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c257",
+            "c258",
+            "c259",
+            "c260",
+            "c261"
+          ]
+        },
+        {
+          "id": "ml-x33-l4",
+          "title": "Food, Dining & Socializing · Context Practice",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "ml-x33-l5",
+          "title": "Food, Dining & Socializing · Listening & Recall",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "ml-x33-l6",
+          "title": "Food, Dining & Socializing · Speed Review",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "ml-x33-l7",
+          "title": "Food, Dining & Socializing · Roleplay",
+          "objective": "Deepen culture mastery through food, dining & socializing.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x34",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u29",
+      "focus": "work",
+      "title": "Work, Study & Daily Routines",
+      "subtitle": "ML depth module · Work (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x34-l1",
+          "title": "Work, Study & Daily Routines · Core Focus",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254"
+          ]
+        },
+        {
+          "id": "ml-x34-l2",
+          "title": "Work, Study & Daily Routines · Pattern Lab",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c255",
+            "c256",
+            "c257",
+            "c258",
+            "c259"
+          ]
+        },
+        {
+          "id": "ml-x34-l3",
+          "title": "Work, Study & Daily Routines · Applied Drill",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c260",
+            "c261",
+            "c262",
+            "c263",
+            "c264"
+          ]
+        },
+        {
+          "id": "ml-x34-l4",
+          "title": "Work, Study & Daily Routines · Context Practice",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        },
+        {
+          "id": "ml-x34-l5",
+          "title": "Work, Study & Daily Routines · Listening & Recall",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c270",
+            "c271",
+            "c272",
+            "c273",
+            "c274"
+          ]
+        },
+        {
+          "id": "ml-x34-l6",
+          "title": "Work, Study & Daily Routines · Speed Review",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c275",
+            "c276",
+            "c277",
+            "c278",
+            "c279"
+          ]
+        },
+        {
+          "id": "ml-x34-l7",
+          "title": "Work, Study & Daily Routines · Roleplay",
+          "objective": "Deepen work mastery through work, study & daily routines.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x35",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u30",
+      "focus": "fluency",
+      "title": "Storytelling & Narration",
+      "subtitle": "ML depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x35-l1",
+          "title": "Storytelling & Narration · Core Focus",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c253",
+            "c254",
+            "c255",
+            "c256",
+            "c257"
+          ]
+        },
+        {
+          "id": "ml-x35-l2",
+          "title": "Storytelling & Narration · Pattern Lab",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c258",
+            "c259",
+            "c260",
+            "c261",
+            "c262"
+          ]
+        },
+        {
+          "id": "ml-x35-l3",
+          "title": "Storytelling & Narration · Applied Drill",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c263",
+            "c264",
+            "c265",
+            "c266",
+            "c267"
+          ]
+        },
+        {
+          "id": "ml-x35-l4",
+          "title": "Storytelling & Narration · Context Practice",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c268",
+            "c269",
+            "c270",
+            "c271",
+            "c272"
+          ]
+        },
+        {
+          "id": "ml-x35-l5",
+          "title": "Storytelling & Narration · Listening & Recall",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c273",
+            "c274",
+            "c275",
+            "c276",
+            "c277"
+          ]
+        },
+        {
+          "id": "ml-x35-l6",
+          "title": "Storytelling & Narration · Speed Review",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c278",
+            "c279",
+            "c280",
+            "c281",
+            "c282"
+          ]
+        },
+        {
+          "id": "ml-x35-l7",
+          "title": "Storytelling & Narration · Roleplay",
+          "objective": "Deepen fluency mastery through storytelling & narration.",
+          "concepts": [
+            "c283",
+            "c284",
+            "c285",
+            "c286",
+            "c287"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x36",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u31",
+      "focus": "register",
+      "title": "Polite vs Casual Register",
+      "subtitle": "ML depth module · Register (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x36-l1",
+          "title": "Polite vs Casual Register · Core Focus",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c256",
+            "c257",
+            "c258",
+            "c259",
+            "c260"
+          ]
+        },
+        {
+          "id": "ml-x36-l2",
+          "title": "Polite vs Casual Register · Pattern Lab",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c261",
+            "c262",
+            "c263",
+            "c264",
+            "c265"
+          ]
+        },
+        {
+          "id": "ml-x36-l3",
+          "title": "Polite vs Casual Register · Applied Drill",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c266",
+            "c267",
+            "c268",
+            "c269",
+            "c270"
+          ]
+        },
+        {
+          "id": "ml-x36-l4",
+          "title": "Polite vs Casual Register · Context Practice",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c271",
+            "c272",
+            "c273",
+            "c274",
+            "c275"
+          ]
+        },
+        {
+          "id": "ml-x36-l5",
+          "title": "Polite vs Casual Register · Listening & Recall",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c276",
+            "c277",
+            "c278",
+            "c279",
+            "c280"
+          ]
+        },
+        {
+          "id": "ml-x36-l6",
+          "title": "Polite vs Casual Register · Speed Review",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c281",
+            "c282",
+            "c283",
+            "c284",
+            "c285"
+          ]
+        },
+        {
+          "id": "ml-x36-l7",
+          "title": "Polite vs Casual Register · Roleplay",
+          "objective": "Deepen register mastery through polite vs casual register.",
+          "concepts": [
+            "c286",
+            "c287",
+            "c288",
+            "c289",
+            "c290"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x37",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u32",
+      "focus": "syntax",
+      "title": "Connectors & Sentence Building",
+      "subtitle": "ML depth module · Syntax (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x37-l1",
+          "title": "Connectors & Sentence Building · Core Focus",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c259",
+            "c260",
+            "c261",
+            "c262",
+            "c263"
+          ]
+        },
+        {
+          "id": "ml-x37-l2",
+          "title": "Connectors & Sentence Building · Pattern Lab",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c264",
+            "c265",
+            "c266",
+            "c267",
+            "c268"
+          ]
+        },
+        {
+          "id": "ml-x37-l3",
+          "title": "Connectors & Sentence Building · Applied Drill",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c269",
+            "c270",
+            "c271",
+            "c272",
+            "c273"
+          ]
+        },
+        {
+          "id": "ml-x37-l4",
+          "title": "Connectors & Sentence Building · Context Practice",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c274",
+            "c275",
+            "c276",
+            "c277",
+            "c278"
+          ]
+        },
+        {
+          "id": "ml-x37-l5",
+          "title": "Connectors & Sentence Building · Listening & Recall",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c279",
+            "c280",
+            "c281",
+            "c282",
+            "c283"
+          ]
+        },
+        {
+          "id": "ml-x37-l6",
+          "title": "Connectors & Sentence Building · Speed Review",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c284",
+            "c285",
+            "c286",
+            "c287",
+            "c288"
+          ]
+        },
+        {
+          "id": "ml-x37-l7",
+          "title": "Connectors & Sentence Building · Roleplay",
+          "objective": "Deepen syntax mastery through connectors & sentence building.",
+          "concepts": [
+            "c289",
+            "c290",
+            "c291",
+            "c292",
+            "c293"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x38",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u25",
+      "focus": "numbers",
+      "title": "Numbers, Time & Measurements",
+      "subtitle": "ML depth module · Numbers (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x38-l1",
+          "title": "Numbers, Time & Measurements · Core Focus",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c262",
+            "c263",
+            "c264",
+            "c265",
+            "c266"
+          ]
+        },
+        {
+          "id": "ml-x38-l2",
+          "title": "Numbers, Time & Measurements · Pattern Lab",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c267",
+            "c268",
+            "c269",
+            "c270",
+            "c271"
+          ]
+        },
+        {
+          "id": "ml-x38-l3",
+          "title": "Numbers, Time & Measurements · Applied Drill",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c272",
+            "c273",
+            "c274",
+            "c275",
+            "c276"
+          ]
+        },
+        {
+          "id": "ml-x38-l4",
+          "title": "Numbers, Time & Measurements · Context Practice",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c277",
+            "c278",
+            "c279",
+            "c280",
+            "c281"
+          ]
+        },
+        {
+          "id": "ml-x38-l5",
+          "title": "Numbers, Time & Measurements · Listening & Recall",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c282",
+            "c283",
+            "c284",
+            "c285",
+            "c286"
+          ]
+        },
+        {
+          "id": "ml-x38-l6",
+          "title": "Numbers, Time & Measurements · Speed Review",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c287",
+            "c288",
+            "c289",
+            "c290",
+            "c291"
+          ]
+        },
+        {
+          "id": "ml-x38-l7",
+          "title": "Numbers, Time & Measurements · Roleplay",
+          "objective": "Deepen numbers mastery through numbers, time & measurements.",
+          "concepts": [
+            "c292",
+            "c293",
+            "c294",
+            "c295",
+            "c296"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x39",
+      "tierId": "sec-t4",
+      "afterCoreUnit": "core-u26",
+      "focus": "daily",
+      "title": "Shopping, Markets & Errands",
+      "subtitle": "ML depth module · Daily (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x39-l1",
+          "title": "Shopping, Markets & Errands · Core Focus",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c265",
+            "c266",
+            "c267",
+            "c268",
+            "c269"
+          ]
+        },
+        {
+          "id": "ml-x39-l2",
+          "title": "Shopping, Markets & Errands · Pattern Lab",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c270",
+            "c271",
+            "c272",
+            "c273",
+            "c274"
+          ]
+        },
+        {
+          "id": "ml-x39-l3",
+          "title": "Shopping, Markets & Errands · Applied Drill",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c275",
+            "c276",
+            "c277",
+            "c278",
+            "c279"
+          ]
+        },
+        {
+          "id": "ml-x39-l4",
+          "title": "Shopping, Markets & Errands · Context Practice",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c280",
+            "c281",
+            "c282",
+            "c283",
+            "c284"
+          ]
+        },
+        {
+          "id": "ml-x39-l5",
+          "title": "Shopping, Markets & Errands · Listening & Recall",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c285",
+            "c286",
+            "c287",
+            "c288",
+            "c289"
+          ]
+        },
+        {
+          "id": "ml-x39-l6",
+          "title": "Shopping, Markets & Errands · Speed Review",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c290",
+            "c291",
+            "c292",
+            "c293",
+            "c294"
+          ]
+        },
+        {
+          "id": "ml-x39-l7",
+          "title": "Shopping, Markets & Errands · Roleplay",
+          "objective": "Deepen daily mastery through shopping, markets & errands.",
+          "concepts": [
+            "c295",
+            "c296",
+            "c297",
+            "c298",
+            "c299"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x40",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "essentials",
+      "title": "Health, Safety & Essentials",
+      "subtitle": "ML depth module · Essentials (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x40-l1",
+          "title": "Health, Safety & Essentials · Core Focus",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c343",
+            "c344",
+            "c345",
+            "c346",
+            "c347"
+          ]
+        },
+        {
+          "id": "ml-x40-l2",
+          "title": "Health, Safety & Essentials · Pattern Lab",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c348",
+            "c349",
+            "c350",
+            "c351",
+            "c352"
+          ]
+        },
+        {
+          "id": "ml-x40-l3",
+          "title": "Health, Safety & Essentials · Applied Drill",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c353",
+            "c354",
+            "c355",
+            "c356",
+            "c357"
+          ]
+        },
+        {
+          "id": "ml-x40-l4",
+          "title": "Health, Safety & Essentials · Context Practice",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        },
+        {
+          "id": "ml-x40-l5",
+          "title": "Health, Safety & Essentials · Listening & Recall",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c363",
+            "c364",
+            "c365",
+            "c366",
+            "c367"
+          ]
+        },
+        {
+          "id": "ml-x40-l6",
+          "title": "Health, Safety & Essentials · Speed Review",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c368",
+            "c369",
+            "c370",
+            "c371",
+            "c372"
+          ]
+        },
+        {
+          "id": "ml-x40-l7",
+          "title": "Health, Safety & Essentials · Roleplay",
+          "objective": "Deepen essentials mastery through health, safety & essentials.",
+          "concepts": [
+            "c373",
+            "c374",
+            "c375",
+            "c301",
+            "c302"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x41",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u34",
+      "focus": "media",
+      "title": "Media, News & Current Events",
+      "subtitle": "ML depth module · Media (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x41-l1",
+          "title": "Media, News & Current Events · Core Focus",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c346",
+            "c347",
+            "c348",
+            "c349",
+            "c350"
+          ]
+        },
+        {
+          "id": "ml-x41-l2",
+          "title": "Media, News & Current Events · Pattern Lab",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c351",
+            "c352",
+            "c353",
+            "c354",
+            "c355"
+          ]
+        },
+        {
+          "id": "ml-x41-l3",
+          "title": "Media, News & Current Events · Applied Drill",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c356",
+            "c357",
+            "c358",
+            "c359",
+            "c360"
+          ]
+        },
+        {
+          "id": "ml-x41-l4",
+          "title": "Media, News & Current Events · Context Practice",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "ml-x41-l5",
+          "title": "Media, News & Current Events · Listening & Recall",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "ml-x41-l6",
+          "title": "Media, News & Current Events · Speed Review",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        },
+        {
+          "id": "ml-x41-l7",
+          "title": "Media, News & Current Events · Roleplay",
+          "objective": "Deepen media mastery through media, news & current events.",
+          "concepts": [
+            "c301",
+            "c302",
+            "c303",
+            "c304",
+            "c305"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x42",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u35",
+      "focus": "idioms",
+      "title": "Idioms & Expressive Language",
+      "subtitle": "ML depth module · Idioms (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x42-l1",
+          "title": "Idioms & Expressive Language · Core Focus",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c349",
+            "c350",
+            "c351",
+            "c352",
+            "c353"
+          ]
+        },
+        {
+          "id": "ml-x42-l2",
+          "title": "Idioms & Expressive Language · Pattern Lab",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c354",
+            "c355",
+            "c356",
+            "c357",
+            "c358"
+          ]
+        },
+        {
+          "id": "ml-x42-l3",
+          "title": "Idioms & Expressive Language · Applied Drill",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c359",
+            "c360",
+            "c361",
+            "c362",
+            "c363"
+          ]
+        },
+        {
+          "id": "ml-x42-l4",
+          "title": "Idioms & Expressive Language · Context Practice",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "ml-x42-l5",
+          "title": "Idioms & Expressive Language · Listening & Recall",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "ml-x42-l6",
+          "title": "Idioms & Expressive Language · Speed Review",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        },
+        {
+          "id": "ml-x42-l7",
+          "title": "Idioms & Expressive Language · Roleplay",
+          "objective": "Deepen idioms mastery through idioms & expressive language.",
+          "concepts": [
+            "c304",
+            "c305",
+            "c306",
+            "c307",
+            "c308"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x43",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u36",
+      "focus": "vocab",
+      "title": "Describing People & Places",
+      "subtitle": "ML depth module · Vocab (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x43-l1",
+          "title": "Describing People & Places · Core Focus",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c352",
+            "c353",
+            "c354",
+            "c355",
+            "c356"
+          ]
+        },
+        {
+          "id": "ml-x43-l2",
+          "title": "Describing People & Places · Pattern Lab",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c357",
+            "c358",
+            "c359",
+            "c360",
+            "c361"
+          ]
+        },
+        {
+          "id": "ml-x43-l3",
+          "title": "Describing People & Places · Applied Drill",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c362",
+            "c363",
+            "c364",
+            "c365",
+            "c366"
+          ]
+        },
+        {
+          "id": "ml-x43-l4",
+          "title": "Describing People & Places · Context Practice",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "ml-x43-l5",
+          "title": "Describing People & Places · Listening & Recall",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "ml-x43-l6",
+          "title": "Describing People & Places · Speed Review",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        },
+        {
+          "id": "ml-x43-l7",
+          "title": "Describing People & Places · Roleplay",
+          "objective": "Deepen vocab mastery through describing people & places.",
+          "concepts": [
+            "c307",
+            "c308",
+            "c309",
+            "c310",
+            "c311"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x44",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u37",
+      "focus": "fluency",
+      "title": "Opinions, Reasons & Debate",
+      "subtitle": "ML depth module · Fluency (7 stages)",
+      "lessons": [
+        {
+          "id": "ml-x44-l1",
+          "title": "Opinions, Reasons & Debate · Core Focus",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c355",
+            "c356",
+            "c357",
+            "c358",
+            "c359"
+          ]
+        },
+        {
+          "id": "ml-x44-l2",
+          "title": "Opinions, Reasons & Debate · Pattern Lab",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c360",
+            "c361",
+            "c362",
+            "c363",
+            "c364"
+          ]
+        },
+        {
+          "id": "ml-x44-l3",
+          "title": "Opinions, Reasons & Debate · Applied Drill",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c365",
+            "c366",
+            "c367",
+            "c368",
+            "c369"
+          ]
+        },
+        {
+          "id": "ml-x44-l4",
+          "title": "Opinions, Reasons & Debate · Context Practice",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c370",
+            "c371",
+            "c372",
+            "c373",
+            "c374"
+          ]
+        },
+        {
+          "id": "ml-x44-l5",
+          "title": "Opinions, Reasons & Debate · Listening & Recall",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c375",
+            "c301",
+            "c302",
+            "c303",
+            "c304"
+          ]
+        },
+        {
+          "id": "ml-x44-l6",
+          "title": "Opinions, Reasons & Debate · Speed Review",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c305",
+            "c306",
+            "c307",
+            "c308",
+            "c309"
+          ]
+        },
+        {
+          "id": "ml-x44-l7",
+          "title": "Opinions, Reasons & Debate · Roleplay",
+          "objective": "Deepen fluency mastery through opinions, reasons & debate.",
+          "concepts": [
+            "c310",
+            "c311",
+            "c312",
+            "c313",
+            "c314"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x45",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u38",
+      "focus": "speaking",
+      "title": "Questions & Natural Responses",
+      "subtitle": "ML depth module · Speaking (6 stages)",
+      "lessons": [
+        {
+          "id": "ml-x45-l1",
+          "title": "Questions & Natural Responses · Core Focus",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c358",
+            "c359",
+            "c360",
+            "c361",
+            "c362"
+          ]
+        },
+        {
+          "id": "ml-x45-l2",
+          "title": "Questions & Natural Responses · Pattern Lab",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c363",
+            "c364",
+            "c365",
+            "c366",
+            "c367"
+          ]
+        },
+        {
+          "id": "ml-x45-l3",
+          "title": "Questions & Natural Responses · Applied Drill",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c368",
+            "c369",
+            "c370",
+            "c371",
+            "c372"
+          ]
+        },
+        {
+          "id": "ml-x45-l4",
+          "title": "Questions & Natural Responses · Context Practice",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c373",
+            "c374",
+            "c375",
+            "c301",
+            "c302"
+          ]
+        },
+        {
+          "id": "ml-x45-l5",
+          "title": "Questions & Natural Responses · Listening & Recall",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c303",
+            "c304",
+            "c305",
+            "c306",
+            "c307"
+          ]
+        },
+        {
+          "id": "ml-x45-l6",
+          "title": "Questions & Natural Responses · Speed Review",
+          "objective": "Deepen speaking mastery through questions & natural responses.",
+          "concepts": [
+            "c308",
+            "c309",
+            "c310",
+            "c311",
+            "c312"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x46",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u39",
+      "focus": "accuracy",
+      "title": "Common Pitfalls & Corrections",
+      "subtitle": "ML depth module · Accuracy (6 stages)",
+      "lessons": [
+        {
+          "id": "ml-x46-l1",
+          "title": "Common Pitfalls & Corrections · Core Focus",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c361",
+            "c362",
+            "c363",
+            "c364",
+            "c365"
+          ]
+        },
+        {
+          "id": "ml-x46-l2",
+          "title": "Common Pitfalls & Corrections · Pattern Lab",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c366",
+            "c367",
+            "c368",
+            "c369",
+            "c370"
+          ]
+        },
+        {
+          "id": "ml-x46-l3",
+          "title": "Common Pitfalls & Corrections · Applied Drill",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c371",
+            "c372",
+            "c373",
+            "c374",
+            "c375"
+          ]
+        },
+        {
+          "id": "ml-x46-l4",
+          "title": "Common Pitfalls & Corrections · Context Practice",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c301",
+            "c302",
+            "c303",
+            "c304",
+            "c305"
+          ]
+        },
+        {
+          "id": "ml-x46-l5",
+          "title": "Common Pitfalls & Corrections · Listening & Recall",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c306",
+            "c307",
+            "c308",
+            "c309",
+            "c310"
+          ]
+        },
+        {
+          "id": "ml-x46-l6",
+          "title": "Common Pitfalls & Corrections · Speed Review",
+          "objective": "Deepen accuracy mastery through common pitfalls & corrections.",
+          "concepts": [
+            "c311",
+            "c312",
+            "c313",
+            "c314",
+            "c315"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x47",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u40",
+      "focus": "culture",
+      "title": "Cultural Nuances & Etiquette",
+      "subtitle": "ML depth module · Culture (6 stages)",
+      "lessons": [
+        {
+          "id": "ml-x47-l1",
+          "title": "Cultural Nuances & Etiquette · Core Focus",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c364",
+            "c365",
+            "c366",
+            "c367",
+            "c368"
+          ]
+        },
+        {
+          "id": "ml-x47-l2",
+          "title": "Cultural Nuances & Etiquette · Pattern Lab",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c369",
+            "c370",
+            "c371",
+            "c372",
+            "c373"
+          ]
+        },
+        {
+          "id": "ml-x47-l3",
+          "title": "Cultural Nuances & Etiquette · Applied Drill",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c374",
+            "c375",
+            "c301",
+            "c302",
+            "c303"
+          ]
+        },
+        {
+          "id": "ml-x47-l4",
+          "title": "Cultural Nuances & Etiquette · Context Practice",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c304",
+            "c305",
+            "c306",
+            "c307",
+            "c308"
+          ]
+        },
+        {
+          "id": "ml-x47-l5",
+          "title": "Cultural Nuances & Etiquette · Listening & Recall",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c309",
+            "c310",
+            "c311",
+            "c312",
+            "c313"
+          ]
+        },
+        {
+          "id": "ml-x47-l6",
+          "title": "Cultural Nuances & Etiquette · Speed Review",
+          "objective": "Deepen culture mastery through cultural nuances & etiquette.",
+          "concepts": [
+            "c314",
+            "c315",
+            "c316",
+            "c317",
+            "c318"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-x48",
+      "tierId": "sec-t5",
+      "afterCoreUnit": "core-u33",
+      "focus": "review",
+      "title": "Deep Review: Tier Checkpoint I",
+      "subtitle": "ML depth module · Review (6 stages)",
+      "lessons": [
+        {
+          "id": "ml-x48-l1",
+          "title": "Deep Review: Tier Checkpoint I · Core Focus",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c367",
+            "c368",
+            "c369",
+            "c370",
+            "c371"
+          ]
+        },
+        {
+          "id": "ml-x48-l2",
+          "title": "Deep Review: Tier Checkpoint I · Pattern Lab",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c372",
+            "c373",
+            "c374",
+            "c375",
+            "c301"
+          ]
+        },
+        {
+          "id": "ml-x48-l3",
+          "title": "Deep Review: Tier Checkpoint I · Applied Drill",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
+            "c302",
+            "c303",
+            "c304",
+            "c305",
+            "c306"
+          ]
+        },
+        {
+          "id": "ml-x48-l4",
+          "title": "Deep Review: Tier Checkpoint I · Context Practice",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
+          "concepts": [
             "c307",
             "c308",
             "c309",
@@ -4890,9 +6722,9 @@
           ]
         },
         {
-          "id": "ml-x28-l2",
-          "title": "Mastery Synthesis & Debate · Pattern Lab",
-          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "id": "ml-x48-l5",
+          "title": "Deep Review: Tier Checkpoint I · Listening & Recall",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
           "concepts": [
             "c312",
             "c313",
@@ -4902,9 +6734,9 @@
           ]
         },
         {
-          "id": "ml-x28-l3",
-          "title": "Mastery Synthesis & Debate · Applied Drill",
-          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
+          "id": "ml-x48-l6",
+          "title": "Deep Review: Tier Checkpoint I · Speed Review",
+          "objective": "Deepen review mastery through deep review: tier checkpoint i.",
           "concepts": [
             "c317",
             "c318",
@@ -4912,58 +6744,10 @@
             "c320",
             "c321"
           ]
-        },
-        {
-          "id": "ml-x28-l4",
-          "title": "Mastery Synthesis & Debate · Context Practice",
-          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
-          "concepts": [
-            "c322",
-            "c323",
-            "c324",
-            "c325",
-            "c326"
-          ]
-        },
-        {
-          "id": "ml-x28-l5",
-          "title": "Mastery Synthesis & Debate · Listening & Recall",
-          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
-          "concepts": [
-            "c327",
-            "c328",
-            "c329",
-            "c330",
-            "c331"
-          ]
-        },
-        {
-          "id": "ml-x28-l6",
-          "title": "Mastery Synthesis & Debate · Speed Review",
-          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
-          "concepts": [
-            "c332",
-            "c333",
-            "c334",
-            "c335",
-            "c336"
-          ]
-        },
-        {
-          "id": "ml-x28-l7",
-          "title": "Mastery Synthesis & Debate · Mastery Check",
-          "objective": "Deepen fluency mastery through mastery synthesis & debate.",
-          "concepts": [
-            "c337",
-            "c338",
-            "c339",
-            "c340",
-            "c341"
-          ]
         }
       ]
     }
   ],
-  "targetUnitCount": 68,
-  "targetStageCount": 360
+  "targetUnitCount": 88,
+  "targetStageCount": 492
 }

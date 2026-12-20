@@ -7,7 +7,43 @@
 import { getGitHubRawBase } from './config.js';
 import { getCachedContentBundle } from './contentSync.js';
 
-const LIVE_CACHE_NAME = 'polygot-live-courses-v1';
+const LIVE_CACHE_NAME = 'polygot-live-courses-v2';
+
+function parseVerTuple(v) {
+  const parts = String(v || '0.0.0').split('.').map((x) => parseInt(x, 10) || 0);
+  return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+}
+function compareVer(a, b) {
+  const va = parseVerTuple(a), vb = parseVerTuple(b);
+  for (let i = 0; i < 3; i++) {
+    if (va[i] !== vb[i]) return va[i] - vb[i];
+  }
+  return 0;
+}
+function isNewerSyllabus(candidate, bundled) {
+  if (!candidate || !Array.isArray(candidate.languages) || !Array.isArray(candidate.tiers)) return false;
+  const cmp = compareVer(candidate.version, bundled?.version);
+  if (cmp > 0) return true;
+  if (cmp < 0) return false;
+  const cLessons = Number(candidate.lessonCount) || 0;
+  const bLessons = Number(bundled?.lessonCount) || 0;
+  if (cLessons > bLessons) return true;
+  if (cLessons < bLessons) return false;
+  return candidate.languages.length > (bundled?.languages || []).length;
+}
+function isNewerLangPack(candidate, bundled) {
+  if (!candidate || !candidate.items) return false;
+  if (!bundled) return true;
+  const cStages = Number(candidate.targetStageCount) || 0;
+  const bStages = Number(bundled.targetStageCount) || 0;
+  if (cStages > bStages) return true;
+  if (cStages < bStages) return false;
+  const cExtra = Array.isArray(candidate.extraUnits) ? candidate.extraUnits.length : 0;
+  const bExtra = Array.isArray(bundled.extraUnits) ? bundled.extraUnits.length : 0;
+  if (cExtra > bExtra) return true;
+  if (cExtra < bExtra) return false;
+  return compareVer(candidate.version, bundled.version) > 0;
+}
 let syllabusCache = null;
 let bundledLangCodes = new Set();
 const langPackCache = new Map();
@@ -58,25 +94,15 @@ export async function loadMatrixSyllabus() {
   const bundled = await res.json();
   bundledLangCodes = new Set((bundled.languages || []).map((l) => l.code));
 
-  // Prefer OTA content-manifest cached syllabus, then live Cache API snapshot
+  // Only prefer OTA content-manifest / Cache API snapshot if it is strictly newer than bundled!
   const otaSyllabus = getCachedContentBundle('syllabus');
-  if (
-    otaSyllabus &&
-    Array.isArray(otaSyllabus.languages) &&
-    Array.isArray(otaSyllabus.tiers) &&
-    otaSyllabus.languages.length >= (bundled.languages || []).length
-  ) {
+  if (isNewerSyllabus(otaSyllabus, bundled)) {
     syllabusCache = annotateLiveLanguages(otaSyllabus);
     return syllabusCache;
   }
 
   const cachedLive = await readLiveCacheJson('/__live__/matrix/syllabus.json');
-  if (
-    cachedLive &&
-    Array.isArray(cachedLive.languages) &&
-    Array.isArray(cachedLive.tiers) &&
-    cachedLive.languages.length >= (bundled.languages || []).length
-  ) {
+  if (isNewerSyllabus(cachedLive, bundled)) {
     syllabusCache = annotateLiveLanguages(cachedLive);
     if (cachedLive._remoteRepo) {
       remoteMatrixSource = {
@@ -161,29 +187,35 @@ export async function loadLanguagePack(code) {
     }
   }
 
-  // 2. Check OTA content-manifest cache & offline Cache API snapshot
+  // 2. Load bundled local pack first so we never let a stale v3 cache shadow a newer v4 bundle
+  let bundledPack = null;
+  try {
+    const res = await fetch(`./courses/langs/${encodeURIComponent(code)}.json`);
+    if (res.ok) bundledPack = await res.json();
+  } catch {
+    // Offline or remote-only language
+  }
+
+  // 3. Prefer OTA / Cache API snapshot ONLY when strictly newer than bundledPack
   const otaPack = getCachedContentBundle(`langs/${code}`);
-  if (otaPack && otaPack.items) {
+  if (isNewerLangPack(otaPack, bundledPack)) {
     langPackCache.set(code, otaPack);
     return otaPack;
   }
   const cachedPack = await readLiveCacheJson(liveKey);
-  if (cachedPack && cachedPack.items) {
+  if (isNewerLangPack(cachedPack, bundledPack)) {
     langPackCache.set(code, cachedPack);
     return cachedPack;
   }
 
-  // 3. Fall back to bundled local pack
-  const res = await fetch(`./courses/langs/${encodeURIComponent(code)}.json`);
-  if (!res.ok) {
-    if (isNewRemoteLang) {
-      throw new Error(`Language pack "${code}" needs an internet connection once to download from GitHub.`);
-    }
-    throw new Error(`Could not load language pack "${code}" (HTTP ${res.status}).`);
+  if (bundledPack) {
+    langPackCache.set(code, bundledPack);
+    return bundledPack;
   }
-  const pack = await res.json();
-  langPackCache.set(code, pack);
-  return pack;
+  if (isNewRemoteLang) {
+    throw new Error(`Language pack "${code}" needs an internet connection once to download from GitHub.`);
+  }
+  throw new Error(`Could not load language pack "${code}".`);
 }
 
 export async function loadLanguageI18n(code) {
