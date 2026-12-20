@@ -641,6 +641,276 @@
       .studio-cmdk-trigger { min-width: 0; flex: 0 1 130px; }
       .studio-cmdk-kbd { display: none; }
     }
+    /* ---- Studio v2 Complete Strokes Workbench Redesign (Figma/Linearity style) ---- */
+    .stroke-workbench { gap: 0; height: calc(100vh - 76px); }
+    .stroke-pane-left, .stroke-pane-right {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+    .stroke-pane-center {
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .stroke-toolbar-bar {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      box-sizing: border-box;
+    }
+    .stroke-toolbar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .stroke-vis-btn {
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .stroke-vis-btn:hover {
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+    .stroke-vis-btn.is-on {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+    .stroke-canvas-stage {
+      flex: 1;
+      min-height: 360px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+    #studio-stroke-canvas {
+      border: none;
+      border-radius: 16px;
+      background: transparent;
+    }
+    .stroke-bottom-bar {
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .stroke-slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stroke-mini-slider {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .stroke-mini-slider input[type="range"] {
+      width: 74px;
+      accent-color: var(--accent);
+    }
+    .stroke-pane-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .inspector-section {
+      padding: 0 0 10px;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      border-radius: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .inspector-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .inspector-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .inspector-seg {
+      display: grid;
+      gap: 4px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .inspector-seg button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 6px 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .inspector-seg button:hover {
+      color: var(--text);
+      background: rgba(148,163,184,0.08);
+    }
+    .inspector-seg button.is-active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+    }
+    .inspector-v2-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .inspector-v2-tabs button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .inspector-v2-tabs button.is-active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+    .inspector-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .stroke-pane-right .btn-sm {
+      border-radius: 8px;
+      border-width: 1px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+    }
+    .stroke-row {
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 5px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .stroke-row:hover { border-color: var(--accent-border); }
+    .stroke-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .stroke-row-actions {
+      display: flex;
+      gap: 3px;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
+    .stroke-row-actions .btn-sm {
+      padding: 2px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      min-width: 0;
+    }
+    .ghost-editor-panel {
+      background: var(--surface-elevated);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 11px;
+      padding: 9px;
+      margin-top: 0;
+    }
+    .stroke-thickness-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stroke-thickness-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    .stroke-publish-dock {
+      position: sticky;
+      bottom: -12px;
+      background: var(--surface);
+      padding: 10px 0 4px;
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+      z-index: 5;
+    }
+    .stroke-tool-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.05;
+      padding: 6px 2px !important;
+    }
+    .stroke-tool-tile .t-ico { font-size: 14px; display: block; }
+    .stroke-tool-tile .t-lbl { font-size: 9.5px; display: block; }
+    @media (max-width: 960px) {
+      .stroke-bottom-bar { border-radius: 14px; width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -4730,11 +5000,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               <div class="inspector-section">
                 <div class="inspector-label"><span>Tool Mode</span></div>
                 <div class="inspector-seg" style="grid-template-columns:repeat(5, minmax(0, 1fr));">
-                  <button type="button" class="${strokeInputMode === 'pen' ? 'is-active' : ''}" data-stroke-mode="pen">✒ Pen</button>
-                  <button type="button" class="${strokeInputMode === 'move' ? 'is-active' : ''}" data-stroke-mode="move">✥ Move</button>
-                  <button type="button" class="${strokeInputMode === 'draw' ? 'is-active' : ''}" data-stroke-mode="draw">Draw</button>
-                  <button type="button" class="${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points">Pts</button>
-                  <button type="button" class="${strokeInputMode === 'dot' ? 'is-active' : ''}" data-stroke-mode="dot" title="Click canvas to add a solid dot (•) stroke">${uiT('dot')}</button>
+                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'pen' ? 'is-active' : ''}" data-stroke-mode="pen" title="Curve Pen (P)"><span class="t-ico">✒</span><span class="t-lbl">Pen</span></button>
+                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'move' ? 'is-active' : ''}" data-stroke-mode="move" title="Move &amp; Transform (V)"><span class="t-ico">✥</span><span class="t-lbl">Move</span></button>
+                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'draw' ? 'is-active' : ''}" data-stroke-mode="draw" title="Freehand Draw (B)"><span class="t-ico">✎</span><span class="t-lbl">Draw</span></button>
+                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points" title="Waypoints"><span class="t-ico">⋮</span><span class="t-lbl">Pts</span></button>
+                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'dot' ? 'is-active' : ''}" data-stroke-mode="dot" title="Add solid dot (•) stroke"><span class="t-ico">•</span><span class="t-lbl">Dot</span></button>
                 </div>
                 ${
                   showGhostEditor
@@ -4946,9 +5216,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               </div>
 
               <div class="inspector-section" style="flex:1;">
+                <div class="inspector-v2-tabs" role="tablist" aria-label="Layer panel switcher">
+                  <button type="button" class="${!showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="strokes">Strokes (${curStrokes.length})</button>
+                  <button type="button" class="${showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="ghost">Ghost (${(getGhostShape(selectedStrokeChar).layers || []).length})</button>
+                </div>
                 <div class="inspector-label">
                   <span>Strokes (${curStrokes.length})</span>
-                  <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10.5px;">Reset Glyph</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10px;">Reset Glyph</button>
                 </div>
                 <div class="inspector-btn-grid">
                   <button type="button" class="btn btn-sm" id="copy-all-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Copy all strokes of this letter (Ctrl+C)">📋 Copy All</button>
@@ -4996,13 +5270,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               ${
                 isAdmin
                   ? `
-                    <div class="inspector-section">
-                      <div class="inspector-label"><span>Publish &amp; Export</span></div>
-                      <button type="button" class="btn btn-primary btn-sm" id="admin-publish-web-strokes-btn" style="width:100%;justify-content:center;" ${adminPublishingStrokes ? 'disabled' : ''}>${adminPublishingStrokes ? 'Publishing...' : '🚀 Publish Live to Web'}</button>
-                      <button type="button" class="btn btn-sm" id="admin-apply-live-strokes-btn" style="width:100%;justify-content:center;">💾 Test Locally Only</button>
-                      <div class="inspector-btn-grid">
-                        <button type="button" class="btn btn-sm" id="admin-export-pack-btn">⬇ Pack JSON</button>
-                        <button type="button" class="btn btn-sm" id="admin-copy-edited-btn">📋 Copy Edits</button>
+                    <div class="stroke-publish-dock">
+                      <button type="button" class="btn btn-primary btn-sm" id="admin-publish-web-strokes-btn" style="width:100%;justify-content:center;padding:8px 10px;font-size:12px;" ${adminPublishingStrokes ? 'disabled' : ''}>${adminPublishingStrokes ? 'Publishing…' : '🚀 Publish Live to Web'}</button>
+                      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+                        <button type="button" class="btn btn-sm" id="admin-apply-live-strokes-btn" style="justify-content:center;font-size:10px;padding:4px 4px;" title="Test locally only">💾 Local</button>
+                        <button type="button" class="btn btn-sm" id="admin-export-pack-btn" style="justify-content:center;font-size:10px;padding:4px 4px;" title="Export Pack JSON">⬇ JSON</button>
+                        <button type="button" class="btn btn-sm" id="admin-copy-edited-btn" style="justify-content:center;font-size:10px;padding:4px 4px;" title="Copy edited glyphs">📋 Copy</button>
                       </div>
                     </div>
                   `
@@ -7471,6 +7744,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (showGhostEditor && !strokeVisibility.ghost) strokeVisibility.ghost = true;
           if (!showGhostEditor) ghostEditMode = 'off';
           render();
+        });
+        document.querySelectorAll('[data-v2-layer-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wantGhost = btn.dataset.v2LayerTab === 'ghost';
+            showGhostEditor = wantGhost;
+            if (wantGhost && !strokeVisibility.ghost) strokeVisibility.ghost = true;
+            if (!wantGhost) ghostEditMode = 'off';
+            render();
+          });
         });
         document.querySelectorAll('[data-ghost-mode]').forEach((btn) => {
           btn.addEventListener('click', () => {
