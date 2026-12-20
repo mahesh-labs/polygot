@@ -2931,6 +2931,45 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return '';
     }
 
+    function openStudioPromptModal({ title = 'Input', message = '', placeholder = '', defaultValue = '', confirmText = 'Continue', cancelText = 'Cancel', danger = false } = {}) {
+      return new Promise((resolve) => {
+        const backdrop = document.createElement('div');
+        backdrop.className = 'modal-backdrop';
+        backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.68);backdrop-filter:blur(4px);z-index:2000;display:grid;place-items:center;padding:16px;';
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.cssText = 'max-width:440px;width:100%;padding:22px;display:grid;gap:14px;border:1.5px solid var(--accent-border);background:var(--surface);box-shadow:0 20px 56px rgba(0,0,0,0.45);border-radius:18px;';
+        card.innerHTML = `
+          <div style="display:grid;gap:4px;">
+            <h3 style="margin:0;font-family:var(--font-display);font-size:18px;color:var(--text);">${esc(title)}</h3>
+            ${message ? `<p style="margin:0;font-size:13px;color:var(--text-muted);line-height:1.45;">${esc(message)}</p>` : ''}
+          </div>
+          <input type="text" class="input" id="studio-themed-prompt-inp" value="${esc(defaultValue)}" placeholder="${esc(placeholder)}" style="width:100%;padding:10px 12px;font-size:13.5px;border-radius:11px;box-sizing:border-box;" />
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+            <button type="button" class="btn btn-sm" id="studio-themed-prompt-cancel" style="padding:8px 16px;">${esc(cancelText)}</button>
+            <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-sm" id="studio-themed-prompt-ok" style="padding:8px 18px;">${esc(confirmText)}</button>
+          </div>
+        `;
+        backdrop.appendChild(card);
+        document.body.appendChild(backdrop);
+        const inp = card.querySelector('#studio-themed-prompt-inp');
+        const close = (val) => {
+          window.removeEventListener('keydown', onKey);
+          backdrop.remove();
+          resolve(val);
+        };
+        const onKey = (e) => {
+          if (e.key === 'Escape') { e.preventDefault(); close(null); }
+          if (e.key === 'Enter') { e.preventDefault(); close(inp ? inp.value : ''); }
+        };
+        window.addEventListener('keydown', onKey);
+        backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(null); });
+        card.querySelector('#studio-themed-prompt-cancel')?.addEventListener('click', () => close(null));
+        card.querySelector('#studio-themed-prompt-ok')?.addEventListener('click', () => close(inp ? inp.value : ''));
+        setTimeout(() => { inp?.focus(); inp?.select(); }, 20);
+      });
+    }
+
     async function submitStudioChangesForApproval(kind = 'strokes') {
       const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
       const user = getCurrentGoogleUser();
@@ -2976,7 +3015,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         kind = isNew ? 'new_course' : 'course_edit';
       }
 
-      const note = window.prompt(`Optional note for admin review (${title}):`, '');
+      const note = await openStudioPromptModal({
+        title: '📤 Submit for Admin Approval',
+        message: `Add an optional note for review (${title}).`,
+        placeholder: 'e.g. Added Unit 1 Bengali vowels & greetings…',
+        confirmText: 'Submit for Approval'
+      });
       if (note === null) return;
       if (note.trim()) summary = (summary + ' — Note: ' + note.trim()).slice(0, 600);
 
@@ -3023,7 +3067,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
       let reviewNote = '';
       if (action === 'reject') {
-        const n = window.prompt('Optional rejection reason for contributor:', '');
+        const n = await openStudioPromptModal({
+          title: '✕ Reject Submission',
+          message: 'Add an optional reason so the contributor knows what to improve.',
+          placeholder: 'e.g. Missing audio transliteration in Lesson 2…',
+          confirmText: 'Reject',
+          danger: true
+        });
         if (n === null) return;
         reviewNote = n.trim();
       }
@@ -9043,11 +9093,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
           render();
         });
-        document.getElementById('ghost-add-symbol-btn')?.addEventListener('click', () => {
+        document.getElementById('ghost-add-symbol-btn')?.addEventListener('click', async () => {
           const gsDrawBase = getGhostShape(glyph);
           const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const layers = [...(gs.layers || [])];
-          const sym = window.prompt('Enter symbol/character for this ghost layer (e.g. ഷ, ഠ, ാ):', glyph);
+          const sym = await openStudioPromptModal({
+            title: '+ Add Symbol Layer',
+            message: 'Enter a symbol or character for this shape layer (e.g. ഷ, ഠ, ാ).',
+            defaultValue: glyph,
+            placeholder: glyph,
+            confirmText: 'Add Symbol'
+          });
           if (sym === null || !sym.trim()) return;
           layers.push(normalizeGhostLayer({
             id: makeGhostLayerId(),
