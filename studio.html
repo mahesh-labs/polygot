@@ -1077,12 +1077,47 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         layers: Array.isArray(rec.layers) ? rec.layers.map(normalizeGhostLayer).filter(Boolean) : []
       };
     }
+    function syncGhostThumbnailForGlyph(glyph) {
+      if (!glyph) return;
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      const color = light ? '#0f172a' : '#f8fafc';
+      const gs = getGhostShape(glyph);
+      const needsCanvas = hasCustomOrStackedGhost(glyph);
+      // 1. Update left sidebar list/grid thumbnail(s) immediately
+      document.querySelectorAll('[data-pick-stroke-char]').forEach((btn) => {
+        if (btn.dataset.pickStrokeChar !== glyph) return;
+        const holder = btn.querySelector('.stroke-char-glyph');
+        if (!holder) return;
+        if (needsCanvas) {
+          let cv = holder.querySelector('canvas[data-ghost-thumb]');
+          if (!cv) {
+            holder.textContent = '';
+            cv = document.createElement('canvas');
+            cv.setAttribute('data-ghost-thumb', glyph);
+            cv.style.cssText = 'width:24px;height:24px;display:block;';
+            holder.appendChild(cv);
+          }
+          paintGhostThumbCanvas(cv, glyph, { width: 24, height: 24, color, fontSpec: STUDIO_FONT, layers: gs.layers });
+        } else {
+          holder.textContent = glyph;
+        }
+      });
+      // 2. Update top-right 42x42 active Glyph Preview immediately
+      if (glyph === selectedStrokeChar) {
+        const activeThumb = document.getElementById('studio-active-glyph-thumb');
+        if (activeThumb) {
+          paintGhostThumbCanvas(activeThumb, glyph, { width: 36, height: 36, color, fontSpec: STUDIO_FONT, layers: gs.layers });
+        }
+      }
+    }
     function saveGhostShape(glyph, patch = {}) {
       if (!glyph) return { ...DEFAULT_GHOST_SHAPE, layers: [] };
       const all = loadAllGhostShapes();
       all[glyph] = { ...getGhostShape(glyph), ...patch };
       persistAllGhostShapes(all);
-      return getGhostShape(glyph);
+      const updated = getGhostShape(glyph);
+      try { syncGhostThumbnailForGlyph(glyph); } catch {}
+      return updated;
     }
     function saveGhostLayers(glyph, layers) {
       return saveGhostShape(glyph, { layers: Array.isArray(layers) ? layers.map(normalizeGhostLayer).filter(Boolean) : [] });
@@ -1095,6 +1130,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       selectedGhostLayerIdx = -1;
       selectedGhostNodeIdx = -1;
       ghostEditMode = 'off';
+      try { syncGhostThumbnailForGlyph(glyph); } catch {}
       return { ...DEFAULT_GHOST_SHAPE, layers: [] };
     }
     function buildDefaultGhostLayers(glyph) {
