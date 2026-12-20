@@ -758,9 +758,45 @@
     .stroke-pane-right {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0;
+      overflow: hidden;
+      padding: 0;
+      min-height: 0;
+    }
+    .stroke-right-glyph-hdr {
+      flex-shrink: 0;
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+    }
+    .stroke-right-layers-pane {
+      flex: 1 1 50%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px 8px;
+      border-bottom: 2px solid var(--border);
+      overflow: hidden;
+    }
+    .stroke-right-layers-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
-      padding: 12px;
+      display: grid;
+      align-content: start;
+      gap: 6px;
+      padding-right: 2px;
+    }
+    .stroke-right-tools-pane {
+      flex: 1 1 50%;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .inspector-section {
       padding: 0 0 10px;
@@ -896,11 +932,10 @@
       accent-color: var(--accent);
     }
     .stroke-publish-dock {
-      position: sticky;
-      bottom: -12px;
+      flex-shrink: 0;
       background: var(--surface);
-      padding: 10px 0 4px;
-      margin-top: auto;
+      padding: 10px 12px;
+      margin: 0;
       border-top: 1px solid var(--border);
       display: grid;
       gap: 6px;
@@ -4968,10 +5003,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       </span>
                     `;
                   })()}
-                  <span class="stroke-split-pill">
-                    <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost" title="Show/hide character Shape">${uiT('ghost')}</button>
-                    <button type="button" class="stroke-vis-btn ${showGhostEditor ? 'is-on' : ''}" id="stroke-ghost-edit-toggle-btn" title="Edit Shape vector layers, points, thickness &amp; position">✎</button>
-                  </span>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost" title="Show/hide character Shape">${uiT('ghost')}</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">${uiT('strokes')}</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">${uiT('handles')}</button>
                 </div>
@@ -5021,7 +5053,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
               <div style="font-size:11px;color:var(--text-muted);text-align:center;line-height:1.3;flex-shrink:0;">
                 ${
-                  strokePanMode
+                  showGhostEditor
+                    ? '<strong style="color:#c084fc;">Shape Mode</strong> — editing Ghost shape layers · Writing strokes are locked'
+                    : strokePanMode
                     ? '<strong style="color:var(--accent-text);">Pan Mode</strong> — Space+drag: pan · Space+Ctrl+drag: zoom · Space+Shift+drag: rotate · Esc: exit'
                     : strokeInsertMode
                       ? '<strong style="color:#10b981;">Insert Dot Mode</strong> — hover over the green curve until <strong>+</strong> appears, then click to insert'
@@ -5040,7 +5074,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
             <!-- RIGHT PANE: Clean Tool & Stroke Inspector -->
             <aside class="stroke-pane stroke-pane-right">
-              <div class="inspector-section">
+              <div class="stroke-right-glyph-hdr">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                     <span style="width:42px;height:42px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);display:inline-grid;place-items:center;font-size:24px;font-weight:800;flex-shrink:0;" title="${esc(selectedStrokeChar)}"><canvas id="studio-active-glyph-thumb" data-ghost-thumb="${esc(selectedStrokeChar)}" style="width:36px;height:36px;display:block;"></canvas></span>
@@ -5060,7 +5094,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 ${
                   scriptLangObj && allLangGroups.length
                     ? `
-                      <div style="display:flex;align-items:center;gap:5px;margin-top:2px;">
+                      <div style="display:flex;align-items:center;gap:5px;">
                         <select class="input" id="move-active-char-group-select" style="flex:1;min-width:0;padding:5px 8px;font-size:11.5px;" title="Move &quot;${esc(selectedStrokeChar)}&quot; to another group">
                           ${!activeCharLoc ? `<option value="" selected>Assign to group...</option>` : ''}
                           ${allLangGroups.map((gr) => `<option value="${gr.key}" ${activeCharLoc?.key === gr.key ? 'selected' : ''}>${esc(gr.groupName)} (${gr.count})</option>`).join('')}
@@ -5072,266 +5106,272 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 }
               </div>
 
-              <div class="inspector-section" style="flex:1;">
-                <div class="inspector-v2-tabs" role="tablist" aria-label="Layer panel switcher">
-                  <button type="button" class="${!showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="strokes">Strokes (${curStrokes.length})</button>
-                  <button type="button" class="${showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="ghost">Shape (${(getGhostShape(selectedStrokeChar).layers || []).length})</button>
-                </div>
-                <div class="inspector-label">
-                  <span>Strokes (${curStrokes.length})</span>
-                  <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10px;">Reset Glyph</button>
-                </div>
-                <div class="inspector-btn-grid">
-                  <button type="button" class="btn btn-sm" id="copy-all-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Copy all strokes of this letter (Ctrl+C)">📋 Copy All</button>
-                  <button type="button" class="btn btn-sm ${studioStrokeClipboard ? 'btn-primary' : ''}" id="paste-strokes-btn" ${studioStrokeClipboard ? '' : 'disabled'} title="Paste copied stroke(s) onto this letter (Ctrl+V)">${studioStrokeClipboard ? `📥 Paste ${esc(studioStrokeClipboard.label || '')}` : '📥 Paste'}</button>
-                </div>
-                <div style="display:grid;align-content:start;gap:7px;">
-                  ${
-                    curStrokes.length
-                      ? curStrokes
-                          .map((st, idx) => {
-                            const col = pal[idx % pal.length];
-                            const isRep = replacingStrokeIdx === idx;
-                            const isSelLayer = strokeInputMode === 'move' && (selectedLayerIndices.includes(idx) || selectedLayerIdx === idx);
-                            const isDot = isDotStroke(st);
+              ${(() => {
+                const gs = getGhostShape(selectedStrokeChar);
+                const gLayers = Array.isArray(gs.layers) ? gs.layers : [];
+                if (gLayers.length && (selectedGhostLayerIdx < 0 || selectedGhostLayerIdx >= gLayers.length)) {
+                  selectedGhostLayerIdx = gLayers.length - 1;
+                }
+                if (!gLayers.length) selectedGhostLayerIdx = -1;
+                const selLayer = selectedGhostLayerIdx >= 0 ? gLayers[selectedGhostLayerIdx] : null;
+                return `
+                  <!-- TOP HALF: Scrollable Layers (Strokes OR Shape) -->
+                  <div class="stroke-right-layers-pane">
+                    <div class="inspector-v2-tabs" role="tablist" aria-label="Layer panel switcher" style="flex-shrink:0;">
+                      <button type="button" class="${!showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="strokes">Strokes (${curStrokes.length})</button>
+                      <button type="button" class="${showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="ghost">Shape (${gLayers.length})</button>
+                    </div>
+                    ${
+                      !showGhostEditor
+                        ? `
+                          <div class="inspector-label" style="flex-shrink:0;">
+                            <span>Writing Strokes (${curStrokes.length})</span>
+                            <button type="button" class="btn btn-danger btn-sm" id="delete-stroke-char-btn" style="padding:2px 7px;font-size:10px;">Reset Glyph</button>
+                          </div>
+                          <div class="inspector-btn-grid" style="flex-shrink:0;">
+                            <button type="button" class="btn btn-sm" id="copy-all-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Copy all strokes of this letter (Ctrl+C)">📋 Copy All</button>
+                            <button type="button" class="btn btn-sm ${studioStrokeClipboard ? 'btn-primary' : ''}" id="paste-strokes-btn" ${studioStrokeClipboard ? '' : 'disabled'} title="Paste copied stroke(s) onto this letter (Ctrl+V)">${studioStrokeClipboard ? `📥 Paste ${esc(studioStrokeClipboard.label || '')}` : '📥 Paste'}</button>
+                          </div>
+                          <div class="stroke-right-layers-scroll" id="stroke-layers-scroll-list">
+                            ${
+                              curStrokes.length
+                                ? curStrokes
+                                    .map((st, idx) => {
+                                      const col = pal[idx % pal.length];
+                                      const isRep = replacingStrokeIdx === idx;
+                                      const isSelLayer = strokeInputMode === 'move' && (selectedLayerIndices.includes(idx) || selectedLayerIdx === idx);
+                                      const isDot = isDotStroke(st);
+                                      return `
+                                        <div class="stroke-row" draggable="true" data-stroke-row-select="${idx}" title="Click to select · Shift+click multi-select · Drag to reorder" style="cursor:grab;${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+                                          <div class="stroke-row-top">
+                                            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                                              <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
+                                              <span style="font-weight:800;font-size:12.5px;">${isDot ? '• Dot' : `Stroke ${idx + 1}`}${isRep ? ' · Curve' : isSelLayer ? ' · Layer' : ''}</span>
+                                            </div>
+                                            <span style="font-size:11px;color:var(--text-muted);">${isDot ? 'dot' : `${st.length} pts`}</span>
+                                          </div>
+                                          <div class="stroke-row-actions">
+                                            <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles" ${isDot ? 'disabled' : ''}>✒</button>
+                                            <button type="button" class="btn btn-sm ${isSelLayer ? 'btn-primary' : ''}" data-stroke-layer="${idx}" title="Move / Scale layer">✥</button>
+                                            <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
+                                            ${idx < curStrokes.length - 1 ? `<button type="button" class="btn btn-sm" data-stroke-merge="${idx}" title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}">🔗</button>` : ''}
+                                            <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
+                                            <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
+                                            <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction" ${isDot ? 'disabled' : ''}>⇄</button>
+                                            <button type="button" class="btn btn-danger btn-sm" data-stroke-del="${idx}" title="Delete stroke">✕</button>
+                                          </div>
+                                        </div>
+                                      `;
+                                    })
+                                    .join('')
+                                : `<div style="padding:14px 10px;border-radius:12px;border:1.5px dashed var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.45;">
+                                     No strokes yet.<br/>Draw on the canvas, paste a copied stroke, or click <strong>✨ Built-In</strong>.
+                                   </div>`
+                            }
+                          </div>
+                        `
+                        : `
+                          <div class="inspector-label" style="flex-shrink:0;">
+                            <span style="color:#c084fc;">Ghost Shapes (${gLayers.length})</span>
+                            <button type="button" class="btn btn-sm" id="reset-ghost-shape-btn" style="padding:2px 6px;font-size:10px;" title="Reset ghost layers &amp; transform">↺ Reset</button>
+                          </div>
+                          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;flex-shrink:0;">
+                            <button type="button" class="btn btn-sm" id="ghost-init-layers-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Split this character into separate movable symbol layers">⚡ Split Layers</button>
+                            <button type="button" class="btn btn-sm" id="ghost-add-shape-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Add a new vector curve shape layer (edit points &amp; thickness)">+ Shape</button>
+                            <button type="button" class="btn btn-sm" id="ghost-add-symbol-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Add a symbol layer (e.g. ഷ, ഠ, ാ)">+ Symbol</button>
+                            <button type="button" class="btn btn-sm" id="ghost-from-stroke-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" ${curStrokes.length ? '' : 'disabled'} title="Convert selected/last writing stroke into a thick vector shape layer">⤷ From Stroke</button>
+                          </div>
+                          <div class="stroke-right-layers-scroll" id="shape-layers-scroll-list">
+                            ${
+                              gLayers.length
+                                ? gLayers.map((ly, li) => `
+                                    <div class="ghost-layer-row ${(selectedGhostLayerIndices.includes(li) || li === selectedGhostLayerIdx) ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" draggable="true" data-ghost-layer-select="${li}" title="Click to select · Shift+click multi-select · Drag to reorder">
+                                      <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
+                                        <span class="ghost-layer-badge ${ly.type === 'glyph' ? 'is-glyph' : ''}">${ly.type === 'glyph' ? 'T' : '◆'}</span>
+                                        <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ly.name || (ly.type === 'glyph' ? ly.text : `Shape ${li + 1}`))}</span>
+                                        ${ly.type === 'shape' ? `<span style="font-size:9.5px;color:var(--text-muted);">${ly.nodes?.length || 0}pt</span>` : ''}
+                                      </div>
+                                      <div class="ghost-layer-acts">
+                                        <button type="button" data-ghost-layer-vis="${li}" title="${ly.visible === false ? 'Show layer' : 'Hide layer'}">${ly.visible === false ? '◌' : '👁'}</button>
+                                        <button type="button" data-ghost-layer-lock="${li}" title="${ly.locked ? 'Unlock layer' : 'Lock layer'}">${ly.locked ? '🔒' : '🔓'}</button>
+                                        <button type="button" data-ghost-layer-move="${li}|-1" ${li === 0 ? 'disabled' : ''} title="Move behind">↓</button>
+                                        <button type="button" data-ghost-layer-move="${li}|1" ${li === gLayers.length - 1 ? 'disabled' : ''} title="Move forward">↑</button>
+                                        <button type="button" data-ghost-layer-dup="${li}" title="Duplicate layer">⧉</button>
+                                        <button type="button" data-ghost-layer-del="${li}" title="Delete layer" style="color:#fb7185;">✕</button>
+                                      </div>
+                                    </div>
+                                  `).join('')
+                                : `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:12px 8px;border:1.5px dashed var(--border);border-radius:10px;line-height:1.45;">
+                                     No shape layers yet.<br/>Click <strong>⚡ Split Layers</strong>, <strong>+ Shape</strong>, or <strong>⤷ From Stroke</strong>.
+                                   </div>`
+                            }
+                          </div>
+                        `
+                    }
+                  </div>
+
+                  <!-- BOTTOM HALF: Fixed Editing Tools with Internal Scrollbar -->
+                  <div class="stroke-right-tools-pane" id="stroke-right-tools-pane">
+                    ${
+                      !showGhostEditor
+                        ? `
+                          <div class="inspector-label"><span>Tool Mode</span><span style="color:var(--text-muted);font-size:9.5px;">Shape locked</span></div>
+                          <div class="inspector-seg" style="grid-template-columns:repeat(5, minmax(0, 1fr));flex-shrink:0;">
+                            <button type="button" class="stroke-tool-tile ${strokeInputMode === 'pen' ? 'is-active' : ''}" data-stroke-mode="pen" title="Curve Pen (P)"><span class="t-ico">✒</span><span class="t-lbl">Pen</span></button>
+                            <button type="button" class="stroke-tool-tile ${strokeInputMode === 'move' ? 'is-active' : ''}" data-stroke-mode="move" title="Move &amp; Transform (V)"><span class="t-ico">✥</span><span class="t-lbl">Move</span></button>
+                            <button type="button" class="stroke-tool-tile ${strokeInputMode === 'draw' ? 'is-active' : ''}" data-stroke-mode="draw" title="Freehand Draw (B)"><span class="t-ico">✎</span><span class="t-lbl">Draw</span></button>
+                            <button type="button" class="stroke-tool-tile ${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points" title="Waypoints"><span class="t-ico">⋮</span><span class="t-lbl">Pts</span></button>
+                            <button type="button" class="stroke-tool-tile ${strokeInputMode === 'dot' ? 'is-active' : ''}" data-stroke-mode="dot" title="Add solid dot (•) stroke"><span class="t-ico">•</span><span class="t-lbl">Dot</span></button>
+                          </div>
+                          ${
+                            strokeInputMode === 'pen'
+                              ? (() => {
+                                  const penRange = getSelectedPenRange();
+                                  return `
+                                    <button type="button" class="btn btn-primary btn-sm" id="finish-pen-btn" style="width:100%;justify-content:center;" ${pendingPenNodes.length < 2 ? 'disabled' : ''}>✓ Finish Curve (${pendingPenNodes.length} pts)</button>
+                                    <div class="inspector-btn-grid">
+                                      <button type="button" class="btn btn-sm ${strokeInsertMode ? 'btn-primary' : ''}" id="insert-pen-dot-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Click green curve to insert a dot">+ Insert Dot</button>
+                                      <button type="button" class="btn btn-sm" id="close-pen-loop-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Close loop back to start">○ Close Loop</button>
+                                      <button type="button" class="btn btn-sm" id="smooth-pen-area-btn" ${pendingPenNodes.length < 3 ? 'disabled' : ''} title="Smooth selected dot/range (Ctrl+click a 2nd dot to pick an area)">${penRange.isRange ? `✨ Smooth (${penRange.count})` : '✨ Smooth Area'}</button>
+                                      <button type="button" class="btn btn-sm" id="smooth-pen-all-btn" ${pendingPenNodes.length < 3 ? 'disabled' : ''} title="Smooth the entire active curve">〰 Smooth All</button>
+                                      <button type="button" class="btn btn-sm" id="toggle-pen-handles-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">${pendingPenNodes[selectedPenIdx]?.hIn || pendingPenNodes[selectedPenIdx]?.hOut ? '⌞ Sharp' : '〰 Handles'}</button>
+                                      <button type="button" class="btn btn-danger btn-sm" id="delete-pen-node-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">✕ Del Dot</button>
+                                    </div>
+                                  `;
+                                })()
+                              : strokeInputMode === 'move'
+                                ? (() => {
+                                    const selList = getActiveStrokeSelection(curStrokes);
+                                    const hasLayer = selList.length > 0;
+                                    const isMulti = selList.length > 1;
+                                    const canResetT = selList.some((i) => hasLayerTransformChanges(selectedStrokeChar, i));
+                                    const selLabel = isMulti
+                                      ? `${selList.length} strokes (${selList.map((i) => `#${i + 1}`).join(', ')})`
+                                      : hasLayer
+                                        ? `Stroke #${selList[0] + 1}`
+                                        : '';
+                                    return `
+                                      <div style="font-size:11.5px;color:var(--text-muted);padding:5px 8px;border-radius:10px;background:var(--surface-elevated);border:1px solid var(--border);line-height:1.35;">
+                                        ${hasLayer ? `Active: <strong style="color:var(--accent-text);">${esc(selLabel)}</strong> · Shift+click to add/remove` : 'Click stroke to select · Shift+click to multi-select'}
+                                      </div>
+                                      ${curStrokes.length > 1 ? `
+                                        <div style="display:flex;gap:4px;">
+                                          <button type="button" class="btn btn-sm" id="layer-select-all-btn" style="flex:1;justify-content:center;padding:3px 6px;font-size:10.5px;">Select All (${curStrokes.length})</button>
+                                          <button type="button" class="btn btn-sm" id="layer-clear-sel-btn" ${hasLayer ? '' : 'disabled'} style="flex:1;justify-content:center;padding:3px 6px;font-size:10.5px;">Clear Sel</button>
+                                        </div>
+                                      ` : ''}
+                                      <div class="inspector-btn-grid">
+                                        <button type="button" class="btn btn-primary btn-sm" id="layer-copy-btn" ${hasLayer ? '' : 'disabled'} title="Copy selected stroke(s) to paste on another letter (Ctrl+C)">📋 Copy ${isMulti ? `(${selList.length})` : (hasLayer ? `S${selList[0] + 1}` : '')}</button>
+                                        <button type="button" class="btn btn-sm" id="layer-dup-btn" ${hasLayer ? '' : 'disabled'} title="Duplicate selected stroke layer(s)">⧉ Duplicate${isMulti ? ` (${selList.length})` : ''}</button>
+                                        <button type="button" class="btn btn-sm" id="layer-edit-pen-btn" ${selList.length === 1 ? '' : 'disabled'} title="Edit single layer in Curve Pen">✒ Edit Curve</button>
+                                        <button type="button" class="btn btn-sm" id="layer-reset-transform-btn" ${canResetT ? '' : 'disabled'} title="Reset all move, resize, rotate &amp; flip transforms on selected stroke(s)">↺ Reset Transform</button>
+                                        <button type="button" class="btn btn-sm" id="layer-flip-h-btn" ${hasLayer ? '' : 'disabled'} title="Flip selected layer(s) horizontally">↔ Flip H</button>
+                                        <button type="button" class="btn btn-sm" id="layer-flip-v-btn" ${hasLayer ? '' : 'disabled'} title="Flip selected layer(s) vertically">↕ Flip V</button>
+                                        <button type="button" class="btn btn-sm" id="layer-rot-ccw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate selected layer(s) -5 degrees">↺ -5°</button>
+                                        <button type="button" class="btn btn-sm" id="layer-rot-cw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate selected layer(s) +5 degrees">↻ +5°</button>
+                                      </div>
+                                    `;
+                                  })()
+                                : strokeInputMode === 'points'
+                                  ? `<button type="button" class="btn btn-primary btn-sm" id="finish-waypoints-btn" style="width:100%;justify-content:center;" ${pendingWaypoints.length < 2 ? 'disabled' : ''}>✓ Finish Stroke (${pendingWaypoints.length} pts)</button>`
+                                  : ''
+                          }
+                          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                            <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? '' : 'disabled'} title="Undo last edit (Ctrl+Z)${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).undo.length} step(s)` : ''}" style="justify-content:center;">↩ Undo</button>
+                            <button type="button" class="btn btn-sm" id="redo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? '' : 'disabled'} title="Redo edit (Ctrl+Y / Ctrl+Shift+Z)${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).redo.length} step(s)` : ''}" style="justify-content:center;">↪ Redo</button>
+                            <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn" style="justify-content:center;">✨ Built-In</button>
+                          </div>
+                          <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
+
+                          <div class="inspector-label" style="margin-top:2px;"><span>Pace &amp; Thickness</span></div>
+                          <div class="inspector-seg inspector-seg-2" title="Choose how animation paces along the stroke (does not alter your saved curve)">
+                            <button type="button" class="${strokeAnimPace === 'smooth_arc' ? 'is-active' : ''}" data-anim-pace="smooth_arc" title="Equal-distance animation sampling with ease-in/out around sharp corners & ends">Smooth + Corners</button>
+                            <button type="button" class="${strokeAnimPace === 'segment_pace' ? 'is-active' : ''}" data-anim-pace="segment_pace" title="Linear pace based directly on distance between consecutive points">Point Pace</button>
+                          </div>
+                          ${(() => {
+                            const curThick = getGlyphStrokeThickness(selectedStrokeChar);
                             return `
-                              <div class="stroke-row" draggable="true" data-stroke-row-select="${idx}" title="Click to select · Shift+click multi-select · Drag to reorder" style="cursor:grab;${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
-                                <div class="stroke-row-top">
-                                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                                    <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
-                                    <span style="font-weight:800;font-size:12.5px;">${isDot ? '• Dot' : `Stroke ${idx + 1}`}${isRep ? ' · Curve' : isSelLayer ? ' · Layer' : ''}</span>
-                                  </div>
-                                  <span style="font-size:11px;color:var(--text-muted);">${isDot ? 'dot' : `${st.length} pts`}</span>
-                                </div>
-                                <div class="stroke-row-actions">
-                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles" ${isDot ? 'disabled' : ''}>✒</button>
-                                  <button type="button" class="btn btn-sm ${isSelLayer ? 'btn-primary' : ''}" data-stroke-layer="${idx}" title="Move / Scale layer">✥</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
-                                  ${idx < curStrokes.length - 1 ? `<button type="button" class="btn btn-sm" data-stroke-merge="${idx}" title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}">🔗</button>` : ''}
-                                  <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction" ${isDot ? 'disabled' : ''}>⇄</button>
-                                  <button type="button" class="btn btn-danger btn-sm" data-stroke-del="${idx}" title="Delete stroke">✕</button>
-                                </div>
+                              <div class="stroke-thickness-row">
+                                <span style="font-size:11px;font-weight:800;color:var(--text-muted);white-space:nowrap;">Line</span>
+                                <input type="range" id="stroke-thickness-slider" min="0.3" max="2.4" step="0.1" value="${curThick}" />
+                                <span id="stroke-thickness-val" style="font-size:11px;font-weight:800;min-width:32px;text-align:right;">${curThick.toFixed(1)}×</span>
+                              </div>
+                              <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:space-between;">
+                                ${[
+                                  { v: 0.5, l: 'Thin' },
+                                  { v: 1.0, l: 'Normal' },
+                                  { v: 1.5, l: 'Bold' },
+                                  { v: 2.0, l: 'Brush' }
+                                ]
+                                  .map((p) => `<button type="button" class="stroke-vis-btn ${Math.abs(curThick - p.v) < 0.06 ? 'is-on' : ''}" data-thickness-preset="${p.v}" style="padding:2px 7px;font-size:10.5px;flex:1;">${p.l}</button>`)
+                                  .join('')}
                               </div>
                             `;
-                          })
-                          .join('')
-                      : `<div style="padding:14px 10px;border-radius:12px;border:1.5px dashed var(--border);text-align:center;color:var(--text-muted);font-size:12px;line-height:1.45;">
-                           No strokes yet.<br/>Draw on the canvas, paste a copied stroke, or click <strong>✨ Built-In</strong>.
-                         </div>`
-                  }
-                </div>
-              </div>
-
-              <div class="inspector-section">
-                <div class="inspector-label"><span>Tool Mode</span></div>
-                <div class="inspector-seg" style="grid-template-columns:repeat(5, minmax(0, 1fr));">
-                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'pen' ? 'is-active' : ''}" data-stroke-mode="pen" title="Curve Pen (P)"><span class="t-ico">✒</span><span class="t-lbl">Pen</span></button>
-                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'move' ? 'is-active' : ''}" data-stroke-mode="move" title="Move &amp; Transform (V)"><span class="t-ico">✥</span><span class="t-lbl">Move</span></button>
-                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'draw' ? 'is-active' : ''}" data-stroke-mode="draw" title="Freehand Draw (B)"><span class="t-ico">✎</span><span class="t-lbl">Draw</span></button>
-                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points" title="Waypoints"><span class="t-ico">⋮</span><span class="t-lbl">Pts</span></button>
-                  <button type="button" class="stroke-tool-tile ${strokeInputMode === 'dot' ? 'is-active' : ''}" data-stroke-mode="dot" title="Add solid dot (•) stroke"><span class="t-ico">•</span><span class="t-lbl">Dot</span></button>
-                </div>
-                ${
-                  showGhostEditor
-                    ? (() => {
-                        const gs = getGhostShape(selectedStrokeChar);
-                        const layers = Array.isArray(gs.layers) ? gs.layers : [];
-                        if (layers.length && (selectedGhostLayerIdx < 0 || selectedGhostLayerIdx >= layers.length)) {
-                          selectedGhostLayerIdx = layers.length - 1;
-                        }
-                        if (!layers.length) selectedGhostLayerIdx = -1;
-                        const selLayer = selectedGhostLayerIdx >= 0 ? layers[selectedGhostLayerIdx] : null;
-                        return `
-                          <div class="ghost-editor-panel">
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                              <span style="font-size:11px;font-weight:800;color:#c084fc;">✎ Vector Shape (${esc(selectedStrokeChar)})</span>
-                              <button type="button" class="btn btn-sm" id="reset-ghost-shape-btn" style="padding:2px 6px;font-size:10px;" title="Reset ghost layers &amp; transform">↺ Reset</button>
-                            </div>
-
-                            <div class="ghost-mode-seg" title="Choose whether canvas edits writing strokes or Ghost shape layers">
-                              <button type="button" class="${ghostEditMode === 'off' ? 'is-active' : ''}" data-ghost-mode="off">Strokes</button>
-                              <button type="button" class="${ghostEditMode === 'move' ? 'is-active' : ''}" data-ghost-mode="move" ${layers.length ? '' : 'disabled'}>✥ Move</button>
-                              <button type="button" class="${ghostEditMode === 'pen' ? 'is-active' : ''}" data-ghost-mode="pen" ${selLayer?.type === 'shape' ? '' : 'disabled'}>✒ Shape</button>
-                            </div>
-
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-                              <button type="button" class="btn btn-sm" id="ghost-init-layers-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Split this character into separate movable symbol layers">⚡ Split Layers</button>
-                              <button type="button" class="btn btn-sm" id="ghost-add-shape-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Add a new vector curve shape layer (edit points &amp; thickness)">+ Shape</button>
-                              <button type="button" class="btn btn-sm" id="ghost-add-symbol-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" title="Add a symbol layer (e.g. ഷ, ഠ, ാ)">+ Symbol</button>
-                              <button type="button" class="btn btn-sm" id="ghost-from-stroke-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" ${curStrokes.length ? '' : 'disabled'} title="Convert selected/last writing stroke into a thick vector shape layer">⤷ From Stroke</button>
-                            </div>
-
-                            ${
-                              layers.length
+                          })()}
+                        `
+                        : `
+                          <div class="inspector-label"><span style="color:#c084fc;">Shape Tools</span><span style="color:var(--text-muted);font-size:9.5px;">Strokes locked</span></div>
+                          <div class="inspector-seg" style="grid-template-columns:1fr 1fr;flex-shrink:0;" title="Choose canvas interaction for Ghost shape layers">
+                            <button type="button" class="${ghostEditMode === 'move' ? 'is-active' : ''}" data-ghost-mode="move" ${gLayers.length ? '' : 'disabled'}>✥ Move Layer</button>
+                            <button type="button" class="${ghostEditMode === 'pen' ? 'is-active' : ''}" data-ghost-mode="pen" ${selLayer?.type === 'shape' ? '' : 'disabled'}>✒ Edit Shape</button>
+                          </div>
+                          ${
+                            selLayer
+                              ? selLayer.type === 'shape'
                                 ? `
-                                  <div class="ghost-layer-list">
-                                    ${layers.map((ly, li) => `
-                                      <div class="ghost-layer-row ${(selectedGhostLayerIndices.includes(li) || li === selectedGhostLayerIdx) ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" draggable="true" data-ghost-layer-select="${li}" title="Click to select · Shift+click multi-select · Drag to reorder">
-                                        <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
-                                          <span class="ghost-layer-badge ${ly.type === 'glyph' ? 'is-glyph' : ''}">${ly.type === 'glyph' ? 'T' : '◆'}</span>
-                                          <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ly.name || (ly.type === 'glyph' ? ly.text : `Shape ${li + 1}`))}</span>
-                                          ${ly.type === 'shape' ? `<span style="font-size:9.5px;color:var(--text-muted);">${ly.nodes?.length || 0}pt</span>` : ''}
-                                        </div>
-                                        <div class="ghost-layer-acts">
-                                          <button type="button" data-ghost-layer-vis="${li}" title="${ly.visible === false ? 'Show layer' : 'Hide layer'}">${ly.visible === false ? '◌' : '👁'}</button>
-                                          <button type="button" data-ghost-layer-lock="${li}" title="${ly.locked ? 'Unlock layer' : 'Lock layer'}">${ly.locked ? '🔒' : '🔓'}</button>
-                                          <button type="button" data-ghost-layer-move="${li}|-1" ${li === 0 ? 'disabled' : ''} title="Move behind">↓</button>
-                                          <button type="button" data-ghost-layer-move="${li}|1" ${li === layers.length - 1 ? 'disabled' : ''} title="Move forward">↑</button>
-                                          <button type="button" data-ghost-layer-dup="${li}" title="Duplicate layer">⧉</button>
-                                          <button type="button" data-ghost-layer-del="${li}" title="Delete layer" style="color:#fb7185;">✕</button>
-                                        </div>
-                                      </div>
-                                    `).join('')}
+                                  <div style="display:grid;gap:6px;">
+                                    <div style="display:flex;gap:4px;align-items:center;">
+                                      <input type="text" class="input" id="ghost-layer-name-inp" value="${esc(selLayer.name || '')}" placeholder="Layer name" style="flex:1;padding:3px 6px;font-size:11px;min-width:0;" />
+                                      <button type="button" class="stroke-vis-btn ${selLayer.filled !== false ? 'is-on' : ''}" id="ghost-layer-fill-btn" style="padding:2px 6px;font-size:10px;" title="Toggle filled solid shape">Fill</button>
+                                      <button type="button" class="stroke-vis-btn ${selLayer.closed !== false ? 'is-on' : ''}" id="ghost-layer-closed-btn" style="padding:2px 6px;font-size:10px;" title="Toggle closed vector loop">Close</button>
+                                    </div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                                      <button type="button" class="btn btn-sm" id="ghost-shape-smooth-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" ${(selLayer.nodes?.length || 0) >= 2 ? '' : 'disabled'}>〰 Smooth</button>
+                                      <button type="button" class="btn btn-danger btn-sm" id="ghost-shape-del-pt-btn" style="padding:3px 6px;font-size:10.5px;justify-content:center;" ${selectedGhostNodeIdx >= 0 && selectedGhostNodeIdx < (selLayer.nodes?.length || 0) ? '' : 'disabled'}>✕ Del Pt</button>
+                                    </div>
+                                    <div class="ghost-editor-grid">
+                                      <label>Thickness (${(selLayer.thickness || 0).toFixed(2)}×)<input type="range" data-ghost-layer-field="thickness" min="0" max="4.5" step="0.05" value="${selLayer.thickness || 0}" /></label>
+                                      <label>Opacity (${Math.round((selLayer.opacity ?? 1) * 100)}%)<input type="range" data-ghost-layer-field="opacity" min="0.05" max="1" step="0.02" value="${selLayer.opacity ?? 1}" /></label>
+                                      <label>X (${Math.round((selLayer.dx || 0) * 100)}%)<input type="range" data-ghost-layer-field="dx" min="-0.8" max="0.8" step="0.01" value="${selLayer.dx || 0}" /></label>
+                                      <label>Y (${Math.round((selLayer.dy || 0) * 100)}%)<input type="range" data-ghost-layer-field="dy" min="-0.8" max="0.8" step="0.01" value="${selLayer.dy || 0}" /></label>
+                                      <label>Scale X (${(selLayer.scaleX || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleX" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleX || 1}" /></label>
+                                      <label>Scale Y (${(selLayer.scaleY || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleY" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleY || 1}" /></label>
+                                      <label style="grid-column:span 2;">Rotate (${Math.round(selLayer.rot || 0)}°)<input type="range" data-ghost-layer-field="rot" min="-180" max="180" step="1" value="${selLayer.rot || 0}" /></label>
+                                    </div>
+                                    ${ghostEditMode === 'pen' ? `<div style="font-size:10px;color:#c084fc;text-align:center;">Click canvas: add pt · Drag dot/diamond · Dbl-click: smooth/sharp · Right-click: del pt</div>` : ''}
                                   </div>
                                 `
-                                : `<div style="font-size:10.5px;color:var(--text-muted);text-align:center;padding:4px 2px;border:1px dashed var(--border);border-radius:7px;">Click <strong>⚡ Split Layers</strong>, <strong>+ Shape</strong>, or <strong>⤷ From Stroke</strong> to edit layers</div>`
-                            }
-
-                            ${
-                              selLayer
-                                ? selLayer.type === 'shape'
-                                  ? `
-                                    <div style="display:grid;gap:5px;padding-top:4px;border-top:1px solid var(--border);">
-                                      <div style="display:flex;gap:4px;align-items:center;">
-                                        <input type="text" class="input" id="ghost-layer-name-inp" value="${esc(selLayer.name || '')}" placeholder="Layer name" style="flex:1;padding:3px 6px;font-size:11px;min-width:0;" />
-                                        <button type="button" class="stroke-vis-btn ${selLayer.filled !== false ? 'is-on' : ''}" id="ghost-layer-fill-btn" style="padding:2px 6px;font-size:10px;" title="Toggle filled solid shape">Fill</button>
-                                        <button type="button" class="stroke-vis-btn ${selLayer.closed !== false ? 'is-on' : ''}" id="ghost-layer-closed-btn" style="padding:2px 6px;font-size:10px;" title="Toggle closed vector loop">Close</button>
-                                      </div>
-                                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-                                        <button type="button" class="btn btn-sm" id="ghost-shape-smooth-btn" style="padding:2px 5px;font-size:10px;justify-content:center;" ${(selLayer.nodes?.length || 0) >= 2 ? '' : 'disabled'}>〰 Smooth</button>
-                                        <button type="button" class="btn btn-danger btn-sm" id="ghost-shape-del-pt-btn" style="padding:2px 5px;font-size:10px;justify-content:center;" ${selectedGhostNodeIdx >= 0 && selectedGhostNodeIdx < (selLayer.nodes?.length || 0) ? '' : 'disabled'}>✕ Del Pt</button>
-                                      </div>
-                                      <div class="ghost-editor-grid">
-                                        <label>Thickness (${(selLayer.thickness || 0).toFixed(2)}×)<input type="range" data-ghost-layer-field="thickness" min="0" max="4.5" step="0.05" value="${selLayer.thickness || 0}" /></label>
-                                        <label>Opacity (${Math.round((selLayer.opacity ?? 1) * 100)}%)<input type="range" data-ghost-layer-field="opacity" min="0.05" max="1" step="0.02" value="${selLayer.opacity ?? 1}" /></label>
-                                        <label>X (${Math.round((selLayer.dx || 0) * 100)}%)<input type="range" data-ghost-layer-field="dx" min="-0.8" max="0.8" step="0.01" value="${selLayer.dx || 0}" /></label>
-                                        <label>Y (${Math.round((selLayer.dy || 0) * 100)}%)<input type="range" data-ghost-layer-field="dy" min="-0.8" max="0.8" step="0.01" value="${selLayer.dy || 0}" /></label>
-                                        <label>Scale X (${(selLayer.scaleX || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleX" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleX || 1}" /></label>
-                                        <label>Scale Y (${(selLayer.scaleY || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleY" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleY || 1}" /></label>
-                                        <label style="grid-column:span 2;">Rotate (${Math.round(selLayer.rot || 0)}°)<input type="range" data-ghost-layer-field="rot" min="-180" max="180" step="1" value="${selLayer.rot || 0}" /></label>
-                                      </div>
-                                      ${ghostEditMode === 'pen' ? `<div style="font-size:10px;color:#c084fc;text-align:center;">Click canvas: add pt · Drag dot/diamond · Dbl-click: smooth/sharp · Right-click: del pt</div>` : ''}
+                                : `
+                                  <div style="display:grid;gap:6px;">
+                                    <div style="display:flex;gap:4px;align-items:center;">
+                                      <input type="text" class="input" id="ghost-layer-text-inp" value="${esc(selLayer.text || '')}" placeholder="Symbol" style="width:72px;padding:3px 6px;font-size:14px;font-weight:800;text-align:center;" />
+                                      <input type="text" class="input" id="ghost-layer-name-inp" value="${esc(selLayer.name || '')}" placeholder="Layer label" style="flex:1;padding:3px 6px;font-size:11px;min-width:0;" />
                                     </div>
-                                  `
-                                  : `
-                                    <div style="display:grid;gap:5px;padding-top:4px;border-top:1px solid var(--border);">
-                                      <div style="display:flex;gap:4px;align-items:center;">
-                                        <input type="text" class="input" id="ghost-layer-text-inp" value="${esc(selLayer.text || '')}" placeholder="Symbol" style="width:72px;padding:3px 6px;font-size:14px;font-weight:800;text-align:center;" />
-                                        <input type="text" class="input" id="ghost-layer-name-inp" value="${esc(selLayer.name || '')}" placeholder="Layer label" style="flex:1;padding:3px 6px;font-size:11px;min-width:0;" />
-                                      </div>
-                                      <div class="ghost-editor-grid">
-                                        <label>Size (${(selLayer.size || 0.72).toFixed(2)}×)<input type="range" data-ghost-layer-field="size" min="0.2" max="1.6" step="0.02" value="${selLayer.size || 0.72}" /></label>
-                                        <label>Opacity (${Math.round((selLayer.opacity ?? 1) * 100)}%)<input type="range" data-ghost-layer-field="opacity" min="0.05" max="1" step="0.02" value="${selLayer.opacity ?? 1}" /></label>
-                                        <label>X (${Math.round((selLayer.dx || 0) * 100)}%)<input type="range" data-ghost-layer-field="dx" min="-0.8" max="0.8" step="0.01" value="${selLayer.dx || 0}" /></label>
-                                        <label>Y (${Math.round((selLayer.dy || 0) * 100)}%)<input type="range" data-ghost-layer-field="dy" min="-0.8" max="0.8" step="0.01" value="${selLayer.dy || 0}" /></label>
-                                        <label>Scale X (${(selLayer.scaleX || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleX" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleX || 1}" /></label>
-                                        <label>Scale Y (${(selLayer.scaleY || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleY" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleY || 1}" /></label>
-                                        <label style="grid-column:span 2;">Rotate (${Math.round(selLayer.rot || 0)}°)<input type="range" data-ghost-layer-field="rot" min="-180" max="180" step="1" value="${selLayer.rot || 0}" /></label>
-                                      </div>
+                                    <div class="ghost-editor-grid">
+                                      <label>Size (${(selLayer.size || 0.72).toFixed(2)}×)<input type="range" data-ghost-layer-field="size" min="0.2" max="1.6" step="0.02" value="${selLayer.size || 0.72}" /></label>
+                                      <label>Opacity (${Math.round((selLayer.opacity ?? 1) * 100)}%)<input type="range" data-ghost-layer-field="opacity" min="0.05" max="1" step="0.02" value="${selLayer.opacity ?? 1}" /></label>
+                                      <label>X (${Math.round((selLayer.dx || 0) * 100)}%)<input type="range" data-ghost-layer-field="dx" min="-0.8" max="0.8" step="0.01" value="${selLayer.dx || 0}" /></label>
+                                      <label>Y (${Math.round((selLayer.dy || 0) * 100)}%)<input type="range" data-ghost-layer-field="dy" min="-0.8" max="0.8" step="0.01" value="${selLayer.dy || 0}" /></label>
+                                      <label>Scale X (${(selLayer.scaleX || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleX" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleX || 1}" /></label>
+                                      <label>Scale Y (${(selLayer.scaleY || 1).toFixed(2)}×)<input type="range" data-ghost-layer-field="scaleY" min="0.25" max="2.5" step="0.02" value="${selLayer.scaleY || 1}" /></label>
+                                      <label style="grid-column:span 2;">Rotate (${Math.round(selLayer.rot || 0)}°)<input type="range" data-ghost-layer-field="rot" min="-180" max="180" step="1" value="${selLayer.rot || 0}" /></label>
                                     </div>
-                                  `
-                                : ''
-                            }
-
-                            <div class="ghost-editor-grid" style="padding-top:4px;border-top:1px solid var(--border);">
-                              <label>All X (${Math.round(gs.dx)}px)<input type="range" data-ghost-field="dx" min="-180" max="180" step="1" value="${gs.dx}" /></label>
-                              <label>All Y (${Math.round(gs.dy)}px)<input type="range" data-ghost-field="dy" min="-180" max="180" step="1" value="${gs.dy}" /></label>
-                              <label>All Opacity (${Math.round(gs.opacity * 100)}%)<input type="range" data-ghost-field="opacity" min="0.05" max="0.85" step="0.01" value="${gs.opacity}" /></label>
-                              <label>All Rotate (${Math.round(gs.rot)}°)<input type="range" data-ghost-field="rot" min="-180" max="180" step="1" value="${gs.rot}" /></label>
-                            </div>
+                                  </div>
+                                `
+                              : `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px 6px;">Select a shape layer above to edit its properties.</div>`
+                          }
+                          <div class="inspector-label" style="margin-top:4px;padding-top:6px;border-top:1px solid var(--border);"><span>All Shapes</span></div>
+                          <div class="ghost-editor-grid">
+                            <label>All X (${Math.round(gs.dx)}px)<input type="range" data-ghost-field="dx" min="-180" max="180" step="1" value="${gs.dx}" /></label>
+                            <label>All Y (${Math.round(gs.dy)}px)<input type="range" data-ghost-field="dy" min="-180" max="180" step="1" value="${gs.dy}" /></label>
+                            <label>All Opacity (${Math.round(gs.opacity * 100)}%)<input type="range" data-ghost-field="opacity" min="0.05" max="0.85" step="0.01" value="${gs.opacity}" /></label>
+                            <label>All Rotate (${Math.round(gs.rot)}°)<input type="range" data-ghost-field="rot" min="-180" max="180" step="1" value="${gs.rot}" /></label>
                           </div>
-                        `;
-                      })()
-                    : ''
-                }
-                ${
-                  strokeInputMode === 'pen'
-                    ? (() => {
-                        const penRange = getSelectedPenRange();
-                        return `
-                          <button type="button" class="btn btn-primary btn-sm" id="finish-pen-btn" style="width:100%;justify-content:center;" ${pendingPenNodes.length < 2 ? 'disabled' : ''}>✓ Finish Curve (${pendingPenNodes.length} pts)</button>
-                          <div class="inspector-btn-grid">
-                            <button type="button" class="btn btn-sm ${strokeInsertMode ? 'btn-primary' : ''}" id="insert-pen-dot-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Click green curve to insert a dot">+ Insert Dot</button>
-                            <button type="button" class="btn btn-sm" id="close-pen-loop-btn" ${pendingPenNodes.length < 2 ? 'disabled' : ''} title="Close loop back to start">○ Close Loop</button>
-                            <button type="button" class="btn btn-sm" id="smooth-pen-area-btn" ${pendingPenNodes.length < 3 ? 'disabled' : ''} title="Smooth selected dot/range (Ctrl+click a 2nd dot to pick an area)">${penRange.isRange ? `✨ Smooth (${penRange.count})` : '✨ Smooth Area'}</button>
-                            <button type="button" class="btn btn-sm" id="smooth-pen-all-btn" ${pendingPenNodes.length < 3 ? 'disabled' : ''} title="Smooth the entire active curve">〰 Smooth All</button>
-                            <button type="button" class="btn btn-sm" id="toggle-pen-handles-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">${pendingPenNodes[selectedPenIdx]?.hIn || pendingPenNodes[selectedPenIdx]?.hOut ? '⌞ Sharp' : '〰 Handles'}</button>
-                            <button type="button" class="btn btn-danger btn-sm" id="delete-pen-node-btn" style="${selectedPenIdx >= 0 && selectedPenIdx < pendingPenNodes.length ? '' : 'display:none;'}">✕ Del Dot</button>
-                          </div>
-                        `;
-                      })()
-                    : strokeInputMode === 'move'
-                      ? (() => {
-                          const selList = getActiveStrokeSelection(curStrokes);
-                          const hasLayer = selList.length > 0;
-                          const isMulti = selList.length > 1;
-                          const canResetT = selList.some((i) => hasLayerTransformChanges(selectedStrokeChar, i));
-                          const selLabel = isMulti
-                            ? `${selList.length} strokes (${selList.map((i) => `#${i + 1}`).join(', ')})`
-                            : hasLayer
-                              ? `Stroke #${selList[0] + 1}`
-                              : '';
-                          return `
-                            <div style="font-size:11.5px;color:var(--text-muted);padding:5px 8px;border-radius:10px;background:var(--surface-elevated);border:1px solid var(--border);line-height:1.35;">
-                              ${hasLayer ? `Active: <strong style="color:var(--accent-text);">${esc(selLabel)}</strong> · Shift+click to add/remove` : 'Click stroke to select · Shift+click to multi-select'}
-                            </div>
-                            ${curStrokes.length > 1 ? `
-                              <div style="display:flex;gap:4px;">
-                                <button type="button" class="btn btn-sm" id="layer-select-all-btn" style="flex:1;justify-content:center;padding:3px 6px;font-size:10.5px;">Select All (${curStrokes.length})</button>
-                                <button type="button" class="btn btn-sm" id="layer-clear-sel-btn" ${hasLayer ? '' : 'disabled'} style="flex:1;justify-content:center;padding:3px 6px;font-size:10.5px;">Clear Sel</button>
-                              </div>
-                            ` : ''}
-                            <div class="inspector-btn-grid">
-                              <button type="button" class="btn btn-primary btn-sm" id="layer-copy-btn" ${hasLayer ? '' : 'disabled'} title="Copy selected stroke(s) to paste on another letter (Ctrl+C)">📋 Copy ${isMulti ? `(${selList.length})` : (hasLayer ? `S${selList[0] + 1}` : '')}</button>
-                              <button type="button" class="btn btn-sm" id="layer-dup-btn" ${hasLayer ? '' : 'disabled'} title="Duplicate selected stroke layer(s)">⧉ Duplicate${isMulti ? ` (${selList.length})` : ''}</button>
-                              <button type="button" class="btn btn-sm" id="layer-edit-pen-btn" ${selList.length === 1 ? '' : 'disabled'} title="Edit single layer in Curve Pen">✒ Edit Curve</button>
-                              <button type="button" class="btn btn-sm" id="layer-reset-transform-btn" ${canResetT ? '' : 'disabled'} title="Reset all move, resize, rotate &amp; flip transforms on selected stroke(s)">↺ Reset Transform</button>
-                              <button type="button" class="btn btn-sm" id="layer-flip-h-btn" ${hasLayer ? '' : 'disabled'} title="Flip selected layer(s) horizontally">↔ Flip H</button>
-                              <button type="button" class="btn btn-sm" id="layer-flip-v-btn" ${hasLayer ? '' : 'disabled'} title="Flip selected layer(s) vertically">↕ Flip V</button>
-                              <button type="button" class="btn btn-sm" id="layer-rot-ccw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate selected layer(s) -5 degrees">↺ -5°</button>
-                              <button type="button" class="btn btn-sm" id="layer-rot-cw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate selected layer(s) +5 degrees">↻ +5°</button>
-                            </div>
-                          `;
-                        })()
-                      : strokeInputMode === 'points'
-                        ? `<button type="button" class="btn btn-primary btn-sm" id="finish-waypoints-btn" style="width:100%;justify-content:center;" ${pendingWaypoints.length < 2 ? 'disabled' : ''}>✓ Finish Stroke (${pendingWaypoints.length} pts)</button>`
-                        : ''
-                }
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
-                  <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? '' : 'disabled'} title="Undo last edit (Ctrl+Z)${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).undo.length} step(s)` : ''}" style="justify-content:center;">↩ Undo</button>
-                  <button type="button" class="btn btn-sm" id="redo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? '' : 'disabled'} title="Redo edit (Ctrl+Y / Ctrl+Shift+Z)${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).redo.length} step(s)` : ''}" style="justify-content:center;">↪ Redo</button>
-                  <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn" style="justify-content:center;">✨ Built-In</button>
-                </div>
-                <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
-
-                <div class="inspector-label" style="margin-top:2px;"><span>Pace &amp; Thickness</span></div>
-                <div class="inspector-seg inspector-seg-2" title="Choose how animation paces along the stroke (does not alter your saved curve)">
-                  <button type="button" class="${strokeAnimPace === 'smooth_arc' ? 'is-active' : ''}" data-anim-pace="smooth_arc" title="Equal-distance animation sampling with ease-in/out around sharp corners & ends">Smooth + Corners</button>
-                  <button type="button" class="${strokeAnimPace === 'segment_pace' ? 'is-active' : ''}" data-anim-pace="segment_pace" title="Linear pace based directly on distance between consecutive points">Point Pace</button>
-                </div>
-                ${(() => {
-                  const curThick = getGlyphStrokeThickness(selectedStrokeChar);
-                  return `
-                    <div class="stroke-thickness-row">
-                      <span style="font-size:11px;font-weight:800;color:var(--text-muted);white-space:nowrap;">Line</span>
-                      <input type="range" id="stroke-thickness-slider" min="0.3" max="2.4" step="0.1" value="${curThick}" />
-                      <span id="stroke-thickness-val" style="font-size:11px;font-weight:800;min-width:32px;text-align:right;">${curThick.toFixed(1)}×</span>
-                    </div>
-                    <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:space-between;">
-                      ${[
-                        { v: 0.5, l: 'Thin' },
-                        { v: 1.0, l: 'Normal' },
-                        { v: 1.5, l: 'Bold' },
-                        { v: 2.0, l: 'Brush' }
-                      ]
-                        .map((p) => `<button type="button" class="stroke-vis-btn ${Math.abs(curThick - p.v) < 0.06 ? 'is-on' : ''}" data-thickness-preset="${p.v}" style="padding:2px 7px;font-size:10.5px;flex:1;">${p.l}</button>`)
-                        .join('')}
-                    </div>
-                  `;
-                })()}
-              </div>
+                        `
+                    }
+                  </div>
+                `;
+              })()}
 
               ${
                 isAdmin
@@ -7217,6 +7257,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   return;
                 }
               }
+              return; // Writing strokes are locked while editing Shape tab
             }
             const hitGuide = hitTestGuideLine(pt);
             if (hitGuide) {
@@ -7815,8 +7856,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           btn.addEventListener('click', () => {
             const wantGhost = btn.dataset.v2LayerTab === 'ghost';
             showGhostEditor = wantGhost;
-            if (wantGhost && !strokeVisibility.ghost) strokeVisibility.ghost = true;
-            if (!wantGhost) ghostEditMode = 'off';
+            if (wantGhost) {
+              if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
+              const gs = getGhostShape(glyph);
+              if (ghostEditMode === 'off' && Array.isArray(gs.layers) && gs.layers.length) {
+                ghostEditMode = 'move';
+              } else if (!Array.isArray(gs.layers) || !gs.layers.length) {
+                ghostEditMode = 'move';
+              }
+            } else {
+              ghostEditMode = 'off';
+            }
             render();
           });
         });
