@@ -621,6 +621,11 @@
     .studio-shell { display: grid; grid-template-rows: 50px minmax(0, 1fr); padding: 0; min-height: 100vh; gap: 0; }
     .studio-topbar { height: 50px; margin: 0; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; position: sticky; top: 0; z-index: 60; }
     .studio-v2-body { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: calc(100vh - 50px); }
+    .studio-v2-body:has(.studio-auth-gate),
+    .studio-v2-body.is-signed-out { grid-template-columns: 1fr; }
+    .studio-v2-body:has(.studio-auth-gate) .studio-v2-main,
+    .studio-v2-body.is-signed-out .studio-v2-main { grid-column: 1; padding: 24px 16px; }
+    .studio-auth-gate { width: 100%; box-sizing: border-box; }
     .studio-icon-rail { width: 64px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding: 10px 6px; gap: 6px; position: sticky; top: 50px; height: calc(100vh - 50px); box-sizing: border-box; z-index: 40; }
     .studio-icon-rail .section-tab-btn { width: 52px; padding: 7px 2px 6px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.01em; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s; line-height: 1.1; }
     .studio-icon-rail .section-tab-btn:hover { background: var(--surface-elevated); color: var(--text); }
@@ -5021,6 +5026,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const gUser = getCurrentGoogleUser();
       const isPremiumEdition = APP_CONFIG.appEdition === 'premium';
 
+      const v2Body = document.querySelector('.studio-v2-body');
+      if (v2Body) v2Body.classList.toggle('is-signed-out', !gUser);
       if (!gUser) {
         if (authControls) authControls.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
