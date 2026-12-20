@@ -994,16 +994,22 @@
       gap: 6px;
     }
     .stroke-row-actions {
-      display: flex;
-      gap: 3px;
-      flex-wrap: nowrap;
-      justify-content: flex-end;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 2px;
+      align-items: center;
     }
     .stroke-row-actions .btn-sm {
-      padding: 2px 6px;
-      font-size: 11px;
-      border-radius: 6px;
+      height: 30px;
+      padding: 0 8px;
+      font-size: 12px;
+      border-radius: 8px;
       min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: none;
     }
     .ghost-editor-panel {
       background: var(--surface-elevated);
@@ -1613,7 +1619,54 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }));
       }
       // Split combining/conjunct characters into separate editable symbol layers (dropping virama ്)
-      const chars = Array.from(g).filter((c) => c !== '\u0d4d' && c !== '\u200d' && c !== '\u200c' && c.trim());
+      let chars = Array.from(g).filter((c) => c !== '\u0d4d' && c !== '\u200d' && c !== '\u200c' && c.trim());
+      // If still a single precomposed glyph (e.g. ê, é, à, ñ, å, ö, ü, ç, ё, й), decompose via NFD
+      if (chars.length === 1) {
+        const nfd = Array.from(g.normalize('NFD')).filter((c) => c !== '\u0d4d' && c !== '\u200d' && c !== '\u200c' && c.trim());
+        if (nfd.length > 1) {
+          const COMBINING_TO_SPACING = {
+            '\u0300': { ch: '`', dy: -0.26, s: 0.72 },
+            '\u0301': { ch: '´', dy: -0.26, s: 0.72 },
+            '\u0302': { ch: 'ˆ', dy: -0.26, s: 0.78 },
+            '\u0303': { ch: '˜', dy: -0.26, s: 0.76 },
+            '\u0304': { ch: '¯', dy: -0.26, s: 0.72 },
+            '\u0306': { ch: '˘', dy: -0.26, s: 0.74 },
+            '\u0307': { ch: '˙', dy: -0.26, s: 0.74 },
+            '\u0308': { ch: '¨', dy: -0.26, s: 0.74 },
+            '\u030A': { ch: '˚', dy: -0.26, s: 0.74 },
+            '\u030B': { ch: '˝', dy: -0.26, s: 0.74 },
+            '\u030C': { ch: 'ˇ', dy: -0.26, s: 0.74 },
+            '\u0327': { ch: '¸', dy: 0.24, s: 0.72 },
+            '\u0328': { ch: '˛', dy: 0.24, s: 0.72 }
+          };
+          return nfd.map((ch, i) => {
+            const mark = COMBINING_TO_SPACING[ch];
+            if (mark) {
+              return normalizeGhostLayer({
+                id: makeGhostLayerId(),
+                name: mark.ch,
+                type: 'glyph',
+                text: mark.ch,
+                dx: 0,
+                dy: mark.dy,
+                size: mark.s,
+                scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+              });
+            }
+            const isMark = /\p{M}/u.test(ch);
+            return normalizeGhostLayer({
+              id: makeGhostLayerId(),
+              name: ch,
+              type: 'glyph',
+              text: ch,
+              dx: 0,
+              dy: isMark ? -0.22 : (i === 0 ? 0.04 : 0),
+              size: isMark ? 0.7 : 0.92,
+              scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+            });
+          });
+        }
+      }
       if (chars.length > 1) {
         const step = 0.56 / Math.max(1, chars.length - 1);
         return chars.map((ch, i) => normalizeGhostLayer({
