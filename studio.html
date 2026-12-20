@@ -1339,6 +1339,48 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let ghostDragState = null;
     let ghostDragLiveLayers = null; // In-memory layers during pointer drag (avoids localStorage + getImageData thrash!)
     let _thumbSyncRaf = 0;
+    let ghostHistoryByGlyph = {}; // { [glyph]: { undo: layersJson[], redo: layersJson[] } }
+    function getGhostHistory(g) {
+      if (!g) return { undo: [], redo: [] };
+      if (!ghostHistoryByGlyph[g]) ghostHistoryByGlyph[g] = { undo: [], redo: [] };
+      return ghostHistoryByGlyph[g];
+    }
+    function pushGhostUndoSnapshot(g, layersOverride = null) {
+      if (!g) return;
+      const h = getGhostHistory(g);
+      const src = layersOverride != null ? layersOverride : (getGhostShape(g).layers || []);
+      const snap = JSON.stringify(src);
+      if (h.undo.length && h.undo[h.undo.length - 1] === snap) return;
+      h.undo.push(snap);
+      if (h.undo.length > 80) h.undo.shift();
+      h.redo = [];
+    }
+    function performGhostUndo() {
+      const g = selectedStrokeChar;
+      const h = getGhostHistory(g);
+      if (!h.undo.length) { showStatus('Nothing to undo in Shape mode.'); return; }
+      const cur = JSON.stringify(getGhostShape(g).layers || []);
+      h.redo.push(cur);
+      const prev = JSON.parse(h.undo.pop());
+      saveGhostLayers(g, prev);
+      if (selectedGhostLayerIdx >= prev.length) selectedGhostLayerIdx = prev.length - 1;
+      selectedGhostLayerIndices = selectedGhostLayerIdx >= 0 ? [selectedGhostLayerIdx] : [];
+      showStatus(`Undid shape edit (${h.undo.length} left).`);
+      render();
+    }
+    function performGhostRedo() {
+      const g = selectedStrokeChar;
+      const h = getGhostHistory(g);
+      if (!h.redo.length) { showStatus('Nothing to redo in Shape mode.'); return; }
+      const cur = JSON.stringify(getGhostShape(g).layers || []);
+      h.undo.push(cur);
+      const next = JSON.parse(h.redo.pop());
+      saveGhostLayers(g, next);
+      if (selectedGhostLayerIdx >= next.length) selectedGhostLayerIdx = next.length - 1;
+      selectedGhostLayerIndices = selectedGhostLayerIdx >= 0 ? [selectedGhostLayerIdx] : [];
+      showStatus(`Redid shape edit (${h.redo.length} left).`);
+      render();
+    }
     let mergeAnchorStrokeIdx = null;
     let studioUiLang = typeof savedStudioView.studioUiLang === 'string' && savedStudioView.studioUiLang ? savedStudioView.studioUiLang : 'en';
     let studioI18nDict = {};
@@ -6029,6 +6071,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                 `
                               : `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px 6px;">Select a shape layer above to edit its properties.</div>`
                           }
+                          <div class="inspector-btn-grid" style="margin-top:4px;">
+                            <button type="button" class="btn btn-sm" id="ghost-undo-btn" ${getGhostHistory(selectedStrokeChar).undo.length ? '' : 'disabled'} title="Undo shape edit (Ctrl+Z)">↩ Undo</button>
+                            <button type="button" class="btn btn-sm" id="ghost-redo-btn" ${getGhostHistory(selectedStrokeChar).redo.length ? '' : 'disabled'} title="Redo shape edit (Ctrl+Y / Ctrl+Shift+Z)">↪ Redo</button>
+                            <button type="button" class="btn btn-sm" id="ghost-flip-h-btn" ${selLayer ? '' : 'disabled'} title="Flip selected shape horizontally">↔ Flip H</button>
+                            <button type="button" class="btn btn-sm" id="ghost-flip-v-btn" ${selLayer ? '' : 'disabled'} title="Flip selected shape vertically">↕ Flip V</button>
+                            <button type="button" class="btn btn-sm" id="ghost-rot-ccw-btn" ${selLayer ? '' : 'disabled'} title="Rotate selected shape -5°">↺ -5°</button>
+                            <button type="button" class="btn btn-sm" id="ghost-rot-cw-btn" ${selLayer ? '' : 'disabled'} title="Rotate selected shape +5°">↻ +5°</button>
+                            <button type="button" class="btn btn-sm" id="ghost-dup-sel-btn" ${selLayer ? '' : 'disabled'} title="Duplicate selected shape layer">⧉ Duplicate</button>
+                            <button type="button" class="btn btn-sm" id="ghost-reset-transform-btn" ${selLayer ? '' : 'disabled'} title="Reset position, scale &amp; rotation of selected shape">↺ Reset Tr</button>
+                          </div>
                           <div class="inspector-label" style="margin-top:4px;padding-top:6px;border-top:1px solid var(--border);"><span>All Shapes</span></div>
                           <div class="ghost-editor-grid">
                             <label>All X (${Math.round(gs.dx)}px)<input type="range" data-ghost-field="dx" min="-180" max="180" step="1" value="${gs.dx}" /></label>
@@ -6990,6 +7042,31 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const canvasPxToGhostLayerLocal = (pt, gs, ly) => {
             const [x, y] = canvasPxToGhostLayerUnscaled(pt, gs, ly);
             return [x / (ly.scaleX || 1), y / (ly.scaleY || 1)];
+          };
+          // Single source of truth for unscaled Shape layer bbox + 8 scale handles + rotate handle
+          const getGhostLayerHandleGeom = (gs, ly, viewScale) => {
+            const b0 = getGhostLayerLocalBounds(ly, size);
+            if (!b0) return null;
+            const effInvZ = (1 / Math.max(0.25, viewScale)) / Math.max(0.25, Math.min(Math.abs(gs.scaleX || 1), Math.abs(gs.scaleY || 1)));
+            const sx = Number(ly.scaleX) || 1;
+            const sy = Number(ly.scaleY) || 1;
+            const bx1 = b0.minX * sx, bx2 = b0.maxX * sx;
+            const by1 = b0.minY * sy, by2 = b0.maxY * sy;
+            const bMinX = Math.min(bx1, bx2), bMaxX = Math.max(bx1, bx2);
+            const bMinY = Math.min(by1, by2), bMaxY = Math.max(by1, by2);
+            const bcx = (bMinX + bMaxX) * 0.5, bcy = (bMinY + bMaxY) * 0.5;
+            const rotY = bMinY - 26 * effInvZ;
+            const handles = [
+              { id: 'nw', axis: 'both', x: bMinX, y: bMinY, cursor: 'nwse-resize' },
+              { id: 'ne', axis: 'both', x: bMaxX, y: bMinY, cursor: 'nesw-resize' },
+              { id: 'sw', axis: 'both', x: bMinX, y: bMaxY, cursor: 'nesw-resize' },
+              { id: 'se', axis: 'both', x: bMaxX, y: bMaxY, cursor: 'nwse-resize' },
+              { id: 'n',  axis: 'y',    x: bcx,   y: bMinY, cursor: 'ns-resize'   },
+              { id: 's',  axis: 'y',    x: bcx,   y: bMaxY, cursor: 'ns-resize'   },
+              { id: 'w',  axis: 'x',    x: bMinX, y: bcy,   cursor: 'ew-resize'   },
+              { id: 'e',  axis: 'x',    x: bMaxX, y: bcy,   cursor: 'ew-resize'   }
+            ];
+            return { bMinX, bMaxX, bMinY, bMaxY, bcx, bcy, rotY, effInvZ, handles };
           };
 
         const drawStudioCanvas = (animState = null) => {
@@ -8031,17 +8108,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               if (ly && !ly.locked) {
                 try { canvas.setPointerCapture(e.pointerId); } catch {}
                 if (ghostEditMode === 'move') {
-                  // Check 8-handle scale + rotate box first
-                  const b = getGhostLayerLocalBounds(ly, size);
-                  if (b) {
-                    const localPt = canvasPxToGhostLayerLocal(pt, gs, ly);
-                    const { scale: vs } = getViewMetrics();
-                    const rad = 14 / Math.max(0.25, vs * (gs.scaleX || 1) * (ly.scaleX || 1));
-                    const rotY = b.minY - 26 / Math.max(0.25, vs);
-                    if (Math.hypot(localPt[0] - b.cx, localPt[1] - rotY) <= rad) {
-                      // Transform the layer's true local bbox center (b.cx, b.cy) into canvas space
-                      let px = b.cx * (Number(ly.scaleX) || 1);
-                      let py = b.cy * (Number(ly.scaleY) || 1);
+                  // Check 8-handle scale + rotate box in UNSCALED local space (matches drawStudioCanvas 1:1!)
+                  const { scale: vs } = getViewMetrics();
+                  const geom = getGhostLayerHandleGeom(gs, ly, vs);
+                  if (geom) {
+                    const uPt = canvasPxToGhostLayerUnscaled(pt, gs, ly);
+                    const rad = 14 * geom.effInvZ;
+                    if (Math.hypot(uPt[0] - geom.bcx, uPt[1] - geom.rotY) <= rad * 1.15) {
+                      let px = geom.bcx, py = geom.bcy;
                       if (ly.rot) {
                         const a = (ly.rot * Math.PI) / 180;
                         const nx = px * Math.cos(a) - py * Math.sin(a);
@@ -8058,10 +8132,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       }
                       const cx = size / 2 + (gs.dx || 0) * size + px;
                       const cy = size / 2 + (gs.dy || 0) * size + py;
+                      const preSnap = JSON.parse(JSON.stringify(gs.layers));
                       ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
                       ghostDragState = {
                         kind: 'rotate',
                         layerIdx: selectedGhostLayerIdx,
+                        preSnap,
                         cx, cy,
                         startAngle: Math.atan2(pt[1] - cy, pt[0] - cx),
                         origRot: Number(ly.rot) || 0
@@ -8069,34 +8145,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       canvas.style.cursor = 'grabbing';
                       return;
                     }
-                    const gHandles = [
-                      { id: 'nw', axis: 'both', x: b.minX, y: b.minY },
-                      { id: 'ne', axis: 'both', x: b.maxX, y: b.minY },
-                      { id: 'sw', axis: 'both', x: b.minX, y: b.maxY },
-                      { id: 'se', axis: 'both', x: b.maxX, y: b.maxY },
-                      { id: 'n',  axis: 'y',    x: b.cx,   y: b.minY },
-                      { id: 's',  axis: 'y',    x: b.cx,   y: b.maxY },
-                      { id: 'w',  axis: 'x',    x: b.minX, y: b.cy   },
-                      { id: 'e',  axis: 'x',    x: b.maxX, y: b.cy   }
-                    ];
-                    for (const h of gHandles) {
-                      if (Math.hypot(localPt[0] - h.x, localPt[1] - h.y) <= rad) {
-                        const unscaledPt = canvasPxToGhostLayerUnscaled(pt, gs, ly);
-                        const uCx = b.cx * (Number(ly.scaleX) || 1);
-                        const uCy = b.cy * (Number(ly.scaleY) || 1);
+                    for (const h of geom.handles) {
+                      if (Math.hypot(uPt[0] - h.x, uPt[1] - h.y) <= rad) {
+                        const preSnap = JSON.parse(JSON.stringify(gs.layers));
                         ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
                         ghostDragState = {
                           kind: 'scale',
                           axis: h.axis,
                           layerIdx: selectedGhostLayerIdx,
-                          startDistX: Math.max(8, Math.abs(unscaledPt[0] - uCx)),
-                          startDistY: Math.max(8, Math.abs(unscaledPt[1] - uCy)),
-                          startDist: Math.max(10, Math.hypot(unscaledPt[0] - uCx, unscaledPt[1] - uCy)),
+                          preSnap,
+                          startDistX: Math.max(8, Math.abs(uPt[0] - geom.bcx)),
+                          startDistY: Math.max(8, Math.abs(uPt[1] - geom.bcy)),
+                          startDist: Math.max(10, Math.hypot(uPt[0] - geom.bcx, uPt[1] - geom.bcy)),
                           origScaleX: Number(ly.scaleX) || 1,
                           origScaleY: Number(ly.scaleY) || 1,
-                          cx: uCx, cy: uCy
+                          cx: geom.bcx, cy: geom.bcy
                         };
-                        canvas.style.cursor = 'grabbing';
+                        canvas.style.cursor = h.cursor;
                         return;
                       }
                     }
@@ -8107,8 +8172,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     origDx: gs.layers[i]?.dx || 0,
                     origDy: gs.layers[i]?.dy || 0
                   }));
+                  const preSnap = JSON.parse(JSON.stringify(gs.layers));
                   ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
-                  ghostDragState = { kind: 'move', startPt: pt, origDx: ly.dx || 0, origDy: ly.dy || 0, layerIdx: selectedGhostLayerIdx, items };
+                  ghostDragState = { kind: 'move', startPt: pt, origDx: ly.dx || 0, origDy: ly.dy || 0, layerIdx: selectedGhostLayerIdx, items, preSnap };
                   canvas.style.cursor = 'grabbing';
                   return;
                 }
@@ -8298,6 +8364,32 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           canvas.addEventListener('pointermove', (e) => {
             const [sx, sy] = screenPtFromEvent(e);
+            // Hover cursor feedback for Shape transform handles (scale, rotate, move)
+            if (!ghostDragState && showGhostEditor && ghostEditMode === 'move' && !spaceKeyHeld && !strokePanMode) {
+              const ptHover = ptFromEvent(e);
+              const gsH = getGhostShape(glyph);
+              const lyH = Array.isArray(gsH.layers) && selectedGhostLayerIdx >= 0 ? gsH.layers[selectedGhostLayerIdx] : null;
+              if (lyH && !lyH.locked && lyH.visible !== false) {
+                const { scale: vs } = getViewMetrics();
+                const geom = getGhostLayerHandleGeom(gsH, lyH, vs);
+                if (geom) {
+                  const uPt = canvasPxToGhostLayerUnscaled(ptHover, gsH, lyH);
+                  const rad = 14 * geom.effInvZ;
+                  let cur = 'default';
+                  if (Math.hypot(uPt[0] - geom.bcx, uPt[1] - geom.rotY) <= rad * 1.15) {
+                    cur = 'grab';
+                  } else {
+                    for (const h of geom.handles) {
+                      if (Math.hypot(uPt[0] - h.x, uPt[1] - h.y) <= rad) { cur = h.cursor; break; }
+                    }
+                    if (cur === 'default' && uPt[0] >= geom.bMinX && uPt[0] <= geom.bMaxX && uPt[1] >= geom.bMinY && uPt[1] <= geom.bMaxY) {
+                      cur = 'move';
+                    }
+                  }
+                  canvas.style.cursor = cur;
+                }
+              }
+            }
             if (ghostDragState && showGhostEditor && ghostEditMode !== 'off') {
               const pt = ptFromEvent(e);
               const gsDrawBase = getGhostShape(glyph);
@@ -8653,9 +8745,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (ghostDragState) {
               const kind = ghostDragState.kind;
               const live = ghostDragLiveLayers;
+              const preSnap = ghostDragState.preSnap;
               ghostDragState = null;
               ghostDragLiveLayers = null;
               if (live) {
+                if (preSnap) pushGhostUndoSnapshot(glyph, preSnap);
                 saveGhostLayers(glyph, live);
               }
               canvas.style.cursor = ghostEditMode === 'move' ? 'grab' : 'crosshair';
@@ -9170,6 +9264,110 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             drawStudioCanvas();
           });
         });
+        document.getElementById('ghost-undo-btn')?.addEventListener('click', () => performGhostUndo());
+        document.getElementById('ghost-redo-btn')?.addEventListener('click', () => performGhostRedo());
+        document.getElementById('ghost-flip-h-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const sel = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
+          if (!sel.length) return;
+          pushGhostUndoSnapshot(glyph);
+          sel.forEach((i) => {
+            const ly = gs.layers[i];
+            if (ly.type === 'shape' && Array.isArray(ly.nodes)) {
+              ly.nodes = ly.nodes.map((nd) => ({
+                p: { x: +(1 - nd.p.x).toFixed(4), y: nd.p.y },
+                hIn: nd.hIn ? { x: +(1 - nd.hIn.x).toFixed(4), y: nd.hIn.y } : null,
+                hOut: nd.hOut ? { x: +(1 - nd.hOut.x).toFixed(4), y: nd.hOut.y } : null
+              }));
+              if (Array.isArray(ly.holes)) {
+                ly.holes = ly.holes.map((h) => h.map((nd) => ({
+                  p: { x: +(1 - nd.p.x).toFixed(4), y: nd.p.y },
+                  hIn: nd.hIn ? { x: +(1 - nd.hIn.x).toFixed(4), y: nd.hIn.y } : null,
+                  hOut: nd.hOut ? { x: +(1 - nd.hOut.x).toFixed(4), y: nd.hOut.y } : null
+                })));
+              }
+            } else {
+              ly.rot = -(Number(ly.rot) || 0);
+            }
+          });
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.getElementById('ghost-flip-v-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const sel = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
+          if (!sel.length) return;
+          pushGhostUndoSnapshot(glyph);
+          sel.forEach((i) => {
+            const ly = gs.layers[i];
+            if (ly.type === 'shape' && Array.isArray(ly.nodes)) {
+              ly.nodes = ly.nodes.map((nd) => ({
+                p: { x: nd.p.x, y: +(1 - nd.p.y).toFixed(4) },
+                hIn: nd.hIn ? { x: nd.hIn.x, y: +(1 - nd.hIn.y).toFixed(4) } : null,
+                hOut: nd.hOut ? { x: nd.hOut.x, y: +(1 - nd.hOut.y).toFixed(4) } : null
+              }));
+              if (Array.isArray(ly.holes)) {
+                ly.holes = ly.holes.map((h) => h.map((nd) => ({
+                  p: { x: nd.p.x, y: +(1 - nd.p.y).toFixed(4) },
+                  hIn: nd.hIn ? { x: nd.hIn.x, y: +(1 - nd.hIn.y).toFixed(4) } : null,
+                  hOut: nd.hOut ? { x: nd.hOut.x, y: +(1 - nd.hOut.y).toFixed(4) } : null
+                })));
+              }
+            } else {
+              ly.rot = 180 - (Number(ly.rot) || 0);
+            }
+          });
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.getElementById('ghost-rot-ccw-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const sel = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
+          if (!sel.length) return;
+          pushGhostUndoSnapshot(glyph);
+          sel.forEach((i) => { gs.layers[i].rot = Math.max(-180, Math.min(180, (Number(gs.layers[i].rot) || 0) - 5)); });
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.getElementById('ghost-rot-cw-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const sel = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
+          if (!sel.length) return;
+          pushGhostUndoSnapshot(glyph);
+          sel.forEach((i) => { gs.layers[i].rot = Math.max(-180, Math.min(180, (Number(gs.layers[i].rot) || 0) + 5)); });
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.getElementById('ghost-dup-sel-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          if (!gs.layers?.[selectedGhostLayerIdx]) return;
+          pushGhostUndoSnapshot(glyph);
+          const copy = JSON.parse(JSON.stringify(gs.layers[selectedGhostLayerIdx]));
+          copy.id = makeGhostLayerId();
+          copy.name = `${copy.name || 'Shape'} copy`;
+          copy.dx = (Number(copy.dx) || 0) + 0.04;
+          copy.dy = (Number(copy.dy) || 0) + 0.04;
+          gs.layers.splice(selectedGhostLayerIdx + 1, 0, copy);
+          selectedGhostLayerIdx += 1;
+          selectedGhostLayerIndices = [selectedGhostLayerIdx];
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
+        document.getElementById('ghost-reset-transform-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          const sel = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
+          if (!sel.length) return;
+          pushGhostUndoSnapshot(glyph);
+          sel.forEach((i) => {
+            gs.layers[i].dx = 0;
+            gs.layers[i].dy = 0;
+            gs.layers[i].scaleX = 1;
+            gs.layers[i].scaleY = 1;
+            gs.layers[i].rot = 0;
+          });
+          saveGhostLayers(glyph, gs.layers);
+          render();
+        });
         document.getElementById('reset-ghost-shape-btn')?.addEventListener('click', () => {
           resetGhostShape(glyph);
           render();
@@ -9351,12 +9549,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const k = (e.key || '').toLowerCase();
             if (k === 'z' && !e.shiftKey) {
               e.preventDefault();
-              performStrokeUndo();
+              if (showGhostEditor) performGhostUndo();
+              else performStrokeUndo();
               return;
             }
             if (k === 'y' || (k === 'z' && e.shiftKey)) {
               e.preventDefault();
-              performStrokeRedo();
+              if (showGhostEditor) performGhostRedo();
+              else performStrokeRedo();
               return;
             }
             if (k === 'c') {
