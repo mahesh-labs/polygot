@@ -6983,8 +6983,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         const normToPx = ([nx, ny]) => [box.minX + nx * spanX, box.minY + ny * spanY];
         const pxToNorm = ([px, py]) => [
-          Number(Math.max(-0.5, Math.min(1.5, (px - box.minX) / spanX)).toFixed(3)),
-          Number(Math.max(-0.5, Math.min(1.5, (py - box.minY) / spanY)).toFixed(3))
+          Number(Math.max(-3.0, Math.min(4.0, (px - box.minX) / spanX)).toFixed(3)),
+          Number(Math.max(-3.0, Math.min(4.0, (py - box.minY) / spanY)).toFixed(3))
         ];
 
         const clampZoom = (z) => Math.max(0.5, Math.min(5.0, Math.round(z * 100) / 100));
