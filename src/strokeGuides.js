@@ -420,7 +420,7 @@ function composeMultiCharRaster(glyph, fontSpec, ras) {
 
 /* ---------- Glyph Rasterization & Ink Measurement ---------- */
 function rasterizeGlyph(glyph, width, height, fontSpec, ghostDrawer = null) {
-  const sampleW = 256;
+  const sampleW = width === height ? 640 : 256;
   const sampleH = Math.max(96, Math.round((height / width) * sampleW));
   const c = document.createElement('canvas');
   c.width = sampleW;

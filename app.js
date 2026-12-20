@@ -2732,7 +2732,7 @@ function renderCharactersView(course) {
             ${
               (isTestMode || (!isWordMode && activeStepIdx === 3)) && !(ds.result && ds.result.passed) && ds.guideMode === 'off'
                 ? `<div style="font-size:22px;font-weight:800;color:var(--accent-text);">"${escapeHtml(ch.romaji)}"</div>`
-                : `<div style="font-size:${isWordMode ? '20px' : '34px'};font-weight:800;line-height:1.1;">${escapeHtml(ch.glyph)}</div>`
+                : `<div style="font-size:${isWordMode ? '20px' : '34px'};font-weight:800;line-height:1.1;">${!isWordMode && hasCustomOrStackedGhost(ch.glyph) ? `<canvas data-ghost-thumb="${escapeHtml(ch.glyph)}" style="width:48px;height:44px;display:block;"></canvas>` : escapeHtml(ch.glyph)}</div>`
             }
             <div style="min-width:0;">
               ${!isTestMode ? `<div style="font-size:13.5px;font-weight:800;color:var(--accent-text);">${escapeHtml(isWordMode ? ch.translation : ch.romaji)}</div>` : ''}
