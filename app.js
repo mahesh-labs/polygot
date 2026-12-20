@@ -9990,6 +9990,61 @@ async function init() {
     // Ignore storage errors
   }
 
+  // Restore cached approved live courses from Admin Review Queue immediately (offline-safe)
+  const LIVE_APPROVED_KEY = 'polygot_live_approved_courses_v1';
+  const mergeLiveApprovedCourses = (list) => {
+    if (!Array.isArray(list) || !list.length) return false;
+    let changed = false;
+    list.forEach((raw) => {
+      if (!raw || !raw.id) return;
+      const c = { ...raw, _source: 'live-approved' };
+      const idx = state.courses.findIndex((x) => x.id === c.id);
+      if (idx >= 0) {
+        if (JSON.stringify(state.courses[idx]) !== JSON.stringify(c)) {
+          state.courses[idx] = c;
+          changed = true;
+        }
+      } else {
+        state.courses.push(c);
+        changed = true;
+      }
+      if (!Array.isArray(state.catalogEntries)) state.catalogEntries = [];
+      if (!state.catalogEntries.some((e) => e.id === c.id)) {
+        state.catalogEntries.push({
+          id: c.id,
+          title: c.title || c.id,
+          subtitle: c.subtitle || '',
+          author: c.author || 'Community Contributor',
+          version: c.version || '1.0.0',
+          iconGlyph: c.code || (c.targetLang?.code || c.id).slice(0, 2).toUpperCase(),
+          _liveApproved: true
+        });
+        changed = true;
+      }
+    });
+    return changed;
+  };
+  try {
+    const cachedApproved = JSON.parse(localStorage.getItem(LIVE_APPROVED_KEY) || '[]');
+    mergeLiveApprovedCourses(cachedApproved);
+  } catch {}
+  // Fetch latest approved courses from polygot-api in background (no app rebuild needed!)
+  (async () => {
+    try {
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      if (!apiBase) return;
+      const res = await fetch(`${apiBase}/api/courses/live?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.ok && Array.isArray(data.courses)) {
+        try { localStorage.setItem(LIVE_APPROVED_KEY, JSON.stringify(data.courses)); } catch {}
+        if (mergeLiveApprovedCourses(data.courses)) {
+          render();
+        }
+      }
+    } catch {}
+  })();
+
   // Synthesize ONLY the active course before first paint; load remaining enrolled courses in background
   const primaryCourseId = state.activeCourseId || state.enrolledCourseIds[0] || '';
   if (primaryCourseId) {
