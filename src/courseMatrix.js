@@ -5,6 +5,7 @@
  */
 
 import { getGitHubRawBase } from './config.js';
+import { getCachedContentBundle } from './contentSync.js';
 
 const LIVE_CACHE_NAME = 'polygot-live-courses-v1';
 let syllabusCache = null;
@@ -57,7 +58,18 @@ export async function loadMatrixSyllabus() {
   const bundled = await res.json();
   bundledLangCodes = new Set((bundled.languages || []).map((l) => l.code));
 
-  // Prefer cached live syllabus if it has newer or additional languages from GitHub
+  // Prefer OTA content-manifest cached syllabus, then live Cache API snapshot
+  const otaSyllabus = getCachedContentBundle('syllabus');
+  if (
+    otaSyllabus &&
+    Array.isArray(otaSyllabus.languages) &&
+    Array.isArray(otaSyllabus.tiers) &&
+    otaSyllabus.languages.length >= (bundled.languages || []).length
+  ) {
+    syllabusCache = annotateLiveLanguages(otaSyllabus);
+    return syllabusCache;
+  }
+
   const cachedLive = await readLiveCacheJson('/__live__/matrix/syllabus.json');
   if (
     cachedLive &&
@@ -122,7 +134,7 @@ export function parseMatrixCourseId(courseId) {
   const parts = String(courseId || '').split('-');
   if (parts.length !== 2) return null;
   const [src, tgt] = parts;
-  if (!src || !tgt || src === tgt) return null;
+  if (!src || !tgt) return null;
   const langs = getMatrixLanguages();
   if (!langs.some((l) => l.code === src) || !langs.some((l) => l.code === tgt)) return null;
   return { sourceCode: src, targetCode: tgt };
@@ -149,7 +161,12 @@ export async function loadLanguagePack(code) {
     }
   }
 
-  // 2. Check offline Cache API snapshot (essential for live-added languages while offline!)
+  // 2. Check OTA content-manifest cache & offline Cache API snapshot
+  const otaPack = getCachedContentBundle(`langs/${code}`);
+  if (otaPack && otaPack.items) {
+    langPackCache.set(code, otaPack);
+    return otaPack;
+  }
   const cachedPack = await readLiveCacheJson(liveKey);
   if (cachedPack && cachedPack.items) {
     langPackCache.set(code, cachedPack);
@@ -172,6 +189,12 @@ export async function loadLanguagePack(code) {
 export async function loadLanguageI18n(code) {
   if (i18nPackCache.has(code)) return i18nPackCache.get(code);
   const liveKey = `/__live__/i18n/${encodeURIComponent(code)}.json`;
+
+  const otaI18n = getCachedContentBundle(`i18n/${code}`);
+  if (otaI18n && typeof otaI18n === 'object') {
+    i18nPackCache.set(code, otaI18n);
+    return otaI18n;
+  }
 
   if (remoteMatrixSource) {
     try {
