@@ -2386,6 +2386,13 @@ function renderSidebar(course) {
         <button class="nav-btn ${state.view === 'settings' || state.view === 'studio' || state.view === 'backup' ? 'active' : ''}" data-nav="settings">
           ${uiIcon('settings', 22)} <span>Settings</span>
         </button>
+        ${
+          !isNativeAndroidNotifications() && !window.PolygotAndroid
+            ? `<a class="nav-btn" href="./studio.html" style="text-decoration:none;">
+                 ${uiIcon('edit', 21)} <span>Course Studio</span>
+               </a>`
+            : ''
+        }
         <button class="nav-btn" data-open-feedback="true">
           ${uiIcon('bug', 21)} <span>Report Bug / Idea</span>
         </button>
