@@ -1301,10 +1301,105 @@ function bindToastDismiss() {
 
 function cleanSpeechText(text) {
   return String(text || '')
+    .normalize('NFC')
+    .replace(/\u0D4D\u200C/g, '\u0D4D')
     .replace(/[〜~]/g, '')
     .replace(/\([^)]*\)/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+const CHAR_AUDIO_STORAGE_KEY = 'polygot_studio_char_audio_v1';
+function getCustomCharAudio(text) {
+  const key = String(text || '').trim().normalize('NFC');
+  if (!key) return '';
+  try {
+    const gMap = globalThis.__polygotCharAudio;
+    if (gMap && typeof gMap[key] === 'string' && gMap[key].startsWith('data:audio/')) return gMap[key];
+  } catch {}
+  try {
+    const stored = JSON.parse(localStorage.getItem(CHAR_AUDIO_STORAGE_KEY) || '{}');
+    if (stored && typeof stored[key] === 'string' && stored[key].startsWith('data:audio/')) return stored[key];
+  } catch {}
+  return '';
+}
+
+function isBareMalayalamConjunct(text) {
+  const s = String(text || '').trim().normalize('NFC');
+  if (!s || /\s/.test(s) || s.length > 9) return false;
+  // Contains Malayalam virama (്) followed by another Malayalam consonant
+  return /[\u0D15-\u0D39]\u0D4D[\u0D15-\u0D39]/.test(s);
+}
+
+const trimmedConjunctCache = new Map();
+let _sharedTtsAudioCtx = null;
+function getTtsAudioCtx() {
+  if (!_sharedTtsAudioCtx && typeof window !== 'undefined') {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) _sharedTtsAudioCtx = new AC();
+  }
+  if (_sharedTtsAudioCtx && _sharedTtsAudioCtx.state === 'suspended') {
+    _sharedTtsAudioCtx.resume().catch(() => {});
+  }
+  return _sharedTtsAudioCtx;
+}
+
+async function playTrimmedMalayalamConjunct(conjunct, reqId) {
+  const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+  if (!apiBase) return false;
+  const ctx = getTtsAudioCtx();
+  if (!ctx) return false;
+  const key = `ml::${conjunct}`;
+  try {
+    let buffer = trimmedConjunctCache.get(key) || null;
+    if (!buffer) {
+      const carrier = 'അ' + conjunct;
+      const url = `${apiBase}/api/tts?tl=ml&q=${encodeURIComponent(carrier)}`;
+      const resp = await fetch(url);
+      if (!resp.ok) return false;
+      const arr = await resp.arrayBuffer();
+      if (reqId !== ttsRequestSeq) return true;
+      buffer = await ctx.decodeAudioData(arr.slice(0));
+      if (trimmedConjunctCache.size >= 80) {
+        const old = trimmedConjunctCache.keys().next().value;
+        trimmedConjunctCache.delete(old);
+      }
+      trimmedConjunctCache.set(key, buffer);
+    }
+    if (reqId !== ttsRequestSeq) return true;
+    // Detect transition energy dip after leading 'അ' vowel (~85ms to ~300ms)
+    const ch = buffer.getChannelData(0);
+    const sr = buffer.sampleRate;
+    const win = Math.max(128, Math.floor(sr * 0.012));
+    const startIdx = Math.floor(sr * 0.085);
+    const endIdx = Math.min(ch.length - win - 1, Math.floor(sr * 0.31));
+    let bestPos = Math.floor(sr * 0.175);
+    let minE = Infinity;
+    for (let i = startIdx; i < endIdx; i += win) {
+      let sum = 0;
+      for (let j = 0; j < win; j++) sum += ch[i + j] * ch[i + j];
+      const rms = Math.sqrt(sum / win);
+      if (rms < minE) {
+        minE = rms;
+        bestPos = i;
+      }
+    }
+    const offsetSec = Math.max(0.06, Math.min(buffer.duration * 0.48, bestPos / sr));
+    const playDur = Math.max(0.18, buffer.duration - offsetSec);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(1.0, now + 0.016);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.playbackRate.value = Math.max(0.7, Math.min(1.2, Number(state.audioRate) || 0.9));
+    src.start(now, offsetSec, playDur);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const onlineTtsBlobCache = new Map();
@@ -1391,6 +1486,28 @@ function speakText(text, locale) {
   if (!clean) return;
   const fullLocale = locale || 'ja-JP';
   const langCode = fullLocale.split('-')[0].toLowerCase();
+
+  // 0. Custom Studio-recorded/uploaded pronunciation clip for this character
+  const customClip = getCustomCharAudio(clean);
+  if (customClip) {
+    try {
+      if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl = null; }
+      const el = new Audio(customClip);
+      el.playbackRate = Math.max(0.7, Math.min(1.2, Number(state.audioRate) || 1));
+      currentAudioEl = el;
+      el.play().catch(() => {});
+      return;
+    } catch {}
+  }
+
+  // 0.5 Smart carrier + Web Audio auto-trim for bare Malayalam conjuncts (e.g. ന്ദി -> single "ndi" sound)
+  if (langCode === 'ml' && isBareMalayalamConjunct(clean) && navigator.onLine !== false) {
+    const reqId = ++ttsRequestSeq;
+    playTrimmedMalayalamConjunct(clean, reqId).then((ok) => {
+      if (!ok && reqId === ttsRequestSeq) playOnlineTtsFallback(clean, langCode);
+    });
+    return;
+  }
 
   // 1. Native Android TextToSpeech bridge (returns false if language pack isn't installed locally)
   if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {

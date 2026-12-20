@@ -2187,10 +2187,95 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         showStatus('Could not play sound: ' + (err?.message || err));
       }
     }
+    const CHAR_AUDIO_STORAGE_KEY = 'polygot_studio_char_audio_v1';
+    let studioMediaRecorder = null;
+    let studioRecChunks = [];
+    let studioRecordingGlyph = '';
+    function loadCharAudioMap() {
+      try { return JSON.parse(localStorage.getItem(CHAR_AUDIO_STORAGE_KEY) || '{}') || {}; } catch { return {}; }
+    }
+    function getCharAudio(glyph) {
+      const k = String(glyph || '').trim().normalize('NFC');
+      if (!k) return '';
+      const map = loadCharAudioMap();
+      return (typeof map[k] === 'string' && map[k].startsWith('data:audio/')) ? map[k] : '';
+    }
+    function saveCharAudio(glyph, dataUrl) {
+      const k = String(glyph || '').trim().normalize('NFC');
+      if (!k) return;
+      const map = loadCharAudioMap();
+      if (dataUrl) map[k] = dataUrl;
+      else delete map[k];
+      try { localStorage.setItem(CHAR_AUDIO_STORAGE_KEY, JSON.stringify(map)); } catch {
+        showStatus('Storage full — use a shorter/smaller audio clip.');
+      }
+      if (!draft.characterAudio || typeof draft.characterAudio !== 'object') draft.characterAudio = {};
+      if (dataUrl) draft.characterAudio[k] = dataUrl;
+      else delete draft.characterAudio[k];
+      saveDraft();
+    }
+    function isBareMalayalamConjunct(text) {
+      const s = String(text || '').trim().normalize('NFC');
+      return Boolean(s && !/\s/.test(s) && s.length <= 9 && /[\u0D15-\u0D39]\u0D4D[\u0D15-\u0D39]/.test(s));
+    }
+    let _studioTtsAudioCtx = null;
+    async function playStudioTrimmedConjunct(conjunct) {
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      if (!apiBase) return false;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        if (!_studioTtsAudioCtx) _studioTtsAudioCtx = new AC();
+        if (_studioTtsAudioCtx.state === 'suspended') await _studioTtsAudioCtx.resume().catch(() => {});
+        const resp = await fetch(`${apiBase}/api/tts?tl=ml&q=${encodeURIComponent('അ' + conjunct)}`);
+        if (!resp.ok) return false;
+        const buf = await _studioTtsAudioCtx.decodeAudioData(await resp.arrayBuffer());
+        const ch = buf.getChannelData(0);
+        const sr = buf.sampleRate;
+        const win = Math.max(128, Math.floor(sr * 0.012));
+        const s0 = Math.floor(sr * 0.085);
+        const e0 = Math.min(ch.length - win - 1, Math.floor(sr * 0.31));
+        let best = Math.floor(sr * 0.175), minE = Infinity;
+        for (let i = s0; i < e0; i += win) {
+          let sum = 0;
+          for (let j = 0; j < win; j++) sum += ch[i + j] * ch[i + j];
+          const rms = Math.sqrt(sum / win);
+          if (rms < minE) { minE = rms; best = i; }
+        }
+        const offset = Math.max(0.06, Math.min(buf.duration * 0.48, best / sr));
+        const src = _studioTtsAudioCtx.createBufferSource();
+        src.buffer = buf;
+        const gain = _studioTtsAudioCtx.createGain();
+        const now = _studioTtsAudioCtx.currentTime;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(1.0, now + 0.016);
+        src.connect(gain);
+        gain.connect(_studioTtsAudioCtx.destination);
+        src.start(now, offset, Math.max(0.18, buf.duration - offset));
+        return true;
+      } catch { return false; }
+    }
     function speakStudioText(text, langCode = getActiveGuideLang()) {
-      const clean = String(text || '').trim();
+      const clean = String(text || '').trim().normalize('NFC').replace(/\u0D4D\u200C/g, '\u0D4D');
       if (!clean) return;
       const baseLang = String(langCode || 'en').split('-')[0].toLowerCase();
+      // 1. Custom uploaded/recorded clip for this character
+      const custom = getCharAudio(clean);
+      if (custom) {
+        try {
+          if (studioTtsAudio) { try { studioTtsAudio.pause(); studioTtsAudio.src = ''; } catch {} }
+          studioTtsAudio = new Audio(custom);
+          studioTtsAudio.play().catch(() => {});
+          return;
+        } catch {}
+      }
+      // 2. Smart carrier + auto-trim for bare Malayalam conjuncts
+      if (baseLang === 'ml' && isBareMalayalamConjunct(clean) && navigator.onLine !== false) {
+        playStudioTrimmedConjunct(clean).then((ok) => {
+          if (!ok) playStudioTtsProxy(clean, baseLang);
+        });
+        return;
+      }
       try {
         if (studioTtsAudio) {
           try { studioTtsAudio.pause(); studioTtsAudio.src = ''; } catch {}
@@ -5861,7 +5946,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       ${[0.25, 0.5, 1, 1.5, 2].map((spd) => `<option value="${spd}" ${strokeAnimSpeed === spd ? 'selected' : ''}>${spd}×</option>`).join('')}
                     </select>
                   </span>
-                  <button type="button" class="btn btn-sm" id="hear-stroke-char-btn" title="Hear pronunciation" style="padding:4px 9px;">${uiT('hear')}</button>
+                  <span class="stroke-split-pill" title="Character pronunciation (custom audio or smart TTS)">
+                    <button type="button" class="stroke-vis-btn" id="hear-stroke-char-btn" title="${getCharAudio(selectedStrokeChar) ? 'Play custom audio clip' : 'Hear pronunciation'}" style="padding:4px 9px;color:var(--text);">${getCharAudio(selectedStrokeChar) ? '🔊 •' : uiT('hear')}</button>
+                    <button type="button" class="stroke-vis-btn ${studioRecordingGlyph === selectedStrokeChar ? 'is-on' : ''}" id="record-char-audio-btn" title="${studioRecordingGlyph === selectedStrokeChar ? 'Stop recording' : 'Record custom pronunciation'}" style="padding:4px 7px;border-left:1px solid var(--border);${studioRecordingGlyph === selectedStrokeChar ? 'background:#e11d48;color:#fff;' : ''}">${studioRecordingGlyph === selectedStrokeChar ? '⏹' : '🎙'}</button>
+                    <button type="button" class="stroke-vis-btn" id="upload-char-audio-btn" title="Upload custom audio (.mp3/.wav/.ogg/.m4a)" style="padding:4px 7px;border-left:1px solid var(--border);">📎</button>
+                    <input type="file" id="char-audio-file-input" accept="audio/*" style="display:none;" />
+                    ${getCharAudio(selectedStrokeChar) ? `<button type="button" class="stroke-vis-btn" id="clear-char-audio-btn" title="Remove custom audio &amp; use smart TTS" style="padding:4px 7px;border-left:1px solid var(--border);color:#fb7185;">✕</button>` : ''}
+                  </span>
                 </div>
                 <span class="stroke-dock-sep" aria-hidden="true"></span>
                 <div class="stroke-toolbar-group" aria-label="Canvas movement controls">
@@ -9562,6 +9653,76 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.getElementById('hear-stroke-char-btn')?.addEventListener('click', () => {
           speakStudioText(glyph, guideLang);
+        });
+        document.getElementById('upload-char-audio-btn')?.addEventListener('click', () => {
+          document.getElementById('char-audio-file-input')?.click();
+        });
+        document.getElementById('char-audio-file-input')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          if (file.size > 400 * 1024) {
+            showStatus('Please pick an audio clip under 400 KB.');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string' && reader.result.startsWith('data:audio/')) {
+              saveCharAudio(glyph, reader.result);
+              showStatus(`✅ Saved custom audio for "${glyph}".`);
+              render();
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('clear-char-audio-btn')?.addEventListener('click', () => {
+          saveCharAudio(glyph, '');
+          showStatus(`Removed custom audio for "${glyph}" — using smart TTS.`);
+          render();
+        });
+        document.getElementById('record-char-audio-btn')?.addEventListener('click', async () => {
+          if (studioRecordingGlyph === glyph && studioMediaRecorder) {
+            try { studioMediaRecorder.stop(); } catch {}
+            return;
+          }
+          if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+            showStatus('Microphone recording not supported in this browser — use 📎 Upload instead.');
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            studioRecChunks = [];
+            studioRecordingGlyph = glyph;
+            const mr = new MediaRecorder(stream);
+            studioMediaRecorder = mr;
+            mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) studioRecChunks.push(ev.data); };
+            mr.onstop = () => {
+              stream.getTracks().forEach((t) => t.stop());
+              const blob = new Blob(studioRecChunks, { type: mr.mimeType || 'audio/webm' });
+              const targetG = studioRecordingGlyph;
+              studioRecordingGlyph = '';
+              studioMediaRecorder = null;
+              if (blob.size > 400 * 1024) {
+                showStatus('Recording too large (>400 KB) — please record a shorter clip.');
+                render();
+                return;
+              }
+              const reader = new FileReader();
+              reader.onload = () => {
+                if (typeof reader.result === 'string') {
+                  saveCharAudio(targetG, reader.result);
+                  showStatus(`✅ Recorded custom pronunciation for "${targetG}".`);
+                }
+                render();
+              };
+              reader.readAsDataURL(blob);
+            };
+            mr.start();
+            showStatus(`🎙 Recording "${glyph}"… click ⏹ to stop.`);
+            render();
+          } catch (err) {
+            studioRecordingGlyph = '';
+            showStatus(`Mic access denied: ${err?.message || err}`);
+          }
         });
         document.getElementById('stroke-pan-toggle-btn')?.addEventListener('click', () => {
           strokePanMode = !strokePanMode;
