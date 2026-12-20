@@ -676,7 +676,7 @@
       loadAdminStrokeOverrides,
       saveAdminStrokeOverrides
     } from './src/strokeGuides.js';
-    import { drawGhostGlyph, STACKED_GHOST_PARTS } from './src/drawboard.js';
+    import { drawGhostGlyph, STACKED_GHOST_PARTS, hasCustomOrStackedGhost, paintGhostThumbCanvas, paintGhostThumbCanvases } from './src/drawboard.js';
     import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
     import {
       SCRIPT_SETS,
@@ -3129,6 +3129,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.fillStyle = light ? `rgba(15,23,42,${Math.min(0.4, gs.opacity * 0.65)})` : `rgba(248,250,252,${Math.min(0.4, gs.opacity * 0.65)})`;
             drawGhostGlyph(ctx, cell.glyph, 0, 0, cell.size, cell.size, STUDIO_FONT, gs.layers);
             ctx.restore();
+          });
           }
           // Per-character custom Top (cyan) & Bottom (coral) lines inside each cell
           if (wordAnimState.showLines) {
@@ -4279,7 +4280,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             <div class="stroke-char-item" draggable="${scriptLangObj ? 'true' : 'false'}" data-drag-char="${esc(g)}">
               <button type="button" class="studio-unit-btn ${g === selectedStrokeChar ? 'active' : ''}" data-pick-stroke-char="${esc(g)}" title="${esc(g)}${romajiLabel ? ' · ' + esc(romajiLabel) : ''} (${cnt} stroke${cnt === 1 ? '' : 's'})${scriptLangObj ? ' · Drag onto any group header to move' : ''}">
                 <span class="stroke-char-main" style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
-                  <span class="stroke-char-glyph" style="font-size:17px;font-weight:800;">${esc(g)}</span>
+                  <span class="stroke-char-glyph" style="font-size:17px;font-weight:800;display:inline-grid;place-items:center;min-width:24px;min-height:24px;">${hasCustomOrStackedGhost(g) ? `<canvas data-ghost-thumb="${esc(g)}" style="width:24px;height:24px;display:block;"></canvas>` : esc(g)}</span>
                   ${romajiLabel ? `<span class="stroke-char-romaji" style="font-size:11px;opacity:0.72;overflow:hidden;text-overflow:ellipsis;">${esc(romajiLabel)}</span>` : ''}
                 </span>
                 <span class="stroke-char-count" style="font-size:11px;opacity:0.85;flex-shrink:0;">${isEdited ? '✓ ' : ''}${cnt}</span>
@@ -4496,7 +4497,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               <div class="inspector-section">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                    <span style="width:42px;height:42px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);display:inline-grid;place-items:center;font-size:24px;font-weight:800;flex-shrink:0;">${esc(selectedStrokeChar)}</span>
+                    <span style="width:42px;height:42px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);display:inline-grid;place-items:center;font-size:24px;font-weight:800;flex-shrink:0;" title="${esc(selectedStrokeChar)}"><canvas id="studio-active-glyph-thumb" data-ghost-thumb="${esc(selectedStrokeChar)}" style="width:36px;height:36px;display:block;"></canvas></span>
                     <div style="min-width:0;">
                       <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px;">
                         <span>Glyph</span>
@@ -5542,6 +5543,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (activeTab === 'strokes') {
         if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         const canvas = document.getElementById('studio-stroke-canvas');
+        const _thumbLight = document.documentElement.getAttribute('data-theme') === 'light';
+        paintGhostThumbCanvases(root, { fontSpec: STUDIO_FONT, color: _thumbLight ? '#0f172a' : '#f8fafc' });
         const stageEl = canvas?.parentElement;
         const glyph = selectedStrokeChar || 'Ä';
         const size = 640; // Logical square artboard coordinate space (0..640)
@@ -5720,6 +5723,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.strokeRect(box.minX, box.minY, spanX, spanY);
             ctx.setLineDash([]);
             ctx.restore();
+          });
           }
 
           // Ghost glyph (#2 editable transform + vector multi-layer shapes + #26 exact center)
@@ -5822,6 +5826,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
             }
             ctx.restore();
+          });
+          }
+
+          // Keep top-right 42x42 Glyph Preview synchronized with canvas ghost shape
+          const activeThumb = document.getElementById('studio-active-glyph-thumb');
+          if (activeThumb) {
+            const gsNow = getGhostShape(glyph);
+            paintGhostThumbCanvas(activeThumb, glyph, {
+              width: 36,
+              height: 36,
+              color: light ? '#0f172a' : '#f8fafc',
+              fontSpec: STUDIO_FONT,
+              layers: gsNow.layers
+            });
           }
 
           // Top (Cyan) & Bottom/Base (Coral-Rose) writing lines (#1 per-character override)
@@ -6038,6 +6056,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.fillText(String(idx + 1), sub[0][0], sub[0][1] + 0.5);
             ctx.restore();
           });
+          });
 
           // Move / Transform Layer bounding box + 8 resize handles + top rotate handle
           if (strokeInputMode === 'move' && animState === null && selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
@@ -6136,6 +6155,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               ctx.fill();
             });
             ctx.restore();
+          });
           }
 
           // Live Curve Pen Bézier spline, selected area halo, rubber-band preview, handles & anchor dots
@@ -6291,6 +6311,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
             });
             ctx.restore();
+          });
           }
 
           ctx.restore(); // End zoom/pan transform

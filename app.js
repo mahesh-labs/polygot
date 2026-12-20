@@ -1,7 +1,7 @@
 import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } from './src/srs.js';
 import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
-import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter } from './src/drawboard.js';
+import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter, hasCustomOrStackedGhost, paintGhostThumbCanvases } from './src/drawboard.js';
 import { syncLiveStrokeGuides } from './src/strokeGuides.js';
 import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
 import { renderReusableNode, SUPPORTED_NODE_TYPES } from './src/nodeRenderer.js';
@@ -2916,7 +2916,7 @@ function renderCharactersView(course) {
               const pct = Math.round((lvl / 3) * 100);
               return `
               <button class="char-tile ${lvl >= 3 ? 'mastered' : ''}" data-char-tap="${escapeHtml(ch.glyph)}" data-speak-locale="${escapeHtml(scriptSet.speechLocale)}">
-                <span class="char-glyph">${escapeHtml(ch.glyph)}</span>
+                <span class="char-glyph">${hasCustomOrStackedGhost(ch.glyph) ? `<canvas data-ghost-thumb="${escapeHtml(ch.glyph)}" style="width:40px;height:40px;display:block;margin:0 auto;"></canvas>` : escapeHtml(ch.glyph)}</span>
                 <span class="char-romaji">${escapeHtml(ch.romaji)}</span>
                 <div class="char-bar"><div class="char-bar-fill" style="width:${pct}%"></div></div>
               </button>
@@ -6451,6 +6451,7 @@ function attachEvents(course) {
     });
   });
 
+  paintGhostThumbCanvases(document);
   document.querySelectorAll('[data-char-tap]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const glyph = btn.dataset.charTap;

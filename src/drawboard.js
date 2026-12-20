@@ -173,6 +173,45 @@ export function drawGhostGlyph(ctx, glyph, cx, cy, maxW, maxH, fontSpec, customL
   }
 }
 
+export function hasCustomOrStackedGhost(glyph) {
+  const key = String(glyph || '').trim();
+  if (!key) return false;
+  if (STACKED_GHOST_PARTS[key]) return true;
+  const saved = getSavedGhostLayers(key);
+  return Array.isArray(saved) && saved.length > 0;
+}
+
+export function paintGhostThumbCanvas(canvas, glyph, opts = {}) {
+  if (!canvas || !glyph) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(18, Math.round(opts.width || rect.width || canvas.width || 36));
+  const h = Math.max(18, Math.round(opts.height || rect.height || canvas.height || 36));
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  let color = opts.color;
+  if (!color) {
+    try { color = getComputedStyle(canvas).color || '#f8fafc'; } catch { color = '#f8fafc'; }
+  }
+  ctx.fillStyle = color;
+  const fontSpec = opts.fontSpec || computeFittedFont;
+  drawGhostGlyph(ctx, glyph, w / 2, h / 2, w * 0.94, h * 0.94, fontSpec, opts.layers || null);
+}
+
+export function paintGhostThumbCanvases(root = document, opts = {}) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  root.querySelectorAll('canvas[data-ghost-thumb]').forEach((el) => {
+    const g = el.getAttribute('data-ghost-thumb');
+    if (g) paintGhostThumbCanvas(el, g, opts);
+  });
+}
+
 export function mountDrawBoard(container, {
   glyph,
   width = 340,
