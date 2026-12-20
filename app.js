@@ -10034,8 +10034,20 @@ function render() {
         state._enrolledHydrateFailed = false;
         render();
         try {
-          await refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId).catch(() => null);
-          const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(12000);
+          let restored;
+          try {
+            await refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId).catch(() => null);
+            restored = await restoreWithTimeout(12000);
+          } catch (firstErr) {
+            const msg = String(firstErr?.message || '').toLowerCase();
+            if (msg.includes('expired') || msg.includes('signed out') || msg.includes('401')) {
+              await signInWithGoogle(state.syncSettings.googleClientId, APP_CONFIG.googleAndroidClientId);
+              restored = await restoreWithTimeout(12000);
+            } else {
+              throw firstErr;
+            }
+          }
+          const { text, modifiedTime, fromLegacyFile } = restored;
           restoreBackupPayload(text, 'Google Drive', modifiedTime);
           const firstId = state.activeCourseId || state.enrolledCourseIds[0];
           if (firstId) await ensureCourseLoaded(firstId).catch(() => null);
