@@ -1524,10 +1524,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         };
       }
       const nodes = Array.isArray(l.nodes) ? l.nodes.map(normalizeGhostNode).filter(Boolean) : [];
+      const holes = Array.isArray(l.holes)
+        ? l.holes.map((h) => (Array.isArray(h) ? h.map(normalizeGhostNode).filter(Boolean) : [])).filter((h) => h.length >= 3)
+        : [];
       return {
         ...base,
         type: 'shape',
         nodes,
+        ...(holes.length ? { holes } : {}),
         closed: l.closed !== false,
         filled: l.filled !== false,
         thickness: Number.isFinite(Number(l.thickness)) ? Math.max(0, Math.min(5.0, Number(l.thickness))) : 0
@@ -1603,6 +1607,197 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try { syncGhostThumbnailForGlyph(glyph); } catch {}
       return { ...DEFAULT_GHOST_SHAPE, layers: [] };
     }
+    function rdpSimplifyClosedLoop(pts, eps) {
+      if (!pts || pts.length < 4) return pts || [];
+      const distToSeg = (p, a, b) => {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 1e-9) return Math.hypot(p.x - a.x, p.y - a.y);
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+        return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+      };
+      const rdp = (arr) => {
+        if (arr.length <= 2) return arr;
+        let maxD = -1, idx = 0;
+        const first = arr[0], last = arr[arr.length - 1];
+        for (let i = 1; i < arr.length - 1; i++) {
+          const d = distToSeg(arr[i], first, last);
+          if (d > maxD) { maxD = d; idx = i; }
+        }
+        if (maxD > eps) {
+          const left = rdp(arr.slice(0, idx + 1));
+          const right = rdp(arr.slice(idx));
+          return left.slice(0, -1).concat(right);
+        }
+        return [first, last];
+      };
+      // Split closed loop at farthest pair of points so both halves stay accurate
+      let farIdx = 0, maxD = -1;
+      for (let i = 1; i < pts.length; i++) {
+        const d = Math.hypot(pts[i].x - pts[0].x, pts[i].y - pts[0].y);
+        if (d > maxD) { maxD = d; farIdx = i; }
+      }
+      const h1 = rdp(pts.slice(0, farIdx + 1));
+      const h2 = rdp(pts.slice(farIdx).concat([pts[0]]));
+      return h1.slice(0, -1).concat(h2.slice(0, -1));
+    }
+    function polygonSignedArea(pts) {
+      let a = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i], q = pts[(i + 1) % pts.length];
+        a += p.x * q.y - q.x * p.y;
+      }
+      return a * 0.5;
+    }
+    function extractGhostIslandsFromGlyph(glyph) {
+      const g = String(glyph || '').trim();
+      if (!g) return null;
+      const S = 220;
+      const off = document.createElement('canvas');
+      off.width = S;
+      off.height = S;
+      const ctx = off.getContext('2d');
+      if (!ctx) return null;
+      ctx.clearRect(0, 0, S, S);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = STUDIO_FONT(ctx, g, S, S);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(g, S / 2, S / 2);
+
+      let img;
+      try { img = ctx.getImageData(0, 0, S, S).data; } catch { return null; }
+      const mask = new Uint8Array(S * S);
+      for (let i = 0; i < S * S; i++) {
+        if (img[i * 4 + 3] > 48) mask[i] = 1;
+      }
+
+      // 8-connected flood-fill to extract each ink island
+      const visited = new Uint8Array(S * S);
+      const islands = [];
+      const stack = [];
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          const idx0 = y * S + x;
+          if (!mask[idx0] || visited[idx0]) continue;
+          const pixels = [];
+          let sumX = 0, sumY = 0;
+          visited[idx0] = 1;
+          stack.push(idx0);
+          while (stack.length) {
+            const cur = stack.pop();
+            const cx = cur % S;
+            const cy = (cur - cx) / S;
+            pixels.push(cur);
+            sumX += cx; sumY += cy;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = cy + dy;
+              if (ny < 0 || ny >= S) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = cx + dx;
+                if (nx < 0 || nx >= S) continue;
+                const nidx = ny * S + nx;
+                if (mask[nidx] && !visited[nidx]) {
+                  visited[nidx] = 1;
+                  stack.push(nidx);
+                }
+              }
+            }
+          }
+          if (pixels.length >= 6) {
+            islands.push({ pixels, cx: sumX / pixels.length, cy: sumY / pixels.length });
+          }
+        }
+      }
+      if (islands.length < 2) return null;
+
+      // Sort islands top-to-bottom (left-to-right within same row band)
+      islands.sort((a, b) => (Math.abs(a.cy - b.cy) > S * 0.14 ? a.cy - b.cy : a.cx - b.cx));
+
+      const outLayers = [];
+      for (let k = 0; k < islands.length; k++) {
+        const isl = islands[k];
+        const comp = new Uint8Array(S * S);
+        for (const p of isl.pixels) comp[p] = 1;
+
+        // Directed boundary edges around filled pixels (clockwise outer, CCW holes)
+        const edgeMap = new Map();
+        const addEdge = (x1, y1, x2, y2) => {
+          const key = `${x1},${y1}`;
+          if (!edgeMap.has(key)) edgeMap.set(key, []);
+          edgeMap.get(key).push({ x1, y1, x2, y2, used: false });
+        };
+        for (const p of isl.pixels) {
+          const x = p % S;
+          const y = (p - x) / S;
+          if (y === 0 || !comp[p - S]) addEdge(x, y, x + 1, y);           // top
+          if (x === S - 1 || !comp[p + 1]) addEdge(x + 1, y, x + 1, y + 1); // right
+          if (y === S - 1 || !comp[p + S]) addEdge(x + 1, y + 1, x, y + 1); // bottom
+          if (x === 0 || !comp[p - 1]) addEdge(x, y + 1, x, y);           // left
+        }
+
+        const loops = [];
+        for (const list of edgeMap.values()) {
+          for (const startEdge of list) {
+            if (startEdge.used) continue;
+            const pts = [];
+            let edge = startEdge;
+            let guard = 0;
+            while (edge && !edge.used && guard++ < 20000) {
+              edge.used = true;
+              pts.push({ x: edge.x1 / S, y: edge.y1 / S });
+              const dx = edge.x2 - edge.x1;
+              const dy = edge.y2 - edge.y1;
+              const nextKey = `${edge.x2},${edge.y2}`;
+              const cands = (edgeMap.get(nextKey) || []).filter((e) => !e.used);
+              if (!cands.length) break;
+              if (cands.length === 1) {
+                edge = cands[0];
+              } else {
+                // Prefer sharpest right turn (keeps outer & hole loops separate without crossing)
+                const score = (e) => {
+                  const ndx = e.x2 - e.x1, ndy = e.y2 - e.y1;
+                  const cross = dx * ndy - dy * ndx;
+                  const dot = dx * ndx + dy * ndy;
+                  if (cross > 0) return 3; // turn right (screen coords Y down)
+                  if (dot > 0) return 2;   // straight
+                  return 1;                // turn left
+                };
+                cands.sort((a, b) => score(b) - score(a));
+                edge = cands[0];
+              }
+            }
+            if (pts.length >= 4) {
+              const simplified = rdpSimplifyClosedLoop(pts, 0.0038);
+              if (simplified.length >= 3) {
+                loops.push({ pts: simplified, area: Math.abs(polygonSignedArea(simplified)) });
+              }
+            }
+          }
+        }
+        if (!loops.length) continue;
+        loops.sort((a, b) => b.area - a.area);
+        const outer = loops[0].pts.map((p) => ({ p: { x: +p.x.toFixed(4), y: +p.y.toFixed(4) }, hIn: null, hOut: null }));
+        const holes = loops
+          .slice(1)
+          .filter((lp) => lp.area >= 0.00025)
+          .map((lp) => lp.pts.map((p) => ({ p: { x: +p.x.toFixed(4), y: +p.y.toFixed(4) }, hIn: null, hOut: null })));
+
+        outLayers.push(normalizeGhostLayer({
+          id: makeGhostLayerId(),
+          name: `Island ${k + 1}`,
+          type: 'shape',
+          nodes: outer,
+          ...(holes.length ? { holes } : {}),
+          closed: true,
+          filled: true,
+          thickness: 0,
+          dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+        }));
+      }
+      return outLayers.length >= 2 ? outLayers : null;
+    }
     function buildDefaultGhostLayers(glyph) {
       const g = String(glyph || '').trim();
       const stacked = STACKED_GHOST_PARTS?.[g];
@@ -1618,7 +1813,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           scaleX: 1, scaleY: 1, rot: 0, opacity: 1
         }));
       }
-      // Split combining/conjunct characters into separate editable symbol layers (dropping virama ്)
+      // Split every disconnected ink island into its own editable vector shape layer
+      try {
+        const islandLayers = extractGhostIslandsFromGlyph(g);
+        if (Array.isArray(islandLayers) && islandLayers.length >= 2) {
+          return islandLayers;
+        }
+      } catch {}
+      // Fallback: split combining/conjunct characters into separate editable symbol layers (dropping virama ്)
       let chars = Array.from(g).filter((c) => c !== '\u0d4d' && c !== '\u200d' && c !== '\u200c' && c.trim());
       // If still a single precomposed glyph (e.g. ê, é, à, ñ, å, ö, ü, ç, ё, й), decompose via NFD
       if (chars.length === 1) {

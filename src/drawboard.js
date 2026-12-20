@@ -47,11 +47,11 @@ export const STACKED_GHOST_PARTS = {
   ]
 };
 
-function traceGhostBezierNodes(ctx, nodes, ox, oy, w, h, closed) {
+function traceGhostBezierNodes(ctx, nodes, ox, oy, w, h, closed, append = false) {
   if (!Array.isArray(nodes) || !nodes.length) return false;
   const pt = (p) => [ox + p.x * w, oy + p.y * h];
   const p0 = pt(nodes[0].p || nodes[0]);
-  ctx.beginPath();
+  if (!append) ctx.beginPath();
   ctx.moveTo(p0[0], p0[1]);
   const segCount = closed ? nodes.length : nodes.length - 1;
   for (let i = 0; i < segCount; i++) {
@@ -99,7 +99,14 @@ export function drawGhostLayers(ctx, layers, cx, cy, maxW, maxH, fontSpec, color
         const closed = layer.closed !== false;
         const filled = layer.filled !== false && closed;
         const thick = Number.isFinite(Number(layer.thickness)) ? Math.max(0, Number(layer.thickness)) : 0;
-        if (traceGhostBezierNodes(ctx, nodes, -maxW / 2, -maxH / 2, maxW, maxH, closed)) {
+        if (traceGhostBezierNodes(ctx, nodes, -maxW / 2, -maxH / 2, maxW, maxH, closed, false)) {
+          if (Array.isArray(layer.holes)) {
+            for (const hole of layer.holes) {
+              if (Array.isArray(hole) && hole.length >= 3) {
+                traceGhostBezierNodes(ctx, hole, -maxW / 2, -maxH / 2, maxW, maxH, true, true);
+              }
+            }
+          }
           if (filled) {
             try { ctx.fill('evenodd'); } catch { ctx.fill(); }
           }
