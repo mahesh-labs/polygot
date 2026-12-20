@@ -6905,6 +6905,53 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           return null;
         };
 
+        const getGhostLayerLocalBounds = (ly, sz) => {
+          if (!ly) return null;
+          if (ly.type === 'shape' && Array.isArray(ly.nodes) && ly.nodes.length) {
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            const add = (p) => {
+              if (!p) return;
+              const x = (p.x - 0.5) * sz;
+              const y = (p.y - 0.5) * sz;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            };
+            ly.nodes.forEach((n) => add(n.p));
+            if (Array.isArray(ly.holes)) ly.holes.forEach((h) => h.forEach((n) => add(n.p)));
+            if (!Number.isFinite(minX)) return null;
+            const pad = 4;
+            minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+            return { minX, maxX, minY, maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+          }
+          const half = sz * (Number(ly.size) || 0.72) * 0.42;
+          return { minX: -half, maxX: half, minY: -half, maxY: half, cx: 0, cy: 0 };
+        };
+        const canvasPxToGhostLayerLocal = (pt, gs, ly) => {
+          let x = pt[0] - size / 2;
+          let y = pt[1] - size / 2;
+          x -= (gs.dx || 0) * size;
+          y -= (gs.dy || 0) * size;
+          if (gs.rot) {
+            const a = (-gs.rot * Math.PI) / 180;
+            const nx = x * Math.cos(a) - y * Math.sin(a);
+            const ny = x * Math.sin(a) + y * Math.cos(a);
+            x = nx; y = ny;
+          }
+          x /= (gs.scaleX || 1);
+          y /= (gs.scaleY || 1);
+          x -= (Number(ly.dx) || 0) * size;
+          y -= (Number(ly.dy) || 0) * size;
+          if (ly.rot) {
+            const a = (-ly.rot * Math.PI) / 180;
+            const nx = x * Math.cos(a) - y * Math.sin(a);
+            const ny = x * Math.sin(a) + y * Math.cos(a);
+            x = nx; y = ny;
+          }
+          return [x / (ly.scaleX || 1), y / (ly.scaleY || 1)];
+        };
+
         const drawStudioCanvas = (animState = null) => {
           if (!canvas) return;
           syncCanvasBackingSize();
@@ -7749,52 +7796,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             return true;
           };
 
-          const getGhostLayerLocalBounds = (ly, sz) => {
-            if (!ly) return null;
-            if (ly.type === 'shape' && Array.isArray(ly.nodes) && ly.nodes.length) {
-              let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-              const add = (p) => {
-                if (!p) return;
-                const x = (p.x - 0.5) * sz;
-                const y = (p.y - 0.5) * sz;
-                if (x < minX) minX = x;
-                if (x > maxX) maxX = x;
-                if (y < minY) minY = y;
-                if (y > maxY) maxY = y;
-              };
-              ly.nodes.forEach((n) => add(n.p));
-              if (Array.isArray(ly.holes)) ly.holes.forEach((h) => h.forEach((n) => add(n.p)));
-              if (!Number.isFinite(minX)) return null;
-              const pad = 4;
-              minX -= pad; maxX += pad; minY -= pad; maxY += pad;
-              return { minX, maxX, minY, maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
-            }
-            const half = sz * (Number(ly.size) || 0.72) * 0.42;
-            return { minX: -half, maxX: half, minY: -half, maxY: half, cx: 0, cy: 0 };
-          };
-          const canvasPxToGhostLayerLocal = (pt, gs, ly) => {
-            let x = pt[0] - size / 2;
-            let y = pt[1] - size / 2;
-            x -= (gs.dx || 0) * size;
-            y -= (gs.dy || 0) * size;
-            if (gs.rot) {
-              const a = (-gs.rot * Math.PI) / 180;
-              const nx = x * Math.cos(a) - y * Math.sin(a);
-              const ny = x * Math.sin(a) + y * Math.cos(a);
-              x = nx; y = ny;
-            }
-            x /= (gs.scaleX || 1);
-            y /= (gs.scaleY || 1);
-            x -= (Number(ly.dx) || 0) * size;
-            y -= (Number(ly.dy) || 0) * size;
-            if (ly.rot) {
-              const a = (-ly.rot * Math.PI) / 180;
-              const nx = x * Math.cos(a) - y * Math.sin(a);
-              const ny = x * Math.sin(a) + y * Math.cos(a);
-              x = nx; y = ny;
-            }
-            return [x / (ly.scaleX || 1), y / (ly.scaleY || 1)];
-          };
           const hitTestLayerHandle = (pt, b) => {
             if (!b) return null;
             const { scale } = getViewMetrics();
