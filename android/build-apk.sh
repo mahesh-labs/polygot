@@ -100,6 +100,7 @@ cp "$PROJECT_DIR/index.html" "$PROJECT_DIR/privacy.html" "$PROJECT_DIR/styles.cs
 cp -r "$PROJECT_DIR/src" "$BUILD_DIR/assets/www/"
 cp -r "$PROJECT_DIR/courses" "$BUILD_DIR/assets/www/"
 cp -r "$PROJECT_DIR/assets" "$BUILD_DIR/assets/www/"
+if [ -d "$PROJECT_DIR/vendor" ]; then cp -r "$PROJECT_DIR/vendor" "$BUILD_DIR/assets/www/"; fi
 
 MANIFEST_PATH="$ANDROID_DIR/AndroidManifest.xml"
 RES_ZIPS=()
