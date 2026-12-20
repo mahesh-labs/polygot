@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-20T08:58:21Z",
+  "bundles": {
+    "registry": {
+      "path": "courses/registry.json",
+      "hash": "8997a3038fee"
+    },
+    "syllabus": {
+      "path": "courses/matrix/syllabus.json",
+      "hash": "bd1f511c214d"
+    },
+    "roles": {
+      "path": "courses/roles.json",
+      "hash": "0b695018f29e"
+    },
+    "schema": {
+      "path": "courses/schema.json",
+      "hash": "f1dea3c6bf29"
+    },
+    "langs": {
+      "ar": {
+        "path": "courses/langs/ar.json",
+        "hash": "bac2a42feb36"
+      },
+      "en": {
+        "path": "courses/langs/en.json",
+        "hash": "2a0ec7e66f64"
+      },
+      "es": {
+        "path": "courses/langs/es.json",
+        "hash": "626600b34e0a"
+      },
+      "fr": {
+        "path": "courses/langs/fr.json",
+        "hash": "e3b5692ac23a"
+      },
+      "hi": {
+        "path": "courses/langs/hi.json",
+        "hash": "ece670e7d005"
+      },
+      "ja": {
+        "path": "courses/langs/ja.json",
+        "hash": "f2e0bb6bfab1"
+      },
+      "kn": {
+        "path": "courses/langs/kn.json",
+        "hash": "d8e45f39f016"
+      },
+      "ko": {
+        "path": "courses/langs/ko.json",
+        "hash": "6af940d551ac"
+      },
+      "ml": {
+        "path": "courses/langs/ml.json",
+        "hash": "d6b378a4cdc9"
+      },
+      "ru": {
+        "path": "courses/langs/ru.json",
+        "hash": "3a5abccde551"
+      },
+      "ta": {
+        "path": "courses/langs/ta.json",
+        "hash": "b7256dc0a9a9"
+      },
+      "te": {
+        "path": "courses/langs/te.json",
+        "hash": "527d48baa3b9"
+      },
+      "zh": {
+        "path": "courses/langs/zh.json",
+        "hash": "925327037404"
+      }
+    },
+    "i18n": {
+      "ar": {
+        "path": "courses/i18n/ar.json",
+        "hash": "3e361b019d1a"
+      },
+      "en": {
+        "path": "courses/i18n/en.json",
+        "hash": "ff748d2e9e04"
+      },
+      "es": {
+        "path": "courses/i18n/es.json",
+        "hash": "9cbe5ce80e2d"
+      },
+      "fr": {
+        "path": "courses/i18n/fr.json",
+        "hash": "6609585d3fb7"
+      },
+      "hi": {
+        "path": "courses/i18n/hi.json",
+        "hash": "69a0c27eed05"
+      },
+      "ja": {
+        "path": "courses/i18n/ja.json",
+        "hash": "f8b318ac95ef"
+      },
+      "kn": {
+        "path": "courses/i18n/kn.json",
+        "hash": "b820f657dc1e"
+      },
+      "ko": {
+        "path": "courses/i18n/ko.json",
+        "hash": "148362dd242a"
+      },
+      "ml": {
+        "path": "courses/i18n/ml.json",
+        "hash": "498e97cb9405"
+      },
+      "ru": {
+        "path": "courses/i18n/ru.json",
+        "hash": "fc4db6a3a6b8"
+      },
+      "ta": {
+        "path": "courses/i18n/ta.json",
+        "hash": "199112c18ae7"
+      },
+      "te": {
+        "path": "courses/i18n/te.json",
+        "hash": "1c8c6039e596"
+      },
+      "zh": {
+        "path": "courses/i18n/zh.json",
+        "hash": "a0ac6c49521b"
+      }
+    },
+    "strokes": {
+      "alpha_ko_ru_latin": {
+        "path": "courses/strokes/alpha_ko_ru_latin.json",
+        "hash": "50dbc67c0b21"
+      },
+      "arabic": {
+        "path": "courses/strokes/arabic.json",
+        "hash": "0699f32fe80a"
+      },
+      "cjk": {
+        "path": "courses/strokes/cjk.json",
+        "hash": "8dd4e1899439"
+      },
+      "hindi": {
+        "path": "courses/strokes/hindi.json",
+        "hash": "cf5e16fb4a68"
+      },
+      "kannada_telugu": {
+        "path": "courses/strokes/kannada_telugu.json",
+        "hash": "19e79e7ee83b"
+      },
+      "malayalam": {
+        "path": "courses/strokes/malayalam.json",
+        "hash": "c8e64410308e"
+      },
+      "tamil": {
+        "path": "courses/strokes/tamil.json",
+        "hash": "995ac6262844"
+      }
+    }
+  }
+}

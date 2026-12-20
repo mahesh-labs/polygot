@@ -3,6 +3,8 @@ import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWord
 import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter } from './src/drawboard.js';
 import { syncLiveStrokeGuides } from './src/strokeGuides.js';
+import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
+import { renderReusableNode, SUPPORTED_NODE_TYPES } from './src/nodeRenderer.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
 import { renderMascot, initMascotInteractions } from './src/mascot.js';
@@ -4977,6 +4979,21 @@ function renderSettingsView(course) {
       )}
     </div>
 
+    <section class="card" id="settings-content-sync-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-family:var(--font-display);font-size:14.5px;font-weight:800;">Automatic Content Updates</div>
+        <div style="font-size:12px;color:var(--text-muted);" id="settings-content-sync-status">
+          ${(() => {
+            const st = getContentSyncStatus();
+            return st.bundleCount > 0
+              ? `Synced ${st.bundleCount} course/script/language packs · ${st.updatedAt ? `Updated ${st.updatedAt.slice(0, 10)}` : 'Up to date'}`
+              : 'Courses, languages, scripts & strokes auto-sync in the background (100% offline-safe).';
+          })()}
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" id="settings-check-content-btn">↻ Check Content</button>
+    </section>
+
     <section class="card" id="settings-poly-mascot-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
         ${renderMascot('happy', { size: 58, interactive: true })}
@@ -5744,6 +5761,28 @@ function attachEvents(course) {
     });
   }
 
+  document.getElementById('settings-check-content-btn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const statusEl = document.getElementById('settings-content-sync-status');
+    btn.disabled = true;
+    btn.textContent = 'Checking...';
+    const res = await syncContentManifest({
+      githubRepo: state.syncSettings.githubRepo,
+      branch: state.syncSettings.githubBranch,
+      force: true
+    });
+    await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl).catch(() => {});
+    btn.disabled = false;
+    btn.textContent = '↻ Check Content';
+    if (statusEl) {
+      statusEl.textContent = !res.ok
+        ? `Offline or unreachable (${res.error || 'try again later'}). Using cached/bundled content.`
+        : res.updatedKeys.length
+          ? `Updated ${res.updatedKeys.length} pack(s): ${res.updatedKeys.slice(0, 3).join(', ')}${res.updatedKeys.length > 3 ? '...' : ''}`
+          : `All ${res.totalBundles || ''} content packs are up to date!`;
+    }
+    showAudioToast(res.ok ? (res.updatedKeys.length ? `Synced ${res.updatedKeys.length} content updates!` : 'Content is up to date!') : 'Could not reach content server.');
+  });
   document.getElementById('settings-show-mascot-chk')?.addEventListener('change', (e) => {
     state.profile.showMascot = Boolean(e.target.checked);
     saveLocalState();
@@ -9904,6 +9943,11 @@ async function init() {
       })
       .catch(() => {});
     runUpdateCheck(false);
+    syncContentManifest({
+      githubRepo: state.syncSettings.githubRepo,
+      branch: state.syncSettings.githubBranch,
+      force: false
+    }).catch(() => {});
     checkSubmittedReportsStatus(true).catch(() => {});
     autoRefreshLiveCatalog({ force: false, silent: true });
     loadRolesAndQueue(state.syncSettings.githubRepo, state.syncSettings.githubBranch).then(() => {
@@ -10099,13 +10143,20 @@ window.__handleAppBackButton = () => {
   return false;
 };
 
-// Auto-refresh live published strokes & widget on app resume (OTA sync)
+// Auto-refresh live published strokes, content manifest & widget on app resume (OTA sync)
 window.__onAppResume = () => {
   syncAndroidWidget();
+  syncContentManifest({
+    githubRepo: state.syncSettings.githubRepo,
+    branch: state.syncSettings.githubBranch,
+    force: false
+  }).catch(() => {});
   syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl).then(() => {
     if (state.view === 'characters' || state.view === 'script') render();
   }).catch(() => {});
 };
+// Expose node renderer helper cleanly for modular courses & tests
+window.__polygotNodeRenderer = { renderReusableNode, SUPPORTED_NODE_TYPES };
 
 // Browser / Gesture popstate sync for Web & PWA
 if (typeof window !== 'undefined' && window.history?.pushState) {
