@@ -2019,17 +2019,18 @@ function restoreBackupPayload(rawText, sourceLabel = 'Local Backup', remoteTime 
   });
   if (typeof data.autoSync === 'boolean') state.autoSync = data.autoSync;
   if (Array.isArray(data.enrolledCourseIds)) {
-    state.enrolledCourseIds = data.enrolledCourseIds.filter(
-      (id) => state.courses.some((c) => c.id === id) || Boolean(parseMatrixCourseId(id))
-    );
+    const validIds = data.enrolledCourseIds
+      .map((id) => String(id || '').trim())
+      .filter(Boolean);
+    state.enrolledCourseIds = [...new Set(validIds)];
   } else {
     const inferred = new Set();
     Object.keys(state.progress.completedLessons || {}).forEach((k) => {
-      const cid = k.split(':')[0];
-      if (cid && (state.courses.some((c) => c.id === cid) || parseMatrixCourseId(cid))) inferred.add(cid);
+      const cid = String(k.split(':')[0] || '').trim();
+      if (cid) inferred.add(cid);
     });
-    if (data.activeCourseId && (state.courses.some((c) => c.id === data.activeCourseId) || parseMatrixCourseId(data.activeCourseId))) {
-      inferred.add(data.activeCourseId);
+    if (data.activeCourseId && String(data.activeCourseId).trim()) {
+      inferred.add(String(data.activeCourseId).trim());
     }
     if (inferred.size > 0) state.enrolledCourseIds = [...inferred];
   }
@@ -2248,17 +2249,18 @@ async function syncFromCloudBeforeUi() {
     return;
   }
 
-  // Fresh/empty device: wait briefly (capped at 5s) so existing cloud courses restore before onboarding
+  // Fresh/empty device: wait briefly (capped at 10s) so existing cloud courses restore before onboarding
   state.syncingCloud = true;
+  state.authError = '';
   render();
   try {
-    const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(5000);
+    const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(10000);
     restoreBackupPayload(text, 'Google Drive', modifiedTime);
     const firstId = state.activeCourseId || state.enrolledCourseIds[0];
     if (firstId) {
       await Promise.race([
         ensureCourseLoaded(firstId).catch(() => null),
-        new Promise((r) => setTimeout(r, 2500))
+        new Promise((r) => setTimeout(r, 4000))
       ]);
     }
     // Load any remaining enrolled courses silently in the background
@@ -2268,8 +2270,11 @@ async function syncFromCloudBeforeUi() {
     if (fromLegacyFile) {
       autoBackupToGoogleDrive(true);
     }
-  } catch {
-    // No remote backup yet, timed out, or offline — continue smoothly with local data
+  } catch (err) {
+    const msg = String(err?.message || '').toLowerCase();
+    if (msg && !msg.includes('no backup') && !msg.includes('not found')) {
+      state.authError = `Could not restore your courses from Google Drive automatically (${err?.message || 'sync timeout'}). Click "Restore from Drive" below to retry.`;
+    }
   } finally {
     state.syncingCloud = false;
     render();
@@ -2498,7 +2503,10 @@ function renderCourseOnboarding() {
           <span style="display:inline-flex;align-items:center;gap:6px;">${googleSession ? `${uiIcon('cloud', 16)} Signed in as ${escapeHtml(googleSession.user?.email || googleSession.user?.name || 'Google')}` : 'Offline Guest Mode'}</span>
           ${
             googleSession
-              ? `<button type="button" class="btn btn-sm" id="onboarding-logout-btn">${uiIcon('logout', 16)} Log Out</button>`
+              ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                   <button type="button" class="btn btn-sm btn-primary" id="onboarding-restore-btn" ${state.googleBusy ? 'disabled' : ''}>${uiIcon('cloud', 15)} ${state.googleBusy ? 'Restoring...' : 'Restore from Drive'}</button>
+                   <button type="button" class="btn btn-sm" id="onboarding-logout-btn">${uiIcon('logout', 16)} Log Out</button>
+                 </div>`
               : `<button type="button" class="btn btn-sm" id="onboarding-signin-btn" ${state.googleBusy ? 'disabled' : ''}>${uiIcon('shield', 16)} ${state.googleBusy ? 'Signing in...' : 'Sign in with Google'}</button>`
           }
         </div>
@@ -9915,6 +9923,32 @@ function render() {
     return;
   }
 
+  // If user has enrolled course IDs (local or restored from Drive) but none are loaded into memory yet,
+  // hydrate them instead of showing the "Pick a course to start" onboarding screen.
+  if (state.enrolledCourseIds.length > 0 && getEnrolledCourses().length === 0 && !state._enrolledHydrateFailed) {
+    if (!state._enrolledHydrating) {
+      state._enrolledHydrating = true;
+      Promise.all(state.enrolledCourseIds.map((id) => ensureCourseLoaded(id).catch(() => null)))
+        .then(() => {
+          state._enrolledHydrating = false;
+          if (getEnrolledCourses().length === 0) state._enrolledHydrateFailed = true;
+          render();
+        });
+    }
+    document.getElementById('app').innerHTML = `
+      <div class="auth-screen">
+        <div class="onboarding-card" style="text-align:center;padding:36px 24px;">
+          ${renderMascot('thinking', { size: 96, interactive: false, premium: isPremiumEdition() })}
+          <h2 style="margin:12px 0 6px;font-size:20px;">Loading your courses...</h2>
+          <p style="margin:0;color:var(--text-muted);font-size:14px;">Preparing your saved progress and lessons.</p>
+        </div>
+      </div>
+      ${renderToastMarkup()}
+    `;
+    bindToastDismiss();
+    return;
+  }
+
   // New user onboarding: start with 0 courses and ask which course to begin
   if (getEnrolledCourses().length === 0) {
     document.getElementById('app').innerHTML = `
@@ -9992,6 +10026,28 @@ function render() {
     });
     const onbSignIn = document.getElementById('onboarding-signin-btn');
     if (onbSignIn) onbSignIn.addEventListener('click', handleGoogleSignInAndSync);
+    const onbRestore = document.getElementById('onboarding-restore-btn');
+    if (onbRestore) {
+      onbRestore.addEventListener('click', async () => {
+        state.googleBusy = true;
+        state.authError = '';
+        state._enrolledHydrateFailed = false;
+        render();
+        try {
+          await refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId).catch(() => null);
+          const { text, modifiedTime, fromLegacyFile } = await restoreWithTimeout(12000);
+          restoreBackupPayload(text, 'Google Drive', modifiedTime);
+          const firstId = state.activeCourseId || state.enrolledCourseIds[0];
+          if (firstId) await ensureCourseLoaded(firstId).catch(() => null);
+          if (fromLegacyFile) autoBackupToGoogleDrive(true);
+        } catch (err) {
+          state.authError = `Google Drive restore failed: ${err?.message || 'please sign out and sign in again to refresh your session'}.`;
+        } finally {
+          state.googleBusy = false;
+          render();
+        }
+      });
+    }
     const onbLogout = document.getElementById('onboarding-logout-btn');
     if (onbLogout) {
       onbLogout.addEventListener('click', () => {
