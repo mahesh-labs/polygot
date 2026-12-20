@@ -2978,14 +2978,29 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         ? indices.filter((i) => i >= 0 && i < list.length)
         : list.map((_, i) => i);
       if (!pick.length) return false;
+      const clipSize = 640;
+      const srcBox = measureStudioGlyphBox(glyph, clipSize);
+      const srcSpanX = Math.max(1, srcBox.maxX - srcBox.minX);
+      const srcSpanY = Math.max(1, srcBox.maxY - srcBox.minY);
+      const nToPx = (pt) => [srcBox.minX + Number(pt[0]) * srcSpanX, srcBox.minY + Number(pt[1]) * srcSpanY];
       const strokes = pick.map((i) => JSON.parse(JSON.stringify(list[i])));
+      const pxStrokes = pick.map((i) => list[i].map(nToPx));
       const penNodes = pick.map((i) => {
         const saved = loadPenNodesForStroke(glyph, i);
         return saved ? JSON.parse(JSON.stringify(saved)) : null;
       });
+      const pxPenNodes = penNodes.map((pn) =>
+        Array.isArray(pn) && pn.length >= 2
+          ? pn.map((n) => ({
+              p: nToPx(n.p),
+              hIn: n.hIn ? nToPx(n.hIn) : null,
+              hOut: n.hOut ? nToPx(n.hOut) : null
+            }))
+          : null
+      );
       const label = pick.length === 1 ? `"${glyph}" S${pick[0] + 1}` : `"${glyph}" (${pick.length})`;
-      saveStrokeClipboard({ sourceGlyph: glyph, label, strokes, penNodes });
-      showStatus(`Copied ${pick.length === 1 ? `Stroke #${pick[0] + 1}` : `${pick.length} stroke(s)`} from "${glyph}" — switch to any letter and press Paste or Ctrl+V!`);
+      saveStrokeClipboard({ sourceGlyph: glyph, label, canvasSize: clipSize, strokes, pxStrokes, penNodes, pxPenNodes });
+      showStatus(`Copied ${pick.length === 1 ? `Stroke #${pick[0] + 1}` : `${pick.length} stroke(s)`} from "${glyph}" — exact size & ratio preserved!`);
       return true;
     }
     function pasteClipboardToGlyph(glyph) {
@@ -2996,36 +3011,54 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
       pushStrokeUndoSnapshot(glyph);
       if (!Array.isArray(draft.characterStrokes[glyph])) draft.characterStrokes[glyph] = [];
-      const offset = clip.sourceGlyph === glyph ? 0.04 : 0;
-      let firstNewIdx = draft.characterStrokes[glyph].length;
+      const clipSize = Number(clip.canvasSize) || 640;
+      const dstBox = measureStudioGlyphBox(glyph, clipSize);
+      const dstSpanX = Math.max(1, dstBox.maxX - dstBox.minX);
+      const dstSpanY = Math.max(1, dstBox.maxY - dstBox.minY);
+      const hasPx = Array.isArray(clip.pxStrokes) && clip.pxStrokes.length === clip.strokes.length;
+      const sameGlyph = clip.sourceGlyph === glyph;
+      const pxOff = sameGlyph ? 18 : 0;
+      const normOff = sameGlyph ? 0.04 : 0;
+      const clampNorm = (v) => Number(Math.max(-1.5, Math.min(2.5, v)).toFixed(4));
+      const pxToDst = (pt) => [
+        clampNorm((Number(pt[0]) + pxOff - dstBox.minX) / dstSpanX),
+        clampNorm((Number(pt[1]) + pxOff - dstBox.minY) / dstSpanY)
+      ];
+      const newIndices = [];
       clip.strokes.forEach((st, k) => {
-        const shifted = st.map(([x, y]) => [
-          Number(Math.max(-0.15, Math.min(1.15, x + offset)).toFixed(3)),
-          Number(Math.max(-0.15, Math.min(1.15, y + offset)).toFixed(3))
-        ]);
+        const mapped = hasPx
+          ? clip.pxStrokes[k].map(pxToDst)
+          : st.map(([x, y]) => [clampNorm(x + normOff), clampNorm(y + normOff)]);
         const targetIdx = draft.characterStrokes[glyph].length;
-        draft.characterStrokes[glyph].push(shifted);
-        const pn = clip.penNodes?.[k];
-        if (Array.isArray(pn) && pn.length >= 2) {
-          const shiftPt = (p) => p ? [
-            Number(Math.max(-0.15, Math.min(1.15, p[0] + offset)).toFixed(3)),
-            Number(Math.max(-0.15, Math.min(1.15, p[1] + offset)).toFixed(3))
-          ] : null;
-          savePenNodesForStroke(glyph, targetIdx, pn.map((n) => ({
-            p: shiftPt(n.p),
-            hIn: shiftPt(n.hIn),
-            hOut: shiftPt(n.hOut)
+        draft.characterStrokes[glyph].push(mapped);
+        newIndices.push(targetIdx);
+        const pxPn = hasPx ? clip.pxPenNodes?.[k] : null;
+        if (Array.isArray(pxPn) && pxPn.length >= 2) {
+          savePenNodesForStroke(glyph, targetIdx, pxPn.map((n) => ({
+            p: pxToDst(n.p),
+            hIn: n.hIn ? pxToDst(n.hIn) : null,
+            hOut: n.hOut ? pxToDst(n.hOut) : null
           })));
+        } else {
+          const pn = clip.penNodes?.[k];
+          if (Array.isArray(pn) && pn.length >= 2) {
+            const shiftPt = (p) => p ? [clampNorm(p[0] + normOff), clampNorm(p[1] + normOff)] : null;
+            savePenNodesForStroke(glyph, targetIdx, pn.map((n) => ({
+              p: shiftPt(n.p),
+              hIn: shiftPt(n.hIn),
+              hOut: shiftPt(n.hOut)
+            })));
+          }
         }
       });
       replacingStrokeIdx = null;
       pendingPenNodes = [];
       pendingWaypoints = [];
       strokeInputMode = 'move';
-      selectedLayerIdx = firstNewIdx;
+      setStrokeSelection(newIndices, newIndices[0] ?? -1);
       adminEditedChars.add(glyph);
       saveDraft();
-      showStatus(`Pasted ${clip.strokes.length} stroke(s) from ${clip.label} — drag on canvas to position or resize like a layer!`);
+      showStatus(`Pasted ${clip.strokes.length} stroke(s) from ${clip.label} — exact size & ratio preserved!`);
       return true;
     }
 
