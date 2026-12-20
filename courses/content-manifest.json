@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T09:10:59Z",
+  "updatedAt": "2026-12-20T09:52:45Z",
   "bundles": {
     "registry": {
       "path": "courses/registry.json",
@@ -163,7 +163,7 @@
       },
       "malayalam": {
         "path": "courses/strokes/malayalam.json",
-        "hash": "c8e64410308e"
+        "hash": "61381d4e95b2"
       },
       "tamil": {
         "path": "courses/strokes/tamil.json",
