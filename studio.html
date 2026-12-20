@@ -4996,13 +4996,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid">${uiT('grid')}</button>
                   ${(() => {
                     const gl = getWritingGuideLines(getActiveGuideLang(), selectedStrokeChar);
-                    return `
-                      <span class="stroke-split-pill">
-                        <button type="button" class="stroke-vis-btn ${strokeVisibility.lines ? 'is-on' : ''}" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">${uiT('lines')}</button>
-                        <button type="button" class="stroke-vis-btn ${!gl.locked ? 'is-on' : ''}" id="stroke-guide-lock-btn" title="${gl.locked ? 'Lines locked — click to unlock and drag Top/Bottom lines for this character' : 'Lines unlocked — drag Top (cyan) or Bottom (coral) line on canvas, click to lock'}">${gl.locked ? '🔒' : '🔓'}${gl.isCustomChar ? '•' : ''}</button>
-                        ${!gl.locked && strokeVisibility.lines ? `<button type="button" class="stroke-vis-btn" id="stroke-guide-reset-btn" title="${gl.isCustomChar ? 'Reset this character to language default lines' : 'Reset language default lines'}">↺</button>` : ''}
-                      </span>
-                    `;
+                    return gl.isCustomChar && strokeVisibility.lines
+                      ? `
+                        <span class="stroke-split-pill">
+                          <button type="button" class="stroke-vis-btn is-on" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Base (coral) lines · Alt+drag on canvas to move">${uiT('lines')}</button>
+                          <button type="button" class="stroke-vis-btn" id="stroke-guide-reset-btn" title="Reset this character to language default lines">↺</button>
+                        </span>
+                      `
+                      : `<button type="button" class="stroke-vis-btn ${strokeVisibility.lines ? 'is-on' : ''}" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Base (coral) lines · Alt+drag on canvas to move">${uiT('lines')}</button>`;
                   })()}
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost" title="Show/hide character Shape">${uiT('ghost')}</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">${uiT('strokes')}</button>
@@ -5066,7 +5067,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                           ? '<strong style="color:var(--accent-text);">Move Layer Mode</strong> — click stroke to select · drag to move · 8 handles resize · top knob rotates · Ctrl+C/V copy/paste'
                           : replacingStrokeIdx !== null
                             ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> · Drag dots/handles · Hold Shift: 15° snap · Ctrl+click 2nd dot: area <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
-                            : 'Space+drag: pan · Space+Ctrl+drag: zoom · Space+Shift+drag: rotate · Hold Shift while drawing: 15° snap · Ctrl+Z/Y: undo/redo'
+                            : 'Alt+drag: move Top/Base lines · Space+drag: pan · Space+Ctrl+drag: zoom · Space+Shift+drag: rotate · Shift while drawing: 15° snap'
                 }
               </div>
             </main>
@@ -6250,16 +6251,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         let viewDragMode = null; // 'pan' | 'zoom' | 'rotate' | null
         let viewDragStart = null;
 
-        const hitTestGuideLine = (pt) => {
+        const hitTestGuideLine = (pt, { ignoreLock = false, pickNearest = false } = {}) => {
           if (!strokeVisibility.lines) return null;
           const gl = getWritingGuideLines(guideLang, glyph);
-          if (gl.locked) return null;
-          const { scale } = getViewMetrics();
-          const tol = 12 / scale;
+          if (!ignoreLock && gl.locked) return null;
           const topY = gl.top * size;
           const botY = gl.bottom * size;
           const dt = Math.abs(pt[1] - topY);
           const db = Math.abs(pt[1] - botY);
+          if (pickNearest) return dt <= db ? 'top' : 'bottom';
+          const { scale } = getViewMetrics();
+          const tol = 12 / scale;
           if (dt <= tol && (dt <= db || db > tol)) return 'top';
           if (db <= tol) return 'bottom';
           return null;
@@ -7199,6 +7201,19 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             const pt = ptFromEvent(e);
+            // Alt + drag moves Top (cyan) or Base (coral) writing line immediately
+            if (e.altKey && strokeVisibility.lines) {
+              const hitGuideAlt = hitTestGuideLine(pt, { ignoreLock: true, pickNearest: true });
+              if (hitGuideAlt) {
+                e.preventDefault();
+                try { canvas.setPointerCapture(e.pointerId); } catch {}
+                guideLineDragState = hitGuideAlt;
+                guideLineHover = hitGuideAlt;
+                canvas.style.cursor = 'ns-resize';
+                drawStudioCanvas();
+                return;
+              }
+            }
             // ---- Vector Ghost Layer Interactive Editing ----
             if (showGhostEditor && ghostEditMode !== 'off') {
               const gs = getGhostShape(glyph);
@@ -7483,7 +7498,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             if (!penDragState && !layerDragState && !activeDrawPts) {
-              const hoverGuide = hitTestGuideLine(pt);
+              const hoverGuide = hitTestGuideLine(pt, { ignoreLock: e.altKey, pickNearest: false });
               if (hoverGuide !== guideLineHover) {
                 guideLineHover = hoverGuide;
                 drawStudioCanvas();
