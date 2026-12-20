@@ -1649,10 +1649,61 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
       return a * 0.5;
     }
+    function smoothClosedLoop(pts, passes = 2) {
+      let cur = pts;
+      for (let pass = 0; pass < passes; pass++) {
+        const n = cur.length;
+        if (n < 4) break;
+        const next = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const a = cur[(i - 1 + n) % n];
+          const b = cur[i];
+          const c = cur[(i + 1) % n];
+          next[i] = {
+            x: 0.25 * a.x + 0.5 * b.x + 0.25 * c.x,
+            y: 0.25 * a.y + 0.5 * b.y + 0.25 * c.y
+          };
+        }
+        cur = next;
+      }
+      return cur;
+    }
+    function loopPointsToSmoothNodes(pts) {
+      const n = pts.length;
+      const nodes = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const prev = pts[(i - 1 + n) % n];
+        const cur = pts[i];
+        const next = pts[(i + 1) % n];
+        const v1x = cur.x - prev.x, v1y = cur.y - prev.y;
+        const v2x = next.x - cur.x, v2y = next.y - cur.y;
+        const l1 = Math.hypot(v1x, v1y) || 1e-6;
+        const l2 = Math.hypot(v2x, v2y) || 1e-6;
+        const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (l1 * l2)));
+        const turnDeg = (Math.acos(cosA) * 180) / Math.PI;
+        if (turnDeg < 48) {
+          // Gentle curve vertex -> smooth tangent Bézier handles
+          const tx = next.x - prev.x, ty = next.y - prev.y;
+          const tl = Math.hypot(tx, ty) || 1e-6;
+          const ux = tx / tl, uy = ty / tl;
+          const dIn = Math.min(l1, l2) * 0.34;
+          const dOut = Math.min(l1, l2) * 0.34;
+          nodes[i] = {
+            p: { x: +cur.x.toFixed(4), y: +cur.y.toFixed(4) },
+            hIn: { x: +(cur.x - ux * dIn).toFixed(4), y: +(cur.y - uy * dIn).toFixed(4) },
+            hOut: { x: +(cur.x + ux * dOut).toFixed(4), y: +(cur.y + uy * dOut).toFixed(4) }
+          };
+        } else {
+          // Sharp corner -> crisp straight node
+          nodes[i] = { p: { x: +cur.x.toFixed(4), y: +cur.y.toFixed(4) }, hIn: null, hOut: null };
+        }
+      }
+      return nodes;
+    }
     function extractGhostIslandsFromGlyph(glyph) {
       const g = String(glyph || '').trim();
       if (!g) return null;
-      const S = 220;
+      const S = 440;
       const off = document.createElement('canvas');
       off.width = S;
       off.height = S;
@@ -1669,7 +1720,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try { img = ctx.getImageData(0, 0, S, S).data; } catch { return null; }
       const mask = new Uint8Array(S * S);
       for (let i = 0; i < S * S; i++) {
-        if (img[i * 4 + 3] > 48) mask[i] = 1;
+        if (img[i * 4 + 3] >= 128) mask[i] = 1;
       }
 
       // 8-connected flood-fill to extract each ink island
@@ -1705,7 +1756,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
             }
           }
-          if (pixels.length >= 6) {
+          if (pixels.length >= 24) {
             islands.push({ pixels, cx: sumX / pixels.length, cy: sumY / pixels.length });
           }
         }
@@ -1744,7 +1795,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const pts = [];
             let edge = startEdge;
             let guard = 0;
-            while (edge && !edge.used && guard++ < 20000) {
+            while (edge && !edge.used && guard++ < 60000) {
               edge.used = true;
               pts.push({ x: edge.x1 / S, y: edge.y1 / S });
               const dx = edge.x2 - edge.x1;
@@ -1768,8 +1819,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 edge = cands[0];
               }
             }
-            if (pts.length >= 4) {
-              const simplified = rdpSimplifyClosedLoop(pts, 0.0038);
+            if (pts.length >= 6) {
+              const smoothed = smoothClosedLoop(pts, 3);
+              const simplified = rdpSimplifyClosedLoop(smoothed, 0.0022);
               if (simplified.length >= 3) {
                 loops.push({ pts: simplified, area: Math.abs(polygonSignedArea(simplified)) });
               }
@@ -1778,11 +1830,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
         if (!loops.length) continue;
         loops.sort((a, b) => b.area - a.area);
-        const outer = loops[0].pts.map((p) => ({ p: { x: +p.x.toFixed(4), y: +p.y.toFixed(4) }, hIn: null, hOut: null }));
+        const outer = loopPointsToSmoothNodes(loops[0].pts);
         const holes = loops
           .slice(1)
           .filter((lp) => lp.area >= 0.00025)
-          .map((lp) => lp.pts.map((p) => ({ p: { x: +p.x.toFixed(4), y: +p.y.toFixed(4) }, hIn: null, hOut: null })));
+          .map((lp) => loopPointsToSmoothNodes(lp.pts));
 
         outLayers.push(normalizeGhostLayer({
           id: makeGhostLayerId(),
