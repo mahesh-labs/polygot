@@ -349,6 +349,71 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      position: relative;
+    }
+    .stroke-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+    .stroke-slider-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 240px;
+    }
+    .stroke-mini-slider {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .stroke-mini-slider input[type="range"] {
+      width: 96px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .stroke-mini-slider span.val {
+      min-width: 36px;
+      text-align: right;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .ghost-editor-panel {
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--accent-border);
+      margin-top: 4px;
+    }
+    .ghost-editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+    }
+    .ghost-editor-grid label {
+      display: grid;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .ghost-editor-grid input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
     }
     #studio-stroke-canvas {
       width: 100%;
@@ -498,6 +563,21 @@
           <button type="button" class="btn btn-sm" id="studio-bug-btn" title="Report Bug">Bug</button>
           <button type="button" class="btn btn-sm" id="studio-signout-btn">Sign Out</button>
         </span>
+        <select class="input" id="studio-ui-lang-select" style="width:auto;padding:4px 8px;font-size:11.5px;border-radius:10px;" title="Studio UI Language">
+          <option value="en">EN</option>
+          <option value="ml">ML</option>
+          <option value="ta">TA</option>
+          <option value="hi">HI</option>
+          <option value="kn">KN</option>
+          <option value="te">TE</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="ja">JA</option>
+          <option value="zh">ZH</option>
+          <option value="ko">KO</option>
+          <option value="ar">AR</option>
+          <option value="ru">RU</option>
+        </select>
         <button type="button" class="btn btn-sm" id="studio-theme-btn">Theme</button>
         <a class="btn btn-sm" href="./index.html" style="text-decoration:none;">← App</a>
       </div>
@@ -711,7 +791,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let selectedUnitIdx = Number.isInteger(savedStudioView.selectedUnitIdx) ? Math.max(0, savedStudioView.selectedUnitIdx) : 0;
     let selectedLessonIdx = Number.isInteger(savedStudioView.selectedLessonIdx) ? Math.max(0, savedStudioView.selectedLessonIdx) : 0;
     let selectedStrokeChar = typeof savedStudioView.selectedStrokeChar === 'string' && savedStudioView.selectedStrokeChar ? savedStudioView.selectedStrokeChar : 'Ä';
-    let strokeInputMode = ['pen', 'move', 'draw', 'points'].includes(savedStudioView.strokeInputMode) ? savedStudioView.strokeInputMode : 'pen';
+    let strokeInputMode = ['pen', 'move', 'draw', 'points', 'dot'].includes(savedStudioView.strokeInputMode) ? savedStudioView.strokeInputMode : 'pen';
+    let showGhostEditor = false;
+    let mergeAnchorStrokeIdx = null;
+    let studioUiLang = typeof savedStudioView.studioUiLang === 'string' && savedStudioView.studioUiLang ? savedStudioView.studioUiLang : 'en';
+    let studioI18nDict = {};
     let pendingWaypoints = [];
     let pendingPenNodes = Array.isArray(savedStudioView.pendingPenNodes) ? savedStudioView.pendingPenNodes : []; // [{ x, y, hIn: [x,y]|null, hOut: [x,y]|null }]
     let selectedPenIdx = Number.isInteger(savedStudioView.selectedPenIdx) ? savedStudioView.selectedPenIdx : (pendingPenNodes.length ? pendingPenNodes.length - 1 : -1);
@@ -727,9 +811,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       ? {
           zoom: Math.max(0.5, Math.min(5.0, Number(savedStudioView.strokeView.zoom) || 1)),
           panX: Number(savedStudioView.strokeView.panX) || 0,
-          panY: Number(savedStudioView.strokeView.panY) || 0
+          panY: Number(savedStudioView.strokeView.panY) || 0,
+          rotate: Math.max(-180, Math.min(180, Number(savedStudioView.strokeView.rotate) || 0))
         }
-      : { zoom: 1, panX: 0, panY: 0 };
+      : { zoom: 1, panX: 0, panY: 0, rotate: 0 };
     let strokePanMode = false;
     let strokeInsertMode = false;
     let strokeCanvasExpanded = Boolean(savedStudioView.strokeCanvasExpanded);
@@ -751,7 +836,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       : { grid: true, lines: true, ghost: true, strokes: true, handles: true };
 
     const STUDIO_GUIDE_LINES_KEY = 'polygot_studio_guide_lines_v1';
+    const STUDIO_GHOST_SHAPES_KEY = 'polygot_studio_ghost_shapes_v1';
     const DEFAULT_WRITING_GUIDES = { top: 0.24, bottom: 0.76, locked: true };
+    const DEFAULT_GHOST_SHAPE = { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0, opacity: 0.24 };
 
     function getActiveGuideLang() {
       return adminStrokeLang || draft?.targetLang?.code || 'default';
@@ -778,41 +865,184 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return { top: Math.round(t * 1000) / 1000, bottom: Math.round(b * 1000) / 1000 };
     }
 
-    function getWritingGuideLines(langCode = getActiveGuideLang()) {
+    function getWritingGuideLines(langCode = getActiveGuideLang(), glyph = '') {
       const key = String(langCode || 'default');
       const all = loadAllWritingGuideLines();
-      const rec = all[key] || all.default || {};
-      const clamped = clampWritingGuidePair(rec.top, rec.bottom);
+      const langRec = all[key] || all.default || {};
+      const gKey = glyph ? `${key}::${glyph}` : '';
+      const charRec = gKey && all.chars && all.chars[gKey] ? all.chars[gKey] : null;
+      const src = charRec || langRec;
+      const clamped = clampWritingGuidePair(src.top, src.bottom);
       return {
         top: clamped.top,
         bottom: clamped.bottom,
-        locked: rec.locked !== false
+        locked: langRec.locked !== false,
+        isCustomChar: Boolean(charRec)
       };
     }
 
-    function saveWritingGuideLines(langCode, patch = {}) {
+    function saveWritingGuideLines(langCode, patch = {}, glyph = '') {
       const key = String(langCode || getActiveGuideLang() || 'default');
       const all = loadAllWritingGuideLines();
-      const cur = getWritingGuideLines(key);
-      const nextRaw = { ...cur, ...patch };
-      const clamped = clampWritingGuidePair(nextRaw.top, nextRaw.bottom);
-      const next = {
-        top: clamped.top,
-        bottom: clamped.bottom,
-        locked: nextRaw.locked !== false
-      };
-      all[key] = next;
+      const curLang = all[key] || { top: DEFAULT_WRITING_GUIDES.top, bottom: DEFAULT_WRITING_GUIDES.bottom, locked: true };
+      if (typeof patch.locked === 'boolean') {
+        curLang.locked = patch.locked;
+        all[key] = curLang;
+      }
+      if (glyph && (patch.top !== undefined || patch.bottom !== undefined)) {
+        const gKey = `${key}::${glyph}`;
+        all.chars = all.chars && typeof all.chars === 'object' ? all.chars : {};
+        const prevChar = all.chars[gKey] || { top: curLang.top, bottom: curLang.bottom };
+        const clamped = clampWritingGuidePair(
+          patch.top !== undefined ? patch.top : prevChar.top,
+          patch.bottom !== undefined ? patch.bottom : prevChar.bottom
+        );
+        all.chars[gKey] = clamped;
+      } else if (patch.top !== undefined || patch.bottom !== undefined) {
+        const clamped = clampWritingGuidePair(
+          patch.top !== undefined ? patch.top : curLang.top,
+          patch.bottom !== undefined ? patch.bottom : curLang.bottom
+        );
+        all[key] = { ...curLang, ...clamped };
+      }
       try {
         localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(all));
       } catch {}
-      return next;
+      return getWritingGuideLines(key, glyph);
     }
 
-    function resetWritingGuideLines(langCode = getActiveGuideLang()) {
-      return saveWritingGuideLines(langCode, {
+    function resetWritingGuideLines(langCode = getActiveGuideLang(), glyph = '') {
+      const key = String(langCode || getActiveGuideLang() || 'default');
+      const all = loadAllWritingGuideLines();
+      if (glyph && all.chars && all.chars[`${key}::${glyph}`]) {
+        delete all.chars[`${key}::${glyph}`];
+        try { localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(all)); } catch {}
+        return getWritingGuideLines(key, glyph);
+      }
+      return saveWritingGuideLines(key, {
         top: DEFAULT_WRITING_GUIDES.top,
         bottom: DEFAULT_WRITING_GUIDES.bottom
       });
+    }
+
+    // ---- Per-Glyph Ghost Shape Editor (#2) ----
+    function loadAllGhostShapes() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STUDIO_GHOST_SHAPES_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch { return {}; }
+    }
+    function getGhostShape(glyph) {
+      if (!glyph) return { ...DEFAULT_GHOST_SHAPE };
+      const rec = loadAllGhostShapes()[glyph];
+      if (!rec || typeof rec !== 'object') return { ...DEFAULT_GHOST_SHAPE };
+      return {
+        dx: Number.isFinite(Number(rec.dx)) ? Number(rec.dx) : 0,
+        dy: Number.isFinite(Number(rec.dy)) ? Number(rec.dy) : 0,
+        scaleX: Number.isFinite(Number(rec.scaleX)) ? Math.max(0.4, Math.min(2.0, Number(rec.scaleX))) : 1,
+        scaleY: Number.isFinite(Number(rec.scaleY)) ? Math.max(0.4, Math.min(2.0, Number(rec.scaleY))) : 1,
+        rot: Number.isFinite(Number(rec.rot)) ? Math.max(-180, Math.min(180, Number(rec.rot))) : 0,
+        opacity: Number.isFinite(Number(rec.opacity)) ? Math.max(0.05, Math.min(0.85, Number(rec.opacity))) : 0.24
+      };
+    }
+    function saveGhostShape(glyph, patch = {}) {
+      if (!glyph) return { ...DEFAULT_GHOST_SHAPE };
+      const all = loadAllGhostShapes();
+      all[glyph] = { ...getGhostShape(glyph), ...patch };
+      try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(all)); } catch {}
+      return getGhostShape(glyph);
+    }
+    function resetGhostShape(glyph) {
+      if (!glyph) return { ...DEFAULT_GHOST_SHAPE };
+      const all = loadAllGhostShapes();
+      delete all[glyph];
+      try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(all)); } catch {}
+      return { ...DEFAULT_GHOST_SHAPE };
+    }
+
+    // ---- Dot Stroke Helper (#7) ----
+    function isDotStroke(st) {
+      if (!Array.isArray(st) || st.length === 0) return false;
+      if (st.length === 1) return true;
+      if (st.length === 2) {
+        const dx = Math.abs(Number(st[1][0]) - Number(st[0][0]));
+        const dy = Math.abs(Number(st[1][1]) - Number(st[0][1]));
+        return dx < 0.008 && dy < 0.008;
+      }
+      return false;
+    }
+
+    // ---- Hear Sound Helper (#25) ----
+    const STUDIO_TTS_LOCALES = {
+      ml: 'ml-IN', ta: 'ta-IN', hi: 'hi-IN', kn: 'kn-IN', te: 'te-IN',
+      ja: 'ja-JP', zh: 'zh-CN', ko: 'ko-KR', ar: 'ar-SA', ru: 'ru-RU',
+      es: 'es-ES', fr: 'fr-FR', en: 'en-US'
+    };
+    function speakStudioText(text, langCode = getActiveGuideLang()) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        showStatus('Speech playback is not available in this browser.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(clean);
+        utt.lang = STUDIO_TTS_LOCALES[langCode] || langCode || 'en-US';
+        utt.rate = 0.85;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(String(langCode || 'en').toLowerCase()));
+        if (match) utt.voice = match;
+        window.speechSynthesis.speak(utt);
+      } catch (err) {
+        showStatus('Could not play sound: ' + (err?.message || err));
+      }
+    }
+
+    // ---- Studio UI i18n (#4) ----
+    const STUDIO_UI_LABELS = {
+      en: { tabMeta: 'Course', tabBuilder: 'Units', tabActivities: 'Activities', tabStrokes: 'Strokes', tabJson: 'Publish', theme: 'Theme', app: '← App', animateText: '✨ Animate Text', controls: '⌨ Controls', hear: '🔊 Hear', lines: 'Lines', ghost: 'Ghost', strokes: 'Strokes', handles: 'Handles', grid: 'Grid', dot: '• Dot', merge: 'Merge ↓' },
+      ml: { tabMeta: 'കോഴ്സ്', tabBuilder: 'യൂണിറ്റുകൾ', tabActivities: 'പ്രവർത്തനങ്ങൾ', tabStrokes: 'സ്ട്രോക്കുകൾ', tabJson: 'പ്രസിദ്ധീകരിക്കുക', theme: 'തീം', app: '← ആപ്പ്', animateText: '✨ ആനിമേറ്റ്', controls: '⌨ കൺട്രോൾസ്', hear: '🔊 കേൾക്കുക', lines: 'ലൈനുകൾ', ghost: 'ഗോസ്റ്റ്', strokes: 'സ്ട്രോക്കുകൾ', handles: 'ഹാൻഡിലുകൾ', grid: 'ഗ്രിഡ്', dot: '• കുത്ത്', merge: 'ചേർക്കുക ↓' },
+      ta: { tabMeta: 'பாடம்', tabBuilder: 'அலகுகள்', tabActivities: 'பயிற்சிகள்', tabStrokes: 'கோடுகள்', tabJson: 'வெளியிடு', theme: 'தீம்', app: '← செயலி', animateText: '✨ அனிமேட்', controls: '⌨ கட்டுப்பாடு', hear: '🔊 கேள்', lines: 'கோடுகள்', ghost: 'நிழல்', strokes: 'எழுத்து', handles: 'கைப்பிடி', grid: 'கட்டம்', dot: '• புள்ளி', merge: 'இணை ↓' },
+      hi: { tabMeta: 'कोर्स', tabBuilder: 'इकाइयाँ', tabActivities: 'गतिविधियाँ', tabStrokes: 'स्ट्रोक', tabJson: 'प्रकाशित करें', theme: 'थीम', app: '← ऐप', animateText: '✨ एनिमेट', controls: '⌨ नियंत्रण', hear: '🔊 सुनें', lines: 'रेखाएँ', ghost: 'घोस्ट', strokes: 'स्ट्रोक', handles: 'हैंडल', grid: 'ग्रिड', dot: '• बिंदु', merge: 'जोड़ें ↓' },
+      es: { tabMeta: 'Curso', tabBuilder: 'Unidades', tabActivities: 'Actividades', tabStrokes: 'Trazos', tabJson: 'Publicar', theme: 'Tema', app: '← App', animateText: '✨ Animar texto', controls: '⌨ Controles', hear: '🔊 Escuchar', lines: 'Líneas', ghost: 'Guía', strokes: 'Trazos', handles: 'Nodos', grid: 'Cuadrícula', dot: '• Punto', merge: 'Unir ↓' },
+      fr: { tabMeta: 'Cours', tabBuilder: 'Unités', tabActivities: 'Activités', tabStrokes: 'Traits', tabJson: 'Publier', theme: 'Thème', app: '← App', animateText: '✨ Animer texte', controls: '⌨ Contrôles', hear: '🔊 Écouter', lines: 'Lignes', ghost: 'Guide', strokes: 'Traits', handles: 'Poignées', grid: 'Grille', dot: '• Point', merge: 'Fusion ↓' },
+      ja: { tabMeta: 'コース', tabBuilder: 'ユニット', tabActivities: '問題', tabStrokes: '筆順', tabJson: '公開', theme: 'テーマ', app: '← アプリ', animateText: '✨ 文字再生', controls: '⌨ 操作', hear: '🔊 音声', lines: '線', ghost: '下絵', strokes: '筆画', handles: 'ハンドル', grid: 'グリッド', dot: '• 点', merge: '結合 ↓' },
+      zh: { tabMeta: '课程', tabBuilder: '单元', tabActivities: '练习', tabStrokes: '笔画', tabJson: '发布', theme: '主题', app: '← 应用', animateText: '✨ 动画', controls: '⌨ 快捷键', hear: '🔊 朗读', lines: '辅助线', ghost: '底字', strokes: '笔画', handles: '手柄', grid: '网格', dot: '• 点', merge: '合并 ↓' },
+      ko: { tabMeta: '코스', tabBuilder: '단원', tabActivities: '활동', tabStrokes: '획순', tabJson: '게시', theme: '테마', app: '← 앱', animateText: '✨ 애니메이트', controls: '⌨ 조작', hear: '🔊 듣기', lines: '선', ghost: '가이드', strokes: '획', handles: '핸들', grid: '격자', dot: '• 점', merge: '병합 ↓' },
+      ar: { tabMeta: 'الدورة', tabBuilder: 'الوحدات', tabActivities: 'الأنشطة', tabStrokes: 'الخطوط', tabJson: 'نشر', theme: 'المظهر', app: '← التطبيق', animateText: '✨ تحريك', controls: '⌨ التحكم', hear: '🔊 استمع', lines: 'السطور', ghost: 'الشبح', strokes: 'الخطوط', handles: 'المقابض', grid: 'الشبكة', dot: '• نقطة', merge: 'دمج ↓' },
+      ru: { tabMeta: 'Курс', tabBuilder: 'Разделы', tabActivities: 'Задания', tabStrokes: 'Штрихи', tabJson: 'Публикация', theme: 'Тема', app: '← Прил.', animateText: '✨ Анимация', controls: '⌨ Клавиши', hear: '🔊 Звук', lines: 'Линии', ghost: 'Контур', strokes: 'Штрихи', handles: 'Узлы', grid: 'Сетка', dot: '• Точка', merge: 'Объед. ↓' },
+      kn: { tabMeta: 'ಕೋರ್ಸ್', tabBuilder: 'ಘಟಕಗಳು', tabActivities: 'ಚಟುವಟಿಕೆ', tabStrokes: 'ರೇಖೆಗಳು', tabJson: 'ಪ್ರಕಟಿಸಿ', theme: 'ಥೀಮ್', app: '← ಆ್ಯಪ್', animateText: '✨ ಅನಿಮೇಟ್', controls: '⌨ ನಿಯಂತ್ರಣ', hear: '🔊 ಕೇಳಿ', lines: 'ಗೆರೆಗಳು', ghost: 'ಘೋಸ್ಟ್', strokes: 'ರೇಖೆ', handles: 'ಹ್ಯಾಂಡಲ್', grid: 'ಗ್ರಿಡ್', dot: '• ಚುಕ್ಕೆ', merge: 'ಸೇರಿಸಿ ↓' },
+      te: { tabMeta: 'కోర్స్', tabBuilder: 'యూనిట్లు', tabActivities: 'కార్యక్రమాలు', tabStrokes: 'స్ట్రోక్స్', tabJson: 'ప్రచురించు', theme: 'థీమ్', app: '← యాప్', animateText: '✨ యానిమేట్', controls: '⌨ కంట్రోల్స్', hear: '🔊 వినండి', lines: 'గీతలు', ghost: 'ఘోస్ట్', strokes: 'స్ట్రోక్స్', handles: 'హ్యాండిల్స్', grid: 'గ్రిడ్', dot: '• చుక్క', merge: 'కలుపు ↓' }
+    };
+    function uiT(key) {
+      const pack = STUDIO_UI_LABELS[studioUiLang] || STUDIO_UI_LABELS.en;
+      return pack[key] || STUDIO_UI_LABELS.en[key] || key;
+    }
+    function applyStudioTopbarI18n() {
+      const sel = document.getElementById('studio-ui-lang-select');
+      if (sel && sel.value !== studioUiLang) sel.value = studioUiLang;
+      const map = { meta: 'tabMeta', builder: 'tabBuilder', activities: 'tabActivities', strokes: 'tabStrokes', json: 'tabJson' };
+      document.querySelectorAll('#studio-tabs [data-tab]').forEach((b) => {
+        const k = map[b.dataset.tab];
+        if (k) b.textContent = uiT(k);
+      });
+      const waBtn = document.getElementById('studio-word-anim-btn');
+      if (waBtn) waBtn.textContent = uiT('animateText');
+      const ctrlBtn = document.getElementById('studio-controls-btn');
+      if (ctrlBtn) ctrlBtn.textContent = uiT('controls');
+      const thBtn = document.getElementById('studio-theme-btn');
+      if (thBtn) thBtn.textContent = uiT('theme');
+    }
+    async function loadStudioUiLang(code) {
+      studioUiLang = STUDIO_UI_LABELS[code] ? code : 'en';
+      try {
+        const r = await fetch(`./courses/i18n/${studioUiLang}.json`);
+        if (r.ok) studioI18nDict = await r.json();
+      } catch {}
+      applyStudioTopbarI18n();
+      saveStudioViewState();
+      render();
     }
     let studioScrollState = {
       charList: Number(savedStudioView.scroll?.charList) || 0,
@@ -1100,6 +1330,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             adminStrokeTabId,
             adminStrokeSearch,
             adminLoadedPackFile,
+            studioUiLang,
             themeLight: document.body.classList.contains('theme-light'),
             scroll: { ...studioScrollState }
           })
@@ -1809,7 +2040,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
     const STUDIO_FONT = (ctx, text, maxW, maxH) => {
       let size = Math.round(maxH * 0.64);
-      const fam = '"Noto Sans JP", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans CJK KR", "Noto Sans Arabic", "Nunito", sans-serif';
+      const singleStoreyG = String(text || '').trim() === 'g';
+      const fam = singleStoreyG
+        ? '"Quicksand", "Century Gothic", "Futura", "URW Gothic", "Avant Garde", "Poppins", "Montserrat", "Noto Sans", "Nunito", sans-serif'
+        : '"Noto Sans JP", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans CJK KR", "Noto Sans Arabic", "Nunito", sans-serif';
       while (size > 26) {
         ctx.font = `700 ${size}px ${fam}`;
         if (ctx.measureText(text).width <= maxW * 0.86) break;
@@ -1826,7 +2060,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       ctx.font = STUDIO_FONT(ctx, glyph, size, size);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, size / 2, size / 2 + 2);
+      ctx.fillText(glyph, size / 2, size / 2);
       const data = ctx.getImageData(0, 0, size, size).data;
       let minX = size, maxX = -1, minY = size, maxY = -1;
       for (let y = 0; y < size; y++) {
@@ -2597,9 +2831,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             });
 
             pxStrokes.forEach((pxPts, sIdx) => {
-              const track = buildStrokeAnimationTrack(pxPts, wordAnimState.pace);
-              const lenFactor = Math.max(0.45, Math.min(1.9, (track.totalLen || cs * 0.7) / Math.max(40, cs * 0.85)));
-              const dur = Math.round(baseStrokeMs * lenFactor);
+              const isDot = isDotStroke(pxPts) || (pxPts.length <= 2 && Math.hypot(pxPts[pxPts.length - 1][0] - pxPts[0][0], pxPts[pxPts.length - 1][1] - pxPts[0][1]) < 2.5);
+              const track = isDot ? { pts: [pxPts[0], pxPts[0]], totalLen: 0, isDot: true } : buildStrokeAnimationTrack(pxPts, wordAnimState.pace);
+              // #6: True length-proportional stroke duration (scaled linearly to curve length)
+              const pxPerSec = Math.max(80, cs * 1.45);
+              const dur = isDot ? 220 : Math.max(180, Math.min(3200, Math.round(((track.totalLen || 0) / pxPerSec) * 1000)));
               events.push({
                 cellIdx,
                 glyph: g,
@@ -2608,6 +2844,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 strokeTotal: pxStrokes.length,
                 color: pal[sIdx % pal.length],
                 track,
+                isDot,
                 startMs: accMs,
                 endMs: accMs + dur
               });
@@ -2654,18 +2891,40 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         const curMs = Math.max(0, Math.min(totalMs, p01 * totalMs));
 
-        // 1. Draw subtle cell guides + optional faint ghost characters
+        // 1. Draw subtle cell guides + optional faint ghost characters (with per-glyph Ghost Shape transform)
         cells.forEach((cell) => {
           ctx.save();
           ctx.strokeStyle = light ? 'rgba(15,23,42,0.07)' : 'rgba(148,163,184,0.10)';
           ctx.lineWidth = 1;
           ctx.strokeRect(cell.x, cell.y, cell.size, cell.size);
           if (wordAnimState.showGhost) {
-            ctx.fillStyle = light ? 'rgba(15,23,42,0.14)' : 'rgba(248,250,252,0.14)';
+            const gs = getGhostShape(cell.glyph);
+            ctx.save();
+            ctx.translate(cell.x + cell.size / 2 + gs.dx * (cell.size / 640), cell.y + cell.size / 2 + gs.dy * (cell.size / 640));
+            ctx.rotate((gs.rot * Math.PI) / 180);
+            ctx.scale(gs.scaleX, gs.scaleY);
+            ctx.fillStyle = light ? `rgba(15,23,42,${Math.min(0.4, gs.opacity * 0.65)})` : `rgba(248,250,252,${Math.min(0.4, gs.opacity * 0.65)})`;
             ctx.font = STUDIO_FONT(ctx, cell.glyph, cell.size, cell.size);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(cell.glyph, cell.x + cell.size / 2, cell.y + cell.size / 2 + 1);
+            ctx.fillText(cell.glyph, 0, 0);
+            ctx.restore();
+          }
+          // Per-character custom Top (cyan) & Bottom (coral) lines inside each cell
+          if (wordAnimState.showLines) {
+            const cg = getWritingGuideLines(langCode, cell.glyph);
+            if (cg.isCustomChar) {
+              const topCol = light ? '#0284c7' : '#38bdf8';
+              const botCol = light ? '#e11d48' : '#fb7185';
+              ctx.save();
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 3]);
+              ctx.strokeStyle = topCol;
+              ctx.beginPath(); ctx.moveTo(cell.x, cell.y + cg.top * cell.size); ctx.lineTo(cell.x + cell.size, cell.y + cg.top * cell.size); ctx.stroke();
+              ctx.strokeStyle = botCol;
+              ctx.beginPath(); ctx.moveTo(cell.x, cell.y + cg.bottom * cell.size); ctx.lineTo(cell.x + cell.size, cell.y + cg.bottom * cell.size); ctx.stroke();
+              ctx.restore();
+            }
           }
           ctx.restore();
         });
@@ -2720,6 +2979,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (curMs < ev.startMs) return;
           const isDone = curMs >= ev.endMs;
           const localT = isDone ? 1 : (curMs - ev.startMs) / Math.max(1, ev.endMs - ev.startMs);
+          if (ev.isDot || ev.track?.isDot) {
+            const p = ev.track.pts[0];
+            ctx.save();
+            const dr = baseWidth * (isDone ? 0.72 : 0.65 + 0.35 * Math.sin(localT * Math.PI));
+            ctx.fillStyle = isDone ? (light ? '#1e293b' : '#f8fafc') : ev.color;
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], dr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            if (!isDone) activeInfo = ev;
+            return;
+          }
           const sampled = isDone
             ? { pts: ev.track.pts, tip: null }
             : sampleAnimationTrackAt(ev.track, localT);
@@ -2852,6 +3123,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         lastTs = null;
         if (playBtn) playBtn.textContent = '⏸ Pause';
         drawAtProgress(0);
+      });
+      document.getElementById('word-anim-hear-btn')?.addEventListener('click', () => {
+        speakStudioText(wordAnimState.text, langCode);
       });
       scrubber?.addEventListener('input', (e) => {
         wordAnimState.progress = Math.max(0, Math.min(1, Number(e.target.value) / 1000));
@@ -3932,28 +4206,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             <!-- CENTER PANE: Full-Height Drawing Canvas -->
             <main class="stroke-pane stroke-pane-center">
               <div class="stroke-toolbar-bar">
-                <div class="stroke-toolbar-group" aria-label="Zoom and pan controls">
-                  <button type="button" class="btn btn-sm" id="stroke-zoom-out-btn" title="Zoom out (-)" style="padding:4px 9px;">−</button>
-                  <button type="button" class="btn btn-sm" id="stroke-zoom-reset-btn" title="Reset zoom &amp; pan (0)" style="padding:4px 8px;min-width:50px;">${Math.round(strokeView.zoom * 100)}%</button>
-                  <button type="button" class="btn btn-sm" id="stroke-zoom-in-btn" title="Zoom in (+)" style="padding:4px 9px;">+</button>
-                  <button type="button" class="btn btn-sm ${strokePanMode ? 'btn-primary' : ''}" id="stroke-pan-toggle-btn" title="Pan canvas (or Space + drag)" style="padding:4px 9px;">✋ Pan</button>
-                  <button type="button" class="btn btn-sm ${strokeCanvasExpanded ? 'btn-primary' : ''}" id="stroke-expand-canvas-btn" title="Hide character list for maximum canvas width" style="padding:4px 9px;">${strokeCanvasExpanded ? '◧ Show List' : '⛶ Focus'}</button>
-                </div>
                 <div class="stroke-toolbar-group" aria-label="Show or hide overlays">
-                  <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid">Grid</button>
-                  <button type="button" class="stroke-vis-btn ${strokeVisibility.lines ? 'is-on' : ''}" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">Lines</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid">${uiT('grid')}</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.lines ? 'is-on' : ''}" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">${uiT('lines')}</button>
                   ${(() => {
-                    const gl = getWritingGuideLines(getActiveGuideLang());
+                    const gl = getWritingGuideLines(getActiveGuideLang(), selectedStrokeChar);
                     return `
-                      <button type="button" class="stroke-vis-btn ${!gl.locked ? 'is-on' : ''}" id="stroke-guide-lock-btn" title="${gl.locked ? 'Lines locked — click to unlock and drag Top/Bottom lines' : 'Lines unlocked — drag Top (cyan) or Bottom (coral) line on canvas, click to lock'}">${gl.locked ? '🔒 Lines' : '🔓 Move Lines'}</button>
-                      ${!gl.locked && strokeVisibility.lines ? `<button type="button" class="stroke-vis-btn" id="stroke-guide-reset-btn" title="Reset Top &amp; Bottom writing lines to defaults" style="padding:3px 7px;">↺</button>` : ''}
+                      <button type="button" class="stroke-vis-btn ${!gl.locked ? 'is-on' : ''}" id="stroke-guide-lock-btn" title="${gl.locked ? 'Lines locked — click to unlock and drag Top/Bottom lines for this character' : 'Lines unlocked — drag Top (cyan) or Bottom (coral) line on canvas for this character, click to lock'}">${gl.locked ? '🔒 Lines' : '🔓 Move Lines'}${gl.isCustomChar ? ' •' : ''}</button>
+                      ${!gl.locked && strokeVisibility.lines ? `<button type="button" class="stroke-vis-btn" id="stroke-guide-reset-btn" title="${gl.isCustomChar ? 'Reset this character to language default lines' : 'Reset language default lines'}" style="padding:3px 7px;">↺</button>` : ''}
                     `;
                   })()}
-                  <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost">Ghost</button>
-                  <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">Strokes</button>
-                  <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">Handles</button>
-                  <button type="button" class="btn btn-sm" id="stroke-word-anim-btn" title="Type words or sentences and animate all strokes one by one" style="padding:4px 9px;">✨ Animate Text</button>
-                  <button type="button" class="btn btn-sm" id="stroke-controls-btn" title="View all controls &amp; keyboard shortcuts (?)" style="padding:4px 9px;">? Controls</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost">${uiT('ghost')}</button>
+                  <button type="button" class="stroke-vis-btn ${showGhostEditor ? 'is-on' : ''}" id="stroke-ghost-edit-toggle-btn" title="Edit Ghost (original character) position, scale, rotation &amp; opacity">✎ Ghost</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">${uiT('strokes')}</button>
+                  <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">${uiT('handles')}</button>
+                </div>
+                <div class="stroke-toolbar-group">
+                  <button type="button" class="btn btn-sm" id="stroke-word-anim-btn" title="Type words or sentences and animate all strokes one by one" style="padding:4px 9px;">${uiT('animateText')}</button>
+                  <button type="button" class="btn btn-sm" id="stroke-controls-btn" title="View all controls &amp; keyboard shortcuts (?)" style="padding:4px 9px;">${uiT('controls')}</button>
                 </div>
               </div>
 
@@ -3961,21 +4231,42 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 <canvas id="studio-stroke-canvas" width="640" height="640"></canvas>
               </div>
 
-              <div style="font-size:11.5px;color:var(--text-muted);text-align:center;line-height:1.35;flex-shrink:0;">
+              <div class="stroke-bottom-bar" aria-label="Canvas zoom, rotate and movement controls">
+                <div class="stroke-slider-group">
+                  <label class="stroke-mini-slider" title="Zoom canvas (Space + Ctrl + Drag)">
+                    <span>Zoom</span>
+                    <input type="range" id="stroke-zoom-slider" min="50" max="500" step="5" value="${Math.round(strokeView.zoom * 100)}" />
+                    <span class="val" id="stroke-zoom-slider-val">${Math.round(strokeView.zoom * 100)}%</span>
+                  </label>
+                  <label class="stroke-mini-slider" title="Rotate canvas view (Space + Shift + Drag)">
+                    <span>Rotate</span>
+                    <input type="range" id="stroke-rotate-slider" min="-180" max="180" step="1" value="${Math.round(strokeView.rotate || 0)}" />
+                    <span class="val" id="stroke-rotate-slider-val">${Math.round(strokeView.rotate || 0)}°</span>
+                  </label>
+                  <button type="button" class="btn btn-sm" id="stroke-view-reset-all-btn" title="Reset zoom, pan &amp; rotation (0)" style="padding:3px 8px;font-size:11px;">↺ Reset View</button>
+                </div>
+                <div class="stroke-toolbar-group" aria-label="Canvas movement controls">
+                  <button type="button" class="btn btn-sm" id="stroke-zoom-out-btn" title="Zoom out (-)" style="padding:4px 9px;">−</button>
+                  <button type="button" class="btn btn-sm" id="stroke-zoom-reset-btn" title="Reset zoom &amp; pan (0)" style="padding:4px 8px;min-width:50px;">${Math.round(strokeView.zoom * 100)}%</button>
+                  <button type="button" class="btn btn-sm" id="stroke-zoom-in-btn" title="Zoom in (+)" style="padding:4px 9px;">+</button>
+                  <button type="button" class="btn btn-sm ${strokePanMode ? 'btn-primary' : ''}" id="stroke-pan-toggle-btn" title="Pan canvas (or Space + drag)" style="padding:4px 9px;">✋ Pan</button>
+                  <button type="button" class="btn btn-sm ${strokeCanvasExpanded ? 'btn-primary' : ''}" id="stroke-expand-canvas-btn" title="Hide character list for maximum canvas width" style="padding:4px 9px;">${strokeCanvasExpanded ? '◧ Show List' : '⛶ Focus'}</button>
+                </div>
+              </div>
+
+              <div style="font-size:11px;color:var(--text-muted);text-align:center;line-height:1.3;flex-shrink:0;">
                 ${
                   strokePanMode
-                    ? '<strong style="color:var(--accent-text);">Pan Mode</strong> — drag to move · scroll wheel to zoom · press Esc to return to drawing'
+                    ? '<strong style="color:var(--accent-text);">Pan Mode</strong> — Space+drag: pan · Space+Ctrl+drag: zoom · Space+Shift+drag: rotate · Esc: exit'
                     : strokeInsertMode
                       ? '<strong style="color:#10b981;">Insert Dot Mode</strong> — hover over the green curve until <strong>+</strong> appears, then click to insert'
-                      : strokeInputMode === 'move'
-                        ? '<strong style="color:var(--accent-text);">Move Layer Mode</strong> — click stroke to select · drag to move · 8 handles resize (+Shift lock) · top knob rotates (+Shift 15°) · Arrows nudge · Ctrl+C/V copy/paste'
-                        : replacingStrokeIdx !== null
-                          ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> · Drag dots/handles · Ctrl+click 2nd dot = select area · Shift+click curve = + dot <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
-                          : strokeInputMode === 'pen'
-                            ? 'Scroll: zoom · Space+drag: pan · Click: corner · Drag: curve · Ctrl+click 2nd dot: select area · Shift+click curve: + dot · Right-click dot: delete · Ctrl+Z/Y: undo/redo'
-                            : strokeInputMode === 'draw'
-                              ? 'Drag on canvas to record stroke · Scroll: zoom · Space+drag: pan · Ctrl+Z/Y: undo/redo'
-                              : 'Click waypoints in order, then click Finish Stroke · Ctrl+Z/Y: undo/redo'
+                      : strokeInputMode === 'dot'
+                        ? '<strong style="color:var(--accent-text);">Dot Stroke Mode</strong> — click anywhere on the canvas to place a solid dot (•) stroke'
+                        : strokeInputMode === 'move'
+                          ? '<strong style="color:var(--accent-text);">Move Layer Mode</strong> — click stroke to select · drag to move · 8 handles resize · top knob rotates · Ctrl+C/V copy/paste'
+                          : replacingStrokeIdx !== null
+                            ? `<strong style="color:var(--accent-text);">Editing Stroke #${replacingStrokeIdx + 1}</strong> · Drag dots/handles · Hold Shift: 15° snap · Ctrl+click 2nd dot: area <button type="button" class="btn btn-sm" id="cancel-replace-stroke-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;">Cancel</button>`
+                            : 'Space+drag: pan · Space+Ctrl+drag: zoom · Space+Shift+drag: rotate · Hold Shift while drawing: 15° snap · Ctrl+Z/Y: undo/redo'
                 }
               </div>
             </main>
@@ -3995,6 +4286,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     </div>
                   </div>
                   <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-sm" id="hear-stroke-char-btn" title="Hear pronunciation" style="padding:5px 8px;">${uiT('hear')}</button>
                     <button type="button" class="btn btn-sm" id="prev-stroke-char-btn" ${curIdxInList <= 0 ? 'disabled' : ''} title="Previous character" style="padding:5px 9px;">←</button>
                     <button type="button" class="btn btn-sm" id="next-stroke-char-btn" ${curIdxInList < 0 || curIdxInList >= filteredKeys.length - 1 ? 'disabled' : ''} title="Next character" style="padding:5px 9px;">→</button>
                   </div>
@@ -4016,12 +4308,36 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
               <div class="inspector-section">
                 <div class="inspector-label"><span>Tool Mode</span></div>
-                <div class="inspector-seg">
+                <div class="inspector-seg" style="grid-template-columns:repeat(5, minmax(0, 1fr));">
                   <button type="button" class="${strokeInputMode === 'pen' ? 'is-active' : ''}" data-stroke-mode="pen">✒ Pen</button>
                   <button type="button" class="${strokeInputMode === 'move' ? 'is-active' : ''}" data-stroke-mode="move">✥ Move</button>
                   <button type="button" class="${strokeInputMode === 'draw' ? 'is-active' : ''}" data-stroke-mode="draw">Draw</button>
-                  <button type="button" class="${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points">Points</button>
+                  <button type="button" class="${strokeInputMode === 'points' ? 'is-active' : ''}" data-stroke-mode="points">Pts</button>
+                  <button type="button" class="${strokeInputMode === 'dot' ? 'is-active' : ''}" data-stroke-mode="dot" title="Click canvas to add a solid dot (•) stroke">${uiT('dot')}</button>
                 </div>
+                ${
+                  showGhostEditor
+                    ? (() => {
+                        const gs = getGhostShape(selectedStrokeChar);
+                        return `
+                          <div class="ghost-editor-panel">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                              <span style="font-size:11px;font-weight:800;color:var(--accent-text);">✎ Ghost Shape (${esc(selectedStrokeChar)})</span>
+                              <button type="button" class="btn btn-sm" id="reset-ghost-shape-btn" style="padding:2px 6px;font-size:10px;">↺ Reset</button>
+                            </div>
+                            <div class="ghost-editor-grid">
+                              <label>X Offset (${Math.round(gs.dx)}px)<input type="range" data-ghost-field="dx" min="-180" max="180" step="1" value="${gs.dx}" /></label>
+                              <label>Y Offset (${Math.round(gs.dy)}px)<input type="range" data-ghost-field="dy" min="-180" max="180" step="1" value="${gs.dy}" /></label>
+                              <label>Scale X (${gs.scaleX.toFixed(2)}×)<input type="range" data-ghost-field="scaleX" min="0.4" max="2.0" step="0.02" value="${gs.scaleX}" /></label>
+                              <label>Scale Y (${gs.scaleY.toFixed(2)}×)<input type="range" data-ghost-field="scaleY" min="0.4" max="2.0" step="0.02" value="${gs.scaleY}" /></label>
+                              <label>Rotate (${Math.round(gs.rot)}°)<input type="range" data-ghost-field="rot" min="-180" max="180" step="1" value="${gs.rot}" /></label>
+                              <label>Opacity (${Math.round(gs.opacity * 100)}%)<input type="range" data-ghost-field="opacity" min="0.05" max="0.85" step="0.01" value="${gs.opacity}" /></label>
+                            </div>
+                          </div>
+                        `;
+                      })()
+                    : ''
+                }
                 ${
                   strokeInputMode === 'pen'
                     ? (() => {
@@ -4122,22 +4438,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                             const col = pal[idx % pal.length];
                             const isRep = replacingStrokeIdx === idx;
                             const isSelLayer = strokeInputMode === 'move' && selectedLayerIdx === idx;
+                            const isDot = isDotStroke(st);
                             return `
                               <div class="stroke-row" style="${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
                                 <div class="stroke-row-top">
                                   <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                                     <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
-                                    <span style="font-weight:800;font-size:12.5px;">Stroke ${idx + 1}${isRep ? ' · Curve' : isSelLayer ? ' · Layer' : ''}</span>
+                                    <span style="font-weight:800;font-size:12.5px;">${isDot ? '• Dot' : `Stroke ${idx + 1}`}${isRep ? ' · Curve' : isSelLayer ? ' · Layer' : ''}</span>
                                   </div>
-                                  <span style="font-size:11px;color:var(--text-muted);">${st.length} pts</span>
+                                  <span style="font-size:11px;color:var(--text-muted);">${isDot ? 'dot' : `${st.length} pts`}</span>
                                 </div>
                                 <div class="stroke-row-actions">
-                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles">✒</button>
+                                  <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles" ${isDot ? 'disabled' : ''}>✒</button>
                                   <button type="button" class="btn btn-sm ${isSelLayer ? 'btn-primary' : ''}" data-stroke-layer="${idx}" title="Move / Scale layer">✥</button>
                                   <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
+                                  ${idx < curStrokes.length - 1 ? `<button type="button" class="btn btn-sm" data-stroke-merge="${idx}" title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}">🔗</button>` : ''}
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
                                   <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
-                                  <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction">⇄</button>
+                                  <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction" ${isDot ? 'disabled' : ''}>⇄</button>
                                   <button type="button" class="btn btn-danger btn-sm" data-stroke-del="${idx}" title="Delete stroke">✕</button>
                                 </div>
                               </div>
@@ -4213,6 +4531,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                       <input class="input" id="word-anim-input" value="${esc(wordAnimState.text)}" placeholder="Type a word or sentence (e.g. കേരളം, നമസ്കാരം, Hello)..." style="flex:1;min-width:220px;font-size:18px;font-weight:700;padding:10px 14px;" />
+                      <button type="button" class="btn btn-sm" id="word-anim-hear-btn" title="Hear pronunciation">${uiT('hear')}</button>
                       <button type="button" class="btn btn-primary" id="word-anim-play-btn" style="min-width:104px;justify-content:center;">${wordAnimState.playing ? '⏸ Pause' : '▶ Play'}</button>
                       <button type="button" class="btn btn-sm" id="word-anim-replay-btn" title="Restart from beginning">↺ Replay</button>
                     </div>
@@ -4938,9 +5257,40 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const getViewMetrics = () => {
           const baseScale = (Math.min(viewW, viewH) * 0.94) / size;
           const scale = baseScale * strokeView.zoom;
-          const ox = (viewW - size * scale) / 2 + strokeView.panX;
-          const oy = (viewH - size * scale) / 2 + strokeView.panY;
-          return { baseScale, scale, ox, oy };
+          const rotRad = ((strokeView.rotate || 0) * Math.PI) / 180;
+          const cx = viewW / 2 + strokeView.panX;
+          const cy = viewH / 2 + strokeView.panY;
+          const ox = cx - (size * scale) / 2;
+          const oy = cy - (size * scale) / 2;
+          return { baseScale, scale, rotRad, cx, cy, ox, oy };
+        };
+
+        const syncViewSlidersUI = () => {
+          const zPct = Math.round(strokeView.zoom * 100);
+          const rDeg = Math.round(strokeView.rotate || 0);
+          const zBtn = document.getElementById('stroke-zoom-reset-btn');
+          const zSl = document.getElementById('stroke-zoom-slider');
+          const zVal = document.getElementById('stroke-zoom-slider-val');
+          const rSl = document.getElementById('stroke-rotate-slider');
+          const rVal = document.getElementById('stroke-rotate-slider-val');
+          if (zBtn) zBtn.textContent = `${zPct}%`;
+          if (zSl) zSl.value = String(zPct);
+          if (zVal) zVal.textContent = `${zPct}%`;
+          if (rSl) rSl.value = String(rDeg);
+          if (rVal) rVal.textContent = `${rDeg}°`;
+        };
+
+        // #9: Snap point to 15-degree increments relative to anchor point when holding Shift
+        const snapPoint15Deg = (pt, anchor) => {
+          if (!anchor) return pt;
+          const dx = pt[0] - anchor[0];
+          const dy = pt[1] - anchor[1];
+          const dist = Math.hypot(dx, dy);
+          if (dist < 1e-3) return pt;
+          const ang = Math.atan2(dy, dx);
+          const step = (15 * Math.PI) / 180;
+          const snapped = Math.round(ang / step) * step;
+          return [anchor[0] + Math.cos(snapped) * dist, anchor[1] + Math.sin(snapped) * dist];
         };
 
         const box = measureStudioGlyphBox(glyph, size);
@@ -5009,10 +5359,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const guideLang = getActiveGuideLang();
         let guideLineDragState = null; // 'top' | 'bottom' | null
         let guideLineHover = null; // 'top' | 'bottom' | null
+        let viewDragMode = null; // 'pan' | 'zoom' | 'rotate' | null
+        let viewDragStart = null;
 
         const hitTestGuideLine = (pt) => {
           if (!strokeVisibility.lines) return null;
-          const gl = getWritingGuideLines(guideLang);
+          const gl = getWritingGuideLines(guideLang, glyph);
           if (gl.locked) return null;
           const { scale } = getViewMetrics();
           const tol = 12 / scale;
@@ -5030,15 +5382,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           syncCanvasBackingSize();
           const ctx = canvas.getContext('2d');
           const light = document.body.classList.contains('theme-light');
-          const { scale, ox, oy } = getViewMetrics();
+          const { scale, rotRad, cx, cy } = getViewMetrics();
           const invZ = 1 / scale;
           const thick = getGlyphStrokeThickness(glyph);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, viewW, viewH);
 
           ctx.save();
-          ctx.translate(ox, oy);
+          ctx.translate(cx, cy);
+          if (rotRad) ctx.rotate(rotRad);
           ctx.scale(scale, scale);
+          ctx.translate(-size / 2, -size / 2);
 
           // Grid, artboard frame & ink bounding box
           if (strokeVisibility.grid) {
@@ -5058,20 +5412,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.restore();
           }
 
-          // Ghost glyph
+          // Ghost glyph (#2 editable transform + #26 exact center)
           if (strokeVisibility.ghost) {
+            const gs = getGhostShape(glyph);
             ctx.save();
-            ctx.fillStyle = light ? 'rgba(15,23,42,0.22)' : 'rgba(248,250,252,0.24)';
+            ctx.translate(size / 2 + gs.dx, size / 2 + gs.dy);
+            if (gs.rot) ctx.rotate((gs.rot * Math.PI) / 180);
+            ctx.scale(gs.scaleX, gs.scaleY);
+            ctx.fillStyle = light ? `rgba(15,23,42,${gs.opacity})` : `rgba(248,250,252,${gs.opacity})`;
             ctx.font = STUDIO_FONT(ctx, glyph, size, size);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(glyph, size / 2, size / 2 + 2);
+            ctx.fillText(glyph, 0, 0);
             ctx.restore();
           }
 
-          // Top (Cyan) & Bottom/Base (Coral-Rose) writing lines
+          // Top (Cyan) & Bottom/Base (Coral-Rose) writing lines (#1 per-character override)
           if (strokeVisibility.lines) {
-            const gl = getWritingGuideLines(guideLang);
+            const gl = getWritingGuideLines(guideLang, glyph);
             const unlocked = !gl.locked;
             const drawGuideLine = (which, normY, col, tag) => {
               const y = normY * size;
@@ -5149,6 +5507,31 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               ctx.globalAlpha = 0.2;
             }
             const isSelLayer = strokeInputMode === 'move' && selectedLayerIdx === idx && animState === null;
+            if (isDotStroke(st)) {
+              const p = pxPts[0];
+              const dr = Math.max(4.5, (isSelLayer ? 7.5 : 6.2) * thick);
+              ctx.beginPath();
+              ctx.arc(p[0], p[1], dr * (isAnimatingThis ? 0.75 + 0.35 * Math.sin((animState?.localT || 0.5) * Math.PI) : 1), 0, Math.PI * 2);
+              ctx.fillStyle = col;
+              ctx.fill();
+              ctx.lineWidth = Math.max(1.5, 2 * invZ);
+              ctx.strokeStyle = light ? '#ffffff' : '#0f172a';
+              ctx.stroke();
+              if (animState === null) {
+                const nr = Math.max(5.5, 8.5 * invZ);
+                ctx.beginPath();
+                ctx.arc(p[0] - dr - nr * 0.5, p[1] - dr - nr * 0.5, nr, 0, Math.PI * 2);
+                ctx.fillStyle = col;
+                ctx.fill();
+                ctx.fillStyle = '#141006';
+                ctx.font = `800 ${Math.max(7, Math.round(nr * 1.15))}px "Nunito", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(idx + 1), p[0] - dr - nr * 0.5, p[1] - dr - nr * 0.5 + 0.5);
+              }
+              ctx.restore();
+              return;
+            }
             ctx.strokeStyle = col;
             if (animState !== null) {
               // Crisp solid ink during animation so thickness & corner-easing shine clearly!
@@ -5639,8 +6022,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           };
           const ptFromEvent = (e) => {
             const [sx, sy] = screenPtFromEvent(e);
-            const { scale, ox, oy } = getViewMetrics();
-            return [(sx - ox) / scale, (sy - oy) / scale];
+            const { scale, rotRad, cx, cy } = getViewMetrics();
+            const dx = sx - cx;
+            const dy = sy - cy;
+            const cos = Math.cos(-rotRad);
+            const sin = Math.sin(-rotRad);
+            const rx = dx * cos - dy * sin;
+            const ry = dx * sin + dy * cos;
+            return [rx / scale + size / 2, ry / scale + size / 2];
           };
           const hitTestPen = (pt) => {
             const { scale } = getViewMetrics();
@@ -5748,11 +6137,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (e.button === 2) return; // Right-click handled by contextmenu
             e.preventDefault();
             const [sx, sy] = screenPtFromEvent(e);
-            // Middle mouse button, Space+drag, or Pan tool pans smoothly
+            // #5: Space+Ctrl+drag = zoom, Space+Shift+drag = rotate, Space+drag / middle-click / Pan tool = pan
             if (e.button === 1 || strokePanMode || spaceKeyHeld) {
-              canvas.setPointerCapture(e.pointerId);
-              panDragState = { startScreenX: sx, startScreenY: sy, origPanX: strokeView.panX, origPanY: strokeView.panY };
-              canvas.style.cursor = 'grabbing';
+              try { canvas.setPointerCapture(e.pointerId); } catch {}
+              if (spaceKeyHeld && (e.ctrlKey || e.metaKey)) {
+                viewDragMode = 'zoom';
+                viewDragStart = { sx, sy, origZoom: strokeView.zoom };
+                canvas.style.cursor = 'ns-resize';
+              } else if (spaceKeyHeld && e.shiftKey) {
+                viewDragMode = 'rotate';
+                const { cx, cy } = getViewMetrics();
+                viewDragStart = { sx, sy, startAng: Math.atan2(sy - cy, sx - cx), origRot: strokeView.rotate || 0 };
+                canvas.style.cursor = 'grabbing';
+              } else {
+                viewDragMode = 'pan';
+                panDragState = { startScreenX: sx, startScreenY: sy, origPanX: strokeView.panX, origPanY: strokeView.panY };
+                canvas.style.cursor = 'grabbing';
+              }
               return;
             }
             const pt = ptFromEvent(e);
@@ -5763,6 +6164,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               guideLineHover = hitGuide;
               canvas.style.cursor = 'ns-resize';
               drawStudioCanvas();
+              return;
+            }
+            // #7: Dedicated solid Dot stroke mode (click once to add real dot stroke to stroke list)
+            if (strokeInputMode === 'dot') {
+              pushStrokeUndoSnapshot(glyph);
+              const n = pxToNorm(pt);
+              if (!Array.isArray(draft.characterStrokes[glyph])) draft.characterStrokes[glyph] = [];
+              draft.characterStrokes[glyph].push([n, [n[0], n[1]]]);
+              adminEditedChars.add(glyph);
+              saveDraft();
+              render();
               return;
             }
             if (strokeInputMode === 'move') {
@@ -5888,6 +6300,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           canvas.addEventListener('pointermove', (e) => {
             const [sx, sy] = screenPtFromEvent(e);
+            if (viewDragMode === 'zoom' && viewDragStart) {
+              const delta = (viewDragStart.sy - sy) * 0.008;
+              strokeView.zoom = clampZoom(viewDragStart.origZoom * Math.exp(delta));
+              syncViewSlidersUI();
+              drawStudioCanvas();
+              return;
+            }
+            if (viewDragMode === 'rotate' && viewDragStart) {
+              const { cx, cy } = getViewMetrics();
+              const curAng = Math.atan2(sy - cy, sx - cx);
+              let deg = viewDragStart.origRot + ((curAng - viewDragStart.startAng) * 180) / Math.PI;
+              while (deg > 180) deg -= 360;
+              while (deg < -180) deg += 360;
+              strokeView.rotate = Math.round(deg);
+              syncViewSlidersUI();
+              drawStudioCanvas();
+              return;
+            }
             if (panDragState) {
               strokeView.panX = panDragState.origPanX + (sx - panDragState.startScreenX);
               strokeView.panY = panDragState.origPanY + (sy - panDragState.startScreenY);
@@ -5897,7 +6327,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const pt = ptFromEvent(e);
             if (guideLineDragState) {
               const norm = pt[1] / size;
-              saveWritingGuideLines(guideLang, guideLineDragState === 'top' ? { top: norm } : { bottom: norm });
+              saveWritingGuideLines(guideLang, guideLineDragState === 'top' ? { top: norm } : { bottom: norm }, glyph);
               canvas.style.cursor = 'ns-resize';
               drawStudioCanvas();
               return;
@@ -6031,8 +6461,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             }
             if (!activeDrawPts) return;
             const prev = activeDrawPts[activeDrawPts.length - 1];
-            if (Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) >= 4 / strokeView.zoom) {
-              activeDrawPts.push(pt);
+            // #9: Hold Shift while drawing to snap segment to 15° increments relative to last point
+            const effPt = e.shiftKey ? snapPoint15Deg(pt, activeDrawPts[0]) : pt;
+            if (Math.hypot(effPt[0] - prev[0], effPt[1] - prev[1]) >= 4 / strokeView.zoom) {
+              if (e.shiftKey && activeDrawPts.length >= 2) {
+                activeDrawPts[activeDrawPts.length - 1] = effPt;
+              } else {
+                activeDrawPts.push(effPt);
+              }
               drawStudioCanvas();
             }
           });
@@ -6052,7 +6488,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           canvas.addEventListener('dblclick', (e) => {
             const pt = ptFromEvent(e);
             if (!strokePanMode && hitTestGuideLine(pt)) {
-              resetWritingGuideLines(guideLang);
+              resetWritingGuideLines(guideLang, glyph);
               drawStudioCanvas();
               return;
             }
@@ -6093,6 +6529,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
 
           const finishPointer = () => {
+            if (viewDragMode) {
+              viewDragMode = null;
+              viewDragStart = null;
+              panDragState = null;
+              canvas.style.cursor = strokePanMode || spaceKeyHeld ? 'grab' : strokeInputMode === 'move' ? 'default' : 'crosshair';
+              scheduleSaveStudioViewState();
+              return;
+            }
             if (guideLineDragState) {
               guideLineDragState = null;
               canvas.style.cursor = strokePanMode || spaceKeyHeld ? 'grab' : strokeInputMode === 'move' ? 'default' : 'crosshair';
@@ -6163,8 +6607,56 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.getElementById('stroke-zoom-in-btn')?.addEventListener('click', () => zoomAtPoint(strokeView.zoom * 1.25, viewW / 2, viewH / 2));
         document.getElementById('stroke-zoom-out-btn')?.addEventListener('click', () => zoomAtPoint(strokeView.zoom / 1.25, viewW / 2, viewH / 2));
         document.getElementById('stroke-zoom-reset-btn')?.addEventListener('click', () => {
-          strokeView = { zoom: 1, panX: 0, panY: 0 };
+          strokeView = { ...strokeView, zoom: 1, panX: 0, panY: 0 };
           render();
+        });
+        document.getElementById('stroke-view-reset-all-btn')?.addEventListener('click', () => {
+          strokeView = { zoom: 1, panX: 0, panY: 0, rotate: 0 };
+          render();
+        });
+        document.getElementById('stroke-zoom-slider')?.addEventListener('input', (e) => {
+          strokeView.zoom = clampZoom((Number(e.target.value) || 100) / 100);
+          syncViewSlidersUI();
+          drawStudioCanvas();
+          scheduleSaveStudioViewState();
+        });
+        document.getElementById('stroke-rotate-slider')?.addEventListener('input', (e) => {
+          strokeView.rotate = Math.max(-180, Math.min(180, Math.round(Number(e.target.value) || 0)));
+          syncViewSlidersUI();
+          drawStudioCanvas();
+          scheduleSaveStudioViewState();
+        });
+        document.getElementById('stroke-ghost-edit-toggle-btn')?.addEventListener('click', () => {
+          showGhostEditor = !showGhostEditor;
+          if (showGhostEditor && !strokeVisibility.ghost) strokeVisibility.ghost = true;
+          render();
+        });
+        document.querySelectorAll('[data-ghost-field]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const f = e.currentTarget.dataset.ghostField;
+            saveGhostShape(glyph, { [f]: Number(e.currentTarget.value) });
+            const lbl = e.currentTarget.parentElement;
+            if (lbl && lbl.firstChild) {
+              const v = Number(e.currentTarget.value);
+              const labelMap = {
+                dx: `X Offset (${Math.round(v)}px)`,
+                dy: `Y Offset (${Math.round(v)}px)`,
+                scaleX: `Scale X (${v.toFixed(2)}×)`,
+                scaleY: `Scale Y (${v.toFixed(2)}×)`,
+                rot: `Rotate (${Math.round(v)}°)`,
+                opacity: `Opacity (${Math.round(v * 100)}%)`
+              };
+              lbl.firstChild.textContent = labelMap[f] || f;
+            }
+            drawStudioCanvas();
+          });
+        });
+        document.getElementById('reset-ghost-shape-btn')?.addEventListener('click', () => {
+          resetGhostShape(glyph);
+          render();
+        });
+        document.getElementById('hear-stroke-char-btn')?.addEventListener('click', () => {
+          speakStudioText(glyph, guideLang);
         });
         document.getElementById('stroke-pan-toggle-btn')?.addEventListener('click', () => {
           strokePanMode = !strokePanMode;
@@ -6263,7 +6755,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           render();
         });
         document.getElementById('stroke-guide-reset-btn')?.addEventListener('click', () => {
-          resetWritingGuideLines(guideLang);
+          resetWritingGuideLines(guideLang, glyph);
           drawStudioCanvas();
         });
 
@@ -7027,14 +7519,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const strokesList = draft.characterStrokes[glyph] || [];
           if (!strokesList.length) return;
           // Build non-destructive animation tracks strictly for playback (never alters stored curve!)
-          const tracks = strokesList.map((st) => buildStrokeAnimationTrack(st.map(normToPx), strokeAnimPace));
-          activeAnimTracks = tracks;
-          const baseMs = 900 / Math.max(0.15, strokeAnimSpeed);
-          const pauseMs = Math.round(110 / Math.max(0.4, strokeAnimSpeed));
-          const durations = tracks.map((tr) => {
-            const lenFactor = Math.max(0.45, Math.min(1.9, (tr.totalLen || 280) / 310));
-            return Math.round(baseMs * lenFactor);
+          const tracks = strokesList.map((st) => {
+            if (isDotStroke(st)) {
+              const p = normToPx(st[0]);
+              return { pts: [p, p], totalLen: 0, isDot: true };
+            }
+            return buildStrokeAnimationTrack(st.map(normToPx), strokeAnimPace);
           });
+          activeAnimTracks = tracks;
+          // #6: True length-proportional stroke animation duration (constant px/sec speed)
+          const pxPerSec = Math.max(85, 340 * Math.max(0.15, strokeAnimSpeed));
+          const pauseMs = Math.round(110 / Math.max(0.4, strokeAnimSpeed));
+          const durations = tracks.map((tr) =>
+            tr.isDot
+              ? Math.round(240 / Math.max(0.4, strokeAnimSpeed))
+              : Math.max(180, Math.min(4500, Math.round(((tr.totalLen || 120) / pxPerSec) * 1000)))
+          );
           const starts = [];
           let accMs = 0;
           durations.forEach((d, idx) => {
@@ -7074,6 +7574,28 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             animFrameId = requestAnimationFrame(tick);
           };
           animFrameId = requestAnimationFrame(tick);
+        });
+        // #3: Merge last point of Stroke i directly with first point of Stroke i+1
+        document.querySelectorAll('[data-stroke-merge]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.strokeMerge);
+            const arr = draft.characterStrokes[glyph];
+            if (!Array.isArray(arr) || idx < 0 || idx >= arr.length - 1) return;
+            pushStrokeUndoSnapshot(glyph);
+            const stA = Array.isArray(arr[idx]) ? arr[idx].map((p) => [...p]) : [];
+            const stB = Array.isArray(arr[idx + 1]) ? arr[idx + 1].map((p) => [...p]) : [];
+            const merged = [...stA, ...stB];
+            arr.splice(idx, 2, merged);
+            savePenNodesForStroke(glyph, idx, null);
+            savePenNodesForStroke(glyph, idx + 1, null);
+            clearLayerTransformBaselinesForGlyph(glyph);
+            replacingStrokeIdx = null;
+            selectedLayerIdx = idx;
+            adminEditedChars.add(glyph);
+            saveDraft();
+            showStatus(`Merged Stroke ${idx + 1} + Stroke ${idx + 2} into one stroke (Undo with Ctrl+Z).`);
+            render();
+          });
         });
         document.querySelectorAll('[data-stroke-move]').forEach((b) => {
           b.addEventListener('click', () => {
@@ -7180,6 +7702,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.body.classList.toggle('theme-light');
       saveStudioViewState();
     });
+    document.getElementById('studio-ui-lang-select')?.addEventListener('change', (e) => {
+      loadStudioUiLang(e.target.value);
+    });
+    applyStudioTopbarI18n();
     window.addEventListener('scroll', () => {
       studioScrollState.windowY = window.scrollY || document.documentElement.scrollTop || 0;
       scheduleSaveStudioViewState();

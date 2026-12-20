@@ -420,8 +420,8 @@ function composeMultiCharRaster(glyph, fontSpec, ras) {
 
 /* ---------- Glyph Rasterization & Ink Measurement ---------- */
 function rasterizeGlyph(glyph, width, height, fontSpec) {
-  const sampleW = 128;
-  const sampleH = Math.max(64, Math.round((height / width) * sampleW));
+  const sampleW = 256;
+  const sampleH = Math.max(96, Math.round((height / width) * sampleW));
   const c = document.createElement('canvas');
   c.width = sampleW;
   c.height = sampleH;
@@ -430,7 +430,7 @@ function rasterizeGlyph(glyph, width, height, fontSpec) {
   ctx.font = fontSpec(ctx, glyph, sampleW, sampleH);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(glyph, sampleW / 2, sampleH / 2 + 1);
+  ctx.fillText(glyph, sampleW / 2, sampleH / 2);
   const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
 
   const mask = new Uint8Array(sampleW * sampleH);
@@ -610,9 +610,9 @@ export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = 
 
   const mapTemplate = (tpl, snap = true) =>
     tpl
-      .filter((st) => Array.isArray(st) && st.length >= 2)
-      .map((stroke) =>
-        stroke.map((pt) => {
+      .filter((st) => Array.isArray(st) && st.length >= 1)
+      .map((stroke) => {
+        const mapped = stroke.map((pt) => {
           const nx = Array.isArray(pt) ? Number(pt[0]) : Number(pt.x);
           const ny = Array.isArray(pt) ? Number(pt[1]) : Number(pt.y);
           const rx = ras.minX + nx * spanX;
@@ -620,8 +620,9 @@ export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = 
           if (!snap) return { x: rx * sx, y: ry * sy };
           const [snappedX, snappedY] = gentleSnapToInk(rx, ry, ras.mask, ras.sampleW, ras.sampleH, 2);
           return { x: snappedX * sx, y: snappedY * sy };
-        })
-      );
+        });
+        return mapped.length === 1 ? [mapped[0], { ...mapped[0] }] : mapped;
+      });
 
   // Priority 0: Course author custom stroke mapping (never distort author's exact points)
   if (Array.isArray(customNormalizedStrokes) && customNormalizedStrokes.length) {

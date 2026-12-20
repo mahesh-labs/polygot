@@ -12,7 +12,10 @@ export { preloadStrokeGuides };
 function computeFittedFont(ctx, text, maxWidth, maxHeight) {
   let size = Math.round(maxHeight * 0.64);
   const minSize = 26;
-  const family = '"Noto Sans JP", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans CJK KR", "Noto Sans Arabic", "Nunito", sans-serif';
+  const singleStoreyG = String(text || '').trim() === 'g';
+  const family = singleStoreyG
+    ? '"Quicksand", "Century Gothic", "Futura", "URW Gothic", "Avant Garde", "Poppins", "Montserrat", "Noto Sans", "Nunito", sans-serif'
+    : '"Noto Sans JP", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans CJK KR", "Noto Sans Arabic", "Nunito", sans-serif';
   while (size > minSize) {
     ctx.font = `700 ${size}px ${family}`;
     const w = ctx.measureText(text).width;
@@ -91,9 +94,25 @@ export function mountDrawBoard(container, {
     const placedBadges = [];
 
     computedGuides.forEach((pts, idx) => {
-      if (pts.length < 2) return;
+      if (!Array.isArray(pts) || pts.length < 1) return;
       const color = strokePalette[idx % strokePalette.length];
       const badgeBg = badgeBgPalette[idx % badgeBgPalette.length];
+      const isDot = pts.length === 1 || (pts.length === 2 && Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) < 1.5);
+      if (isDot) {
+        const dr = ruled ? 5.5 : 8;
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = light ? 0.9 : 0.95;
+        ctx.beginPath();
+        ctx.arc(pts[0].x, pts[0].y, dr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = light ? '#ffffff' : '#0f172a';
+        ctx.stroke();
+        ctx.restore();
+        placedBadges.push({ x: pts[0].x, y: pts[0].y });
+        return;
+      }
 
       // 1. Smooth dashed curve through stroke guide points
       ctx.beginPath();
@@ -224,7 +243,7 @@ export function mountDrawBoard(container, {
       ctx.font = computeFittedFont(ctx, glyph, width, height);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, width / 2, height / 2 + 3);
+      ctx.fillText(glyph, width / 2, height / 2);
       ctx.restore();
       if (guideMode === 'arrows' && !overlayResult) {
         drawStrokeGuideArrows();
