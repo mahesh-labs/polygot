@@ -1481,6 +1481,55 @@ async function playOnlineTtsFallback(text, langCode) {
   }
 }
 
+const _charAudioIndexCache = new Map();
+const _charAudioBlobCache = new Map();
+async function tryPlayPackAudioClip(text, langCode) {
+  const key = String(text || '').trim().normalize('NFC');
+  if (!key || /\s/.test(key) || key.length > 9) return false;
+  try {
+    let idxMap = _charAudioIndexCache.get(langCode);
+    if (idxMap === undefined) {
+      idxMap = null;
+      const urls = [
+        `./courses/audio/${langCode}/index.json`,
+        `https://raw.githubusercontent.com/${APP_CONFIG.githubRepo}/${APP_CONFIG.githubBranch || 'main'}/courses/audio/${langCode}/index.json`
+      ];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u);
+          if (r.ok) { idxMap = await r.json(); break; }
+        } catch {}
+      }
+      _charAudioIndexCache.set(langCode, idxMap);
+    }
+    const entry = idxMap && idxMap[key];
+    if (!entry || !entry.file) return false;
+    const cacheKey = `${langCode}::${entry.file}`;
+    let srcUrl = _charAudioBlobCache.get(cacheKey);
+    if (!srcUrl) {
+      const ghUrl = `https://raw.githubusercontent.com/${APP_CONFIG.githubRepo}/${APP_CONFIG.githubBranch || 'main'}/courses/audio/${langCode}/${entry.file}`;
+      try {
+        const r = await fetch(`./courses/audio/${langCode}/${entry.file}`);
+        if (r.ok) srcUrl = URL.createObjectURL(await r.blob());
+      } catch {}
+      if (!srcUrl) {
+        const r2 = await fetch(ghUrl);
+        if (r2.ok) srcUrl = URL.createObjectURL(await r2.blob());
+      }
+      if (srcUrl) _charAudioBlobCache.set(cacheKey, srcUrl);
+    }
+    if (!srcUrl) return false;
+    if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl = null; }
+    const el = new Audio(srcUrl);
+    el.playbackRate = Math.max(0.7, Math.min(1.2, Number(state.audioRate) || 1));
+    currentAudioEl = el;
+    await el.play();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function speakText(text, locale) {
   const clean = cleanSpeechText(text);
   if (!clean) return;
@@ -1500,11 +1549,14 @@ function speakText(text, locale) {
     } catch {}
   }
 
-  // 0.5 Smart carrier + Web Audio auto-trim for bare Malayalam conjuncts (e.g. ന്ദി -> single "ndi" sound)
+  // 0.5 Pre-cut real-word clip from courses/audio/<lang>/, then smart carrier + auto-trim for bare Malayalam conjuncts
   if (langCode === 'ml' && isBareMalayalamConjunct(clean) && navigator.onLine !== false) {
     const reqId = ++ttsRequestSeq;
-    playTrimmedMalayalamConjunct(clean, reqId).then((ok) => {
-      if (!ok && reqId === ttsRequestSeq) playOnlineTtsFallback(clean, langCode);
+    tryPlayPackAudioClip(clean, langCode).then((played) => {
+      if (played || reqId !== ttsRequestSeq) return;
+      playTrimmedMalayalamConjunct(clean, reqId).then((ok) => {
+        if (!ok && reqId === ttsRequestSeq) playOnlineTtsFallback(clean, langCode);
+      });
     });
     return;
   }
