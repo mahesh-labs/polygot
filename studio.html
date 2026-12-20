@@ -1337,6 +1337,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let selectedGhostLayerIdx = -1;
     let selectedGhostNodeIdx = -1;
     let ghostDragState = null;
+    let ghostDragLiveLayers = null; // In-memory layers during pointer drag (avoids localStorage + getImageData thrash!)
+    let _thumbSyncRaf = 0;
     let mergeAnchorStrokeIdx = null;
     let studioUiLang = typeof savedStudioView.studioUiLang === 'string' && savedStudioView.studioUiLang ? savedStudioView.studioUiLang : 'en';
     let studioI18nDict = {};
@@ -1567,37 +1569,57 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         layers: Array.isArray(rec.layers) ? rec.layers.map(normalizeGhostLayer).filter(Boolean) : []
       };
     }
-    function syncGhostThumbnailForGlyph(glyph) {
+    function syncGhostThumbnailForGlyph(glyph, immediate = false) {
       if (!glyph) return;
-      const light = document.body.classList.contains('theme-light');
-      const color = light ? '#0f172a' : '#f8fafc';
-      const gs = getGhostShape(glyph);
-      const needsCanvas = hasCustomOrStackedGhost(glyph);
-      // 1. Update left sidebar list/grid thumbnail(s) immediately
-      document.querySelectorAll('[data-pick-stroke-char]').forEach((btn) => {
-        if (btn.dataset.pickStrokeChar !== glyph) return;
-        const holder = btn.querySelector('.stroke-char-glyph');
-        if (!holder) return;
-        if (needsCanvas) {
-          let cv = holder.querySelector('canvas[data-ghost-thumb]');
-          if (!cv) {
-            holder.textContent = '';
-            cv = document.createElement('canvas');
-            cv.setAttribute('data-ghost-thumb', glyph);
-            cv.style.cssText = 'width:24px;height:24px;display:block;';
-            holder.appendChild(cv);
+      const run = () => {
+        try {
+          const light = document.body.classList.contains('theme-light');
+          const color = light ? '#0f172a' : '#f8fafc';
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
+          const needsCanvas = hasCustomOrStackedGhost(glyph);
+          // 1. Update left sidebar list/grid thumbnail(s) safely
+          document.querySelectorAll('[data-pick-stroke-char]').forEach((btn) => {
+            if (btn.dataset.pickStrokeChar !== glyph) return;
+            const holder = btn.querySelector('.stroke-char-glyph');
+            if (!holder) return;
+            if (needsCanvas) {
+              let cv = holder.querySelector('canvas[data-ghost-thumb]');
+              if (!cv) {
+                cv = document.createElement('canvas');
+                cv.setAttribute('data-ghost-thumb', glyph);
+                cv.style.cssText = 'width:24px;height:24px;display:block;';
+                holder.textContent = '';
+                holder.appendChild(cv);
+              }
+              try {
+                paintGhostThumbCanvas(cv, glyph, { width: 24, height: 24, color, fontSpec: STUDIO_FONT, layers: gs.layers });
+              } catch {
+                holder.textContent = glyph;
+              }
+            } else {
+              holder.textContent = glyph;
+            }
+          });
+          // 2. Update top-right 42x42 active Glyph Preview safely
+          if (glyph === selectedStrokeChar) {
+            const activeThumb = document.getElementById('studio-active-glyph-thumb');
+            if (activeThumb) {
+              try {
+                paintGhostThumbCanvas(activeThumb, glyph, { width: 36, height: 36, color, fontSpec: STUDIO_FONT, layers: gs.layers });
+              } catch {}
+            }
           }
-          paintGhostThumbCanvas(cv, glyph, { width: 24, height: 24, color, fontSpec: STUDIO_FONT, layers: gs.layers });
-        } else {
-          holder.textContent = glyph;
-        }
-      });
-      // 2. Update top-right 42x42 active Glyph Preview immediately
-      if (glyph === selectedStrokeChar) {
-        const activeThumb = document.getElementById('studio-active-glyph-thumb');
-        if (activeThumb) {
-          paintGhostThumbCanvas(activeThumb, glyph, { width: 36, height: 36, color, fontSpec: STUDIO_FONT, layers: gs.layers });
-        }
+        } catch {}
+      };
+      if (immediate) {
+        if (_thumbSyncRaf) { cancelAnimationFrame(_thumbSyncRaf); _thumbSyncRaf = 0; }
+        run();
+      } else if (!_thumbSyncRaf) {
+        _thumbSyncRaf = requestAnimationFrame(() => {
+          _thumbSyncRaf = 0;
+          run();
+        });
       }
     }
     function saveGhostShape(glyph, patch = {}) {
@@ -6928,29 +6950,33 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const half = sz * (Number(ly.size) || 0.72) * 0.42;
           return { minX: -half, maxX: half, minY: -half, maxY: half, cx: 0, cy: 0 };
         };
-        const canvasPxToGhostLayerLocal = (pt, gs, ly) => {
-          let x = pt[0] - size / 2;
-          let y = pt[1] - size / 2;
-          x -= (gs.dx || 0) * size;
-          y -= (gs.dy || 0) * size;
-          if (gs.rot) {
-            const a = (-gs.rot * Math.PI) / 180;
-            const nx = x * Math.cos(a) - y * Math.sin(a);
-            const ny = x * Math.sin(a) + y * Math.cos(a);
-            x = nx; y = ny;
-          }
-          x /= (gs.scaleX || 1);
-          y /= (gs.scaleY || 1);
-          x -= (Number(ly.dx) || 0) * size;
-          y -= (Number(ly.dy) || 0) * size;
-          if (ly.rot) {
-            const a = (-ly.rot * Math.PI) / 180;
-            const nx = x * Math.cos(a) - y * Math.sin(a);
-            const ny = x * Math.sin(a) + y * Math.cos(a);
-            x = nx; y = ny;
-          }
-          return [x / (ly.scaleX || 1), y / (ly.scaleY || 1)];
-        };
+          const canvasPxToGhostLayerUnscaled = (pt, gs, ly) => {
+            let x = pt[0] - size / 2;
+            let y = pt[1] - size / 2;
+            x -= (gs.dx || 0) * size;
+            y -= (gs.dy || 0) * size;
+            if (gs.rot) {
+              const a = (-gs.rot * Math.PI) / 180;
+              const nx = x * Math.cos(a) - y * Math.sin(a);
+              const ny = x * Math.sin(a) + y * Math.cos(a);
+              x = nx; y = ny;
+            }
+            x /= (gs.scaleX || 1);
+            y /= (gs.scaleY || 1);
+            x -= (Number(ly.dx) || 0) * size;
+            y -= (Number(ly.dy) || 0) * size;
+            if (ly.rot) {
+              const a = (-ly.rot * Math.PI) / 180;
+              const nx = x * Math.cos(a) - y * Math.sin(a);
+              const ny = x * Math.sin(a) + y * Math.cos(a);
+              x = nx; y = ny;
+            }
+            return [x, y];
+          };
+          const canvasPxToGhostLayerLocal = (pt, gs, ly) => {
+            const [x, y] = canvasPxToGhostLayerUnscaled(pt, gs, ly);
+            return [x / (ly.scaleX || 1), y / (ly.scaleY || 1)];
+          };
 
         const drawStudioCanvas = (animState = null) => {
           if (!canvas) return;
@@ -6989,7 +7015,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           // Ghost glyph (#2 editable transform + vector multi-layer shapes + #26 exact center)
           if (strokeVisibility.ghost) {
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             ctx.save();
             ctx.translate(size / 2 + gs.dx, size / 2 + gs.dy);
             if (gs.rot) ctx.rotate((gs.rot * Math.PI) / 180);
@@ -7118,18 +7145,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.restore();
           }
 
-          // Keep top-right 42x42 Glyph Preview synchronized with canvas ghost shape
-          const activeThumb = document.getElementById('studio-active-glyph-thumb');
-          if (activeThumb) {
-            const gsNow = getGhostShape(glyph);
-            paintGhostThumbCanvas(activeThumb, glyph, {
-              width: 36,
-              height: 36,
-              color: light ? '#0f172a' : '#f8fafc',
-              fontSpec: STUDIO_FONT,
-              layers: gsNow.layers
-            });
-          }
+          // Top-right 42x42 Glyph Preview is updated on save/reset via syncGhostThumbnailForGlyph()
+          // (Skipped per-frame here to avoid synchronous 128x128 getImageData GPU stalls during drag/pan/zoom.)
 
           // Top (Cyan) & Bottom/Base (Coral-Rose) writing lines (#1 per-character override)
           if (strokeVisibility.lines) {
@@ -7930,7 +7947,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             }
             // ---- Vector Ghost Layer Interactive Editing ----
             if (showGhostEditor && ghostEditMode !== 'off') {
-              const gs = getGhostShape(glyph);
+              const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
               const ly = Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 ? gs.layers[selectedGhostLayerIdx] : null;
               if (ly && !ly.locked) {
                 try { canvas.setPointerCapture(e.pointerId); } catch {}
@@ -7945,6 +7963,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     if (Math.hypot(localPt[0] - b.cx, localPt[1] - rotY) <= rad) {
                       const cx = size / 2 + ((gs.dx || 0) + (Number(ly.dx) || 0)) * size;
                       const cy = size / 2 + ((gs.dy || 0) + (Number(ly.dy) || 0)) * size;
+                      ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
                       ghostDragState = {
                         kind: 'rotate',
                         layerIdx: selectedGhostLayerIdx,
@@ -7967,16 +7986,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     ];
                     for (const h of gHandles) {
                       if (Math.hypot(localPt[0] - h.x, localPt[1] - h.y) <= rad) {
+                        const unscaledPt = canvasPxToGhostLayerUnscaled(pt, gs, ly);
+                        const uCx = b.cx * (Number(ly.scaleX) || 1);
+                        const uCy = b.cy * (Number(ly.scaleY) || 1);
+                        ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
                         ghostDragState = {
                           kind: 'scale',
                           axis: h.axis,
                           layerIdx: selectedGhostLayerIdx,
-                          startDistX: Math.max(8, Math.abs(localPt[0] - b.cx)),
-                          startDistY: Math.max(8, Math.abs(localPt[1] - b.cy)),
-                          startDist: Math.max(10, Math.hypot(localPt[0] - b.cx, localPt[1] - b.cy)),
+                          startDistX: Math.max(8, Math.abs(unscaledPt[0] - uCx)),
+                          startDistY: Math.max(8, Math.abs(unscaledPt[1] - uCy)),
+                          startDist: Math.max(10, Math.hypot(unscaledPt[0] - uCx, unscaledPt[1] - uCy)),
                           origScaleX: Number(ly.scaleX) || 1,
                           origScaleY: Number(ly.scaleY) || 1,
-                          cx: b.cx, cy: b.cy
+                          cx: uCx, cy: uCy
                         };
                         canvas.style.cursor = 'grabbing';
                         return;
@@ -7989,6 +8012,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     origDx: gs.layers[i]?.dx || 0,
                     origDy: gs.layers[i]?.dy || 0
                   }));
+                  ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
                   ghostDragState = { kind: 'move', startPt: pt, origDx: ly.dx || 0, origDy: ly.dy || 0, layerIdx: selectedGhostLayerIdx, items };
                   canvas.style.cursor = 'grabbing';
                   return;
@@ -8181,7 +8205,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const [sx, sy] = screenPtFromEvent(e);
             if (ghostDragState && showGhostEditor && ghostEditMode !== 'off') {
               const pt = ptFromEvent(e);
-              const gs = getGhostShape(glyph);
+              const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
               const ly = Array.isArray(gs.layers) ? gs.layers[ghostDragState.layerIdx] : null;
               if (ly) {
                 if (ghostDragState.kind === 'rotate') {
@@ -8191,26 +8216,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   while (deg > 180) deg -= 360;
                   while (deg < -180) deg += 360;
                   ly.rot = Math.round(deg);
-                  saveGhostLayers(glyph, gs.layers);
                   drawStudioCanvas();
                   return;
                 }
                 if (ghostDragState.kind === 'scale') {
-                  const localPt = canvasPxToGhostLayerLocal(pt, gs, ly);
+                  const unscaledPt = canvasPxToGhostLayerUnscaled(pt, gs, ly);
                   const clampS = (v) => Math.max(0.2, Math.min(3.0, +v.toFixed(3)));
                   if (ghostDragState.axis === 'both') {
-                    const curD = Math.max(4, Math.hypot(localPt[0] - ghostDragState.cx, localPt[1] - ghostDragState.cy));
+                    const curD = Math.max(4, Math.hypot(unscaledPt[0] - ghostDragState.cx, unscaledPt[1] - ghostDragState.cy));
                     const f = curD / ghostDragState.startDist;
                     ly.scaleX = clampS(ghostDragState.origScaleX * f);
                     ly.scaleY = clampS(ghostDragState.origScaleY * f);
                   } else if (ghostDragState.axis === 'x') {
-                    const curX = Math.max(4, Math.abs(localPt[0] - ghostDragState.cx));
+                    const curX = Math.max(4, Math.abs(unscaledPt[0] - ghostDragState.cx));
                     ly.scaleX = clampS(ghostDragState.origScaleX * (curX / ghostDragState.startDistX));
                   } else if (ghostDragState.axis === 'y') {
-                    const curY = Math.max(4, Math.abs(localPt[1] - ghostDragState.cy));
+                    const curY = Math.max(4, Math.abs(unscaledPt[1] - ghostDragState.cy));
                     ly.scaleY = clampS(ghostDragState.origScaleY * (curY / ghostDragState.startDistY));
                   }
-                  saveGhostLayers(glyph, gs.layers);
                   drawStudioCanvas();
                   return;
                 }
@@ -8225,7 +8248,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     gs.layers[it.idx].dx = it.origDx + ddx;
                     gs.layers[it.idx].dy = it.origDy + ddy;
                   });
-                  saveGhostLayers(glyph, gs.layers);
                   drawStudioCanvas();
                   return;
                 }
@@ -8456,7 +8478,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             if (showGhostEditor && ghostEditMode === 'pen') {
-              const gs = getGhostShape(glyph);
+              const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
               const ly = Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 ? gs.layers[selectedGhostLayerIdx] : null;
               if (ly && ly.type === 'shape' && !ly.locked) {
                 const hit = hitTestGhostShape(pt, gs, ly);
@@ -8499,7 +8522,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           canvas.addEventListener('contextmenu', (e) => {
             if (showGhostEditor && ghostEditMode === 'pen') {
-              const gs = getGhostShape(glyph);
+              const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
               const ly = Array.isArray(gs.layers) && selectedGhostLayerIdx >= 0 ? gs.layers[selectedGhostLayerIdx] : null;
               if (ly && ly.type === 'shape' && !ly.locked) {
                 e.preventDefault();
@@ -8532,10 +8556,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           const finishPointer = () => {
             if (ghostDragState) {
-              const wasMove = ghostDragState.kind === 'move';
+              const kind = ghostDragState.kind;
+              const live = ghostDragLiveLayers;
               ghostDragState = null;
+              ghostDragLiveLayers = null;
+              if (live) {
+                saveGhostLayers(glyph, live);
+              }
               canvas.style.cursor = ghostEditMode === 'move' ? 'grab' : 'crosshair';
-              if (wasMove) render();
+              if (kind === 'move' || kind === 'scale' || kind === 'rotate') render();
               else drawStudioCanvas();
               return;
             }
@@ -8648,7 +8677,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             showGhostEditor = wantGhost;
             if (wantGhost) {
               if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
-              const gs = getGhostShape(glyph);
+              const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
               if (ghostEditMode === 'off' && Array.isArray(gs.layers) && gs.layers.length) {
                 ghostEditMode = 'move';
               } else if (!Array.isArray(gs.layers) || !gs.layers.length) {
@@ -8676,7 +8706,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           render();
         });
         document.getElementById('ghost-add-shape-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const layers = [...(gs.layers || [])];
           layers.push(normalizeGhostLayer({
             id: makeGhostLayerId(),
@@ -8696,7 +8727,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           render();
         });
         document.getElementById('ghost-add-symbol-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const layers = [...(gs.layers || [])];
           const sym = window.prompt('Enter symbol/character for this ghost layer (e.g. ഷ, ഠ, ാ):', glyph);
           if (sym === null || !sym.trim()) return;
@@ -8720,7 +8752,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           const sIdx = selectedLayerIdx >= 0 && selectedLayerIdx < strokes.length ? selectedLayerIdx : strokes.length - 1;
           const layer = convertStrokeToGhostLayer(strokes[sIdx], `Stroke ${sIdx + 1} Shape`);
           if (!layer) return;
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const layers = [...(gs.layers || []), layer];
           saveGhostLayers(glyph, layers);
           selectedGhostLayerIdx = layers.length - 1;
@@ -8734,7 +8767,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (e.target.closest('button')) return;
             const li = Number(row.dataset.ghostLayerSelect);
             if (!Number.isInteger(li)) return;
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             if (e.shiftKey) {
               const cur = getActiveGhostSelection(gs.layers);
               selectedGhostLayerIndices = cur.includes(li) ? cur.filter((x) => x !== li) : [...cur, li].sort((a, b) => a - b);
@@ -8752,7 +8786,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-ghost-layer-vis]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const li = Number(btn.dataset.ghostLayerVis);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             if (!gs.layers?.[li]) return;
             gs.layers[li].visible = gs.layers[li].visible === false;
             saveGhostLayers(glyph, gs.layers);
@@ -8762,7 +8797,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-ghost-layer-lock]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const li = Number(btn.dataset.ghostLayerLock);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             if (!gs.layers?.[li]) return;
             gs.layers[li].locked = !gs.layers[li].locked;
             saveGhostLayers(glyph, gs.layers);
@@ -8773,7 +8809,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           btn.addEventListener('click', () => {
             const [liStr, dirStr] = String(btn.dataset.ghostLayerMove || '').split('|');
             const li = Number(liStr), dir = Number(dirStr);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             const target = li + dir;
             if (!gs.layers?.[li] || target < 0 || target >= gs.layers.length) return;
             const [item] = gs.layers.splice(li, 1);
@@ -8787,7 +8824,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const li = Number(btn.dataset.ghostLayerEdit);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             const ly = gs.layers?.[li];
             if (!ly || ly.type !== 'shape') return;
             selectedGhostLayerIdx = li;
@@ -8802,7 +8840,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const li = Number(btn.dataset.ghostLayerCopy);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             if (!gs.layers?.[li]) return;
             saveGhostClipboard([gs.layers[li]], gs.layers[li].name || `Shape ${li + 1}`);
             showStatus(`Copied shape "${gs.layers[li].name || `Shape ${li + 1}`}" — click Paste on any glyph.`);
@@ -8813,7 +8852,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const li = Number(btn.dataset.ghostLayerMerge);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             const a = gs.layers?.[li];
             const b = gs.layers?.[li + 1];
             if (!a || !b || a.type !== 'shape' || b.type !== 'shape') return;
@@ -8835,7 +8875,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const li = Number(btn.dataset.ghostLayerRev);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             const ly = gs.layers?.[li];
             if (!ly || ly.type !== 'shape' || !Array.isArray(ly.nodes) || ly.nodes.length < 2) return;
             ly.nodes = [...ly.nodes].reverse().map((nd) => ({
@@ -8849,7 +8890,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
         });
         document.getElementById('copy-all-ghost-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           if (!gs.layers?.length) return;
           saveGhostClipboard(gs.layers, `${gs.layers.length} shape(s) from ${glyph}`);
           showStatus(`Copied all ${gs.layers.length} shape layer(s) from "${glyph}".`);
@@ -8857,7 +8899,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.getElementById('paste-ghost-btn')?.addEventListener('click', () => {
           if (!studioGhostClipboard?.layers?.length) return;
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const layers = [...(gs.layers || [])];
           const pasted = studioGhostClipboard.layers.map((src) => {
             const c = JSON.parse(JSON.stringify(src));
@@ -8875,7 +8918,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           render();
         });
         document.getElementById('clear-ghost-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           if (!gs.layers?.length) return;
           saveGhostLayers(glyph, []);
           selectedGhostLayerIdx = -1;
@@ -8888,7 +8932,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-ghost-layer-dup]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const li = Number(btn.dataset.ghostLayerDup);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             if (!gs.layers?.[li]) return;
             const copy = JSON.parse(JSON.stringify(gs.layers[li]));
             copy.id = makeGhostLayerId();
@@ -8904,7 +8949,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-ghost-layer-del]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const li = Number(btn.dataset.ghostLayerDel);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             if (!gs.layers?.[li]) return;
             gs.layers.splice(li, 1);
             selectedGhostLayerIdx = Math.min(li, gs.layers.length - 1);
@@ -8915,13 +8961,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           });
         });
         document.getElementById('ghost-layer-name-inp')?.addEventListener('input', (e) => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           if (!gs.layers?.[selectedGhostLayerIdx]) return;
           gs.layers[selectedGhostLayerIdx].name = e.currentTarget.value;
           saveGhostLayers(glyph, gs.layers);
         });
         document.getElementById('ghost-layer-text-inp')?.addEventListener('input', (e) => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const ly = gs.layers?.[selectedGhostLayerIdx];
           if (!ly || ly.type !== 'glyph') return;
           ly.text = e.currentTarget.value;
@@ -8929,7 +8977,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           drawStudioCanvas();
         });
         document.getElementById('ghost-layer-fill-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const ly = gs.layers?.[selectedGhostLayerIdx];
           if (!ly || ly.type !== 'shape') return;
           ly.filled = ly.filled === false;
@@ -8937,7 +8986,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           render();
         });
         document.getElementById('ghost-layer-closed-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const ly = gs.layers?.[selectedGhostLayerIdx];
           if (!ly || ly.type !== 'shape') return;
           ly.closed = ly.closed === false;
@@ -8945,7 +8995,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           render();
         });
         document.getElementById('ghost-shape-smooth-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const ly = gs.layers?.[selectedGhostLayerIdx];
           if (!ly || ly.type !== 'shape' || !Array.isArray(ly.nodes) || ly.nodes.length < 2) return;
           ly.nodes.forEach((nd, i) => {
@@ -8957,7 +9008,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           drawStudioCanvas();
         });
         document.getElementById('ghost-shape-del-pt-btn')?.addEventListener('click', () => {
-          const gs = getGhostShape(glyph);
+          const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
           const ly = gs.layers?.[selectedGhostLayerIdx];
           if (!ly || ly.type !== 'shape' || selectedGhostNodeIdx < 0 || selectedGhostNodeIdx >= (ly.nodes?.length || 0)) return;
           ly.nodes.splice(selectedGhostNodeIdx, 1);
@@ -8969,7 +9021,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           inp.addEventListener('input', (e) => {
             const f = e.currentTarget.dataset.ghostLayerField;
             const v = Number(e.currentTarget.value);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             const primary = gs.layers?.[selectedGhostLayerIdx];
             if (!primary) return;
             const selG = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
@@ -9895,7 +9948,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const above = e.clientY < rect.top + rect.height / 2;
             row.classList.remove('is-layer-dragging', 'is-layer-drop-above', 'is-layer-drop-below');
             const rawTo = Number(row.dataset.ghostLayerSelect);
-            const gs = getGhostShape(glyph);
+            const gsDrawBase = getGhostShape(glyph);
+          const gs = ghostDragLiveLayers ? { ...gsDrawBase, layers: ghostDragLiveLayers } : gsDrawBase;
             const layers = Array.isArray(gs.layers) ? gs.layers : [];
             if (!Number.isInteger(fromIdx) || !Number.isInteger(rawTo) || fromIdx === rawTo) return;
             if (fromIdx < 0 || fromIdx >= layers.length || rawTo < 0 || rawTo >= layers.length) return;
@@ -10035,12 +10089,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           clearPenNodesForGlyph(glyph);
           delete strokeHistoryByGlyph[glyph];
           adminEditedChars.delete(glyph);
-          selectedStrokeChar = Object.keys(draft.characterStrokes)[0] || '';
+          ghostDragState = null;
+          ghostDragLiveLayers = null;
+          resetGhostShape(glyph);
           replacingStrokeIdx = null;
           pendingWaypoints = [];
           pendingPenNodes = [];
           selectedPenIdx = -1;
           saveDraft();
+          showStatus(`Reset "${glyph}" back to default.`);
           render();
         });
         document.getElementById('load-builtin-strokes-btn')?.addEventListener('click', async () => {
