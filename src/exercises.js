@@ -29,23 +29,40 @@ export function normalizeAnswer(text) {
     .trim();
 }
 
+const INDIC_AKSHARA_RE = /[\u0900-\u0d7f](?:[\u093c\u09bc\u0a3c\u0abc\u0b3c\u0c3c\u0cbc\u0d3b\u0d3c])?(?:[\u094d\u09cd\u0a4d\u0acd\u0b4d\u0bcd\u0c4d\u0ccd\u0d4d][\u200c\u200d]?[\u0915-\u0939\u0958-\u095f\u0995-\u09b9\u0a15-\u0a39\u0a95-\u0ab9\u0b15-\u0b39\u0b95-\u0bb9\u0c15-\u0c39\u0c95-\u0cb9\u0d15-\u0d3a](?:[\u093c\u09bc\u0a3c\u0abc\u0b3c\u0c3c\u0cbc\u0d3b\u0d3c])?)*(?:[\u093e-\u094c\u094e\u094f\u0955-\u0957\u0962\u0963\u09be-\u09cc\u09d7\u0a3e-\u0a4c\u0abe-\u0acc\u0b3e-\u0b4c\u0b55-\u0b57\u0bbe-\u0bcc\u0bd7\u0c3e-\u0c4c\u0c55\u0c56\u0cbe-\u0ccc\u0cd5\u0cd6\u0d3e-\u0d4c\u0d57\u0d62\u0d63])*(?:[\u0900-\u0903\u0981-\u0983\u0a01-\u0a03\u0a81-\u0a83\u0b01-\u0b03\u0b82\u0b83\u0c00-\u0c04\u0c81-\u0c83\u0d00-\u0d03])*(?:[\u094d\u09cd\u0a4d\u0acd\u0b4d\u0bcd\u0c4d\u0ccd\u0d4d][\u200c\u200d]?)?/g;
+const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/;
+const INDIC_RE = /[\u0900-\u0d7f]/;
+
 export function tokenizeSentence(text) {
   const clean = String(text || '')
     .replace(/[.,!?¿¡'"—–:;()،؟。、「」！？]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (!clean) return [];
+  // For sentences / multi-word phrases, always keep each word as a whole block.
   const spaceParts = clean.split(' ').filter(Boolean);
   if (spaceParts.length >= 2) return spaceParts;
-  // For CJK or spaceless phrases of length >= 4, chunk into 2-char word-like tiles
-  const chars = Array.from(clean);
-  if (chars.length >= 4) {
-    const chunks = [];
-    for (let i = 0; i < chars.length; i += 2) {
-      chunks.push(chars.slice(i, i + 2).join(''));
+  // For single Indic words, split into orthographic akshara syllables so conjuncts / double letters stay together
+  // (e.g. വെള്ളം -> ['വെ', 'ള്ളം'], നന്ദി -> ['ന', 'ന്ദി'], നമസ്കാരം -> ['ന', 'മ', 'സ്കാ', 'രം']).
+  if (INDIC_RE.test(clean)) {
+    const syllables = clean.match(INDIC_AKSHARA_RE);
+    if (syllables && syllables.join('') === clean && syllables.length >= 2) {
+      return syllables;
     }
-    return chunks;
+    return spaceParts;
   }
+  // For CJK spaceless phrases of length >= 4, chunk into 2-char word-like tiles.
+  if (CJK_RE.test(clean)) {
+    const chars = Array.from(clean);
+    if (chars.length >= 4) {
+      const chunks = [];
+      for (let i = 0; i < chars.length; i += 2) {
+        chunks.push(chars.slice(i, i + 2).join(''));
+      }
+      return chunks;
+    }
+  }
+  // For alphabetic single words (English, Spanish, Arabic, Korean, Russian, etc.), keep the word intact.
   return spaceParts;
 }
 
