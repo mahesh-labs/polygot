@@ -315,7 +315,7 @@ export async function buildMatrixCourse(sourceCode, targetCode, appLangCode = 'e
         };
         const mapConceptLessonItems = (lesson, unitId) => (lesson.concepts || [])
           .map((cid) => {
-            if (LANG_EXCLUDED_CONCEPTS[srcCode]?.has(cid) || LANG_EXCLUDED_CONCEPTS[tgtCode]?.has(cid)) return null;
+            if (LANG_EXCLUDED_CONCEPTS[sourceCode]?.has(cid) || LANG_EXCLUDED_CONCEPTS[targetCode]?.has(cid)) return null;
             const s = srcPack.items?.[cid];
             const t = tgtPack.items?.[cid];
             if (!s || !t) return null;
