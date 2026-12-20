@@ -8210,11 +8210,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     }
                     for (const h of geom.handles) {
                       if (Math.hypot(uPt[0] - h.x, uPt[1] - h.y) <= rad) {
+                        const signX = (h.id === 'e' || h.id === 'ne' || h.id === 'se') ? 1 : (h.id === 'w' || h.id === 'nw' || h.id === 'sw') ? -1 : 0;
+                        const signY = (h.id === 's' || h.id === 'sw' || h.id === 'se') ? 1 : (h.id === 'n' || h.id === 'nw' || h.id === 'ne') ? -1 : 0;
+                        const halfW = (geom.bMaxX - geom.bMinX) * 0.5;
+                        const halfH = (geom.bMaxY - geom.bMinY) * 0.5;
+                        const anchorX = geom.bcx - signX * halfW;
+                        const anchorY = geom.bcy - signY * halfH;
                         const preSnap = JSON.parse(JSON.stringify(gs.layers));
                         ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
                         ghostDragState = {
                           kind: 'scale',
                           axis: h.axis,
+                          handleId: h.id,
+                          signX, signY,
+                          halfW, halfH,
+                          anchorX, anchorY,
+                          origDx: Number(ly.dx) || 0,
+                          origDy: Number(ly.dy) || 0,
+                          origRot: Number(ly.rot) || 0,
                           layerIdx: selectedGhostLayerIdx,
                           preSnap,
                           startDistX: Math.max(8, Math.abs(uPt[0] - geom.bcx)),
@@ -8430,7 +8443,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             // Ctrl hover cursor for Top/Base writing lines
             if (!ghostDragState && !layerDragState && !guideLineDragState && (e.ctrlKey || e.metaKey) && strokeVisibility.lines) {
               const hitG = hitTestGuideLine(ptFromEvent(e), { ignoreLock: true, pickNearest: true });
-              if (hitG) { canvas.style.cursor = 'ns-resize'; }
+              if (hitG) {
+                canvas.style.cursor = 'ns-resize';
+                return;
+              }
             }
             // Hover cursor feedback for Shape transform handles (scale, rotate, move)
             if (!ghostDragState && showGhostEditor && ghostEditMode === 'move' && !spaceKeyHeld && !strokePanMode) {
@@ -8455,8 +8471,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     }
                   }
                   canvas.style.cursor = cur;
+                  return;
                 }
               }
+            }
+            // Shape pen mode hover cursor
+            if (!ghostDragState && showGhostEditor && ghostEditMode === 'pen' && !spaceKeyHeld && !strokePanMode) {
+              canvas.style.cursor = 'crosshair';
+              return;
             }
             if (ghostDragState && showGhostEditor && ghostEditMode !== 'off') {
               const pt = ptFromEvent(e);
@@ -8475,22 +8497,44 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   return;
                 }
                 if (ghostDragState.kind === 'scale') {
-                  const unscaledPt = canvasPxToGhostLayerUnscaled(pt, gs, ly);
+                  const lyRef = { ...ly, dx: ghostDragState.origDx, dy: ghostDragState.origDy, rot: ghostDragState.origRot };
+                  const unscaledPt = canvasPxToGhostLayerUnscaled(pt, gs, lyRef);
                   const clampS = (v) => Math.max(0.2, Math.min(3.0, +v.toFixed(3)));
-                  let fX = ghostDragState.axis === 'y' ? 1 : (Math.max(4, Math.abs(unscaledPt[0] - ghostDragState.cx)) / ghostDragState.startDistX);
-                  let fY = ghostDragState.axis === 'x' ? 1 : (Math.max(4, Math.abs(unscaledPt[1] - ghostDragState.cy)) / ghostDragState.startDistY);
+                  const symmetric = e.altKey;
+                  // Reference anchor: center when Alt is held (symmetric), opposite edge by default (Photoshop!)
+                  const refX = symmetric ? ghostDragState.cx : ghostDragState.anchorX;
+                  const refY = symmetric ? ghostDragState.cy : ghostDragState.anchorY;
+                  const baseSpanX = symmetric ? ghostDragState.startDistX : Math.max(8, ghostDragState.halfW * 2);
+                  const baseSpanY = symmetric ? ghostDragState.startDistY : Math.max(8, ghostDragState.halfH * 2);
+                  let fX = ghostDragState.axis === 'y' ? 1 : (Math.max(4, Math.abs(unscaledPt[0] - refX)) / baseSpanX);
+                  let fY = ghostDragState.axis === 'x' ? 1 : (Math.max(4, Math.abs(unscaledPt[1] - refY)) / baseSpanY);
                   if (e.shiftKey) {
                     // Shift = Photoshop proportional (uniform aspect-ratio) scale
-                    const curD = Math.max(4, Math.hypot(unscaledPt[0] - ghostDragState.cx, unscaledPt[1] - ghostDragState.cy));
                     const uni = ghostDragState.axis === 'both'
-                      ? curD / ghostDragState.startDist
+                      ? (Math.abs(fX - 1) >= Math.abs(fY - 1) ? fX : fY)
                       : (ghostDragState.axis === 'x' ? fX : fY);
                     fX = uni;
                     fY = uni;
                   }
-                  // Alt = symmetric scaling from center pivot (Shape pivot is center; both axes mirror cleanly)
-                  ly.scaleX = clampS(ghostDragState.origScaleX * fX);
-                  ly.scaleY = clampS(ghostDragState.origScaleY * fY);
+                  const newSx = clampS(ghostDragState.origScaleX * fX);
+                  const newSy = clampS(ghostDragState.origScaleY * fY);
+                  const effFX = newSx / ghostDragState.origScaleX;
+                  const effFY = newSy / ghostDragState.origScaleY;
+                  ly.scaleX = newSx;
+                  ly.scaleY = newSy;
+                  if (symmetric) {
+                    ly.dx = ghostDragState.origDx;
+                    ly.dy = ghostDragState.origDy;
+                  } else {
+                    // Shift center so the opposite edge stays pinned in place (identical to Photoshop & Strokes!)
+                    const localShiftX = ghostDragState.signX * ghostDragState.halfW * (effFX - 1);
+                    const localShiftY = ghostDragState.signY * ghostDragState.halfH * (effFY - 1);
+                    const rad = ((ghostDragState.origRot || 0) * Math.PI) / 180;
+                    const worldShiftX = localShiftX * Math.cos(rad) - localShiftY * Math.sin(rad);
+                    const worldShiftY = localShiftX * Math.sin(rad) + localShiftY * Math.cos(rad);
+                    ly.dx = +(ghostDragState.origDx + worldShiftX / size).toFixed(4);
+                    ly.dy = +(ghostDragState.origDy + worldShiftY / size).toFixed(4);
+                  }
                   drawStudioCanvas();
                   return;
                 }
