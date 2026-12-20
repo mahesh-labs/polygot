@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v125';
+const CACHE_NAME = 'polygot-v126';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './src/appIcons.js',
   './src/soundEffects.js',
   './src/updater.js',
+  './vendor/html2canvas.min.js',
   './src/contentSync.js',
   './src/nodeRenderer.js',
   './src/notifications.js',

@@ -6484,3 +6484,44 @@ select.input {
     height: 108px;
   }
 }
+
+/* Floating Jump-to-Current-Stage Button (for 440-500 stage paths) */
+.jump-active-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 15px;
+  border-radius: 999px;
+  border: 2px solid var(--accent-border, rgba(99, 102, 241, 0.55));
+  background: var(--accent, #6366f1);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(99, 102, 241, 0.42);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.jump-active-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(99, 102, 241, 0.52);
+}
+@media (max-width: 780px) {
+  .jump-active-fab {
+    right: 14px;
+    bottom: 84px;
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}
+@keyframes pulseActiveNode {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+.pulse-highlight .lesson-node {
+  animation: pulseActiveNode 0.45s ease 2;
+}

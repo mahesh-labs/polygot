@@ -190,7 +190,7 @@ export const SCRIPT_SETS = {
             { glyph: 'ണ്മ', romaji: 'nma' }, { glyph: 'ന്മ', romaji: 'nma' }, { glyph: 'ത്മ', romaji: 'thma' }, { glyph: 'ഗ്ന', romaji: 'gna' }
           ]},
           { group: 'Essential Clusters & Ligatures (പ്രധാന കൂട്ടക്ഷരങ്ങൾ)', chars: [
-            { glyph: 'ക്ത', romaji: 'ktha' }, { glyph: 'ക്ഷ', romaji: 'ksha' }, { glyph: 'ജ്ഞ', romaji: 'jna' },
+            { glyph: 'ക്ത', romaji: 'kta' }, { glyph: 'ക്ഷ', romaji: 'ksha' }, { glyph: 'ജ്ഞ', romaji: 'jna' },
             { glyph: 'ത്ക', romaji: 'thka' }, { glyph: 'ത്ന', romaji: 'thna' }, { glyph: 'ത്പ', romaji: 'thpa' },
             { glyph: 'ത്ഭ', romaji: 'thbha' }, { glyph: 'ത്സ', romaji: 'thsa' },
             { glyph: 'പ്ത', romaji: 'ptha' }, { glyph: 'പ്ന', romaji: 'pna' }, { glyph: 'ബ്ദ', romaji: 'bda' }, { glyph: 'ബ്ധ', romaji: 'bdha' },

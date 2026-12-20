@@ -8747,7 +8747,7 @@ function attachFeedbackModalEvents() {
           if (typeof window.html2canvas !== 'function') {
             await new Promise((resolve, reject) => {
               const s = document.createElement('script');
-              s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+              s.src = './vendor/html2canvas.min.js';
               const t = setTimeout(() => reject(new Error('timeout')), 5000);
               s.onload = () => { clearTimeout(t); resolve(); };
               s.onerror = () => { clearTimeout(t); reject(new Error('load failed')); };
