@@ -5149,11 +5149,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                           </div>
                                           <div class="stroke-row-actions">
                                             <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles" ${isDot ? 'disabled' : ''}>✒</button>
-                                            <button type="button" class="btn btn-sm ${isSelLayer ? 'btn-primary' : ''}" data-stroke-layer="${idx}" title="Move / Scale layer">✥</button>
                                             <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
-                                            ${idx < curStrokes.length - 1 ? `<button type="button" class="btn btn-sm" data-stroke-merge="${idx}" title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}">🔗</button>` : ''}
-                                            <button type="button" class="btn btn-sm" data-stroke-move="${idx}|-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">↑</button>
-                                            <button type="button" class="btn btn-sm" data-stroke-move="${idx}|1" ${idx === curStrokes.length - 1 ? 'disabled' : ''} title="Move later">↓</button>
+                                            <button type="button" class="btn btn-sm" data-stroke-merge="${idx}" ${idx < curStrokes.length - 1 ? `title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}"` : 'disabled title="No next stroke to merge into"'}>🔗</button>
                                             <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction" ${isDot ? 'disabled' : ''}>⇄</button>
                                             <button type="button" class="btn btn-danger btn-sm" data-stroke-del="${idx}" title="Delete stroke">✕</button>
                                           </div>
@@ -5196,8 +5193,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                       <div class="ghost-layer-acts">
                                         <button type="button" data-ghost-layer-vis="${li}" title="${ly.visible === false ? 'Show layer' : 'Hide layer'}">${ly.visible === false ? '◌' : '👁'}</button>
                                         <button type="button" data-ghost-layer-lock="${li}" title="${ly.locked ? 'Unlock layer' : 'Lock layer'}">${ly.locked ? '🔒' : '🔓'}</button>
-                                        <button type="button" data-ghost-layer-move="${li}|-1" ${li === 0 ? 'disabled' : ''} title="Move behind">↓</button>
-                                        <button type="button" data-ghost-layer-move="${li}|1" ${li === gLayers.length - 1 ? 'disabled' : ''} title="Move forward">↑</button>
                                         <button type="button" data-ghost-layer-dup="${li}" title="Duplicate layer">⧉</button>
                                         <button type="button" data-ghost-layer-del="${li}" title="Delete layer" style="color:#fb7185;">✕</button>
                                       </div>
