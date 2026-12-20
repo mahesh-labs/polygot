@@ -1868,11 +1868,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
         if (!loops.length) continue;
         loops.sort((a, b) => b.area - a.area);
-        const outer = loopPointsToSmoothNodes(loops[0].pts);
+        // Center this island's geometry around (0.5, 0.5) and store offset in (dx, dy)
+        // so scale & rotate pivot cleanly in place around the island's own center!
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of loops[0].pts) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+        const cx0 = (minX + maxX) * 0.5;
+        const cy0 = (minY + maxY) * 0.5;
+        const shiftLoop = (pts) => pts.map((p) => ({ x: p.x - cx0 + 0.5, y: p.y - cy0 + 0.5 }));
+        const outer = loopPointsToSmoothNodes(shiftLoop(loops[0].pts));
         const holes = loops
           .slice(1)
           .filter((lp) => lp.area >= 0.00025)
-          .map((lp) => loopPointsToSmoothNodes(lp.pts));
+          .map((lp) => loopPointsToSmoothNodes(shiftLoop(lp.pts)));
 
         outLayers.push(normalizeGhostLayer({
           id: makeGhostLayerId(),
@@ -1883,7 +1895,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           closed: true,
           filled: true,
           thickness: 0,
-          dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0, opacity: 1
+          dx: +(cx0 - 0.5).toFixed(4),
+          dy: +(cy0 - 0.5).toFixed(4),
+          scaleX: 1, scaleY: 1, rot: 0, opacity: 1
         }));
       }
       return outLayers.length >= 2 ? outLayers : null;
@@ -7961,8 +7975,25 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     const rad = 14 / Math.max(0.25, vs * (gs.scaleX || 1) * (ly.scaleX || 1));
                     const rotY = b.minY - 26 / Math.max(0.25, vs);
                     if (Math.hypot(localPt[0] - b.cx, localPt[1] - rotY) <= rad) {
-                      const cx = size / 2 + ((gs.dx || 0) + (Number(ly.dx) || 0)) * size;
-                      const cy = size / 2 + ((gs.dy || 0) + (Number(ly.dy) || 0)) * size;
+                      // Transform the layer's true local bbox center (b.cx, b.cy) into canvas space
+                      let px = b.cx * (Number(ly.scaleX) || 1);
+                      let py = b.cy * (Number(ly.scaleY) || 1);
+                      if (ly.rot) {
+                        const a = (ly.rot * Math.PI) / 180;
+                        const nx = px * Math.cos(a) - py * Math.sin(a);
+                        const ny = px * Math.sin(a) + py * Math.cos(a);
+                        px = nx; py = ny;
+                      }
+                      px = (px + (Number(ly.dx) || 0) * size) * (gs.scaleX || 1);
+                      py = (py + (Number(ly.dy) || 0) * size) * (gs.scaleY || 1);
+                      if (gs.rot) {
+                        const a = (gs.rot * Math.PI) / 180;
+                        const nx = px * Math.cos(a) - py * Math.sin(a);
+                        const ny = px * Math.sin(a) + py * Math.cos(a);
+                        px = nx; py = ny;
+                      }
+                      const cx = size / 2 + (gs.dx || 0) * size + px;
+                      const cy = size / 2 + (gs.dy || 0) * size + py;
                       ghostDragLiveLayers = JSON.parse(JSON.stringify(gs.layers));
                       ghostDragState = {
                         kind: 'rotate',
