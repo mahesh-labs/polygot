@@ -6168,7 +6168,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           <section class="card">
             <h2 style="margin-top:0;">Validate &amp; Submit Course for Verification</h2>
             <p class="page-sub" style="margin-bottom:12px;">
-              Submitted courses are verified by the Polygot team before being added to <code>courses/registry.json</code>. Once approved, your course appears automatically in every learner's app without requiring an app update!
+              Submitted courses go directly to the <strong>Admin Review Queue</strong> for approval. Once approved by an Admin, your course goes live automatically in every learner's app without requiring an app update!
             </p>
             ${
               check.valid
@@ -6178,7 +6178,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
               <button type="button" class="btn btn-primary btn-sm" id="copy-json-btn">Copy Course JSON</button>
               <button type="button" class="btn btn-sm" id="download-json-btn2">Download ${esc(draft.id || 'course')}.json</button>
-              <button type="button" class="btn btn-primary btn-sm" id="submit-verify-btn2" ${check.valid && editAccess.allowed ? '' : 'disabled'}>Submit for Verification</button>
+              <button type="button" class="btn btn-primary btn-sm" id="submit-verify-btn2" ${check.valid && editAccess.allowed ? '' : 'disabled'}>📤 Submit for Approval</button>
             </div>
             <label class="field-label">Generated Course JSON</label>
             <textarea class="input studio-json-box" readonly>${esc(prettyJson)}</textarea>
@@ -6461,17 +6461,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (gUser?.email) draft.authorEmail = gUser.email;
         saveDraft();
       }
-      const jsonText = JSON.stringify(draft, null, 2);
-      try { await navigator.clipboard.writeText(jsonText); } catch {}
-      downloadCurrentJson();
-      const title = encodeURIComponent(`[Course Submission] ${draft.title} (${draft.id})`);
-      const snippet = jsonText.length < 3200 ? `\n\n\`\`\`json\n${jsonText}\n\`\`\`` : '\n\n*(Please attach the downloaded `.json` file or paste the copied JSON here.)*';
-      const body = encodeURIComponent(
-        `### New Polygot Course Submission\n- **Course ID:** \`${draft.id}\`\n- **Title:** ${draft.title}\n- **Professor / Author:** ${draft.author} (${draft.ownerId})\n- **Submitted Role:** \`${editAccess.roleInfo.primaryRole}\`\n- **Pair:** ${draft.sourceLang.name} → ${draft.targetLang.name}\n- **Stats:** ${check.unitCount} unit(s), ${check.totalItems} vocab items, ${check.totalActivities} custom activities, ${check.mappedChars} custom stroke map(s)\n- **Workflow:** Pending Tester Review → Admin Final Approval${snippet}`
-      );
-      const url = `https://github.com/${APP_CONFIG.githubRepo}/issues/new?labels=course-submission&title=${title}&body=${body}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-      showStatus('Course JSON copied & downloaded! Complete the submission window for Tester review & Admin verification.');
+      await submitStudioChangesForApproval('course');
     }
 
     function bindDynamicEvents() {
