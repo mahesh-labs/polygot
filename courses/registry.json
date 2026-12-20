@@ -137,7 +137,8 @@
         "cognates",
         "spanish",
         "pattern-method"
-      ]
+      ],
+      "code": "ES-COG"
     },
     {
       "id": "kerala-tourist-and-history",
@@ -153,7 +154,8 @@
         "malayalam",
         "reusable-nodes",
         "combo"
-      ]
+      ],
+      "code": "KL-HIST"
     }
   ]
 }

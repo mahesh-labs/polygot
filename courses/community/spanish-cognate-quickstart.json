@@ -1,5 +1,6 @@
 {
   "id": "spanish-cognate-quickstart",
+  "code": "ES-COG",
   "title": "Spanish Cognate Quickstart (Pattern Method)",
   "subtitle": "Original cognate-first Spanish track inspired by pattern-transfer learning (-tion → -ción, -al → -al, -ity → -idad).",
   "author": "Polygot Official",

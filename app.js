@@ -497,8 +497,21 @@ function shuffle(list) {
 }
 
 function getCourseFlag(course) {
+  const explicit = String(course?.code || course?.shortCode || '').trim();
+  if (explicit) return explicit.toUpperCase();
+  const id = String(course?.id || '').trim();
+  const isMatrixPair = Boolean(course?._matrix) || /^[a-z]{2,3}-[a-z]{2,3}$/i.test(id);
   const src = (course?.sourceLang?.code || 'EN').toUpperCase();
   const tgt = (course?.targetLang?.code || 'LN').toUpperCase();
+  if (!isMatrixPair && id) {
+    if (id === 'kerala-tourist-and-history') return 'KL-HIST';
+    if (id === 'spanish-cognate-quickstart') return 'ES-COG';
+    const parts = id.replace(/[^a-z0-9]+/gi, '-').split('-').filter(Boolean);
+    if (parts.length >= 2) {
+      return `${tgt}-${parts[0].slice(0, 4).toUpperCase()}`;
+    }
+    return `${tgt}-${id.slice(0, 4).toUpperCase()}`;
+  }
   return `${src}→${tgt}`;
 }
 
