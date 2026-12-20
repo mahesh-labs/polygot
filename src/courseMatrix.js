@@ -309,8 +309,13 @@ export async function buildMatrixCourse(sourceCode, targetCode, appLangCode = 'e
             extrasByTierStart.push(xu);
           }
         }
+        // Per-language excluded concepts (keeps matrix 375-concept integrity while skipping unnatural phrases)
+        const LANG_EXCLUDED_CONCEPTS = {
+          ml: new Set(['c003', 'c004']) // Good afternoon / Good evening are not used naturally in Malayalam
+        };
         const mapConceptLessonItems = (lesson, unitId) => (lesson.concepts || [])
           .map((cid) => {
+            if (LANG_EXCLUDED_CONCEPTS[srcCode]?.has(cid) || LANG_EXCLUDED_CONCEPTS[tgtCode]?.has(cid)) return null;
             const s = srcPack.items?.[cid];
             const t = tgtPack.items?.[cid];
             if (!s || !t) return null;
