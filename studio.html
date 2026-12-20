@@ -32,7 +32,7 @@
     /* Pro 3-Pane Design Workbench for Character Strokes */
     .stroke-workbench {
       display: grid;
-      grid-template-columns: clamp(200px, var(--stroke-left-w, 248px), 52vw) 12px minmax(0, 1fr) 296px;
+      grid-template-columns: clamp(200px, var(--stroke-left-w, 248px), 52vw) 12px minmax(0, 1fr) 12px clamp(240px, var(--stroke-right-w, 304px), 52vw);
       column-gap: 0;
       row-gap: 12px;
       height: calc(100vh - 118px);
@@ -40,15 +40,12 @@
       align-items: stretch;
     }
     .stroke-workbench.is-expanded {
-      grid-template-columns: minmax(0, 1fr) 296px;
-      column-gap: 12px;
+      grid-template-columns: minmax(0, 1fr) 12px clamp(240px, var(--stroke-right-w, 304px), 52vw);
+      column-gap: 0;
     }
     .stroke-workbench.is-expanded .stroke-pane-left,
-    .stroke-workbench.is-expanded .stroke-pane-resizer {
+    .stroke-workbench.is-expanded #stroke-left-resizer {
       display: none;
-    }
-    .stroke-workbench:not(.is-expanded) .stroke-pane-center {
-      margin-right: 12px;
     }
     .stroke-pane-resizer {
       width: 12px;
@@ -901,6 +898,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let strokeLeftPaneWidth = Number.isFinite(Number(savedStudioView.strokeLeftPaneWidth))
       ? Math.max(200, Math.min(720, Math.round(Number(savedStudioView.strokeLeftPaneWidth))))
       : 248;
+    let strokeRightPaneWidth = Number.isFinite(Number(savedStudioView.strokeRightPaneWidth))
+      ? Math.max(240, Math.min(720, Math.round(Number(savedStudioView.strokeRightPaneWidth))))
+      : 304;
     let strokeAnimSpeed = [0.25, 0.5, 1, 1.5, 2].includes(Number(savedStudioView.strokeAnimSpeed)) ? Number(savedStudioView.strokeAnimSpeed) : 1;
     let strokeAnimPace = savedStudioView.strokeAnimPace === 'segment_pace' ? 'segment_pace' : 'smooth_arc';
     let adminPublishingStrokes = false;
@@ -1237,25 +1237,51 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       ja: 'ja-JP', zh: 'zh-CN', ko: 'ko-KR', ar: 'ar-SA', ru: 'ru-RU',
       es: 'es-ES', fr: 'fr-FR', en: 'en-US'
     };
-    function speakStudioText(text, langCode = getActiveGuideLang()) {
-      const clean = String(text || '').trim();
-      if (!clean) return;
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-        showStatus('Speech playback is not available in this browser.');
-        return;
-      }
+    let studioTtsAudio = null;
+    function playStudioTtsProxy(clean, langCode) {
+      const apiBase = String(APP_CONFIG?.apiBaseUrl || 'https://polygot-api.mahesh-makes-it.workers.dev').replace(/\/+$/, '');
+      const tl = String(langCode || 'en').split('-')[0].toLowerCase();
+      const proxyUrl = `${apiBase}/api/tts?tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(clean)}`;
       try {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(clean);
-        utt.lang = STUDIO_TTS_LOCALES[langCode] || langCode || 'en-US';
-        utt.rate = 0.85;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(String(langCode || 'en').toLowerCase()));
-        if (match) utt.voice = match;
-        window.speechSynthesis.speak(utt);
+        if (studioTtsAudio) {
+          try { studioTtsAudio.pause(); studioTtsAudio.src = ''; } catch {}
+        }
+        const audio = new Audio(proxyUrl);
+        studioTtsAudio = audio;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => showStatus('Could not play sound: ' + (err?.message || err)));
+        }
       } catch (err) {
         showStatus('Could not play sound: ' + (err?.message || err));
       }
+    }
+    function speakStudioText(text, langCode = getActiveGuideLang()) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const baseLang = String(langCode || 'en').split('-')[0].toLowerCase();
+      try {
+        if (studioTtsAudio) {
+          try { studioTtsAudio.pause(); studioTtsAudio.src = ''; } catch {}
+          studioTtsAudio = null;
+        }
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const voices = window.speechSynthesis.getVoices() || [];
+          const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(baseLang));
+          if (match) {
+            const utt = new SpeechSynthesisUtterance(clean);
+            utt.lang = STUDIO_TTS_LOCALES[baseLang] || langCode || 'en-US';
+            utt.rate = 0.85;
+            utt.voice = match;
+            utt.onerror = () => playStudioTtsProxy(clean, baseLang);
+            window.speechSynthesis.speak(utt);
+            return;
+          }
+        }
+      } catch {}
+      // Reliable Worker TTS proxy fallback when OS/browser lacks the voice pack
+      playStudioTtsProxy(clean, baseLang);
     }
 
     // ---- Studio UI i18n (#4) ----
@@ -1580,6 +1606,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             strokeCanvasExpanded,
             strokeCharViewMode,
             strokeLeftPaneWidth,
+            strokeRightPaneWidth,
             strokeAnimSpeed,
             strokeAnimPace,
             strokeVisibility,
@@ -4394,7 +4421,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         })();
 
         root.innerHTML = `
-          <div class="stroke-workbench ${strokeCanvasExpanded ? 'is-expanded' : ''}" id="stroke-workbench" style="--stroke-left-w:${strokeLeftPaneWidth}px;">
+          <div class="stroke-workbench ${strokeCanvasExpanded ? 'is-expanded' : ''}" id="stroke-workbench" style="--stroke-left-w:${strokeLeftPaneWidth}px;--stroke-right-w:${strokeRightPaneWidth}px;">
             <!-- LEFT PANE: Language & Grouped Character Organizer -->
             <aside class="stroke-pane stroke-pane-left" id="stroke-pane-left">
               <div class="inspector-label">
@@ -4527,6 +4554,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 }
               </div>
             </main>
+
+            <div class="stroke-pane-resizer" id="stroke-right-resizer" role="separator" aria-orientation="vertical" aria-label="Drag to resize inspector sidebar" title="Drag to resize right panel · Double-click to reset width"></div>
 
             <!-- RIGHT PANE: Clean Tool & Stroke Inspector -->
             <aside class="stroke-pane stroke-pane-right">
@@ -7567,6 +7596,52 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           leftResizer.addEventListener('dblclick', () => {
             strokeLeftPaneWidth = clampLeftW(strokeCharViewMode === 'grid' ? 360 : 248);
             workbenchEl.style.setProperty('--stroke-left-w', `${strokeLeftPaneWidth}px`);
+            saveStudioViewState();
+          });
+        }
+        const rightResizer = document.getElementById('stroke-right-resizer');
+        if (rightResizer && workbenchEl) {
+          let dragStartX = 0;
+          let dragStartW = strokeRightPaneWidth;
+          let resizingRight = false;
+          const clampRightW = (w) => {
+            const wbW = workbenchEl.clientWidth || window.innerWidth || 1280;
+            const maxW = Math.max(304, Math.min(720, wbW - 460));
+            return Math.max(240, Math.min(maxW, Math.round(w)));
+          };
+          rightResizer.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            resizingRight = true;
+            dragStartX = e.clientX;
+            dragStartW = strokeRightPaneWidth;
+            rightResizer.classList.add('is-resizing');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            try { rightResizer.setPointerCapture(e.pointerId); } catch {}
+          });
+          rightResizer.addEventListener('pointermove', (e) => {
+            if (!resizingRight) return;
+            const nextW = clampRightW(dragStartW - (e.clientX - dragStartX));
+            if (nextW !== strokeRightPaneWidth) {
+              strokeRightPaneWidth = nextW;
+              workbenchEl.style.setProperty('--stroke-right-w', `${strokeRightPaneWidth}px`);
+            }
+          });
+          const stopRightResize = (e) => {
+            if (!resizingRight) return;
+            resizingRight = false;
+            rightResizer.classList.remove('is-resizing');
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+            try { rightResizer.releasePointerCapture(e.pointerId); } catch {}
+            saveStudioViewState();
+          };
+          rightResizer.addEventListener('pointerup', stopRightResize);
+          rightResizer.addEventListener('pointercancel', stopRightResize);
+          rightResizer.addEventListener('dblclick', () => {
+            strokeRightPaneWidth = clampRightW(304);
+            workbenchEl.style.setProperty('--stroke-right-w', `${strokeRightPaneWidth}px`);
             saveStudioViewState();
           });
         }
