@@ -1079,7 +1079,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
     function syncGhostThumbnailForGlyph(glyph) {
       if (!glyph) return;
-      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      const light = document.body.classList.contains('theme-light');
       const color = light ? '#0f172a' : '#f8fafc';
       const gs = getGhostShape(glyph);
       const needsCanvas = hasCustomOrStackedGhost(glyph);
@@ -5607,8 +5607,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (activeTab === 'strokes') {
         if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         const canvas = document.getElementById('studio-stroke-canvas');
-        const _thumbLight = document.documentElement.getAttribute('data-theme') === 'light';
-        paintGhostThumbCanvases(root, { fontSpec: STUDIO_FONT, color: _thumbLight ? '#0f172a' : '#f8fafc' });
+        const _thumbLight = document.body.classList.contains('theme-light');
+        paintGhostThumbCanvases(document.getElementById('studio-root') || document, { fontSpec: STUDIO_FONT, color: _thumbLight ? '#0f172a' : '#f8fafc' });
         const stageEl = canvas?.parentElement;
         const glyph = selectedStrokeChar || 'Ä';
         const size = 640; // Logical square artboard coordinate space (0..640)
