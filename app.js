@@ -8577,6 +8577,33 @@ function attachFeedbackModalEvents() {
 
   const feedbackBackdrop = document.getElementById('feedback-modal-backdrop');
   if (feedbackBackdrop) {
+    document.getElementById('feedback-screenshot-file-inp')?.addEventListener('change', (e) => {
+      const file = e.currentTarget.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 860;
+          const scale = Math.min(1, maxW / Math.max(1, img.width));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          let url = c.toDataURL('image/jpeg', 0.72);
+          if (url.length > 620000) url = c.toDataURL('image/jpeg', 0.45);
+          state.feedbackScreenshotDataUrl = url;
+          render();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('feedback-screenshot-clear-btn')?.addEventListener('click', () => {
+      state.feedbackScreenshotDataUrl = '';
+      render();
+    });
     feedbackBackdrop.addEventListener('click', (e) => {
       if (e.target === feedbackBackdrop || e.target.closest('[data-close-feedback]')) {
         state.showFeedbackModal = false;
@@ -8683,8 +8710,48 @@ function attachFeedbackModalEvents() {
       state.feedbackResult = null;
       render();
 
+      const captureFeedbackScreenshot = async () => {
+        const modal = document.querySelector('.feedback-modal-backdrop, .modal-backdrop');
+        const prevVis = modal ? modal.style.visibility : '';
+        try {
+          if (typeof window.html2canvas !== 'function') {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+              const t = setTimeout(() => reject(new Error('timeout')), 5000);
+              s.onload = () => { clearTimeout(t); resolve(); };
+              s.onerror = () => { clearTimeout(t); reject(new Error('load failed')); };
+              document.head.appendChild(s);
+            });
+          }
+          if (modal) modal.style.visibility = 'hidden';
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const scale = Math.min(1, 720 / Math.max(1, window.innerWidth || 720));
+          const canvas = await window.html2canvas(document.body, {
+            logging: false,
+            useCORS: true,
+            scale,
+            windowWidth: window.innerWidth,
+            windowHeight: window.innerHeight,
+            y: window.scrollY || 0,
+            height: window.innerHeight
+          });
+          let url = canvas.toDataURL('image/jpeg', 0.65);
+          if (url.length > 620000) url = canvas.toDataURL('image/jpeg', 0.42);
+          return url.length <= 660000 ? url : '';
+        } catch {
+          return '';
+        } finally {
+          if (modal) modal.style.visibility = prevVis;
+        }
+      };
+
       try {
         const attachCtx = Boolean(document.getElementById('feedback-attach-context-chk')?.checked);
+        let screenshotDataUrl = '';
+        if (attachCtx) {
+          screenshotDataUrl = state.feedbackScreenshotDataUrl || (await captureFeedbackScreenshot());
+        }
         const extraDiag = attachCtx
           ? {
               ...payload.diagnostics,
@@ -8694,7 +8761,7 @@ function attachFeedbackModalEvents() {
               lessonId: state.lessonSession?.lesson?.id || '',
               viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
               scrollY: Math.round(window.scrollY || 0),
-              snapshotAttached: true
+              snapshotAttached: Boolean(screenshotDataUrl)
             }
           : { version: APP_CONFIG.appVersion, platform: getPlatformLabel(), snapshotAttached: false };
         const res = await fetch(endpoint, {
@@ -8707,7 +8774,8 @@ function attachFeedbackModalEvents() {
             reporterName: payload.reporterName,
             reporterEmail: payload.reporterEmail,
             website: payload.website,
-            diagnostics: extraDiag
+            diagnostics: extraDiag,
+            screenshotDataUrl
           })
         });
         const data = await res.json().catch(() => ({}));
@@ -8717,6 +8785,7 @@ function attachFeedbackModalEvents() {
             saveLocalState();
             autoBackupToGoogleDrive(false);
           }
+          state.feedbackScreenshotDataUrl = '';
           if (data.issueNumber) {
             recordSubmittedReport({
               number: data.issueNumber,
@@ -8841,13 +8910,23 @@ function renderFeedbackModal() {
                     : ''
                 }
 
-                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);cursor:pointer;">
-                  <input type="checkbox" id="feedback-attach-context-chk" ${fd.attachPageContext !== false ? 'checked' : ''} style="margin-top:2px;accent-color:var(--accent);" />
-                  <span>
-                    <strong style="color:var(--text);">Attach current page ID &amp; layout snapshot</strong><br/>
-                    Includes screen <code>${escapeHtml(state.view)}</code>, course <code>${escapeHtml(activeCourse?.id || 'none')}</code>, v${escapeHtml(APP_CONFIG.appVersion)} (${escapeHtml(getPlatformLabel())}), and viewport ${window.innerWidth || 0}×${window.innerHeight || 0}px for faster debugging.
-                  </span>
-                </label>
+                <div style="display:grid;gap:7px;padding:9px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
+                  <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+                    <input type="checkbox" id="feedback-attach-context-chk" ${fd.attachPageContext !== false ? 'checked' : ''} style="margin-top:2px;accent-color:var(--accent);" />
+                    <span>
+                      <strong style="color:var(--text);">Attach screenshot &amp; page diagnostics</strong><br/>
+                      Automatically captures the current screen (<code>${escapeHtml(state.view)}</code>, ${escapeHtml(activeCourse?.id || 'none')}, v${escapeHtml(APP_CONFIG.appVersion)}) and embeds it directly in the GitHub issue.
+                    </span>
+                  </label>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-left:22px;">
+                    <label class="btn btn-sm" style="cursor:pointer;padding:4px 9px;font-size:11px;">
+                      📎 Choose Image
+                      <input type="file" id="feedback-screenshot-file-inp" accept="image/*" style="display:none;" />
+                    </label>
+                    ${state.feedbackScreenshotDataUrl ? `<button type="button" class="btn btn-sm btn-danger" id="feedback-screenshot-clear-btn" style="padding:4px 8px;font-size:11px;">✕ Remove</button>` : `<span style="font-size:11px;color:var(--text-muted);">Optional — auto-captured if left empty</span>`}
+                  </div>
+                  ${state.feedbackScreenshotDataUrl ? `<img src="${state.feedbackScreenshotDataUrl}" alt="Screenshot preview" style="max-height:130px;max-width:100%;border-radius:8px;border:1px solid var(--border);margin-left:22px;object-fit:contain;" />` : ''}
+                </div>
 
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-sm" id="feedback-open-github-btn" title="Open manually on GitHub">${uiIcon('github', 14)} GitHub ↗</button>
