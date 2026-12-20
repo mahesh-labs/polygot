@@ -1,0 +1,6 @@
+• Courses v4.1: Expanded all 14 languages to 440–500 stages with automatic progress migration
+• Smarter Indic word builder keeps conjuncts intact (e.g. വെള്ളം → വെ + ള്ളം)
+• Distinctive course badges (KL-HIST, ES-COG) so courses never collide
+• Larger, animated Poly The Goat across the learning path & course lists
+• Offline bug-report screenshots (no external CDN)
+• Fixed Malayalam ക്ത → kta & desktop sidebar scroll lock
