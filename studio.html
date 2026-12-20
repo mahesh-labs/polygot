@@ -2303,12 +2303,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
 
     async function loadAdminBuiltinCourse(srcCode, tgtCode) {
-      const gUser = getCurrentGoogleUser();
-      const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
-      if (!roleInfo.isAdmin) {
-        showStatus('Admin access required to edit official built-in courses.');
-        return;
-      }
       if (srcCode === tgtCode) {
         showStatus('Choose two different languages for Source and Target.');
         return;
@@ -2365,12 +2359,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
 
     async function loadAdminCommunityCourse(courseId) {
-      const gUser = getCurrentGoogleUser();
-      const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
-      if (!roleInfo.isAdmin && !roleInfo.isContributor) {
-        showStatus('Contributor or Admin role required to open & edit added courses.');
-        return;
-      }
       const entry = adminRegistryCourses.find((c) => c.id === courseId);
       if (!entry) return;
       adminLoadingCourse = true;
@@ -2397,9 +2385,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
 
     async function loadAdminStrokePackFile(packFile, langHint = '', { preserveView = false } = {}) {
-      const gUser = getCurrentGoogleUser();
-      const roleInfo = resolveUserRoles(gUser, getSavedCreatorHandle());
-      if (!roleInfo.isAdmin) return;
       try {
         await preloadStrokeGuides();
         const res = await fetch(`./courses/strokes/${packFile}`);
@@ -4668,14 +4653,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       root.classList.toggle('studio-locked-readonly', !editAccess.allowed);
 
       if (adminBar) {
-        if (roleInfo.isAdmin && activeTab !== 'strokes') {
+        if (activeTab !== 'strokes') {
           const coreLangs = languagePool.filter((l) => l.builtIn);
           adminBar.style.display = 'block';
           adminBar.innerHTML = `
             <div class="card" style="padding:12px 14px;margin-bottom:0;border-color:var(--accent-border);background:var(--surface-elevated);">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span class="pill accent">👑 Admin · All 156 Official + Added Courses</span>
+                  <span class="pill accent">${roleInfo.isAdmin ? '👑 Admin · Direct Publish · All Courses' : '✍️ Edit Any Course · Changes Require Admin Approval'}</span>
                   <select class="input" id="admin-src-select" style="width:auto;padding:6px 28px 6px 10px;font-size:13px;">
                     ${coreLangs.map((l) => `<option value="${esc(l.code)}" ${l.code === adminCourseSrc ? 'selected' : ''}>From: ${esc(l.name)}</option>`).join('')}
                   </select>
@@ -4684,7 +4669,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     ${coreLangs.map((l) => `<option value="${esc(l.code)}" ${l.code === adminCourseTgt ? 'selected' : ''}>Learn: ${esc(l.name)} (${esc(l.nativeName || l.code)})</option>`).join('')}
                   </select>
                   <button type="button" class="btn btn-primary btn-sm" id="admin-open-builtin-btn" ${adminLoadingCourse || adminCourseSrc === adminCourseTgt ? 'disabled' : ''}>
-                    ${adminLoadingCourse ? 'Loading...' : 'Open Official Course'}
+                    ${adminLoadingCourse ? 'Loading...' : 'Open Course'}
                   </button>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -4699,33 +4684,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       `
                       : ''
                   }
-                  <button type="button" class="btn btn-sm" id="admin-edit-strokes-shortcut-btn">✎ Edit Official Strokes</button>
+                  <button type="button" class="btn btn-sm" id="admin-edit-strokes-shortcut-btn">✎ Edit Strokes</button>
                   <button type="button" class="btn btn-sm" id="admin-new-blank-btn">+ New Blank</button>
-                </div>
-              </div>
-            </div>
-          `;
-        } else if (!roleInfo.isAdmin && roleInfo.isContributor && activeTab !== 'strokes') {
-          adminBar.style.display = 'block';
-          adminBar.innerHTML = `
-            <div class="card" style="padding:12px 14px;margin-bottom:0;border-color:var(--accent-border);background:var(--surface-elevated);">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span class="pill accent">✍️ Contributor · Edit Added Courses</span>
-                  ${
-                    adminRegistryCourses.length
-                      ? `
-                        <select class="input" id="admin-registry-select" style="width:auto;padding:6px 10px;font-size:13px;">
-                          <option value="">Added Courses (${adminRegistryCourses.length})</option>
-                          ${adminRegistryCourses.map((c) => `<option value="${esc(c.id)}">${esc(c.title || c.id)}</option>`).join('')}
-                        </select>
-                        <button type="button" class="btn btn-primary btn-sm" id="admin-open-reg-btn" ${adminLoadingCourse ? 'disabled' : ''}>${adminLoadingCourse ? 'Loading...' : 'Open Added Course'}</button>
-                      `
-                      : `<span style="font-size:12.5px;color:var(--text-muted);">No community courses published yet — create the first one!</span>`
-                  }
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm" id="admin-new-blank-btn">+ New Course</button>
                 </div>
               </div>
             </div>
@@ -5282,16 +5242,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   ${scriptLangObj ? `<button type="button" class="btn btn-sm ${showNewGroupInline ? 'btn-primary' : ''}" id="toggle-new-group-btn" style="padding:2px 7px;font-size:10.5px;" title="Create a new character group">+ Group</button>` : ''}
                 </div>
               </div>
-              ${
-                isAdmin
-                  ? `
-                    <select class="input" id="admin-script-lang-select" style="padding:7px 10px;font-size:12.5px;" title="Choose script language to load its official strokes">
-                      <option value="">Select Script Language...</option>
-                      ${Object.keys(SCRIPT_SETS).map((lc) => `<option value="${esc(lc)}" ${lc === adminStrokeLang ? 'selected' : ''}>${esc(SCRIPT_SETS[lc].title || lc)}</option>`).join('')}
-                    </select>
-                  `
-                  : ''
-              }
+              <select class="input" id="admin-script-lang-select" style="padding:7px 10px;font-size:12.5px;" title="Choose script language to load its strokes">
+                <option value="">Select Script Language...</option>
+                ${Object.keys(SCRIPT_SETS).map((lc) => `<option value="${esc(lc)}" ${lc === adminStrokeLang ? 'selected' : ''}>${esc(SCRIPT_SETS[lc].title || lc)}</option>`).join('')}
+              </select>
               <input class="input" id="stroke-char-search-input" value="${esc(adminStrokeSearch)}" placeholder="Search char or sound..." style="padding:7px 10px;font-size:12.5px;" />
               ${
                 scriptLangObj && (scriptLangObj.tabs || []).length > 1

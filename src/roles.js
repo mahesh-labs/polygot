@@ -159,59 +159,20 @@ export function isOfficialCourse(courseObj) {
 }
 
 /**
- * Role & ownership check:
- *  - Admin: full edit access to ALL courses (official + added/community + new drafts).
- *  - Official built-in courses: Admin ONLY (Contributors & Learners can Fork as a new course).
- *  - Added / Community courses: editable by Admins AND verified Contributors (or the course owner / per-course contributors).
- *  - Brand-new unassigned drafts: allowed so signed-in creators can build and submit new courses.
+ * Course edit access:
+ *  - Because all non-admin changes go through the Admin Approval Queue before
+ *    going live, every signed-in creator can open and edit ALL courses
+ *    (official built-in, added/community, and new drafts) with no gatekeeping.
+ *  - Direct "Publish Live to Web" remains Admin-only.
  */
 export function canEditCourseDraft(courseObj, googleUser = null, creatorHandle = '') {
   const roleInfo = resolveUserRoles(googleUser, creatorHandle);
   if (roleInfo.isAdmin) {
-    return { allowed: true, reason: 'Admin has full edit access to all official and added courses.', roleInfo };
-  }
-
-  if (isOfficialCourse(courseObj)) {
-    return {
-      allowed: false,
-      reason: 'Locked: Official Polygot courses can only be edited by Admins. Click "Fork as New Course" to create your own editable added course.',
-      roleInfo
-    };
-  }
-
-  const ownerTokens = [
-    normId(courseObj?.ownerId),
-    normId(courseObj?.authorEmail),
-    normId(courseObj?.author),
-    ...(Array.isArray(courseObj?.contributors) ? courseObj.contributors.map(normId) : [])
-  ].filter(Boolean);
-
-  // Added / Community courses are editable by Contributors
-  if (roleInfo.isContributor) {
-    return {
-      allowed: true,
-      reason: 'Verified Contributor — you can edit added & community courses.',
-      roleInfo
-    };
-  }
-
-  // Brand-new unassigned draft: allowed for signed-in designers building a new course
-  if (!ownerTokens.length) {
-    return {
-      allowed: true,
-      reason: 'Drafting a new course — submit for review to become a Contributor.',
-      roleInfo
-    };
-  }
-
-  const { ids } = getUserIdentities(googleUser, creatorHandle);
-  const isOwner = ids.some((id) => ownerTokens.includes(id));
-  if (isOwner) {
-    return { allowed: true, reason: 'Verified course owner.', roleInfo };
+    return { allowed: true, reason: 'Admin — direct publish enabled for all courses.', roleInfo };
   }
   return {
-    allowed: false,
-    reason: `Locked: this added course belongs to "${courseObj.ownerId || courseObj.authorEmail || courseObj.author}". Only Admins and Contributors can edit it (or Fork as New Course).`,
+    allowed: true,
+    reason: 'Edit freely — submit changes in ⋯ for admin approval before going live.',
     roleInfo
   };
 }
