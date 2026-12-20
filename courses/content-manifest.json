@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T13:50:04Z",
+  "updatedAt": "2026-12-20T14:07:04Z",
   "bundles": {
     "registry": {
       "path": "courses/registry.json",
@@ -8,7 +8,7 @@
     },
     "syllabus": {
       "path": "courses/matrix/syllabus.json",
-      "hash": "b1d74ddbe995"
+      "hash": "9138a321a5e3"
     },
     "roles": {
       "path": "courses/roles.json",
@@ -21,59 +21,59 @@
     "langs": {
       "ar": {
         "path": "courses/langs/ar.json",
-        "hash": "bac2a42feb36"
+        "hash": "235833978742"
       },
       "en": {
         "path": "courses/langs/en.json",
-        "hash": "2a0ec7e66f64"
+        "hash": "4c5919b5aee6"
       },
       "es": {
         "path": "courses/langs/es.json",
-        "hash": "626600b34e0a"
+        "hash": "ffadee36e9db"
       },
       "fr": {
         "path": "courses/langs/fr.json",
-        "hash": "e3b5692ac23a"
+        "hash": "0fb34b7b333e"
       },
       "hi": {
         "path": "courses/langs/hi.json",
-        "hash": "ece670e7d005"
+        "hash": "763e6425832e"
       },
       "ja": {
         "path": "courses/langs/ja.json",
-        "hash": "f2e0bb6bfab1"
+        "hash": "904c70dec076"
       },
       "kn": {
         "path": "courses/langs/kn.json",
-        "hash": "d8e45f39f016"
+        "hash": "fa831a9af248"
       },
       "ko": {
         "path": "courses/langs/ko.json",
-        "hash": "6af940d551ac"
+        "hash": "6a166ec30259"
       },
       "ml": {
         "path": "courses/langs/ml.json",
-        "hash": "d6b378a4cdc9"
+        "hash": "158229dfce45"
       },
       "ru": {
         "path": "courses/langs/ru.json",
-        "hash": "3a5abccde551"
+        "hash": "375e15f1a002"
       },
       "sv": {
         "path": "courses/langs/sv.json",
-        "hash": "a667ef82a9ee"
+        "hash": "d0afa6b36d6b"
       },
       "ta": {
         "path": "courses/langs/ta.json",
-        "hash": "b7256dc0a9a9"
+        "hash": "3ff41a2075d6"
       },
       "te": {
         "path": "courses/langs/te.json",
-        "hash": "527d48baa3b9"
+        "hash": "e8d8266d438d"
       },
       "zh": {
         "path": "courses/langs/zh.json",
-        "hash": "925327037404"
+        "hash": "f6d7c73c473b"
       }
     },
     "i18n": {
@@ -173,11 +173,11 @@
     "community": {
       "kerala-tourist-and-history": {
         "path": "courses/community/kerala-tourist-and-history.json",
-        "hash": "de6ded38583e"
+        "hash": "fbf28624b25b"
       },
       "spanish-cognate-quickstart": {
         "path": "courses/community/spanish-cognate-quickstart.json",
-        "hash": "567593613379"
+        "hash": "c4bdc78b32fc"
       }
     }
   }
