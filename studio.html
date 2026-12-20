@@ -1208,6 +1208,11 @@
     let showCustomLevel = false;
     let showGuidelinesModal = false;
     let showControlsModal = false;
+    let showReviewQueueModal = false;
+    let reviewQueueItems = [];
+    let reviewQueueLoading = false;
+    let reviewQueueFilter = 'pending';
+    let reviewQueueSelectedId = null;
     let showWordAnimModal = false;
     let wordAnimFrameId = null;
     let wordAnimState = {
@@ -2450,6 +2455,252 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       saveAdminStrokeOverrides(overrides);
       showStatus(`Saved ${Object.keys(overrides).length} custom stroke override(s) locally to this browser!`);
       render();
+    }
+
+    async function getStudioAdminBearerToken() {
+      const curEmail = getCurrentGoogleUser()?.email || '';
+      let studioSess = loadStudioAdminSession(curEmail);
+      if (studioSess?.token) return studioSess.token;
+      let gSession = getGoogleSession();
+      if (!gSession?.accessToken) {
+        gSession = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+      }
+      if (gSession?.accessToken) {
+        try {
+          const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+          const sRes = await fetch(`${apiBase}/api/admin/session`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${gSession.accessToken}` }
+          });
+          const sData = await sRes.json().catch(() => null);
+          if (sRes.ok && sData?.token) {
+            saveStudioAdminSession({ token: sData.token, email: sData.email || curEmail, expiresAt: sData.expiresAt });
+            return sData.token;
+          }
+        } catch {}
+        return gSession.accessToken;
+      }
+      return '';
+    }
+
+    async function submitStudioChangesForApproval(kind = 'strokes') {
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      const user = getCurrentGoogleUser();
+      const authorName = user?.name || getSavedCreatorHandle() || 'Contributor';
+      const authorEmail = user?.email || '';
+      let payload = null;
+      let title = '';
+      let summary = '';
+      let language = adminStrokeLang || draft?.targetLang?.code || '';
+      let courseId = draft?.id || '';
+
+      if (kind === 'strokes') {
+        const toSubmit = {};
+        adminEditedChars.forEach((g) => {
+          if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
+            toSubmit[g] = draft.characterStrokes[g];
+          }
+        });
+        if (!Object.keys(toSubmit).length && selectedStrokeChar && Array.isArray(draft.characterStrokes?.[selectedStrokeChar]) && draft.characterStrokes[selectedStrokeChar].length) {
+          toSubmit[selectedStrokeChar] = draft.characterStrokes[selectedStrokeChar];
+        }
+        const keys = Object.keys(toSubmit);
+        if (!keys.length) {
+          showStatus('Edit at least one character stroke first before submitting for approval.');
+          return;
+        }
+        const widths = {};
+        const wStore = readStrokeWidthsStore();
+        keys.forEach((g) => {
+          const w = draft.characterStrokeWidths?.[g] ?? wStore[g];
+          if (Number.isFinite(Number(w)) && Number(w) !== 1) widths[g] = Number(Number(w).toFixed(2));
+        });
+        payload = { strokes: toSubmit, strokeWidths: widths, scriptOverrides: {} };
+        title = `Stroke edits (${keys.slice(0, 6).join(', ')}${keys.length > 6 ? '…' : ''})`;
+        summary = `${keys.length} character stroke(s) submitted for admin review in ${language || 'script'}.`;
+      } else {
+        const isNew = !draft?._isBuiltinAdmin;
+        const unitCount = (draft?.sections || []).reduce((n, sec) => n + (sec.units?.length || 0), 0);
+        const stageCount = (draft?.sections || []).reduce((n, sec) => n + (sec.units || []).reduce((m, u) => m + (u.lessons?.length || 0), 0), 0);
+        payload = { course: draft };
+        title = `${isNew ? 'New Course' : 'Course Edit'}: ${draft?.title || draft?.id || 'Untitled'}`;
+        summary = `${unitCount} unit(s), ${stageCount} stage(s) submitted for admin approval.`;
+        kind = isNew ? 'new_course' : 'course_edit';
+      }
+
+      const note = window.prompt(`Optional note for admin review (${title}):`, '');
+      if (note === null) return;
+      if (note.trim()) summary = (summary + ' — Note: ' + note.trim()).slice(0, 600);
+
+      showStatus('Submitting for admin approval...');
+      try {
+        const res = await fetch(`${apiBase}/api/studio/submissions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: kind, title, summary, language, courseId, authorName, authorEmail, payload })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+        showStatus(`✅ Submitted "${title}" for admin approval!`);
+      } catch (err) {
+        showStatus(`Submit failed: ${err.message || err}`);
+      }
+    }
+
+    async function loadAdminReviewQueue() {
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      reviewQueueLoading = true;
+      render();
+      try {
+        const token = await getStudioAdminBearerToken();
+        if (!token) throw new Error('Please sign in as Admin first.');
+        const res = await fetch(`${apiBase}/api/admin/submissions`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+        reviewQueueItems = Array.isArray(data.items) ? data.items : [];
+        if (reviewQueueSelectedId && !reviewQueueItems.some((x) => x.id === reviewQueueSelectedId)) {
+          reviewQueueSelectedId = null;
+        }
+      } catch (err) {
+        showStatus(`Review queue load failed: ${err.message || err}`);
+      } finally {
+        reviewQueueLoading = false;
+        render();
+      }
+    }
+
+    async function decideReviewSubmission(subId, action) {
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      let reviewNote = '';
+      if (action === 'reject') {
+        const n = window.prompt('Optional rejection reason for contributor:', '');
+        if (n === null) return;
+        reviewNote = n.trim();
+      }
+      try {
+        const token = await getStudioAdminBearerToken();
+        if (!token) throw new Error('Admin session required.');
+        const res = await fetch(`${apiBase}/api/admin/submissions/${encodeURIComponent(subId)}/${action}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ reviewNote })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+        showStatus(action === 'approve' ? '✅ Approved & published live to Web!' : '✕ Submission rejected.');
+        await loadAdminReviewQueue();
+      } catch (err) {
+        showStatus(`${action} failed: ${err.message || err}`);
+      }
+    }
+
+    function openReviewQueueModal() {
+      showReviewQueueModal = true;
+      reviewQueueFilter = 'pending';
+      reviewQueueSelectedId = null;
+      loadAdminReviewQueue();
+    }
+
+    function renderReviewQueueModalHtml() {
+      const filtered = reviewQueueItems.filter((it) => reviewQueueFilter === 'all' ? true : it.status === reviewQueueFilter);
+      const sel = reviewQueueSelectedId ? reviewQueueItems.find((it) => it.id === reviewQueueSelectedId) : null;
+      const selIdx = sel ? filtered.findIndex((it) => it.id === sel.id) : -1;
+      const counts = {
+        pending: reviewQueueItems.filter((x) => x.status === 'pending').length,
+        approved: reviewQueueItems.filter((x) => x.status === 'approved').length,
+        rejected: reviewQueueItems.filter((x) => x.status === 'rejected').length,
+        all: reviewQueueItems.length
+      };
+      const typeLabel = (t) => t === 'new_course' ? '🆕 New Course' : t === 'course_edit' ? '📘 Course Edit' : '✒ Strokes';
+      const statusColor = (st) => st === 'approved' ? '#10b981' : st === 'rejected' ? '#fb7185' : '#f59e0b';
+      const detailHtml = sel ? (() => {
+        let previewBody = '';
+        if (sel.type === 'strokes' && sel.payload?.strokes) {
+          const gKeys = Object.keys(sel.payload.strokes);
+          previewBody = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">${gKeys.map((g) => `<div style="padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);text-align:center;min-width:66px;"><div style="font-size:24px;font-weight:800;">${esc(g)}</div><div style="font-size:10px;color:var(--text-muted);">${sel.payload.strokes[g].length} stroke(s)</div></div>`).join('')}</div>`;
+        } else if (sel.payload?.course) {
+          const c = sel.payload.course;
+          const uc = (c.sections || []).reduce((n, sec) => n + (sec.units?.length || 0), 0);
+          const lc = (c.sections || []).reduce((n, sec) => n + (sec.units || []).reduce((m, u) => m + (u.lessons?.length || 0), 0), 0);
+          previewBody = `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;"><strong>${esc(c.title || c.id || 'Untitled')}</strong> · ${uc} unit(s), ${lc} stage(s)</div>`;
+        }
+        return `
+          <div style="display:grid;gap:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="rq-back-list-btn">← All Submissions</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm" data-rq-select="${esc(filtered[selIdx - 1]?.id || '')}" ${selIdx <= 0 ? 'disabled' : ''}>← Prev</button>
+                <button type="button" class="btn btn-sm" data-rq-select="${esc(filtered[selIdx + 1]?.id || '')}" ${selIdx < 0 || selIdx >= filtered.length - 1 ? 'disabled' : ''}>Next →</button>
+              </div>
+            </div>
+            <div style="padding:14px;border-radius:14px;background:var(--surface-elevated);border:1px solid var(--border);display:grid;gap:6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11px;font-weight:800;color:var(--accent-text);">${typeLabel(sel.type)}</span>
+                <span style="font-size:11px;font-weight:800;color:${statusColor(sel.status)};text-transform:uppercase;">${esc(sel.status)}</span>
+              </div>
+              <div style="font-size:16px;font-weight:800;">${esc(sel.title)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">By <strong>${esc(sel.authorName || 'Contributor')}</strong>${sel.authorEmail ? ` (${esc(sel.authorEmail)})` : ''} · ${new Date(sel.createdAt).toLocaleString()}</div>
+              ${sel.summary ? `<div style="font-size:12.5px;margin-top:4px;line-height:1.45;">${esc(sel.summary)}</div>` : ''}
+              ${sel.reviewNote ? `<div style="font-size:12px;color:#fb7185;margin-top:4px;">Note: ${esc(sel.reviewNote)}</div>` : ''}
+              ${previewBody}
+              <details style="margin-top:8px;">
+                <summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:var(--text-muted);">Inspect Raw JSON Payload</summary>
+                <pre style="max-height:220px;overflow:auto;margin:6px 0 0;padding:10px;border-radius:8px;background:var(--surface);font-size:11px;border:1px solid var(--border);">${esc(JSON.stringify(sel.payload, null, 2).slice(0, 6000))}</pre>
+              </details>
+            </div>
+            ${sel.status === 'pending' ? `
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" class="btn btn-danger btn-sm" data-rq-reject="${esc(sel.id)}" style="padding:8px 16px;">✕ Reject</button>
+                <button type="button" class="btn btn-primary btn-sm" data-rq-approve="${esc(sel.id)}" style="padding:8px 16px;">✅ Approve &amp; Go Live</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      })() : '';
+
+      return `
+        <div id="rq-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.62);backdrop-filter:blur(4px);z-index:1300;display:grid;place-items:center;padding:16px;">
+          <div style="width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:18px;background:var(--surface);border:1.5px solid var(--border);box-shadow:0 24px 64px rgba(0,0,0,0.55);overflow:hidden;">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:16px;font-weight:800;">✅ Admin Review Queue</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Review contributor stroke edits &amp; new courses one by one. Approved changes go live immediately.</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm" id="rq-refresh-btn" ${reviewQueueLoading ? 'disabled' : ''}>↻ Refresh</button>
+                <button type="button" class="btn btn-sm" id="rq-close-btn">✕</button>
+              </div>
+            </div>
+            <div style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;">
+              ${['pending', 'approved', 'rejected', 'all'].map((f) => `<button type="button" class="btn btn-sm ${reviewQueueFilter === f ? 'btn-primary' : ''}" data-rq-filter="${f}" style="text-transform:capitalize;">${f} (${counts[f]})</button>`).join('')}
+            </div>
+            <div style="padding:14px 18px;overflow-y:auto;flex:1;">
+              ${reviewQueueLoading
+                ? `<div style="padding:28px;text-align:center;color:var(--text-muted);">Loading submissions…</div>`
+                : sel
+                  ? detailHtml
+                  : filtered.length
+                    ? `<div style="display:grid;gap:8px;">${filtered.map((it) => `
+                        <button type="button" data-rq-select="${esc(it.id)}" style="text-align:left;padding:12px 14px;border-radius:12px;background:var(--surface-elevated);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text);">
+                          <div style="min-width:0;">
+                            <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;">
+                              <span style="color:var(--accent-text);">${typeLabel(it.type)}</span>
+                              <span style="color:${statusColor(it.status)};text-transform:uppercase;">${esc(it.status)}</span>
+                            </div>
+                            <div style="font-size:13.5px;font-weight:800;margin-top:2px;">${esc(it.title)}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);">By ${esc(it.authorName || 'Contributor')} · ${new Date(it.createdAt).toLocaleString()}</div>
+                          </div>
+                          <span style="font-size:12px;font-weight:800;color:var(--accent-text);flex-shrink:0;">Inspect →</span>
+                        </button>
+                      `).join('')}</div>`
+                    : `<div style="padding:28px;text-align:center;color:var(--text-muted);font-size:13px;">No ${reviewQueueFilter === 'all' ? '' : reviewQueueFilter + ' '}submissions yet.</div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     async function publishAdminStrokesLive() {
@@ -5560,6 +5811,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 </div>
               `;
             })()
+          : showReviewQueueModal
+            ? renderReviewQueueModalHtml()
           : showControlsModal
           ? `
             <div class="modal-backdrop" id="controls-modal-backdrop" role="dialog" aria-modal="true" aria-label="Studio Controls &amp; Shortcuts" style="position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:1000;display:grid;place-items:center;padding:16px;">
@@ -8549,18 +8802,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const _liveRole = resolveUserRoles(getCurrentGoogleUser(), getSavedCreatorHandle());
         const morePubEl = document.getElementById('studio-more-publish-section');
         if (morePubEl) {
+          const pendingCnt = reviewQueueItems.filter((x) => x.status === 'pending').length;
           if (Boolean(_liveRole?.isAdmin)) {
             morePubEl.style.display = 'flex';
             morePubEl.innerHTML = `
               <button type="button" class="btn btn-sm" id="admin-publish-web-strokes-btn" style="color:var(--accent-text);background:var(--accent-soft);" ${adminPublishingStrokes ? 'disabled' : ''}>${adminPublishingStrokes ? 'Publishing…' : '🚀 Publish Live to Web'}</button>
+              <button type="button" class="btn btn-sm" id="admin-open-review-queue-btn" title="Review contributor submissions one by one">✅ Review Queue${pendingCnt ? ` (${pendingCnt})` : ''}</button>
               <button type="button" class="btn btn-sm" id="admin-apply-live-strokes-btn" title="Test locally only">💾 Apply Local</button>
               <button type="button" class="btn btn-sm" id="admin-export-pack-btn" title="Export Pack JSON">⬇ Export Pack JSON</button>
               <button type="button" class="btn btn-sm" id="admin-copy-edited-btn" title="Copy edited glyphs">📋 Copy Edited Glyphs</button>
               <div class="studio-more-sep"></div>
             `;
           } else {
-            morePubEl.style.display = 'none';
-            morePubEl.innerHTML = '';
+            morePubEl.style.display = 'flex';
+            morePubEl.innerHTML = `
+              <button type="button" class="btn btn-sm" id="contrib-submit-strokes-btn" style="color:var(--accent-text);background:var(--accent-soft);" title="Submit stroke edits for admin approval">📤 Submit Strokes for Approval</button>
+              <button type="button" class="btn btn-sm" id="contrib-submit-course-btn" title="Submit new or edited course for admin approval">📦 Submit Course for Approval</button>
+              <div class="studio-more-sep"></div>
+            `;
           }
         }
         document.getElementById('admin-publish-web-strokes-btn')?.addEventListener('click', publishAdminStrokesLive);
@@ -9579,6 +9838,38 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!layersEl) return;
       layersEl.style.flex = '0 0 50%';
       try { localStorage.setItem('polygot_studio_right_split_pct', '50'); } catch {}
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target?.closest?.('#admin-open-review-queue-btn')) {
+        document.getElementById('studio-more-menu')?.classList.remove('is-open');
+        openReviewQueueModal();
+      } else if (e.target?.closest?.('#contrib-submit-strokes-btn')) {
+        document.getElementById('studio-more-menu')?.classList.remove('is-open');
+        submitStudioChangesForApproval('strokes');
+      } else if (e.target?.closest?.('#contrib-submit-course-btn')) {
+        document.getElementById('studio-more-menu')?.classList.remove('is-open');
+        submitStudioChangesForApproval('course');
+      } else if (e.target?.closest?.('#rq-close-btn') || e.target?.id === 'rq-backdrop') {
+        showReviewQueueModal = false;
+        render();
+      } else if (e.target?.closest?.('#rq-refresh-btn')) {
+        loadAdminReviewQueue();
+      } else if (e.target?.closest?.('[data-rq-filter]')) {
+        reviewQueueFilter = e.target.closest('[data-rq-filter]').dataset.rqFilter;
+        reviewQueueSelectedId = null;
+        render();
+      } else if (e.target?.closest?.('[data-rq-select]')) {
+        reviewQueueSelectedId = e.target.closest('[data-rq-select]').dataset.rqSelect;
+        render();
+      } else if (e.target?.closest?.('#rq-back-list-btn')) {
+        reviewQueueSelectedId = null;
+        render();
+      } else if (e.target?.closest?.('[data-rq-approve]')) {
+        decideReviewSubmission(e.target.closest('[data-rq-approve]').dataset.rqApprove, 'approve');
+      } else if (e.target?.closest?.('[data-rq-reject]')) {
+        decideReviewSubmission(e.target.closest('[data-rq-reject]').dataset.rqReject, 'reject');
+      }
     });
 
     // ---- Studio v2: Overflow Menu (⋯) + Ctrl+K Quick Jump Palette ----
