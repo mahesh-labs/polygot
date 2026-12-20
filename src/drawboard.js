@@ -25,6 +25,45 @@ function computeFittedFont(ctx, text, maxWidth, maxHeight) {
   return `700 ${size}px ${family}`;
 }
 
+// Traditional vertical stacked ghost shapes for Malayalam ligatures whose default font renders linearly
+const STACKED_GHOST_PARTS = {
+  'ഷ്ഠ': [
+    { ch: 'ഷ', ox: 0, oy: -0.18, s: 0.68 },
+    { ch: 'ഠ', ox: 0, oy: 0.24, s: 0.54 }
+  ],
+  'ഷ്ഠാ': [
+    { ch: 'ഷ', ox: -0.14, oy: -0.18, s: 0.62 },
+    { ch: 'ഠ', ox: -0.14, oy: 0.24, s: 0.48 },
+    { ch: 'ാ', ox: 0.27, oy: 0.02, s: 0.72 }
+  ],
+  'ഷ്ട': [
+    { ch: 'ഷ', ox: 0, oy: -0.18, s: 0.68 },
+    { ch: 'ട', ox: 0, oy: 0.24, s: 0.54 }
+  ],
+  'ഷ്ടാ': [
+    { ch: 'ഷ', ox: -0.14, oy: -0.18, s: 0.62 },
+    { ch: 'ട', ox: -0.14, oy: 0.24, s: 0.48 },
+    { ch: 'ാ', ox: 0.27, oy: 0.02, s: 0.72 }
+  ]
+};
+
+export function drawGhostGlyph(ctx, glyph, cx, cy, maxW, maxH, fontSpec) {
+  const parts = STACKED_GHOST_PARTS[String(glyph || '').trim()];
+  if (!parts) {
+    ctx.font = fontSpec(ctx, glyph, maxW, maxH);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, cx, cy);
+    return;
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const p of parts) {
+    ctx.font = fontSpec(ctx, p.ch, maxW * p.s, maxH * p.s);
+    ctx.fillText(p.ch, cx + p.ox * maxW, cy + p.oy * maxH);
+  }
+}
+
 export function mountDrawBoard(container, {
   glyph,
   width = 340,
@@ -243,10 +282,7 @@ export function mountDrawBoard(container, {
         : isLightTheme()
           ? `rgba(15, 23, 42, ${alpha})`
           : `rgba(248, 250, 252, ${alpha})`;
-      ctx.font = computeFittedFont(ctx, glyph, width, height);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, width / 2, height / 2);
+      drawGhostGlyph(ctx, glyph, width / 2, height / 2, width, height, computeFittedFont);
       ctx.restore();
       if (guideMode === 'arrows' && !overlayResult) {
         drawStrokeGuideArrows(null);

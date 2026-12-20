@@ -602,6 +602,7 @@
       loadAdminStrokeOverrides,
       saveAdminStrokeOverrides
     } from './src/strokeGuides.js';
+    import { drawGhostGlyph } from './src/drawboard.js';
     import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
     import {
       SCRIPT_SETS,
@@ -2904,10 +2905,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.rotate((gs.rot * Math.PI) / 180);
             ctx.scale(gs.scaleX, gs.scaleY);
             ctx.fillStyle = light ? `rgba(15,23,42,${Math.min(0.4, gs.opacity * 0.65)})` : `rgba(248,250,252,${Math.min(0.4, gs.opacity * 0.65)})`;
-            ctx.font = STUDIO_FONT(ctx, cell.glyph, cell.size, cell.size);
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(cell.glyph, 0, 0);
+            drawGhostGlyph(ctx, cell.glyph, 0, 0, cell.size, cell.size, STUDIO_FONT);
             ctx.restore();
           }
           // Per-character custom Top (cyan) & Bottom (coral) lines inside each cell
@@ -5420,10 +5418,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (gs.rot) ctx.rotate((gs.rot * Math.PI) / 180);
             ctx.scale(gs.scaleX, gs.scaleY);
             ctx.fillStyle = light ? `rgba(15,23,42,${gs.opacity})` : `rgba(248,250,252,${gs.opacity})`;
-            ctx.font = STUDIO_FONT(ctx, glyph, size, size);
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(glyph, 0, 0);
+            drawGhostGlyph(ctx, glyph, 0, 0, size, size, STUDIO_FONT);
             ctx.restore();
           }
 
