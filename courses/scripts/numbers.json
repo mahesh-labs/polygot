@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "title": "Native Number Symbols (All 14 Languages)",
+  "languages": {
+    "ml": {
+      "label": "Malayalam Numerals (മലയാള അക്കങ്ങൾ)",
+      "digits": [
+        {"glyph": "൦", "value": "0", "romaji": "pūjyam", "name": "പൂജ്യം"},
+        {"glyph": "൧", "value": "1", "romaji": "onnu", "name": "ഒന്ന്"},
+        {"glyph": "൨", "value": "2", "romaji": "raṇṭu", "name": "രണ്ട്"},
+        {"glyph": "൩", "value": "3", "romaji": "mūnnu", "name": "മൂന്ന്"},
+        {"glyph": "൪", "value": "4", "romaji": "nālu", "name": "നാല്"},
+        {"glyph": "൫", "value": "5", "romaji": "añcu", "name": "അഞ്ച്"},
+        {"glyph": "൬", "value": "6", "romaji": "āṟu", "name": "ആറ്"},
+        {"glyph": "൭", "value": "7", "romaji": "ēḻu", "name": "ഏഴ്"},
+        {"glyph": "൮", "value": "8", "romaji": "eṭṭu", "name": "എട്ട്"},
+        {"glyph": "൯", "value": "9", "romaji": "onpatu", "name": "ഒൻപത്"},
+        {"glyph": "൰", "value": "10", "romaji": "pattu", "name": "പത്ത്"}
+      ]
+    },
+    "ta": {
+      "label": "Tamil Numerals (தமிழ் எண்கள்)",
+      "digits": [
+        {"glyph": "௦", "value": "0", "romaji": "pūjyam", "name": "பூஜ்யம்"},
+        {"glyph": "௧", "value": "1", "romaji": "oṉṟu", "name": "ஒன்று"},
+        {"glyph": "௨", "value": "2", "romaji": "iraṇṭu", "name": "இரண்டு"},
+        {"glyph": "௩", "value": "3", "romaji": "mūṉṟu", "name": "மூன்று"},
+        {"glyph": "௪", "value": "4", "romaji": "nāṉku", "name": "நான்கு"},
+        {"glyph": "௫", "value": "5", "romaji": "aintu", "name": "ஐந்து"},
+        {"glyph": "௬", "value": "6", "romaji": "āṟu", "name": "ஆறு"},
+        {"glyph": "௭", "value": "7", "romaji": "ēḻu", "name": "ஏழு"},
+        {"glyph": "௮", "value": "8", "romaji": "eṭṭu", "name": "எட்டு"},
+        {"glyph": "௯", "value": "9", "romaji": "oṉpatu", "name": "ஒன்பது"},
+        {"glyph": "௰", "value": "10", "romaji": "pattu", "name": "பத்து"}
+      ]
+    },
+    "hi": {
+      "label": "Devanagari Numerals (देवनागरी अंक)",
+      "digits": [
+        {"glyph": "०", "value": "0", "romaji": "shūnya", "name": "शून्य"},
+        {"glyph": "१", "value": "1", "romaji": "ek", "name": "एक"},
+        {"glyph": "२", "value": "2", "romaji": "do", "name": "दो"},
+        {"glyph": "३", "value": "3", "romaji": "tīn", "name": "तीन"},
+        {"glyph": "४", "value": "4", "romaji": "chār", "name": "चार"},
+        {"glyph": "५", "value": "5", "romaji": "pāñch", "name": "पाँच"},
+        {"glyph": "६", "value": "6", "romaji": "chah", "name": "छह"},
+        {"glyph": "७", "value": "7", "romaji": "sāt", "name": "सात"},
+        {"glyph": "८", "value": "8", "romaji": "āṭh", "name": "आठ"},
+        {"glyph": "९", "value": "9", "romaji": "nau", "name": "नौ"},
+        {"glyph": "१०", "value": "10", "romaji": "das", "name": "दस"}
+      ]
+    },
+    "kn": {
+      "label": "Kannada Numerals (ಕನ್ನಡ ಅಂಕಿಗಳು)",
+      "digits": [
+        {"glyph": "೦", "value": "0", "romaji": "sonne", "name": "ಸೊನ್ನೆ"},
+        {"glyph": "೧", "value": "1", "romaji": "ondu", "name": "ಒಂದು"},
+        {"glyph": "೨", "value": "2", "romaji": "eraḍu", "name": "ಎರಡು"},
+        {"glyph": "೩", "value": "3", "romaji": "mūru", "name": "ಮೂರು"},
+        {"glyph": "೪", "value": "4", "romaji": "nālku", "name": "ನಾಲ್ಕು"},
+        {"glyph": "೫", "value": "5", "romaji": "aidu", "name": "ಐದು"},
+        {"glyph": "೬", "value": "6", "romaji": "āru", "name": "ಆರು"},
+        {"glyph": "೭", "value": "7", "romaji": "ēḷu", "name": "ಏಳು"},
+        {"glyph": "೮", "value": "8", "romaji": "eṇṭu", "name": "ಎಂಟು"},
+        {"glyph": "೯", "value": "9", "romaji": "ombattu", "name": "ಒಂಬತ್ತು"},
+        {"glyph": "೧೦", "value": "10", "romaji": "hattu", "name": "ಹತ್ತು"}
+      ]
+    },
+    "te": {
+      "label": "Telugu Numerals (తెలుగు అంకెలు)",
+      "digits": [
+        {"glyph": "౦", "value": "0", "romaji": "sunna", "name": "సున్న"},
+        {"glyph": "౧", "value": "1", "romaji": "okaṭi", "name": "ఒకటి"},
+        {"glyph": "౨", "value": "2", "romaji": "reṇḍu", "name": "రెండు"},
+        {"glyph": "౩", "value": "3", "romaji": "mūḍu", "name": "మూడు"},
+        {"glyph": "౪", "value": "4", "romaji": "nālugu", "name": "నాలుగు"},
+        {"glyph": "౫", "value": "5", "romaji": "aidu", "name": "ఐదు"},
+        {"glyph": "౬", "value": "6", "romaji": "āru", "name": "ఆరు"},
+        {"glyph": "౭", "value": "7", "romaji": "ēḍu", "name": "ఏడు"},
+        {"glyph": "౮", "value": "8", "romaji": "enimidi", "name": "ఎనిమిది"},
+        {"glyph": "౯", "value": "9", "romaji": "tommidi", "name": "తొమ్మిది"},
+        {"glyph": "౧౦", "value": "10", "romaji": "padi", "name": "పది"}
+      ]
+    },
+    "ar": {
+      "label": "Arabic-Indic Numerals (الأرقام العربية)",
+      "digits": [
+        {"glyph": "٠", "value": "0", "romaji": "ṣifr", "name": "صفر"},
+        {"glyph": "١", "value": "1", "romaji": "wāḥid", "name": "واحد"},
+        {"glyph": "٢", "value": "2", "romaji": "ithnān", "name": "اثنان"},
+        {"glyph": "٣", "value": "3", "romaji": "thalātha", "name": "ثلاثة"},
+        {"glyph": "٤", "value": "4", "romaji": "arbaʿa", "name": "أربعة"},
+        {"glyph": "٥", "value": "5", "romaji": "khamsa", "name": "خمسة"},
+        {"glyph": "٦", "value": "6", "romaji": "sitta", "name": "ستة"},
+        {"glyph": "٧", "value": "7", "romaji": "sabʿa", "name": "سبعة"},
+        {"glyph": "٨", "value": "8", "romaji": "thamāniya", "name": "ثمانية"},
+        {"glyph": "٩", "value": "9", "romaji": "tisʿa", "name": "تسعة"},
+        {"glyph": "١٠", "value": "10", "romaji": "ʿashara", "name": "عشرة"}
+      ]
+    },
+    "ja": {
+      "label": "Japanese Kanji Numerals (漢数字)",
+      "digits": [
+        {"glyph": "〇", "value": "0", "romaji": "rei / zero", "name": "零"},
+        {"glyph": "一", "value": "1", "romaji": "ichi", "name": "一"},
+        {"glyph": "二", "value": "2", "romaji": "ni", "name": "二"},
+        {"glyph": "三", "value": "3", "romaji": "san", "name": "三"},
+        {"glyph": "四", "value": "4", "romaji": "yon / shi", "name": "四"},
+        {"glyph": "五", "value": "5", "romaji": "go", "name": "五"},
+        {"glyph": "六", "value": "6", "romaji": "roku", "name": "六"},
+        {"glyph": "七", "value": "7", "romaji": "nana / shichi", "name": "七"},
+        {"glyph": "八", "value": "8", "romaji": "hachi", "name": "八"},
+        {"glyph": "九", "value": "9", "romaji": "kyū", "name": "九"},
+        {"glyph": "十", "value": "10", "romaji": "jū", "name": "十"}
+      ]
+    },
+    "zh": {
+      "label": "Chinese Numerals (中文数字)",
+      "digits": [
+        {"glyph": "零", "value": "0", "romaji": "líng", "name": "零"},
+        {"glyph": "一", "value": "1", "romaji": "yī", "name": "一"},
+        {"glyph": "二", "value": "2", "romaji": "èr", "name": "二"},
+        {"glyph": "三", "value": "3", "romaji": "sān", "name": "三"},
+        {"glyph": "四", "value": "4", "romaji": "sì", "name": "四"},
+        {"glyph": "五", "value": "5", "romaji": "wǔ", "name": "五"},
+        {"glyph": "六", "value": "6", "romaji": "liù", "name": "六"},
+        {"glyph": "七", "value": "7", "romaji": "qī", "name": "七"},
+        {"glyph": "八", "value": "8", "romaji": "bā", "name": "八"},
+        {"glyph": "九", "value": "9", "romaji": "jiǔ", "name": "九"},
+        {"glyph": "十", "value": "10", "romaji": "shí", "name": "十"}
+      ]
+    },
+    "ko": {
+      "label": "Korean Numbers (한국어 숫자)",
+      "digits": [
+        {"glyph": "영", "value": "0", "romaji": "yeong", "name": "0"},
+        {"glyph": "일", "value": "1", "romaji": "il / hana", "name": "하나"},
+        {"glyph": "이", "value": "2", "romaji": "i / dul", "name": "둘"},
+        {"glyph": "삼", "value": "3", "romaji": "sam / set", "name": "셋"},
+        {"glyph": "사", "value": "4", "romaji": "sa / net", "name": "넷"},
+        {"glyph": "오", "value": "5", "romaji": "o / daseot", "name": "다섯"},
+        {"glyph": "육", "value": "6", "romaji": "yuk / yeoseot", "name": "여섯"},
+        {"glyph": "칠", "value": "7", "romaji": "chil / ilgop", "name": "일곱"},
+        {"glyph": "팔", "value": "8", "romaji": "pal / yeodeol", "name": "여덟"},
+        {"glyph": "구", "value": "9", "romaji": "gu / ahop", "name": "아홉"},
+        {"glyph": "십", "value": "10", "romaji": "sip / yeol", "name": "열"}
+      ]
+    },
+    "en": {
+      "label": "Numbers (0–10)",
+      "digits": [
+        {"glyph": "0", "value": "0", "romaji": "zero", "name": "zero"},
+        {"glyph": "1", "value": "1", "romaji": "one", "name": "one"},
+        {"glyph": "2", "value": "2", "romaji": "two", "name": "two"},
+        {"glyph": "3", "value": "3", "romaji": "three", "name": "three"},
+        {"glyph": "4", "value": "4", "romaji": "four", "name": "four"},
+        {"glyph": "5", "value": "5", "romaji": "five", "name": "five"},
+        {"glyph": "6", "value": "6", "romaji": "six", "name": "six"},
+        {"glyph": "7", "value": "7", "romaji": "seven", "name": "seven"},
+        {"glyph": "8", "value": "8", "romaji": "eight", "name": "eight"},
+        {"glyph": "9", "value": "9", "romaji": "nine", "name": "nine"},
+        {"glyph": "10", "value": "10", "romaji": "ten", "name": "ten"}
+      ]
+    },
+    "sv": {
+      "label": "Swedish Numbers (Siffror)",
+      "digits": [
+        {"glyph": "0", "value": "0", "romaji": "noll", "name": "noll"},
+        {"glyph": "1", "value": "1", "romaji": "ett", "name": "ett"},
+        {"glyph": "2", "value": "2", "romaji": "två", "name": "två"},
+        {"glyph": "3", "value": "3", "romaji": "tre", "name": "tre"},
+        {"glyph": "4", "value": "4", "romaji": "fyra", "name": "fyra"},
+        {"glyph": "5", "value": "5", "romaji": "fem", "name": "fem"},
+        {"glyph": "6", "value": "6", "romaji": "sex", "name": "sex"},
+        {"glyph": "7", "value": "7", "romaji": "sju", "name": "sju"},
+        {"glyph": "8", "value": "8", "romaji": "åtta", "name": "åtta"},
+        {"glyph": "9", "value": "9", "romaji": "nio", "name": "nio"},
+        {"glyph": "10", "value": "10", "romaji": "tio", "name": "tio"}
+      ]
+    },
+    "es": {
+      "label": "Spanish Numbers (Números)",
+      "digits": [
+        {"glyph": "0", "value": "0", "romaji": "cero", "name": "cero"},
+        {"glyph": "1", "value": "1", "romaji": "uno", "name": "uno"},
+        {"glyph": "2", "value": "2", "romaji": "dos", "name": "dos"},
+        {"glyph": "3", "value": "3", "romaji": "tres", "name": "tres"},
+        {"glyph": "4", "value": "4", "romaji": "cuatro", "name": "cuatro"},
+        {"glyph": "5", "value": "5", "romaji": "cinco", "name": "cinco"},
+        {"glyph": "6", "value": "6", "romaji": "seis", "name": "seis"},
+        {"glyph": "7", "value": "7", "romaji": "siete", "name": "siete"},
+        {"glyph": "8", "value": "8", "romaji": "ocho", "name": "ocho"},
+        {"glyph": "9", "value": "9", "romaji": "nueve", "name": "nueve"},
+        {"glyph": "10", "value": "10", "romaji": "diez", "name": "diez"}
+      ]
+    },
+    "fr": {
+      "label": "French Numbers (Chiffres)",
+      "digits": [
+        {"glyph": "0", "value": "0", "romaji": "zéro", "name": "zéro"},
+        {"glyph": "1", "value": "1", "romaji": "un", "name": "un"},
+        {"glyph": "2", "value": "2", "romaji": "deux", "name": "deux"},
+        {"glyph": "3", "value": "3", "romaji": "trois", "name": "trois"},
+        {"glyph": "4", "value": "4", "romaji": "quatre", "name": "quatre"},
+        {"glyph": "5", "value": "5", "romaji": "cinq", "name": "cinq"},
+        {"glyph": "6", "value": "6", "romaji": "six", "name": "six"},
+        {"glyph": "7", "value": "7", "romaji": "sept", "name": "sept"},
+        {"glyph": "8", "value": "8", "romaji": "huit", "name": "huit"},
+        {"glyph": "9", "value": "9", "romaji": "neuf", "name": "neuf"},
+        {"glyph": "10", "value": "10", "romaji": "dix", "name": "dix"}
+      ]
+    },
+    "ru": {
+      "label": "Russian Numbers (Цифры)",
+      "digits": [
+        {"glyph": "0", "value": "0", "romaji": "nol'", "name": "ноль"},
+        {"glyph": "1", "value": "1", "romaji": "odin", "name": "один"},
+        {"glyph": "2", "value": "2", "romaji": "dva", "name": "два"},
+        {"glyph": "3", "value": "3", "romaji": "tri", "name": "три"},
+        {"glyph": "4", "value": "4", "romaji": "chetyre", "name": "четыре"},
+        {"glyph": "5", "value": "5", "romaji": "pyat'", "name": "пять"},
+        {"glyph": "6", "value": "6", "romaji": "shest'", "name": "шесть"},
+        {"glyph": "7", "value": "7", "romaji": "sem'", "name": "семь"},
+        {"glyph": "8", "value": "8", "romaji": "vosem'", "name": "восемь"},
+        {"glyph": "9", "value": "9", "romaji": "devyat'", "name": "девять"},
+        {"glyph": "10", "value": "10", "romaji": "desyat'", "name": "десять"}
+      ]
+    }
+  }
+}

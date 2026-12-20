@@ -1,0 +1,31 @@
+name: Update Content Manifest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'courses/**'
+      - '!courses/content-manifest.json'
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regenerate courses/content-manifest.json
+        run: python3 scripts/update-content-manifest.py
+      - name: Commit updated manifest if changed
+        run: |
+          if [ -n "$(git status --porcelain courses/content-manifest.json)" ]; then
+            git config user.name "polygot-bot"
+            git config user.email "bot@polygot.local"
+            git add courses/content-manifest.json
+            git commit -m "chore: auto-update courses/content-manifest.json [skip ci]"
+            git push
+          fi

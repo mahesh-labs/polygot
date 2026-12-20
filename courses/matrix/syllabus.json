@@ -315,6 +315,30 @@
         "fgSize": 150,
         "fgY": 272
       }
+    },
+    {
+      "code": "sv",
+      "name": "Swedish",
+      "nativeName": "Svenska",
+      "speechLocale": "sv-SE",
+      "dir": "ltr",
+      "usesTransliteration": false,
+      "standardName": "CEFR",
+      "levelLabels": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1-C2"
+      ],
+      "icon": {
+        "glyph": "Å",
+        "fontFamily": "'Fredoka', 'Nunito', 'Noto Sans', sans-serif",
+        "fontSize": 248,
+        "y": 332,
+        "fgSize": 156,
+        "fgY": 272
+      }
     }
   ],
   "tiers": [

@@ -616,7 +616,7 @@ async function autoRefreshLiveCatalog({ force = false, silent = true } = {}) {
 function getAvailableMatrixTargets(sourceCode, excludeEnrolled = false) {
   const langs = getMatrixLanguages();
   return langs.filter((l) => {
-    if (l.code === sourceCode) return false;
+    // #19: Allow same-language mastery courses (e.g. English → English Mastery)
     if (excludeEnrolled && state.enrolledCourseIds.includes(`${sourceCode}-${l.code}`)) return false;
     return true;
   });

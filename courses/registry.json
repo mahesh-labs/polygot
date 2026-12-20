@@ -8,7 +8,7 @@
     "conceptCount": 375,
     "unitCount": 25,
     "lessonCount": 75,
-    "pairCount": 156,
+    "pairCount": 182,
     "languages": [
       {
         "code": "en",
@@ -113,8 +113,47 @@
         "standard": "TRKI A1–C1-C2",
         "iconGlyph": "Я",
         "path": "courses/langs/ru.json"
+      },
+      {
+        "code": "sv",
+        "name": "Swedish",
+        "nativeName": "Svenska",
+        "standard": "CEFR A1–C1-C2",
+        "iconGlyph": "Å",
+        "path": "courses/langs/sv.json"
       }
     ]
   },
-  "courses": []
+  "courses": [
+    {
+      "id": "spanish-cognate-quickstart",
+      "title": "Spanish Cognate Quickstart (Pattern Method)",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "author": "Polygot Official",
+      "version": "1.0.0",
+      "path": "courses/community/spanish-cognate-quickstart.json",
+      "tags": [
+        "cognates",
+        "spanish",
+        "pattern-method"
+      ]
+    },
+    {
+      "id": "kerala-tourist-and-history",
+      "title": "Kerala Tourist & History Starter (Reusable Nodes)",
+      "sourceLang": "en",
+      "targetLang": "ml",
+      "author": "Polygot Official",
+      "version": "1.0.0",
+      "path": "courses/community/kerala-tourist-and-history.json",
+      "tags": [
+        "tourist",
+        "history",
+        "malayalam",
+        "reusable-nodes",
+        "combo"
+      ]
+    }
+  ]
 }

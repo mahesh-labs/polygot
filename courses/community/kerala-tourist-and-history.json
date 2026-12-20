@@ -1,0 +1,68 @@
+{
+  "id": "kerala-tourist-and-history",
+  "title": "Kerala Tourist & History Starter (Reusable Nodes)",
+  "subtitle": "A 7-day traveler mini-course combining guide cards, timeline, picture book, embedded Malayalam basics, and a Malayalam + Tamil combo.",
+  "author": "Polygot Official",
+  "version": "1.0.0",
+  "sourceLang": { "code": "en", "name": "English", "nativeName": "English", "speechLocale": "en-US", "dir": "ltr" },
+  "targetLang": { "code": "ml", "name": "Malayalam", "nativeName": "മലയാളം", "speechLocale": "ml-IN", "dir": "ltr" },
+  "standardName": "Day",
+  "levelLabels": ["Day 1–2", "Day 3–5", "Day 6–7"],
+  "units": [
+    {
+      "id": "kl-u1",
+      "title": "Essential Traveler Phrases & Culture",
+      "description": "Reusable node showcase: picture book, timeline, guide checklist, embedded base module & combo comparison.",
+      "level": "Day 1–2",
+      "color": "#10B981",
+      "lessons": [
+        {
+          "id": "kl-l1",
+          "title": "Quick Travel Malayalam",
+          "items": [
+            { "id": "kl-1", "term": "നമസ്കാരം", "romaji": "Namaskāram", "meaning": "Hello / Greetings" },
+            { "id": "kl-2", "term": "നന്ദി", "romaji": "Nandi", "meaning": "Thank you" },
+            { "id": "kl-3", "term": "വെള്ളം", "romaji": "Veḷḷam", "meaning": "Water" },
+            { "id": "kl-4", "term": "എത്ര രൂപ?", "romaji": "Etra rūpa?", "meaning": "How much (rupees)?" }
+          ]
+        }
+      ],
+      "nodes": [
+        {
+          "type": "embed_module",
+          "courseId": "en-ml",
+          "unitId": "u1",
+          "label": "Start with Malayalam Script & Basics"
+        },
+        {
+          "type": "picture_book",
+          "pages": [
+            { "emoji": "🛶", "title": "ആലപ്പുഴ", "romaji": "Ālappuḻa", "caption": "Famous backwater houseboats & canals." },
+            { "emoji": "🌿", "title": "മൂന്നാർ", "romaji": "Mūnnār", "caption": "Misty tea gardens in the Western Ghats." },
+            { "emoji": "🎭", "title": "കഥകളി", "romaji": "Kathakaḷi", "caption": "Classical storytelling dance-drama of Kerala." }
+          ]
+        },
+        {
+          "type": "timeline",
+          "events": [
+            { "year": "c. 300 BCE", "title": "Ancient Spice Trade", "detail": "Muziris connected Kerala ports with Rome, Egypt & West Asia." },
+            { "year": "1498", "title": "Kozhikode Landing", "detail": "Maritime trade transformed Malabar coast history." },
+            { "year": "1956", "title": "Formation of Kerala", "detail": "United Malayalam-speaking regions into modern Kerala state." }
+          ]
+        },
+        {
+          "type": "combo_intro",
+          "pairs": [
+            { "langA": "Malayalam", "textA": "നമസ്കാരം", "romajiA": "Namaskāram", "langB": "Tamil", "textB": "வணக்கம்", "romajiB": "Vaṇakkam", "meaning": "Hello / Greetings" },
+            { "langA": "Malayalam", "textA": "നന്ദി", "romajiA": "Nandi", "langB": "Tamil", "textB": "நன்றி", "romajiB": "Naṉṟi", "meaning": "Thank you" }
+          ]
+        },
+        {
+          "type": "guide",
+          "summary": "Keep small notes ready for autos & local tea shops, and try greeting locals in Malayalam!",
+          "checklist": ["Learn 'Namaskāram' & 'Nandi'", "Try Kerala sadya on a banana leaf", "Visit Fort Kochi or Alappuzha backwaters"]
+        }
+      ]
+    }
+  ]
+}

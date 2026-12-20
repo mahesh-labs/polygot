@@ -35,7 +35,9 @@ manifest = {
         "schema": {"path": "courses/schema.json", "hash": sha12(os.path.join(COURSES, "schema.json"))},
         "langs": collect_dir("langs"),
         "i18n": collect_dir("i18n"),
+        "scripts": collect_dir("scripts"),
         "strokes": collect_dir("strokes"),
+        "community": collect_dir("community"),
     },
 }
 
