@@ -6797,7 +6797,7 @@ function attachEvents(course) {
       if (roughBtn) {
         roughBtn.addEventListener('click', () => {
           playSfx('select');
-          openRoughbookModal(ds.items, ds.speechLocale, Boolean(ds.rtl));
+          openRoughbookModal(ds.items, ds.speechLocale, Boolean(ds.rtl), ds.items[ds.idx]?.glyph || '');
         });
       }
 
@@ -10307,8 +10307,14 @@ async function init() {
 }
 
 // #14: Freehand Roughbook Scratchpad + On-Device Stroke-to-Text Recognizer
-function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = false) {
+function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = false, initialGlyph = '') {
   document.getElementById('roughbook-modal-backdrop')?.remove();
+  let mode = initialGlyph ? 'practice' : 'recognize'; // 'practice' | 'recognize'
+  let showGhost = true;
+  let glyphIdx = Math.max(0, candidateItems.findIndex((it) => (it?.glyph || it?.char) === initialGlyph));
+  let practiceCount = 0;
+  const activeItem = () => candidateItems[glyphIdx] || (initialGlyph ? { glyph: initialGlyph } : null);
+
   const overlay = document.createElement('div');
   overlay.id = 'roughbook-modal-backdrop';
   overlay.className = 'ol-select-overlay';
@@ -10321,23 +10327,40 @@ function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = f
         <div style="display:flex;align-items:center;gap:10px;">
           ${renderMascot('writing', { size: 44, interactive: true })}
           <div>
-            <div class="ol-select-modal-title">✎ Roughbook Scratchpad</div>
-            <div style="font-size:12px;color:var(--text-muted);">Write freely &amp; tap Identify to detect the closest character!</div>
+            <div class="ol-select-modal-title">✎ Roughbook</div>
+            <div style="font-size:12px;color:var(--text-muted);" id="roughbook-sub">Practice the same character freely or detect what you wrote!</div>
           </div>
         </div>
         <button type="button" class="ol-select-close" id="roughbook-close-btn" aria-label="Close">${uiIcon('x', 18)}</button>
       </div>
       <div style="padding:14px;display:grid;gap:10px;">
+        <div class="segmented-control" style="display:grid;grid-template-columns:1fr 1fr;">
+          <button type="button" class="seg-btn ${mode === 'practice' ? 'active' : ''}" id="roughbook-mode-practice">✎ Free Practice</button>
+          <button type="button" class="seg-btn ${mode === 'recognize' ? 'active' : ''}" id="roughbook-mode-recognize">🔍 Recognize</button>
+        </div>
+        <div id="roughbook-practice-bar" style="display:${mode === 'practice' ? 'flex' : 'none'};align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);">
+          <button type="button" class="btn btn-sm" id="roughbook-prev-btn" style="padding:4px 9px;">←</button>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <strong id="roughbook-target-glyph" style="font-size:24px;line-height:1.1;">${escapeHtml(activeItem()?.glyph || activeItem()?.char || '')}</strong>
+            <span id="roughbook-target-meta" style="font-size:12px;color:var(--text-muted);">${escapeHtml(activeItem()?.romaji || activeItem()?.sound || '')}</span>
+            <span class="pill accent" id="roughbook-rep-pill" style="font-size:11px;padding:2px 8px;">0 reps</span>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn btn-sm ${showGhost ? 'btn-primary' : ''}" id="roughbook-ghost-btn" style="padding:4px 8px;font-size:11px;" title="Toggle faint guide shape">👁</button>
+            <button type="button" class="btn btn-sm" id="roughbook-next-btn" style="padding:4px 9px;">→</button>
+          </div>
+        </div>
         <div style="border-radius:18px;border:2.5px solid var(--border);background:var(--surface-elevated);padding:4px;">
           <canvas id="roughbook-canvas" style="width:100%;aspect-ratio:1/1;display:block;touch-action:none;cursor:crosshair;"></canvas>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
           <button type="button" class="btn btn-sm" id="roughbook-undo-btn">↩ Undo</button>
           <button type="button" class="btn btn-sm" id="roughbook-clear-btn">🧹 Clear</button>
-          <button type="button" class="btn btn-primary btn-sm" id="roughbook-identify-btn">🔍 Identify Character</button>
+          <button type="button" class="btn btn-primary btn-sm" id="roughbook-done-rep-btn" style="display:${mode === 'practice' ? 'inline-flex' : 'none'};">✓ Done · Write Again</button>
+          <button type="button" class="btn btn-primary btn-sm" id="roughbook-identify-btn" style="display:${mode === 'recognize' ? 'inline-flex' : 'none'};">🔍 Identify Character</button>
         </div>
-        <div id="roughbook-results" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:42px;align-items:center;">
-          <span style="font-size:12px;color:var(--text-muted);">Draw any character above, then click Identify.</span>
+        <div id="roughbook-results" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:36px;align-items:center;">
+          <span style="font-size:12px;color:var(--text-muted);">${mode === 'practice' ? 'Write the character as many times as you want — tap Done to clear & count.' : 'Draw any character above, then click Identify.'}</span>
         </div>
       </div>
     </div>
@@ -10354,6 +10377,56 @@ function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = f
   let strokes = [];
   let active = null;
 
+  const syncModeUi = () => {
+    const isP = mode === 'practice';
+    document.getElementById('roughbook-mode-practice')?.classList.toggle('active', isP);
+    document.getElementById('roughbook-mode-recognize')?.classList.toggle('active', !isP);
+    const pbar = document.getElementById('roughbook-practice-bar');
+    if (pbar) pbar.style.display = isP ? 'flex' : 'none';
+    const doneBtn = document.getElementById('roughbook-done-rep-btn');
+    if (doneBtn) doneBtn.style.display = isP ? 'inline-flex' : 'none';
+    const idBtn = document.getElementById('roughbook-identify-btn');
+    if (idBtn) idBtn.style.display = !isP ? 'inline-flex' : 'none';
+    const item = activeItem();
+    const gEl = document.getElementById('roughbook-target-glyph');
+    if (gEl) gEl.textContent = item?.glyph || item?.char || '';
+    const mEl = document.getElementById('roughbook-target-meta');
+    if (mEl) mEl.textContent = item?.romaji || item?.sound || '';
+    const rEl = document.getElementById('roughbook-rep-pill');
+    if (rEl) rEl.textContent = `${practiceCount} rep${practiceCount === 1 ? '' : 's'}`;
+    const gBtn = document.getElementById('roughbook-ghost-btn');
+    if (gBtn) gBtn.classList.toggle('btn-primary', showGhost);
+  };
+
+  document.getElementById('roughbook-mode-practice')?.addEventListener('click', () => {
+    mode = 'practice'; syncModeUi(); redraw();
+  });
+  document.getElementById('roughbook-mode-recognize')?.addEventListener('click', () => {
+    mode = 'recognize'; syncModeUi(); redraw();
+  });
+  document.getElementById('roughbook-ghost-btn')?.addEventListener('click', () => {
+    showGhost = !showGhost; syncModeUi(); redraw();
+  });
+  document.getElementById('roughbook-prev-btn')?.addEventListener('click', () => {
+    if (!candidateItems.length) return;
+    glyphIdx = (glyphIdx - 1 + candidateItems.length) % candidateItems.length;
+    practiceCount = 0; strokes = []; syncModeUi(); redraw();
+  });
+  document.getElementById('roughbook-next-btn')?.addEventListener('click', () => {
+    if (!candidateItems.length) return;
+    glyphIdx = (glyphIdx + 1) % candidateItems.length;
+    practiceCount = 0; strokes = []; syncModeUi(); redraw();
+  });
+  document.getElementById('roughbook-done-rep-btn')?.addEventListener('click', () => {
+    if (!strokes.length) return;
+    practiceCount += 1;
+    strokes = [];
+    syncModeUi();
+    redraw();
+    const res = document.getElementById('roughbook-results');
+    if (res) res.innerHTML = `<span style="font-size:12.5px;font-weight:700;color:#34d399;">✓ Nice! ${practiceCount} repetition${practiceCount === 1 ? '' : 's'} — write it again!</span>`;
+  });
+
   const redraw = () => {
     ctx.clearRect(0, 0, size, size);
     const light = document.body.classList.contains('theme-light');
@@ -10365,6 +10438,19 @@ function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = f
     ctx.moveTo(10, size / 2); ctx.lineTo(size - 10, size / 2);
     ctx.stroke();
     ctx.setLineDash([]);
+    // Draw optional faint guide character in Free Practice mode
+    if (mode === 'practice' && showGhost) {
+      const g = activeItem()?.glyph || activeItem()?.char || '';
+      if (g) {
+        ctx.save();
+        ctx.fillStyle = light ? 'rgba(15,23,42,0.12)' : 'rgba(248,250,252,0.14)';
+        ctx.font = `700 ${Math.round(size * 0.56)}px system-ui, "Noto Sans Malayalam", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(g, size / 2, size / 2);
+        ctx.restore();
+      }
+    }
     ctx.strokeStyle = light ? '#ca8a04' : '#f5b800';
     ctx.lineWidth = 11;
     ctx.lineCap = 'round';
