@@ -1352,6 +1352,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     const STROKE_HISTORY_LIMIT = 100;
     const STUDIO_ADMIN_SESSION_KEY = 'polygot_studio_admin_session_v1';
     const STROKE_CLIPBOARD_KEY = 'polygot_studio_stroke_clipboard_v1';
+    const GHOST_CLIPBOARD_KEY = 'polygot_studio_ghost_clipboard_v1';
+    let studioGhostClipboard = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(GHOST_CLIPBOARD_KEY) || 'null');
+        return raw && Array.isArray(raw.layers) && raw.layers.length ? raw : null;
+      } catch { return null; }
+    })();
+    function saveGhostClipboard(layers, label = '') {
+      studioGhostClipboard = Array.isArray(layers) && layers.length
+        ? { layers: JSON.parse(JSON.stringify(layers)), label: label || `${layers.length} shape(s)` }
+        : null;
+      try {
+        if (studioGhostClipboard) localStorage.setItem(GHOST_CLIPBOARD_KEY, JSON.stringify(studioGhostClipboard));
+        else localStorage.removeItem(GHOST_CLIPBOARD_KEY);
+      } catch {}
+    }
     const STROKE_WIDTHS_STORAGE_KEY = 'polygot_studio_stroke_widths_v1';
     let strokeView = savedStudioView.strokeView && Number.isFinite(Number(savedStudioView.strokeView.zoom))
       ? {
@@ -5786,25 +5802,42 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                           <div class="stroke-right-layers-scroll" id="shape-layers-scroll-list">
                             ${
                               gLayers.length
-                                ? gLayers.map((ly, li) => `
-                                    <div class="ghost-layer-row ${(selectedGhostLayerIndices.includes(li) || li === selectedGhostLayerIdx) ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" draggable="true" data-ghost-layer-select="${li}" title="Click to select · Shift+click multi-select · Drag to reorder">
-                                      <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
-                                        <span class="ghost-layer-badge ${ly.type === 'glyph' ? 'is-glyph' : ''}">${ly.type === 'glyph' ? 'T' : '◆'}</span>
-                                        <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ly.name || (ly.type === 'glyph' ? ly.text : `Shape ${li + 1}`))}</span>
-                                        ${ly.type === 'shape' ? `<span style="font-size:9.5px;color:var(--text-muted);">${ly.nodes?.length || 0}pt</span>` : ''}
+                                ? gLayers.map((ly, li) => {
+                                    const isSel = selectedGhostLayerIndices.includes(li) || li === selectedGhostLayerIdx;
+                                    const isShape = ly.type === 'shape';
+                                    const isEditingShape = isSel && ghostEditMode === 'pen' && isShape;
+                                    return `
+                                      <div class="stroke-row ${isSel ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" draggable="true" data-ghost-layer-select="${li}" title="Click to select & transform · Shift+click multi-select · Drag to reorder" style="cursor:grab;${isSel ? 'border-color:#a855f7;background:rgba(168,85,247,0.14);' : ''}${ly.visible === false ? 'opacity:0.55;' : ''}">
+                                        <div class="stroke-row-top">
+                                          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                                            <span class="ghost-layer-badge ${ly.type === 'glyph' ? 'is-glyph' : ''}">${ly.type === 'glyph' ? 'T' : '◆'}</span>
+                                            <span style="font-weight:800;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ly.name || (ly.type === 'glyph' ? ly.text : `Shape ${li + 1}`))}${isEditingShape ? ' · Curve' : isSel && ghostEditMode === 'move' ? ' · Layer' : ''}</span>
+                                          </div>
+                                          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                                            <span style="font-size:11px;color:var(--text-muted);">${isShape ? `${ly.nodes?.length || 0} pts` : 'glyph'}</span>
+                                            <button type="button" class="stroke-mini-icon-btn" data-ghost-layer-vis="${li}" title="${ly.visible === false ? 'Show layer' : 'Hide layer'}">${ly.visible === false ? '◌' : '👁'}</button>
+                                            <button type="button" class="stroke-mini-icon-btn" data-ghost-layer-lock="${li}" title="${ly.locked ? 'Unlock layer' : 'Lock layer'}">${ly.locked ? '🔒' : '🔓'}</button>
+                                          </div>
+                                        </div>
+                                        <div class="stroke-row-actions">
+                                          <button type="button" class="btn btn-sm ${isEditingShape ? 'btn-primary' : ''}" data-ghost-layer-edit="${li}" title="Edit shape curve with Pen handles" ${isShape ? '' : 'disabled'}>✒</button>
+                                          <button type="button" class="btn btn-sm" data-ghost-layer-copy="${li}" title="Copy shape layer (Ctrl+V to paste onto any glyph)">📋</button>
+                                          <button type="button" class="btn btn-sm" data-ghost-layer-merge="${li}" ${isShape && li < gLayers.length - 1 && gLayers[li + 1]?.type === 'shape' ? `title="Merge Shape ${li + 1} with Shape ${li + 2}"` : 'disabled title="Only vector shapes with a following shape can merge"'}>🔗</button>
+                                          <button type="button" class="btn btn-sm" data-ghost-layer-rev="${li}" title="Reverse contour direction" ${isShape ? '' : 'disabled'}>⇄</button>
+                                          <button type="button" class="btn btn-danger btn-sm" data-ghost-layer-del="${li}" title="Delete shape layer">✕</button>
+                                        </div>
                                       </div>
-                                      <div class="ghost-layer-acts">
-                                        <button type="button" data-ghost-layer-vis="${li}" title="${ly.visible === false ? 'Show layer' : 'Hide layer'}">${ly.visible === false ? '◌' : '👁'}</button>
-                                        <button type="button" data-ghost-layer-lock="${li}" title="${ly.locked ? 'Unlock layer' : 'Lock layer'}">${ly.locked ? '🔒' : '🔓'}</button>
-                                        <button type="button" data-ghost-layer-dup="${li}" title="Duplicate layer">⧉</button>
-                                        <button type="button" data-ghost-layer-del="${li}" title="Delete layer" style="color:#fb7185;">✕</button>
-                                      </div>
-                                    </div>
-                                  `).join('')
+                                    `;
+                                  }).join('')
                                 : `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:12px 8px;border:1.5px dashed var(--border);border-radius:10px;line-height:1.45;">
                                      No shape layers yet.<br/>Click <strong>⚡ Split Layers</strong>, <strong>+ Shape</strong>, or <strong>⤷ From Stroke</strong>.
                                    </div>`
                             }
+                          </div>
+                          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;flex-shrink:0;">
+                            <button type="button" class="btn btn-sm" id="copy-all-ghost-btn" ${gLayers.length ? '' : 'disabled'} title="Copy all shape layers of this glyph" style="justify-content:center;padding:5px 6px;font-size:10.5px;white-space:nowrap;">📋 Copy All</button>
+                            <button type="button" class="btn btn-sm ${studioGhostClipboard ? 'btn-primary' : ''}" id="paste-ghost-btn" ${studioGhostClipboard ? '' : 'disabled'} title="Paste copied shape layer(s) onto this glyph" style="justify-content:center;padding:5px 6px;font-size:10.5px;white-space:nowrap;">📥 Paste</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="clear-ghost-btn" ${gLayers.length ? '' : 'disabled'} title="Clear all shape layers from this glyph" style="justify-content:center;padding:5px 6px;font-size:10.5px;white-space:nowrap;">🗑 Clear All</button>
                           </div>
                         `
                     }
@@ -6986,22 +7019,51 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     ctx.stroke();
                   });
                 } else if (ghostEditMode === 'move') {
-                  // Subtle purple center crosshair + badge for moving the active ghost layer
-                  ctx.strokeStyle = '#a855f7';
-                  ctx.lineWidth = 1.8 * invZ;
-                  ctx.setLineDash([5 * invZ, 4 * invZ]);
-                  ctx.beginPath();
-                  ctx.moveTo(-26 * invZ, 0); ctx.lineTo(26 * invZ, 0);
-                  ctx.moveTo(0, -26 * invZ); ctx.lineTo(0, 26 * invZ);
-                  ctx.stroke();
-                  ctx.setLineDash([]);
-                  ctx.beginPath();
-                  ctx.arc(0, 0, 7 * invZ, 0, Math.PI * 2);
-                  ctx.fillStyle = 'rgba(168,85,247,0.85)';
-                  ctx.fill();
-                  ctx.strokeStyle = '#fff';
-                  ctx.lineWidth = 1.5 * invZ;
-                  ctx.stroke();
+                  // Full 8-handle scale + rotate transform box for active Shape layer
+                  const b = getGhostLayerLocalBounds(ly, size);
+                  if (b) {
+                    const bw = Math.max(12 * invZ, b.maxX - b.minX);
+                    const bh = Math.max(12 * invZ, b.maxY - b.minY);
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 1.6 * invZ;
+                    ctx.setLineDash([5 * invZ, 4 * invZ]);
+                    ctx.strokeRect(b.minX, b.minY, bw, bh);
+                    ctx.setLineDash([]);
+                    // Rotate handle stem + circle
+                    const rotY = b.minY - 26 * invZ;
+                    ctx.beginPath();
+                    ctx.moveTo(b.cx, b.minY);
+                    ctx.lineTo(b.cx, rotY);
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 1.5 * invZ;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(b.cx, rotY, 6 * invZ, 0, Math.PI * 2);
+                    ctx.fillStyle = '#c084fc';
+                    ctx.fill();
+                    ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
+                    ctx.lineWidth = 1.5 * invZ;
+                    ctx.stroke();
+                    // 8 scale handles (nw, n, ne, e, se, s, sw, w)
+                    const pts = [
+                      [b.minX, b.minY], [b.cx, b.minY], [b.maxX, b.minY],
+                      [b.maxX, b.cy],   [b.maxX, b.maxY], [b.cx, b.maxY],
+                      [b.minX, b.maxY], [b.minX, b.cy]
+                    ];
+                    const hs = 5 * invZ;
+                    for (const [hx, hy] of pts) {
+                      ctx.fillStyle = '#a855f7';
+                      ctx.fillRect(hx - hs, hy - hs, hs * 2, hs * 2);
+                      ctx.strokeStyle = light ? '#0f172a' : '#f8fafc';
+                      ctx.lineWidth = 1.4 * invZ;
+                      ctx.strokeRect(hx - hs, hy - hs, hs * 2, hs * 2);
+                    }
+                    // Subtle center pivot dot
+                    ctx.beginPath();
+                    ctx.arc(b.cx, b.cy, 3.2 * invZ, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(168,85,247,0.85)';
+                    ctx.fill();
+                  }
                 }
                 ctx.restore();
               }
@@ -7687,6 +7749,52 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             return true;
           };
 
+          const getGhostLayerLocalBounds = (ly, sz) => {
+            if (!ly) return null;
+            if (ly.type === 'shape' && Array.isArray(ly.nodes) && ly.nodes.length) {
+              let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+              const add = (p) => {
+                if (!p) return;
+                const x = (p.x - 0.5) * sz;
+                const y = (p.y - 0.5) * sz;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              };
+              ly.nodes.forEach((n) => add(n.p));
+              if (Array.isArray(ly.holes)) ly.holes.forEach((h) => h.forEach((n) => add(n.p)));
+              if (!Number.isFinite(minX)) return null;
+              const pad = 4;
+              minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+              return { minX, maxX, minY, maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+            }
+            const half = sz * (Number(ly.size) || 0.72) * 0.42;
+            return { minX: -half, maxX: half, minY: -half, maxY: half, cx: 0, cy: 0 };
+          };
+          const canvasPxToGhostLayerLocal = (pt, gs, ly) => {
+            let x = pt[0] - size / 2;
+            let y = pt[1] - size / 2;
+            x -= (gs.dx || 0) * size;
+            y -= (gs.dy || 0) * size;
+            if (gs.rot) {
+              const a = (-gs.rot * Math.PI) / 180;
+              const nx = x * Math.cos(a) - y * Math.sin(a);
+              const ny = x * Math.sin(a) + y * Math.cos(a);
+              x = nx; y = ny;
+            }
+            x /= (gs.scaleX || 1);
+            y /= (gs.scaleY || 1);
+            x -= (Number(ly.dx) || 0) * size;
+            y -= (Number(ly.dy) || 0) * size;
+            if (ly.rot) {
+              const a = (-ly.rot * Math.PI) / 180;
+              const nx = x * Math.cos(a) - y * Math.sin(a);
+              const ny = x * Math.sin(a) + y * Math.cos(a);
+              x = nx; y = ny;
+            }
+            return [x / (ly.scaleX || 1), y / (ly.scaleY || 1)];
+          };
           const hitTestLayerHandle = (pt, b) => {
             if (!b) return null;
             const { scale } = getViewMetrics();
@@ -7826,6 +7934,54 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               if (ly && !ly.locked) {
                 try { canvas.setPointerCapture(e.pointerId); } catch {}
                 if (ghostEditMode === 'move') {
+                  // Check 8-handle scale + rotate box first
+                  const b = getGhostLayerLocalBounds(ly, size);
+                  if (b) {
+                    const localPt = canvasPxToGhostLayerLocal(pt, gs, ly);
+                    const { scale: vs } = getViewMetrics();
+                    const rad = 14 / Math.max(0.25, vs * (gs.scaleX || 1) * (ly.scaleX || 1));
+                    const rotY = b.minY - 26 / Math.max(0.25, vs);
+                    if (Math.hypot(localPt[0] - b.cx, localPt[1] - rotY) <= rad) {
+                      const cx = size / 2 + ((gs.dx || 0) + (Number(ly.dx) || 0)) * size;
+                      const cy = size / 2 + ((gs.dy || 0) + (Number(ly.dy) || 0)) * size;
+                      ghostDragState = {
+                        kind: 'rotate',
+                        layerIdx: selectedGhostLayerIdx,
+                        cx, cy,
+                        startAngle: Math.atan2(pt[1] - cy, pt[0] - cx),
+                        origRot: Number(ly.rot) || 0
+                      };
+                      canvas.style.cursor = 'grabbing';
+                      return;
+                    }
+                    const gHandles = [
+                      { id: 'nw', axis: 'both', x: b.minX, y: b.minY },
+                      { id: 'ne', axis: 'both', x: b.maxX, y: b.minY },
+                      { id: 'sw', axis: 'both', x: b.minX, y: b.maxY },
+                      { id: 'se', axis: 'both', x: b.maxX, y: b.maxY },
+                      { id: 'n',  axis: 'y',    x: b.cx,   y: b.minY },
+                      { id: 's',  axis: 'y',    x: b.cx,   y: b.maxY },
+                      { id: 'w',  axis: 'x',    x: b.minX, y: b.cy   },
+                      { id: 'e',  axis: 'x',    x: b.maxX, y: b.cy   }
+                    ];
+                    for (const h of gHandles) {
+                      if (Math.hypot(localPt[0] - h.x, localPt[1] - h.y) <= rad) {
+                        ghostDragState = {
+                          kind: 'scale',
+                          axis: h.axis,
+                          layerIdx: selectedGhostLayerIdx,
+                          startDistX: Math.max(8, Math.abs(localPt[0] - b.cx)),
+                          startDistY: Math.max(8, Math.abs(localPt[1] - b.cy)),
+                          startDist: Math.max(10, Math.hypot(localPt[0] - b.cx, localPt[1] - b.cy)),
+                          origScaleX: Number(ly.scaleX) || 1,
+                          origScaleY: Number(ly.scaleY) || 1,
+                          cx: b.cx, cy: b.cy
+                        };
+                        canvas.style.cursor = 'grabbing';
+                        return;
+                      }
+                    }
+                  }
                   const selG = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
                   const items = (selG.length ? selG : [selectedGhostLayerIdx]).map((i) => ({
                     idx: i,
@@ -8027,6 +8183,36 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               const gs = getGhostShape(glyph);
               const ly = Array.isArray(gs.layers) ? gs.layers[ghostDragState.layerIdx] : null;
               if (ly) {
+                if (ghostDragState.kind === 'rotate') {
+                  const curA = Math.atan2(pt[1] - ghostDragState.cy, pt[0] - ghostDragState.cx);
+                  let deg = ghostDragState.origRot + ((curA - ghostDragState.startAngle) * 180) / Math.PI;
+                  if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+                  while (deg > 180) deg -= 360;
+                  while (deg < -180) deg += 360;
+                  ly.rot = Math.round(deg);
+                  saveGhostLayers(glyph, gs.layers);
+                  drawStudioCanvas();
+                  return;
+                }
+                if (ghostDragState.kind === 'scale') {
+                  const localPt = canvasPxToGhostLayerLocal(pt, gs, ly);
+                  const clampS = (v) => Math.max(0.2, Math.min(3.0, +v.toFixed(3)));
+                  if (ghostDragState.axis === 'both') {
+                    const curD = Math.max(4, Math.hypot(localPt[0] - ghostDragState.cx, localPt[1] - ghostDragState.cy));
+                    const f = curD / ghostDragState.startDist;
+                    ly.scaleX = clampS(ghostDragState.origScaleX * f);
+                    ly.scaleY = clampS(ghostDragState.origScaleY * f);
+                  } else if (ghostDragState.axis === 'x') {
+                    const curX = Math.max(4, Math.abs(localPt[0] - ghostDragState.cx));
+                    ly.scaleX = clampS(ghostDragState.origScaleX * (curX / ghostDragState.startDistX));
+                  } else if (ghostDragState.axis === 'y') {
+                    const curY = Math.max(4, Math.abs(localPt[1] - ghostDragState.cy));
+                    ly.scaleY = clampS(ghostDragState.origScaleY * (curY / ghostDragState.startDistY));
+                  }
+                  saveGhostLayers(glyph, gs.layers);
+                  drawStudioCanvas();
+                  return;
+                }
                 if (ghostDragState.kind === 'move') {
                   const ddx = (pt[0] - ghostDragState.startPt[0]) / size;
                   const ddy = (pt[1] - ghostDragState.startPt[1]) / size;
@@ -8595,6 +8781,108 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             saveGhostLayers(glyph, gs.layers);
             render();
           });
+        });
+        document.querySelectorAll('[data-ghost-layer-edit]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const li = Number(btn.dataset.ghostLayerEdit);
+            const gs = getGhostShape(glyph);
+            const ly = gs.layers?.[li];
+            if (!ly || ly.type !== 'shape') return;
+            selectedGhostLayerIdx = li;
+            selectedGhostLayerIndices = [li];
+            selectedGhostNodeIdx = -1;
+            ghostEditMode = (ghostEditMode === 'pen') ? 'move' : 'pen';
+            if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-copy]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const li = Number(btn.dataset.ghostLayerCopy);
+            const gs = getGhostShape(glyph);
+            if (!gs.layers?.[li]) return;
+            saveGhostClipboard([gs.layers[li]], gs.layers[li].name || `Shape ${li + 1}`);
+            showStatus(`Copied shape "${gs.layers[li].name || `Shape ${li + 1}`}" — click Paste on any glyph.`);
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-merge]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const li = Number(btn.dataset.ghostLayerMerge);
+            const gs = getGhostShape(glyph);
+            const a = gs.layers?.[li];
+            const b = gs.layers?.[li + 1];
+            if (!a || !b || a.type !== 'shape' || b.type !== 'shape') return;
+            const merged = normalizeGhostLayer({
+              ...JSON.parse(JSON.stringify(a)),
+              name: `${a.name || `Shape ${li + 1}`} + ${b.name || `Shape ${li + 2}`}`,
+              nodes: [...(a.nodes || []), ...(b.nodes || [])],
+              holes: [...(a.holes || []), ...(b.holes || [])]
+            });
+            gs.layers.splice(li, 2, merged);
+            selectedGhostLayerIdx = li;
+            selectedGhostLayerIndices = [li];
+            saveGhostLayers(glyph, gs.layers);
+            showStatus(`Merged into "${merged.name}".`);
+            render();
+          });
+        });
+        document.querySelectorAll('[data-ghost-layer-rev]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const li = Number(btn.dataset.ghostLayerRev);
+            const gs = getGhostShape(glyph);
+            const ly = gs.layers?.[li];
+            if (!ly || ly.type !== 'shape' || !Array.isArray(ly.nodes) || ly.nodes.length < 2) return;
+            ly.nodes = [...ly.nodes].reverse().map((nd) => ({
+              p: nd.p,
+              hIn: nd.hOut || null,
+              hOut: nd.hIn || null
+            }));
+            saveGhostLayers(glyph, gs.layers);
+            showStatus(`Reversed contour direction of "${ly.name || `Shape ${li + 1}`}".`);
+            render();
+          });
+        });
+        document.getElementById('copy-all-ghost-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          if (!gs.layers?.length) return;
+          saveGhostClipboard(gs.layers, `${gs.layers.length} shape(s) from ${glyph}`);
+          showStatus(`Copied all ${gs.layers.length} shape layer(s) from "${glyph}".`);
+          render();
+        });
+        document.getElementById('paste-ghost-btn')?.addEventListener('click', () => {
+          if (!studioGhostClipboard?.layers?.length) return;
+          const gs = getGhostShape(glyph);
+          const layers = [...(gs.layers || [])];
+          const pasted = studioGhostClipboard.layers.map((src) => {
+            const c = JSON.parse(JSON.stringify(src));
+            c.id = makeGhostLayerId();
+            return normalizeGhostLayer(c);
+          }).filter(Boolean);
+          const startIdx = layers.length;
+          layers.push(...pasted);
+          saveGhostLayers(glyph, layers);
+          selectedGhostLayerIdx = startIdx;
+          selectedGhostLayerIndices = pasted.map((_, i) => startIdx + i);
+          ghostEditMode = 'move';
+          if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
+          showStatus(`Pasted ${pasted.length} shape layer(s) onto "${glyph}".`);
+          render();
+        });
+        document.getElementById('clear-ghost-btn')?.addEventListener('click', () => {
+          const gs = getGhostShape(glyph);
+          if (!gs.layers?.length) return;
+          saveGhostLayers(glyph, []);
+          selectedGhostLayerIdx = -1;
+          selectedGhostLayerIndices = [];
+          selectedGhostNodeIdx = -1;
+          ghostEditMode = 'off';
+          showStatus(`Cleared all shape layers from "${glyph}".`);
+          render();
         });
         document.querySelectorAll('[data-ghost-layer-dup]').forEach((btn) => {
           btn.addEventListener('click', () => {
