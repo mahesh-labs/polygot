@@ -21,6 +21,11 @@
     .stroke-split-pill .stroke-vis-btn { border: none !important; border-radius: 0 !important; padding: 4px 8px; }
     .stroke-split-pill .stroke-vis-btn + .stroke-vis-btn { border-left: 1px solid var(--border) !important; padding: 4px 7px; }
     .stroke-dock-sep { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+    .is-layer-dragging { opacity: 0.42; }
+    .is-layer-drop-above { box-shadow: inset 0 2.5px 0 var(--accent); }
+    .is-layer-drop-below { box-shadow: inset 0 -2.5px 0 var(--accent); }
+    .ghost-layer-row.is-layer-drop-above { box-shadow: inset 0 2.5px 0 #a855f7; }
+    .ghost-layer-row.is-layer-drop-below { box-shadow: inset 0 -2.5px 0 #a855f7; }
     .studio-layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; align-items: start; }
     .studio-sidebar { position: sticky; top: 14px; display: grid; gap: 12px; }
     .studio-item-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; padding: 12px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); }
@@ -5106,7 +5111,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                 ? `
                                   <div class="ghost-layer-list">
                                     ${layers.map((ly, li) => `
-                                      <div class="ghost-layer-row ${(selectedGhostLayerIndices.includes(li) || li === selectedGhostLayerIdx) ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" data-ghost-layer-select="${li}" title="Click to select · Shift+click to multi-select ghost layers">
+                                      <div class="ghost-layer-row ${(selectedGhostLayerIndices.includes(li) || li === selectedGhostLayerIdx) ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" draggable="true" data-ghost-layer-select="${li}" title="Click to select · Shift+click multi-select · Drag to reorder">
                                         <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
                                           <span class="ghost-layer-badge ${ly.type === 'glyph' ? 'is-glyph' : ''}">${ly.type === 'glyph' ? 'T' : '◆'}</span>
                                           <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ly.name || (ly.type === 'glyph' ? ly.text : `Shape ${li + 1}`))}</span>
@@ -5302,7 +5307,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                             const isSelLayer = strokeInputMode === 'move' && (selectedLayerIndices.includes(idx) || selectedLayerIdx === idx);
                             const isDot = isDotStroke(st);
                             return `
-                              <div class="stroke-row" data-stroke-row-select="${idx}" title="Click to select stroke on canvas · Shift+click to multi-select" style="cursor:pointer;${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+                              <div class="stroke-row" draggable="true" data-stroke-row-select="${idx}" title="Click to select · Shift+click multi-select · Drag to reorder" style="cursor:grab;${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
                                 <div class="stroke-row-top">
                                   <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                                     <span class="stroke-num-dot" style="background:${col};">${idx + 1}</span>
@@ -8829,10 +8834,125 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           selectedPenEndIdx = -1;
           render();
         };
+        // ---- Drag & Drop Layer Reordering: Strokes ----
+        let draggingStrokeIdx = null;
         document.querySelectorAll('[data-stroke-row-select]').forEach((row) => {
           row.addEventListener('click', (e) => {
             if (e.target.closest('button')) return;
             selectStrokeLayerFromRow(Number(row.dataset.strokeRowSelect), e.shiftKey);
+          });
+          row.addEventListener('dragstart', (e) => {
+            if (e.target.closest('button, input, select')) { e.preventDefault(); return; }
+            draggingStrokeIdx = Number(row.dataset.strokeRowSelect);
+            row.classList.add('is-layer-dragging');
+            try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(draggingStrokeIdx)); } catch {}
+          });
+          row.addEventListener('dragover', (e) => {
+            if (draggingStrokeIdx === null) return;
+            const targetIdx = Number(row.dataset.strokeRowSelect);
+            if (targetIdx === draggingStrokeIdx) return;
+            e.preventDefault();
+            try { e.dataTransfer.dropEffect = 'move'; } catch {}
+            const rect = row.getBoundingClientRect();
+            const above = e.clientY < rect.top + rect.height / 2;
+            row.classList.toggle('is-layer-drop-above', above);
+            row.classList.toggle('is-layer-drop-below', !above);
+          });
+          row.addEventListener('dragleave', () => {
+            row.classList.remove('is-layer-drop-above', 'is-layer-drop-below');
+          });
+          row.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const fromIdx = draggingStrokeIdx;
+            draggingStrokeIdx = null;
+            const rect = row.getBoundingClientRect();
+            const above = e.clientY < rect.top + rect.height / 2;
+            row.classList.remove('is-layer-dragging', 'is-layer-drop-above', 'is-layer-drop-below');
+            const rawTo = Number(row.dataset.strokeRowSelect);
+            if (!Number.isInteger(fromIdx) || !Number.isInteger(rawTo) || fromIdx === rawTo) return;
+            const arr = draft.characterStrokes[glyph];
+            if (!Array.isArray(arr) || fromIdx < 0 || fromIdx >= arr.length || rawTo < 0 || rawTo >= arr.length) return;
+            let insertAt = above ? rawTo : rawTo + 1;
+            if (fromIdx < insertAt) insertAt -= 1;
+            if (insertAt === fromIdx) return;
+            pushStrokeUndoSnapshot(glyph);
+            const [movedStroke] = arr.splice(fromIdx, 1);
+            arr.splice(insertAt, 0, movedStroke);
+            // Reorder persisted Pen nodes in exact sync!
+            const penStore = readPenNodesStore();
+            const oldMap = penStore[glyph] || {};
+            const penList = Array.from({ length: arr.length }, (_, k) => oldMap[String(k)] || null);
+            const [movedPen] = penList.splice(fromIdx, 1);
+            penList.splice(insertAt, 0, movedPen);
+            const newMap = {};
+            penList.forEach((pn, k) => { if (pn) newMap[String(k)] = pn; });
+            setPenNodesMapForGlyph(glyph, newMap);
+            clearLayerTransformBaselinesForGlyph(glyph);
+            setStrokeSelection([insertAt], insertAt);
+            adminEditedChars.add(glyph);
+            saveDraft();
+            showStatus(`Moved Stroke #${fromIdx + 1} → #${insertAt + 1} (Ctrl+Z to undo)`);
+            render();
+          });
+          row.addEventListener('dragend', () => {
+            draggingStrokeIdx = null;
+            document.querySelectorAll('.is-layer-dragging, .is-layer-drop-above, .is-layer-drop-below').forEach((el) => {
+              el.classList.remove('is-layer-dragging', 'is-layer-drop-above', 'is-layer-drop-below');
+            });
+          });
+        });
+
+        // ---- Drag & Drop Layer Reordering: Shape (Ghost) Layers ----
+        let draggingGhostIdx = null;
+        document.querySelectorAll('[data-ghost-layer-select]').forEach((row) => {
+          row.addEventListener('dragstart', (e) => {
+            if (e.target.closest('button, input, select')) { e.preventDefault(); return; }
+            draggingGhostIdx = Number(row.dataset.ghostLayerSelect);
+            row.classList.add('is-layer-dragging');
+            try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(draggingGhostIdx)); } catch {}
+          });
+          row.addEventListener('dragover', (e) => {
+            if (draggingGhostIdx === null) return;
+            const targetIdx = Number(row.dataset.ghostLayerSelect);
+            if (targetIdx === draggingGhostIdx) return;
+            e.preventDefault();
+            try { e.dataTransfer.dropEffect = 'move'; } catch {}
+            const rect = row.getBoundingClientRect();
+            const above = e.clientY < rect.top + rect.height / 2;
+            row.classList.toggle('is-layer-drop-above', above);
+            row.classList.toggle('is-layer-drop-below', !above);
+          });
+          row.addEventListener('dragleave', () => {
+            row.classList.remove('is-layer-drop-above', 'is-layer-drop-below');
+          });
+          row.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const fromIdx = draggingGhostIdx;
+            draggingGhostIdx = null;
+            const rect = row.getBoundingClientRect();
+            const above = e.clientY < rect.top + rect.height / 2;
+            row.classList.remove('is-layer-dragging', 'is-layer-drop-above', 'is-layer-drop-below');
+            const rawTo = Number(row.dataset.ghostLayerSelect);
+            const gs = getGhostShape(glyph);
+            const layers = Array.isArray(gs.layers) ? gs.layers : [];
+            if (!Number.isInteger(fromIdx) || !Number.isInteger(rawTo) || fromIdx === rawTo) return;
+            if (fromIdx < 0 || fromIdx >= layers.length || rawTo < 0 || rawTo >= layers.length) return;
+            let insertAt = above ? rawTo : rawTo + 1;
+            if (fromIdx < insertAt) insertAt -= 1;
+            if (insertAt === fromIdx) return;
+            const [movedLayer] = layers.splice(fromIdx, 1);
+            layers.splice(insertAt, 0, movedLayer);
+            selectedGhostLayerIdx = insertAt;
+            selectedGhostLayerIndices = [insertAt];
+            saveGhostLayers(glyph, layers);
+            showStatus(`Reordered Shape layer → #${insertAt + 1}`);
+            render();
+          });
+          row.addEventListener('dragend', () => {
+            draggingGhostIdx = null;
+            document.querySelectorAll('.is-layer-dragging, .is-layer-drop-above, .is-layer-drop-below').forEach((el) => {
+              el.classList.remove('is-layer-dragging', 'is-layer-drop-above', 'is-layer-drop-below');
+            });
           });
         });
         document.querySelectorAll('[data-stroke-layer]').forEach((b) => {
