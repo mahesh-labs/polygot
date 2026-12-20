@@ -9096,7 +9096,7 @@ function renderAddCourseModal() {
       subtitle: entry.subtitle || (entry.version ? `Community Course · v${entry.version}` : 'Community Course'),
       hay: `${entry.title || ''} ${entry.id} ${meta.author} community`,
       isEnrolled: enrolledSet.has(entry.id),
-      isLiveNew: !loaded,
+      isLiveNew: !enrolledSet.has(entry.id) && (Boolean(entry._liveApproved) || !loaded),
       meta,
       rating
     });
