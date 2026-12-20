@@ -42,11 +42,12 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/widget_status_line"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Polygot · Daily Goal"
+                android:text="🐐 Ready to learn?"
                 android:textColor="#94A3B8"
                 android:textSize="10dp" />
         </LinearLayout>

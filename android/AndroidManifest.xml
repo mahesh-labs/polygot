@@ -327,6 +327,21 @@
                 android:resource="@xml/polygot_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".PolygotLockWordWidgetProvider"
+            android:exported="true"
+            android:label="Polygot Word of the Moment">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="org.polygot.app.ACTION_NEXT_LOCK_WORD" />
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.SCREEN_ON" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/polygot_lock_word_info" />
+        </receiver>
+
         <service
             android:name=".UpdateCheckJobService"
             android:exported="false"

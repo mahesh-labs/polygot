@@ -1004,9 +1004,40 @@ function saveLocalState() {
   scheduleAchievementUnlockCheck();
 }
 
+function getLocalDateIso(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function buildWidgetWordsList(course, maxCount = 24) {
+  if (!course) return [];
+  const seen = new Set();
+  const out = [];
+  const pushWord = (word, detail) => {
+    const w = String(word || '').trim();
+    if (!w || w.length > 26 || seen.has(w)) return;
+    seen.add(w);
+    out.push({ word: w, detail: String(detail || '').trim().slice(0, 80) });
+  };
+  for (const unit of (course.units || [])) {
+    for (const lesson of (unit.lessons || [])) {
+      for (const it of (lesson.items || [])) {
+        const w = it.term || it.word || it.glyph || it.target || '';
+        const rom = it.romaji || it.translit || it.pronunciation || '';
+        const mean = it.meaning || it.translation || it.english || '';
+        pushWord(w, [rom, mean].filter(Boolean).join(' · '));
+        if (out.length >= maxCount) return out;
+      }
+    }
+  }
+  return out;
+}
+
 function getWidgetStatsSnapshot() {
   const course = getActiveCourse();
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getLocalDateIso();
   const todayXp = Math.max(0, Number((state.progress.xpHistory || {})[todayIso]) || 0);
   const dailyGoalXp = Math.max(10, Number(state.profile.dailyGoalXp) || 50);
   const ordered = course ? getOrderedLessons(course) : [];
@@ -1015,6 +1046,7 @@ function getWidgetStatsSnapshot() {
     courseCode: course ? getCourseFlag(course) : 'Polygot',
     targetLangName: course?.targetLang?.name || 'Polygot',
     courseName: course ? `${course.sourceLang?.name || ''} → ${course.targetLang?.name || ''}` : 'Choose a course',
+    statsDate: todayIso,
     streak: Math.max(0, Number(state.progress.streak) || 0),
     todayXp,
     dailyGoalXp,
@@ -1022,7 +1054,8 @@ function getWidgetStatsSnapshot() {
     dueCards: course ? getDueCount(course) : getTotalDueFlashcardsCount(),
     lessonsDone,
     totalLessons: ordered.length,
-    theme: state.theme || 'system'
+    theme: state.theme || 'system',
+    widgetWords: buildWidgetWordsList(course, 24)
   };
 }
 
@@ -4941,6 +4974,20 @@ function renderSettingsView(course) {
       )}
     </div>
 
+    <section class="card" id="settings-poly-mascot-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+        ${renderMascot('happy', { size: 58, interactive: true })}
+        <div style="min-width:0;">
+          <div style="font-family:var(--font-display);font-size:15px;font-weight:800;">Poly The Goat</div>
+          <div style="font-size:12.5px;color:var(--text-muted);line-height:1.4;">Tap Poly anytime to ring the golden bell! Keep tips &amp; reactions visible across lessons, popups, and widgets.</div>
+        </div>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">
+        <input type="checkbox" id="settings-show-mascot-chk" ${state.profile.showMascot !== false ? 'checked' : ''} style="accent-color:var(--accent);width:16px;height:16px;" />
+        <span>Show Poly tips</span>
+      </label>
+    </section>
+
     <section class="card settings-account-card" id="settings-account-section">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
@@ -5694,6 +5741,11 @@ function attachEvents(course) {
     });
   }
 
+  document.getElementById('settings-show-mascot-chk')?.addEventListener('change', (e) => {
+    state.profile.showMascot = Boolean(e.target.checked);
+    saveLocalState();
+    playSfx('select');
+  });
   document.querySelectorAll('[data-daily-goal]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.profile.dailyGoalXp = Number(btn.dataset.dailyGoal) || 50;
@@ -8572,6 +8624,19 @@ function attachFeedbackModalEvents() {
       render();
 
       try {
+        const attachCtx = Boolean(document.getElementById('feedback-attach-context-chk')?.checked);
+        const extraDiag = attachCtx
+          ? {
+              ...payload.diagnostics,
+              pageId: state.view,
+              courseId: getActiveCourse()?.id || '',
+              unitId: state.guidebookUnit?.id || state.lessonSession?.unit?.id || '',
+              lessonId: state.lessonSession?.lesson?.id || '',
+              viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
+              scrollY: Math.round(window.scrollY || 0),
+              snapshotAttached: true
+            }
+          : { version: APP_CONFIG.appVersion, platform: getPlatformLabel(), snapshotAttached: false };
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -8582,7 +8647,7 @@ function attachFeedbackModalEvents() {
             reporterName: payload.reporterName,
             reporterEmail: payload.reporterEmail,
             website: payload.website,
-            diagnostics: payload.diagnostics
+            diagnostics: extraDiag
           })
         });
         const data = await res.json().catch(() => ({}));
@@ -8652,10 +8717,10 @@ function renderFeedbackModal() {
       <div class="ol-select-modal feedback-modal">
         <div class="ol-select-modal-header">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span class="accordion-icon-badge">${uiIcon('bug', 18)}</span>
+            ${renderMascot(res && res.ok ? 'cheer' : 'thinking', { size: 48, interactive: true })}
             <div style="min-width:0;">
               <div class="ol-select-modal-title">Report Bug or Suggestion</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Submits directly — no GitHub account required.</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Poly will send this straight to Mahesh — no GitHub account required.</div>
             </div>
           </div>
           <button type="button" class="ol-select-close" data-close-feedback="true" aria-label="Close">${uiIcon('x', 18)}</button>
@@ -8716,9 +8781,13 @@ function renderFeedbackModal() {
                     : ''
                 }
 
-                <div style="font-size:11px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
-                  Auto-attached: <strong>v${escapeHtml(APP_CONFIG.appVersion)}</strong> · ${escapeHtml(getPlatformLabel())} · Screen: <code>${escapeHtml(state.view)}</code> · Course: <code>${escapeHtml(activeCourse?.id || 'none')}</code>
-                </div>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);cursor:pointer;">
+                  <input type="checkbox" id="feedback-attach-context-chk" ${fd.attachPageContext !== false ? 'checked' : ''} style="margin-top:2px;accent-color:var(--accent);" />
+                  <span>
+                    <strong style="color:var(--text);">Attach current page ID &amp; layout snapshot</strong><br/>
+                    Includes screen <code>${escapeHtml(state.view)}</code>, course <code>${escapeHtml(activeCourse?.id || 'none')}</code>, v${escapeHtml(APP_CONFIG.appVersion)} (${escapeHtml(getPlatformLabel())}), and viewport ${window.innerWidth || 0}×${window.innerHeight || 0}px for faster debugging.
+                  </span>
+                </label>
 
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-sm" id="feedback-open-github-btn" title="Open manually on GitHub">${uiIcon('github', 14)} GitHub ↗</button>
@@ -9831,6 +9900,54 @@ async function init() {
   } else {
     setTimeout(runDeferredBootTasks, 1000);
   }
+}
+
+// #20: Proper Back / Swipe-Back Navigation Handler for Android, Desktop & Mobile Web
+window.__handleAppBackButton = () => {
+  if (state.showFeedbackModal) { state.showFeedbackModal = false; render(); return true; }
+  if (state.showAddCourseModal) { state.showAddCourseModal = false; render(); return true; }
+  if (state.showAppGuide) { state.showAppGuide = false; render(); return true; }
+  if (state.showAddCoursePicker) { state.showAddCoursePicker = false; render(); return true; }
+  if (state.courseInfoModalId) { state.courseInfoModalId = null; render(); return true; }
+  if (state.wordPopup) { state.wordPopup = null; render(); return true; }
+  if (state.view === 'lesson' || state.view === 'guidebook' || state.view === 'placement') {
+    state.lessonSession = null;
+    state.placementSession = null;
+    state.view = 'syllabus';
+    render();
+    return true;
+  }
+  if (state.view === 'backup' || state.view === 'studio') {
+    state.view = 'settings';
+    render();
+    return true;
+  }
+  if (state.view && state.view !== 'syllabus') {
+    state.view = 'syllabus';
+    render();
+    return true;
+  }
+  return false;
+};
+
+// Auto-refresh live published strokes & widget on app resume (OTA sync)
+window.__onAppResume = () => {
+  syncAndroidWidget();
+  syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl).then(() => {
+    if (state.view === 'characters' || state.view === 'script') render();
+  }).catch(() => {});
+};
+
+// Browser / Gesture popstate sync for Web & PWA
+if (typeof window !== 'undefined' && window.history?.pushState) {
+  try {
+    window.history.replaceState({ polygotView: state.view || 'syllabus' }, '');
+  } catch {}
+  window.addEventListener('popstate', () => {
+    if (window.__handleAppBackButton()) {
+      try { window.history.pushState({ polygotView: state.view || 'syllabus' }, ''); } catch {}
+    }
+  });
 }
 
 init();

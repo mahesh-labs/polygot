@@ -11,10 +11,19 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.widget.RemoteViews;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class PolygotWidgetProvider extends AppWidgetProvider {
     private static final String PREFS_NAME = "polygot_widget_v1";
+
+    private static String todayLocalIso() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -49,16 +58,24 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
             if (!"light".equals(theme) && !"dark".equals(theme) && !"system".equals(theme)) {
                 theme = "system";
             }
-            prefs.edit()
+            String statsDate = obj.optString("statsDate", todayLocalIso()).trim();
+            if (statsDate.isEmpty()) statsDate = todayLocalIso();
+            SharedPreferences.Editor ed = prefs.edit()
                     .putString("courseCode", courseCode)
                     .putString("displayCourse", displayCourse)
+                    .putString("statsDate", statsDate)
                     .putInt("streak", Math.max(0, obj.optInt("streak", 0)))
                     .putInt("todayXp", Math.max(0, obj.optInt("todayXp", 0)))
                     .putInt("dailyGoalXp", Math.max(10, obj.optInt("dailyGoalXp", 50)))
                     .putInt("dueCards", Math.max(0, obj.optInt("dueCards", 0)))
-                    .putString("theme", theme)
-                    .apply();
+                    .putString("theme", theme);
+            JSONArray words = obj.optJSONArray("widgetWords");
+            if (words != null && words.length() > 0) {
+                ed.putString("widgetWordsJson", words.toString());
+            }
+            ed.apply();
             refreshAll(context);
+            PolygotLockWordWidgetProvider.refreshAll(context, false);
         } catch (Exception ignored) {
         }
     }
@@ -111,7 +128,11 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
             displayCourse = "Polygot";
         }
         int streak = prefs.getInt("streak", 0);
-        int todayXp = prefs.getInt("todayXp", 0);
+        int rawTodayXp = prefs.getInt("todayXp", 0);
+        String statsDate = prefs.getString("statsDate", "");
+        String today = todayLocalIso();
+        // #27: Never show yesterday's completed XP/goal on a new local day!
+        int todayXp = today.equals(statsDate) ? rawTodayXp : 0;
         int dailyGoalXp = Math.max(10, prefs.getInt("dailyGoalXp", 50));
         int dueCards = prefs.getInt("dueCards", 0);
         String themePref = prefs.getString("theme", "system");
@@ -121,8 +142,23 @@ public class PolygotWidgetProvider extends AppWidgetProvider {
                 ? R.layout.widget_polygot_light
                 : R.layout.widget_polygot;
 
+        // #11: Situational Poly The Goat mascot mood line
+        String mascotLine;
+        if (todayXp >= dailyGoalXp && streak >= 3) {
+            mascotLine = "\uD83D\uDC10\uD83D\uDD25 Poly is proud! Goal hit";
+        } else if (todayXp >= dailyGoalXp) {
+            mascotLine = "\uD83D\uDC10\uD83C\uDF89 Goal complete!";
+        } else if (todayXp > 0) {
+            mascotLine = "\uD83D\uDC10\u2728 Keep going, you got this!";
+        } else if (dueCards > 0) {
+            mascotLine = "\uD83D\uDC10\uD83D\uDCAD " + dueCards + " waiting — quick drill?";
+        } else {
+            mascotLine = "\uD83D\uDC10\uD83D\uDE34 Ready to learn today?";
+        }
+
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutRes);
         views.setTextViewText(R.id.widget_course_name, displayCourse);
+        views.setTextViewText(R.id.widget_status_line, mascotLine);
         views.setTextViewText(R.id.widget_streak_val, "\uD83D\uDD25 " + streak + "d");
         views.setTextViewText(R.id.widget_xp_big, String.valueOf(todayXp));
         views.setTextViewText(R.id.widget_xp_goal, "/ " + dailyGoalXp + " XP");

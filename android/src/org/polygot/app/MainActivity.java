@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
     // Pending notification deep-link view ("syllabus" | "flashcards" | "settings_updates" | "add_course")
     private String pendingNotificationView = null;
     private volatile boolean pageLoaded = false;
+    private long lastBackExitPromptMs = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -574,11 +575,35 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null) {
             super.onBackPressed();
+            return;
         }
+        // #20: Delegate back/swipe gesture to JS SPA router first (Modal -> Lesson -> Settings -> Path -> Exit)
+        webView.evaluateJavascript(
+                "(function(){ return Boolean(window.__handleAppBackButton && window.__handleAppBackButton()); })()",
+                value -> {
+                    if ("true".equals(value)) {
+                        lastBackExitPromptMs = 0L;
+                        return;
+                    }
+                    if (webView.canGoBack()) {
+                        webView.goBack();
+                        return;
+                    }
+                    long now = System.currentTimeMillis();
+                    if (now - lastBackExitPromptMs < 2000L) {
+                        MainActivity.super.onBackPressed();
+                    } else {
+                        lastBackExitPromptMs = now;
+                        android.widget.Toast.makeText(
+                                MainActivity.this,
+                                "Press back again to exit Polygot",
+                                android.widget.Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                }
+        );
     }
 
     @Override
