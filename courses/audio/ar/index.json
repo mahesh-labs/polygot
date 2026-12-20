@@ -1,162 +1,227 @@
 {
   "ا": {
     "file": "4ceb0e7d10b1.mp3",
-    "word": "لا"
+    "word": "ا",
+    "mode": "direct"
   },
   "ب": {
     "file": "8b5123a22cbc.mp3",
-    "word": "أب"
+    "word": "ب",
+    "mode": "direct"
   },
   "ت": {
     "file": "ee60710e113f.mp3",
-    "word": "أتى"
+    "word": "ت",
+    "mode": "direct"
   },
   "ث": {
     "file": "4fb6b52e4552.mp3",
-    "word": "بحث"
+    "word": "ث",
+    "mode": "direct"
   },
   "ج": {
     "file": "e2f45e161591.mp3",
-    "word": "رجل"
+    "word": "ج",
+    "mode": "direct"
   },
   "ح": {
     "file": "84be511ca748.mp3",
-    "word": "نحن"
+    "word": "ح",
+    "mode": "direct"
   },
   "خ": {
     "file": "3d20d6d44bb6.mp3",
-    "word": "أخ"
+    "word": "خ",
+    "mode": "direct"
   },
   "د": {
     "file": "5cff1093c42b.mp3",
-    "word": "يد"
+    "word": "د",
+    "mode": "direct"
   },
   "ذ": {
     "file": "4606dd643b06.mp3",
-    "word": "خذ"
+    "word": "ذ",
+    "mode": "direct"
   },
   "ر": {
     "file": "7a59c9d30973.mp3",
-    "word": "طرح"
+    "word": "ر",
+    "mode": "direct"
   },
   "ز": {
     "file": "d8c018d350b6.mp3",
-    "word": "أرز"
+    "word": "ز",
+    "mode": "direct"
   },
   "س": {
     "file": "499cc95fd8e4.mp3",
-    "word": "آسف"
+    "word": "س",
+    "mode": "direct"
   },
   "ش": {
     "file": "d42b280f42ef.mp3",
-    "word": "جأش"
+    "word": "ش",
+    "mode": "direct"
   },
   "ص": {
     "file": "928a192ed5f3.mp3",
-    "word": "يصل"
+    "word": "ص",
+    "mode": "direct"
   },
   "ض": {
     "file": "e3303f1a82e8.mp3",
-    "word": "وضع"
+    "word": "ض",
+    "mode": "direct"
   },
   "ط": {
     "file": "67dd1cf4d898.mp3",
-    "word": "مطر"
+    "word": "ط",
+    "mode": "direct"
   },
   "ظ": {
     "file": "8ba3ac486a1d.mp3",
-    "word": "نظام"
+    "word": "ظ",
+    "mode": "direct"
   },
   "ع": {
     "file": "80add0b9e028.mp3",
-    "word": "مع"
+    "word": "ع",
+    "mode": "direct"
   },
   "غ": {
     "file": "0e636841e712.mp3",
-    "word": "لغة"
+    "word": "غ",
+    "mode": "direct"
   },
   "ف": {
     "file": "5bb2f0c8c3db.mp3",
-    "word": "طفل"
+    "word": "ف",
+    "mode": "direct"
   },
   "ق": {
     "file": "c4076e05c966.mp3",
-    "word": "وقت"
+    "word": "ق",
+    "mode": "direct"
   },
   "ك": {
     "file": "66dcc319bde3.mp3",
-    "word": "بك"
+    "word": "ك",
+    "mode": "direct"
   },
   "ل": {
     "file": "4b4f75b8a7bd.mp3",
-    "word": "هل"
+    "word": "ل",
+    "mode": "direct"
   },
   "م": {
     "file": "d8fe6f076d79.mp3",
-    "word": "أم"
+    "word": "م",
+    "mode": "direct"
   },
   "ن": {
     "file": "178a13dd6313.mp3",
-    "word": "من"
+    "word": "ن",
+    "mode": "direct"
   },
   "ه": {
     "file": "e9edeb603dee.mp3",
-    "word": "شهر"
+    "word": "ه",
+    "mode": "direct"
   },
   "و": {
     "file": "304117b6c7c9.mp3",
-    "word": "هو"
+    "word": "و",
+    "mode": "direct"
   },
   "ي": {
     "file": "f9025892e5db.mp3",
-    "word": "في"
+    "word": "ي",
+    "mode": "direct"
   },
   "بَ": {
     "file": "d431deab7158.mp3",
-    "word": "رُبَّ"
+    "word": "بَ",
+    "mode": "direct"
+  },
+  "بِ": {
+    "file": "3d7326a9ba8c.mp3",
+    "word": "بِ",
+    "mode": "direct"
+  },
+  "بُ": {
+    "file": "db369760ad6b.mp3",
+    "word": "بُ",
+    "mode": "direct"
+  },
+  "بْ": {
+    "file": "3099363eedc3.mp3",
+    "word": "أَبْ",
+    "mode": "ratio_slice"
   },
   "بّ": {
     "file": "52adbb0f8f08.mp3",
-    "word": "هبّت"
+    "word": "أَبَّ",
+    "mode": "ratio_slice"
+  },
+  "بً": {
+    "file": "162b01201e1d.mp3",
+    "word": "بً",
+    "mode": "direct"
   },
   "بٍ": {
     "file": "57ad67b26c86.mp3",
-    "word": "كتبٍ"
+    "word": "بٍ",
+    "mode": "direct"
+  },
+  "بٌ": {
+    "file": "3216d1ef6b94.mp3",
+    "word": "بٌ",
+    "mode": "direct"
   },
   "ء": {
     "file": "b50383c6d54c.mp3",
-    "word": "ماء"
+    "word": "همزة",
+    "mode": "direct"
   },
   "أ": {
     "file": "5326c0369eab.mp3",
-    "word": "رأس"
+    "word": "أ",
+    "mode": "direct"
   },
   "إ": {
     "file": "f2e556760ad9.mp3",
-    "word": "لإنجاز"
+    "word": "إ",
+    "mode": "direct"
   },
   "آ": {
     "file": "f2f2633911d7.mp3",
-    "word": "الآن"
+    "word": "آ",
+    "mode": "direct"
   },
   "ؤ": {
     "file": "b8ff4bd502af.mp3",
-    "word": "رؤية"
+    "word": "ؤ",
+    "mode": "direct"
   },
   "ئ": {
     "file": "46e5a9a91120.mp3",
-    "word": "مئات"
+    "word": "ئ",
+    "mode": "direct"
   },
   "ة": {
     "file": "5c817779b3b5.mp3",
-    "word": "كرة"
+    "word": "تاء مربوطة",
+    "mode": "direct"
   },
   "ى": {
     "file": "f776b60a859e.mp3",
-    "word": "على"
+    "word": "ألف مقصورة",
+    "mode": "direct"
   },
   "لا": {
     "file": "5c528d9fa396.mp3",
-    "word": "إلا"
+    "word": "لا",
+    "mode": "direct"
   }
 }

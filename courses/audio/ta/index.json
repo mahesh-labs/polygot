@@ -1,194 +1,2032 @@
 {
   "அ": {
     "file": "9f1c79145193.mp3",
-    "word": "அறை"
+    "word": "அறை",
+    "mode": "indic_slice"
   },
   "ஆ": {
     "file": "138da74b1d37.mp3",
-    "word": "ஆம்"
+    "word": "ஆம்",
+    "mode": "indic_slice"
   },
   "இ": {
     "file": "5b49d6259da6.mp3",
-    "word": "இசை"
+    "word": "இசை",
+    "mode": "indic_slice"
   },
   "ஈ": {
     "file": "38805e06aa95.mp3",
-    "word": "ஈரமான"
+    "word": "ஈரமான",
+    "mode": "indic_slice"
   },
   "உ": {
     "file": "351b3838fa0f.mp3",
-    "word": "உணர"
+    "word": "உரை",
+    "mode": "indic_slice"
   },
   "ஊ": {
     "file": "db255f9a3042.mp3",
-    "word": "ஊழியர்"
+    "word": "ஊழியர்",
+    "mode": "indic_slice"
   },
   "எ": {
     "file": "4844a714d71d.mp3",
-    "word": "என்"
+    "word": "என்",
+    "mode": "indic_slice"
   },
   "ஏ": {
     "file": "d19d9b9c8ff0.mp3",
-    "word": "ஏழு"
+    "word": "ஏழு",
+    "mode": "indic_slice"
   },
   "ஐ": {
     "file": "26c088d8d954.mp3",
-    "word": "ஐந்து"
+    "word": "ஐந்து",
+    "mode": "indic_slice"
   },
   "ஒ": {
     "file": "ccec42e26c69.mp3",
-    "word": "ஒரு"
+    "word": "ஒரு",
+    "mode": "indic_slice"
   },
   "ஓ": {
     "file": "2fea838c4190.mp3",
-    "word": "ஓய்வு"
+    "word": "ஓய்வு",
+    "mode": "indic_slice"
+  },
+  "ஔ": {
+    "file": "69675da3a9f0.mp3",
+    "word": "ஔ",
+    "mode": "direct"
+  },
+  "ஃ": {
+    "file": "bbe2668adf81.mp3",
+    "word": "அஃ",
+    "mode": "ratio_slice"
   },
   "க": {
     "file": "fb00c2e8d8aa.mp3",
-    "word": "சக"
+    "word": "சக",
+    "mode": "indic_slice"
   },
   "ச": {
     "file": "ba15496b4a0c.mp3",
-    "word": "பசி"
+    "word": "சக",
+    "mode": "indic_slice"
   },
   "ட": {
     "file": "2bce59dd5bd2.mp3",
-    "word": "கடை"
+    "word": "விட",
+    "mode": "indic_slice"
   },
   "த": {
     "file": "4c251c53f46d.mp3",
-    "word": "அது"
+    "word": "தர",
+    "mode": "indic_slice"
   },
   "ப": {
     "file": "c4f902b76875.mp3",
-    "word": "காபி"
+    "word": "பல",
+    "mode": "indic_slice"
   },
   "ற": {
     "file": "bd9b8328a03e.mp3",
-    "word": "அறை"
+    "word": "கூற",
+    "mode": "indic_slice"
   },
   "ங": {
     "file": "595e078493d8.mp3",
-    "word": "எங்கே"
+    "word": "ங",
+    "mode": "direct"
   },
   "ஞ": {
     "file": "4930a1cf2d71.mp3",
-    "word": "நெஞ்சை"
+    "word": "ஞ",
+    "mode": "direct"
   },
   "ண": {
     "file": "01440ab8b647.mp3",
-    "word": "மணி"
+    "word": "உணர",
+    "mode": "indic_slice"
   },
   "ந": {
     "file": "3a56069145a7.mp3",
-    "word": "இந்த"
+    "word": "நம்",
+    "mode": "indic_slice"
   },
   "ம": {
     "file": "c1a64abf7c0d.mp3",
-    "word": "ஆம்"
+    "word": "மன",
+    "mode": "indic_slice"
   },
   "ன": {
     "file": "c7ef798a3701.mp3",
-    "word": "மன"
+    "word": "மன",
+    "mode": "indic_slice"
   },
   "ய": {
     "file": "088d7c66f4b6.mp3",
-    "word": "மாயா"
+    "word": "மதிய",
+    "mode": "indic_slice"
   },
   "ர": {
     "file": "fea3a8e3ee7a.mp3",
-    "word": "தர"
+    "word": "தர",
+    "mode": "indic_slice"
   },
   "ல": {
     "file": "b118e8c437b4.mp3",
-    "word": "பல"
+    "word": "பல",
+    "mode": "indic_slice"
   },
   "வ": {
     "file": "795dce6c3ec1.mp3",
-    "word": "அவன்"
+    "word": "வரை",
+    "mode": "indic_slice"
   },
   "ழ": {
     "file": "3fe4557b7c05.mp3",
-    "word": "மழை"
+    "word": "பழம்",
+    "mode": "indic_slice"
   },
   "ள": {
     "file": "309e69f6efd2.mp3",
-    "word": "ஒளி"
+    "word": "அளவு",
+    "mode": "indic_slice"
+  },
+  "ஜ": {
+    "file": "ba8d6a570624.mp3",
+    "word": "ஜ",
+    "mode": "direct"
+  },
+  "ஷ": {
+    "file": "f3fdb664b4a7.mp3",
+    "word": "ஷ",
+    "mode": "direct"
   },
   "ஸ": {
     "file": "62ca9e2fc9be.mp3",
-    "word": "பரஸ்பர"
+    "word": "ஸ",
+    "mode": "direct"
+  },
+  "ஹ": {
+    "file": "d6fbaafe662f.mp3",
+    "word": "ஹ",
+    "mode": "direct"
+  },
+  "க்ஷ": {
+    "file": "f5fae10ac1d8.mp3",
+    "word": "அக்ஷ",
+    "mode": "indic_slice"
+  },
+  "ஸ்ரீ": {
+    "file": "63c6e0d256f2.mp3",
+    "word": "அஸ்ரீ",
+    "mode": "indic_slice"
   },
   "க்": {
     "file": "173b8dea6dcd.mp3",
-    "word": "மிக்க"
+    "word": "நிறக்",
+    "mode": "indic_slice"
   },
   "ங்": {
     "file": "063d72f8034d.mp3",
-    "word": "எங்கே"
+    "word": "அங்",
+    "mode": "indic_slice"
   },
   "ச்": {
     "file": "5a1bcac3c47b.mp3",
-    "word": "மூலச்"
+    "word": "மூலச்",
+    "mode": "indic_slice"
   },
   "ஞ்": {
     "file": "5c2d31cc36cb.mp3",
-    "word": "நெஞ்சை"
+    "word": "அஞ்",
+    "mode": "indic_slice"
   },
   "ட்": {
     "file": "5b575a1a074d.mp3",
-    "word": "சட்ட"
+    "word": "அட்",
+    "mode": "indic_slice"
   },
   "ண்": {
     "file": "584e1205cf85.mp3",
-    "word": "கண்"
+    "word": "கண்",
+    "mode": "indic_slice"
   },
   "த்": {
     "file": "5c6823ae6dbb.mp3",
-    "word": "பத்து"
+    "word": "வாழத்",
+    "mode": "indic_slice"
   },
   "ந்": {
     "file": "01cc905a1cd0.mp3",
-    "word": "இந்த"
+    "word": "அந்",
+    "mode": "indic_slice"
   },
   "ப்": {
     "file": "c3dc44223246.mp3",
-    "word": "அப்பா"
+    "word": "இதைப்",
+    "mode": "indic_slice"
   },
   "ம்": {
     "file": "82e7e8ab4bc5.mp3",
-    "word": "ஆம்"
+    "word": "ஆம்",
+    "mode": "indic_slice"
   },
   "ய்": {
     "file": "7dd1302d7a83.mp3",
-    "word": "நோய்"
+    "word": "நோய்",
+    "mode": "indic_slice"
   },
   "ர்": {
     "file": "d271fa028e1f.mp3",
-    "word": "மலர்"
+    "word": "மலர்",
+    "mode": "indic_slice"
   },
   "ல்": {
     "file": "7589b286f3ad.mp3",
-    "word": "பல்"
+    "word": "பல்",
+    "mode": "indic_slice"
   },
   "வ்": {
     "file": "d5040aad6ddd.mp3",
-    "word": "ஒவ்வொரு"
+    "word": "அவ்",
+    "mode": "indic_slice"
   },
   "ழ்": {
     "file": "da35a7e1a252.mp3",
-    "word": "கீழ்"
+    "word": "கீழ்",
+    "mode": "indic_slice"
   },
   "ள்": {
     "file": "031b0ca76217.mp3",
-    "word": "உள்ள"
+    "word": "நாள்",
+    "mode": "indic_slice"
   },
   "ற்": {
     "file": "4d20aa8f8c83.mp3",
-    "word": "ஏற்ற"
+    "word": "அற்",
+    "mode": "indic_slice"
   },
   "ன்": {
     "file": "7b8f1222fd62.mp3",
-    "word": "என்"
+    "word": "என்",
+    "mode": "indic_slice"
+  },
+  "கா": {
+    "file": "538d6acc20d0.mp3",
+    "word": "கால",
+    "mode": "indic_slice"
+  },
+  "கி": {
+    "file": "e8f6b1ad5787.mp3",
+    "word": "விலகி",
+    "mode": "indic_slice"
+  },
+  "கீ": {
+    "file": "179ad7c05418.mp3",
+    "word": "கீழ்",
+    "mode": "indic_slice"
+  },
+  "கு": {
+    "file": "c5ee02838542.mp3",
+    "word": "குடை",
+    "mode": "indic_slice"
+  },
+  "கூ": {
+    "file": "441760edc6a9.mp3",
+    "word": "கூற",
+    "mode": "indic_slice"
+  },
+  "கெ": {
+    "file": "c1b413f42ff0.mp3",
+    "word": "முதுகெலும்பாகத்",
+    "mode": "indic_slice"
+  },
+  "கே": {
+    "file": "0b4b5a62d4f9.mp3",
+    "word": "கேள்வி",
+    "mode": "indic_slice"
+  },
+  "கை": {
+    "file": "4de4d4d6202c.mp3",
+    "word": "கைவந்த",
+    "mode": "indic_slice"
+  },
+  "கொ": {
+    "file": "f58015ac7480.mp3",
+    "word": "கொண்டு",
+    "mode": "indic_slice"
+  },
+  "கோ": {
+    "file": "5ee637f83569.mp3",
+    "word": "கோள்",
+    "mode": "indic_slice"
+  },
+  "க்க": {
+    "file": "2a66375b99b8.mp3",
+    "word": "மிக்க",
+    "mode": "indic_slice"
+  },
+  "க்கா": {
+    "file": "ce9e93f0d86f.mp3",
+    "word": "கோடைக்கால",
+    "mode": "indic_slice"
+  },
+  "க்கி": {
+    "file": "57594600358a.mp3",
+    "word": "முன்னோக்கி",
+    "mode": "indic_slice"
+  },
+  "க்கீ": {
+    "file": "59edb20545b4.mp3",
+    "word": "ஒதுக்கீடு",
+    "mode": "indic_slice"
+  },
+  "க்கு": {
+    "file": "e0c02124efc0.mp3",
+    "word": "எனக்கு",
+    "mode": "indic_slice"
+  },
+  "க்கூ": {
+    "file": "0d9ae7729cd8.mp3",
+    "word": "சரிபார்க்கக்கூடிய",
+    "mode": "indic_slice"
+  },
+  "க்கெ": {
+    "file": "0686707c72d2.mp3",
+    "word": "தனக்கென",
+    "mode": "indic_slice"
+  },
+  "க்கே": {
+    "file": "1a06fb507852.mp3",
+    "word": "நடைமுறைக்கேற்ற",
+    "mode": "indic_slice"
+  },
+  "க்கை": {
+    "file": "d77d82458c08.mp3",
+    "word": "அறிக்கை",
+    "mode": "indic_slice"
+  },
+  "க்கொ": {
+    "file": "aac4d0aec752.mp3",
+    "word": "கற்றுக்கொள்ளப்",
+    "mode": "indic_slice"
+  },
+  "க்கோ": {
+    "file": "ac13b18d0e4e.mp3",
+    "word": "இசைக்கோவை",
+    "mode": "indic_slice"
+  },
+  "க்ஞை": {
+    "file": "9c0564c1f381.mp3",
+    "word": "சமிக்ஞையில்",
+    "mode": "indic_slice"
+  },
+  "ங்க": {
+    "file": "bc88760cbce3.mp3",
+    "word": "தூங்க",
+    "mode": "indic_slice"
+  },
+  "ங்கா": {
+    "file": "41959edfc2a0.mp3",
+    "word": "நீங்காத",
+    "mode": "indic_slice"
+  },
+  "ங்கி": {
+    "file": "a12be907b3b7.mp3",
+    "word": "மேலங்கி",
+    "mode": "indic_slice"
+  },
+  "ங்கு": {
+    "file": "279a8ae8da7c.mp3",
+    "word": "இங்கு",
+    "mode": "indic_slice"
+  },
+  "ங்கே": {
+    "file": "0db8fb2b8a78.mp3",
+    "word": "எங்கே",
+    "mode": "indic_slice"
+  },
+  "சா": {
+    "file": "b91efbaf9d09.mp3",
+    "word": "சாட்சி",
+    "mode": "indic_slice"
+  },
+  "சி": {
+    "file": "9912dbbbdc6b.mp3",
+    "word": "பசி",
+    "mode": "indic_slice"
+  },
+  "சீ": {
+    "file": "e76bb5e375f6.mp3",
+    "word": "ரசீது",
+    "mode": "indic_slice"
+  },
+  "சு": {
+    "file": "3a6c7d172a9c.mp3",
+    "word": "பரிசு",
+    "mode": "indic_slice"
+  },
+  "சூ": {
+    "file": "117e337c1200.mp3",
+    "word": "சூடான",
+    "mode": "indic_slice"
+  },
+  "செ": {
+    "file": "9946b1c904d3.mp3",
+    "word": "செய்ய",
+    "mode": "indic_slice"
+  },
+  "சே": {
+    "file": "4c0028df7fe5.mp3",
+    "word": "சேரும்",
+    "mode": "indic_slice"
+  },
+  "சை": {
+    "file": "ae8112376d87.mp3",
+    "word": "இசை",
+    "mode": "indic_slice"
+  },
+  "சொ": {
+    "file": "74bc8afd3ee3.mp3",
+    "word": "சொல்ல",
+    "mode": "indic_slice"
+  },
+  "சோ": {
+    "file": "c90140e47eb3.mp3",
+    "word": "பரிசோதனை",
+    "mode": "indic_slice"
+  },
+  "ச்ச": {
+    "file": "669f823338b0.mp3",
+    "word": "துணிச்சல்",
+    "mode": "indic_slice"
+  },
+  "ச்சீ": {
+    "file": "08e6dbcd5d49.mp3",
+    "word": "சமச்சீர்",
+    "mode": "indic_slice"
+  },
+  "ச்சு": {
+    "file": "6873f530ef78.mp3",
+    "word": "மூச்சு",
+    "mode": "indic_slice"
+  },
+  "ச்சூ": {
+    "file": "ad81f0253d7f.mp3",
+    "word": "சுற்றுச்சூழல்",
+    "mode": "indic_slice"
+  },
+  "ச்செ": {
+    "file": "e6ab02b5623d.mp3",
+    "word": "மரபுச்செல்வம்",
+    "mode": "indic_slice"
+  },
+  "ச்சை": {
+    "file": "61e74dc045e3.mp3",
+    "word": "சிகிச்சைக்கு",
+    "mode": "indic_slice"
+  },
+  "ச்சொ": {
+    "file": "898eeeeff3e2.mp3",
+    "word": "கடவுச்சொல்",
+    "mode": "indic_slice"
+  },
+  "ஞா": {
+    "file": "3521a38718b2.mp3",
+    "word": "தத்துவஞானிகள்",
+    "mode": "indic_slice"
+  },
+  "ஞ்ச": {
+    "file": "31c14a23d63c.mp3",
+    "word": "பிரபஞ்சம்",
+    "mode": "indic_slice"
+  },
+  "ஞ்சா": {
+    "file": "7379623263ca.mp3",
+    "word": "அஞ்சாதீர்கள்",
+    "mode": "indic_slice"
+  },
+  "ஞ்சு": {
+    "file": "5c15fb3bb1b7.mp3",
+    "word": "உறிஞ்சுகின்றன",
+    "mode": "indic_slice"
+  },
+  "ஞ்சை": {
+    "file": "9865dcf96da2.mp3",
+    "word": "நெஞ்சை",
+    "mode": "indic_slice"
+  },
+  "டா": {
+    "file": "7853b39cf990.mp3",
+    "word": "சூடான",
+    "mode": "indic_slice"
+  },
+  "டி": {
+    "file": "33daf3a6db85.mp3",
+    "word": "எப்படி",
+    "mode": "indic_slice"
+  },
+  "டீ": {
+    "file": "63d9c39afb22.mp3",
+    "word": "திடீர்",
+    "mode": "indic_slice"
+  },
+  "டு": {
+    "file": "e7423bd57de6.mp3",
+    "word": "வீடு",
+    "mode": "indic_slice"
+  },
+  "டை": {
+    "file": "511d1458a4cb.mp3",
+    "word": "கடை",
+    "mode": "indic_slice"
+  },
+  "டொ": {
+    "file": "4fdf2e6cd075.mp3",
+    "word": "ஒன்றோடொன்று",
+    "mode": "indic_slice"
+  },
+  "ட்க": {
+    "file": "f7a706ad3d2c.mp3",
+    "word": "கேட்கலாமா",
+    "mode": "indic_slice"
+  },
+  "ட்கொ": {
+    "file": "c2c88cf1cfe9.mp3",
+    "word": "உட்கொள்ளுங்கள்",
+    "mode": "indic_slice"
+  },
+  "ட்ச": {
+    "file": "a346698622d8.mp3",
+    "word": "நட்சத்திரங்கள்",
+    "mode": "indic_slice"
+  },
+  "ட்சி": {
+    "file": "5aaf2c3097a8.mp3",
+    "word": "சாட்சி",
+    "mode": "indic_slice"
+  },
+  "ட்ட": {
+    "file": "a1492860606e.mp3",
+    "word": "சட்ட",
+    "mode": "indic_slice"
+  },
+  "ட்டா": {
+    "file": "442d3fbf7386.mp3",
+    "word": "வீட்டார்",
+    "mode": "indic_slice"
+  },
+  "ட்டி": {
+    "file": "440cfac7dc55.mp3",
+    "word": "ரொட்டி",
+    "mode": "indic_slice"
+  },
+  "ட்டு": {
+    "file": "f97d2f717926.mp3",
+    "word": "எட்டு",
+    "mode": "indic_slice"
+  },
+  "ட்டெ": {
+    "file": "618b64a10c31.mp3",
+    "word": "மீட்டெடுப்பது",
+    "mode": "indic_slice"
+  },
+  "ட்டை": {
+    "file": "ee2af03cb5de.mp3",
+    "word": "அட்டை",
+    "mode": "indic_slice"
+  },
+  "ட்டோ": {
+    "file": "26756433f9e1.mp3",
+    "word": "திட்டமிட்டோம்",
+    "mode": "indic_slice"
+  },
+  "ட்ப": {
+    "file": "6e2bd364761c.mp3",
+    "word": "கேட்பது",
+    "mode": "indic_slice"
+  },
+  "ட்பா": {
+    "file": "1224aa16fec2.mp3",
+    "word": "கோட்பாடு",
+    "mode": "indic_slice"
+  },
+  "ட்பொ": {
+    "file": "243d5e5be5d4.mp3",
+    "word": "உட்பொருளை",
+    "mode": "indic_slice"
+  },
+  "ட்ரோ": {
+    "file": "21d30c1a705e.mp3",
+    "word": "மெட்ரோ",
+    "mode": "indic_slice"
+  },
+  "ணா": {
+    "file": "bb2af77e4fbe.mp3",
+    "word": "பரிணாமம்",
+    "mode": "indic_slice"
+  },
+  "ணி": {
+    "file": "2c53e481fa65.mp3",
+    "word": "மணி",
+    "mode": "indic_slice"
+  },
+  "ணு": {
+    "file": "6fce430f3a35.mp3",
+    "word": "நுணுக்கம்",
+    "mode": "indic_slice"
+  },
+  "ணை": {
+    "file": "fb9620796ec2.mp3",
+    "word": "கருணை",
+    "mode": "indic_slice"
+  },
+  "ண்க": {
+    "file": "c6b797f7b8c5.mp3",
+    "word": "எண்களை",
+    "mode": "indic_slice"
+  },
+  "ண்ட": {
+    "file": "b33d834e51ca.mp3",
+    "word": "நீண்ட",
+    "mode": "indic_slice"
+  },
+  "ண்டா": {
+    "file": "d9e3c80faf32.mp3",
+    "word": "கொண்டாட்டம்",
+    "mode": "indic_slice"
+  },
+  "ண்டி": {
+    "file": "ba5d8b358fac.mp3",
+    "word": "வண்டி",
+    "mode": "indic_slice"
+  },
+  "ண்டு": {
+    "file": "6aad764503c2.mp3",
+    "word": "ஆண்டு",
+    "mode": "indic_slice"
+  },
+  "ண்டை": {
+    "file": "f00776d4b886.mp3",
+    "word": "அண்டை",
+    "mode": "indic_slice"
+  },
+  "ண்ண": {
+    "file": "eb82dba6284e.mp3",
+    "word": "அண்ணன்",
+    "mode": "indic_slice"
+  },
+  "ண்ணா": {
+    "file": "90ccb804e6f9.mp3",
+    "word": "கண்ணாடி",
+    "mode": "indic_slice"
+  },
+  "ண்ணி": {
+    "file": "9b750b921bfd.mp3",
+    "word": "எண்ணிப்",
+    "mode": "indic_slice"
+  },
+  "ண்ணீ": {
+    "file": "d30592a72f9e.mp3",
+    "word": "தண்ணீர்",
+    "mode": "indic_slice"
+  },
+  "ண்ப": {
+    "file": "8a80bfd1e84e.mp3",
+    "word": "நண்பர்",
+    "mode": "indic_slice"
+  },
+  "ண்பா": {
+    "file": "533ec839adfa.mp3",
+    "word": "பண்பாடு",
+    "mode": "indic_slice"
+  },
+  "ண்மீ": {
+    "file": "34b4778ae7ea.mp3",
+    "word": "விண்மீன்",
+    "mode": "indic_slice"
+  },
+  "ண்மெ": {
+    "file": "5f0030f466e8.mp3",
+    "word": "முரண்மெய்மை",
+    "mode": "indic_slice"
+  },
+  "ண்மை": {
+    "file": "eac90659e7a7.mp3",
+    "word": "அண்மைய",
+    "mode": "indic_slice"
+  },
+  "தா": {
+    "file": "524b203bb733.mp3",
+    "word": "தாங்க",
+    "mode": "indic_slice"
+  },
+  "தி": {
+    "file": "e48531f5f609.mp3",
+    "word": "பொதி",
+    "mode": "indic_slice"
+  },
+  "தீ": {
+    "file": "aee737897d08.mp3",
+    "word": "தீர்வு",
+    "mode": "indic_slice"
+  },
+  "து": {
+    "file": "f62993abfd7f.mp3",
+    "word": "அது",
+    "mode": "indic_slice"
+  },
+  "தூ": {
+    "file": "8f993eea478c.mp3",
+    "word": "தூங்க",
+    "mode": "indic_slice"
+  },
+  "தெ": {
+    "file": "1b33548ef955.mp3",
+    "word": "தெளிவாக",
+    "mode": "indic_slice"
+  },
+  "தே": {
+    "file": "b1b74c175b01.mp3",
+    "word": "தேவை",
+    "mode": "indic_slice"
+  },
+  "தை": {
+    "file": "bb23d971530e.mp3",
+    "word": "கதை",
+    "mode": "indic_slice"
+  },
+  "தொ": {
+    "file": "58d93b574baf.mp3",
+    "word": "தொடர்",
+    "mode": "indic_slice"
+  },
+  "தோ": {
+    "file": "199d71fd2615.mp3",
+    "word": "தோழி",
+    "mode": "indic_slice"
+  },
+  "த்த": {
+    "file": "b39e1898a202.mp3",
+    "word": "அடுத்த",
+    "mode": "indic_slice"
+  },
+  "த்தா": {
+    "file": "268eaf413c86.mp3",
+    "word": "தாத்தா",
+    "mode": "indic_slice"
+  },
+  "த்தி": {
+    "file": "a247b2a7f0c2.mp3",
+    "word": "உத்தி",
+    "mode": "indic_slice"
+  },
+  "த்து": {
+    "file": "6af61a3fd0ea.mp3",
+    "word": "பத்து",
+    "mode": "indic_slice"
+  },
+  "த்தே": {
+    "file": "ca6d1d4bedd5.mp3",
+    "word": "படித்தேன்",
+    "mode": "indic_slice"
+  },
+  "த்தை": {
+    "file": "98f82c2bd63c.mp3",
+    "word": "லாபத்தை",
+    "mode": "indic_slice"
+  },
+  "த்தோ": {
+    "file": "56f7ba2ad161.mp3",
+    "word": "முடித்தோம்",
+    "mode": "indic_slice"
+  },
+  "நா": {
+    "file": "8aed544a847a.mp3",
+    "word": "நாளை",
+    "mode": "indic_slice"
+  },
+  "நி": {
+    "file": "e8d905509628.mp3",
+    "word": "நிதி",
+    "mode": "indic_slice"
+  },
+  "நீ": {
+    "file": "a88a80ddfcef.mp3",
+    "word": "நீல",
+    "mode": "indic_slice"
+  },
+  "நு": {
+    "file": "4deb04312f1d.mp3",
+    "word": "நுண்",
+    "mode": "indic_slice"
+  },
+  "நூ": {
+    "file": "daab758ba546.mp3",
+    "word": "நூற்றுக்கணக்கான",
+    "mode": "indic_slice"
+  },
+  "நெ": {
+    "file": "bbd4d5650a66.mp3",
+    "word": "நெஞ்சை",
+    "mode": "indic_slice"
+  },
+  "நே": {
+    "file": "5cf588c3427e.mp3",
+    "word": "நேற்று",
+    "mode": "indic_slice"
+  },
+  "நை": {
+    "file": "c0f2610d3305.mp3",
+    "word": "நையாண்டியைப்",
+    "mode": "indic_slice"
+  },
+  "நோ": {
+    "file": "191392b17ceb.mp3",
+    "word": "நோய்",
+    "mode": "indic_slice"
+  },
+  "ந்த": {
+    "file": "e5daa755403f.mp3",
+    "word": "இந்த",
+    "mode": "indic_slice"
+  },
+  "ந்தா": {
+    "file": "eab12abf571c.mp3",
+    "word": "வந்தார்",
+    "mode": "indic_slice"
+  },
+  "ந்தி": {
+    "file": "fa82d40f80ea.mp3",
+    "word": "சந்திப்பு",
+    "mode": "indic_slice"
+  },
+  "ந்தீ": {
+    "file": "48986d46d495.mp3",
+    "word": "வந்தீர்கள்",
+    "mode": "indic_slice"
+  },
+  "ந்து": {
+    "file": "095408db663c.mp3",
+    "word": "வந்து",
+    "mode": "indic_slice"
+  },
+  "ந்தே": {
+    "file": "b9fef709e030.mp3",
+    "word": "சந்தேகத்திற்கு",
+    "mode": "indic_slice"
+  },
+  "ந்தை": {
+    "file": "8f95e345ee2d.mp3",
+    "word": "சந்தை",
+    "mode": "indic_slice"
+  },
+  "ந்தோ": {
+    "file": "4dadb9ad569d.mp3",
+    "word": "அடைந்தோம்",
+    "mode": "indic_slice"
+  },
+  "னா": {
+    "file": "f7de5f1890d5.mp3",
+    "word": "ஆனால்",
+    "mode": "indic_slice"
+  },
+  "னி": {
+    "file": "699589846062.mp3",
+    "word": "பனி",
+    "mode": "indic_slice"
+  },
+  "னீ": {
+    "file": "ae33feff248d.mp3",
+    "word": "தூங்கினீர்களா",
+    "mode": "indic_slice"
+  },
+  "னு": {
+    "file": "18bea8c8535c.mp3",
+    "word": "ஏதேனும்",
+    "mode": "indic_slice"
+  },
+  "னெ": {
+    "file": "10baac88e2ad.mp3",
+    "word": "ஏனெனில்",
+    "mode": "indic_slice"
+  },
+  "னே": {
+    "file": "0be987ed431c.mp3",
+    "word": "தயாரானேன்",
+    "mode": "indic_slice"
+  },
+  "னை": {
+    "file": "7a7c0bd017ec.mp3",
+    "word": "நினைவு",
+    "mode": "indic_slice"
+  },
+  "னோ": {
+    "file": "5e2b8bce3f45.mp3",
+    "word": "ஏறினோம்",
+    "mode": "indic_slice"
+  },
+  "ன்கா": {
+    "file": "abb34a045a34.mp3",
+    "word": "நான்காவது",
+    "mode": "indic_slice"
+  },
+  "ன்கு": {
+    "file": "c8de6953a70e.mp3",
+    "word": "நான்கு",
+    "mode": "indic_slice"
+  },
+  "ன்சா": {
+    "file": "f2e7043293a4.mp3",
+    "word": "மின்சாரப்",
+    "mode": "indic_slice"
+  },
+  "ன்த": {
+    "file": "501c26f9ec94.mp3",
+    "word": "மின்தகடுகள்",
+    "mode": "indic_slice"
+  },
+  "ன்ன": {
+    "file": "7ffdbc14559b.mp3",
+    "word": "என்ன",
+    "mode": "indic_slice"
+  },
+  "ன்னா": {
+    "file": "2b375f549a14.mp3",
+    "word": "சொன்னார்",
+    "mode": "indic_slice"
+  },
+  "ன்னி": {
+    "file": "3af849481dbe.mp3",
+    "word": "மன்னித்து",
+    "mode": "indic_slice"
+  },
+  "ன்னீ": {
+    "file": "ab59a09e7bf2.mp3",
+    "word": "நன்னீர்",
+    "mode": "indic_slice"
+  },
+  "ன்னு": {
+    "file": "6e6eb5e1e61f.mp3",
+    "word": "மின்னுகின்றன",
+    "mode": "indic_slice"
+  },
+  "ன்னெ": {
+    "file": "f4f8bff44b13.mp3",
+    "word": "முன்னெப்போதும்",
+    "mode": "indic_slice"
+  },
+  "ன்னே": {
+    "file": "c71cd6f45dc2.mp3",
+    "word": "முன்னேறிச்",
+    "mode": "indic_slice"
+  },
+  "ன்னை": {
+    "file": "3f6d482b5a9c.mp3",
+    "word": "என்னை",
+    "mode": "indic_slice"
+  },
+  "ன்னோ": {
+    "file": "3ae6452ee0ba.mp3",
+    "word": "முன்னோக்கி",
+    "mode": "indic_slice"
+  },
+  "ன்ப": {
+    "file": "0a86a4ec0a91.mp3",
+    "word": "இன்ப",
+    "mode": "indic_slice"
+  },
+  "ன்பா": {
+    "file": "bb4c16486269.mp3",
+    "word": "அன்பான",
+    "mode": "indic_slice"
+  },
+  "ன்பு": {
+    "file": "6cead80e86b8.mp3",
+    "word": "அன்புடன்",
+    "mode": "indic_slice"
+  },
+  "ன்பே": {
+    "file": "7abb0e0edb0a.mp3",
+    "word": "முன்பே",
+    "mode": "indic_slice"
+  },
+  "ன்பொ": {
+    "file": "35faa3eb3088.mp3",
+    "word": "மென்பொருள்",
+    "mode": "indic_slice"
+  },
+  "ன்மி": {
+    "file": "7ca78e34decb.mp3",
+    "word": "திறன்மிகு",
+    "mode": "indic_slice"
+  },
+  "ன்மை": {
+    "file": "5d9cb2fcf02a.mp3",
+    "word": "நன்மை",
+    "mode": "indic_slice"
+  },
+  "ன்மொ": {
+    "file": "d2a5c76599b5.mp3",
+    "word": "முன்மொழிவு",
+    "mode": "indic_slice"
+  },
+  "ன்ற": {
+    "file": "4f2ecd0dcd6c.mp3",
+    "word": "வென்ற",
+    "mode": "indic_slice"
+  },
+  "ன்றா": {
+    "file": "978601eb1b75.mp3",
+    "word": "நன்றாக",
+    "mode": "indic_slice"
+  },
+  "ன்றி": {
+    "file": "76de5953eb06.mp3",
+    "word": "நன்றி",
+    "mode": "indic_slice"
+  },
+  "ன்று": {
+    "file": "9267e2d730be.mp3",
+    "word": "இன்று",
+    "mode": "indic_slice"
+  },
+  "ன்றை": {
+    "file": "34bc3bc53382.mp3",
+    "word": "இன்றைய",
+    "mode": "indic_slice"
+  },
+  "ன்றோ": {
+    "file": "f271de5710f1.mp3",
+    "word": "ஒன்றோடொன்று",
+    "mode": "indic_slice"
+  },
+  "ன்வெ": {
+    "file": "29da4ed3c9aa.mp3",
+    "word": "வான்வெளி",
+    "mode": "indic_slice"
+  },
+  "பா": {
+    "file": "ce02f894fb6e.mp3",
+    "word": "பால்",
+    "mode": "indic_slice"
+  },
+  "பி": {
+    "file": "cf10cda9645f.mp3",
+    "word": "காபி",
+    "mode": "indic_slice"
+  },
+  "பு": {
+    "file": "83c5e28b4b0e.mp3",
+    "word": "மரபு",
+    "mode": "indic_slice"
+  },
+  "பூ": {
+    "file": "84e157bd13c6.mp3",
+    "word": "பூக்கள்",
+    "mode": "indic_slice"
+  },
+  "பெ": {
+    "file": "548c1ee46a0d.mp3",
+    "word": "பெய்ய",
+    "mode": "indic_slice"
+  },
+  "பே": {
+    "file": "77fc800cb9f1.mp3",
+    "word": "பேசக்",
+    "mode": "indic_slice"
+  },
+  "பை": {
+    "file": "f901bd13c347.mp3",
+    "word": "பையை",
+    "mode": "indic_slice"
+  },
+  "பொ": {
+    "file": "673c4e9cedda.mp3",
+    "word": "பொதி",
+    "mode": "indic_slice"
+  },
+  "போ": {
+    "file": "f9672b5e9a17.mp3",
+    "word": "போது",
+    "mode": "indic_slice"
+  },
+  "ப்ப": {
+    "file": "05e2623fb8a5.mp3",
+    "word": "எப்படி",
+    "mode": "indic_slice"
+  },
+  "ப்பா": {
+    "file": "461dfffbfc08.mp3",
+    "word": "அப்பா",
+    "mode": "indic_slice"
+  },
+  "ப்பி": {
+    "file": "d2f8bf303f93.mp3",
+    "word": "சேமிப்பில்",
+    "mode": "indic_slice"
+  },
+  "ப்பீ": {
+    "file": "bc6623620531.mp3",
+    "word": "மதிப்பீட்டு",
+    "mode": "indic_slice"
+  },
+  "ப்பு": {
+    "file": "d3408f116b67.mp3",
+    "word": "வகுப்பு",
+    "mode": "indic_slice"
+  },
+  "ப்பே": {
+    "file": "5d38d136f51e.mp3",
+    "word": "குறிப்பேடு",
+    "mode": "indic_slice"
+  },
+  "ப்பை": {
+    "file": "9a53d4486c52.mp3",
+    "word": "கோப்பை",
+    "mode": "indic_slice"
+  },
+  "ப்போ": {
+    "file": "0a9ec8f2c244.mp3",
+    "word": "எப்போது",
+    "mode": "indic_slice"
+  },
+  "மா": {
+    "file": "07d89e6858ae.mp3",
+    "word": "மாலை",
+    "mode": "indic_slice"
+  },
+  "மி": {
+    "file": "e78db45efc87.mp3",
+    "word": "மிக",
+    "mode": "indic_slice"
+  },
+  "மீ": {
+    "file": "a6a545a68f59.mp3",
+    "word": "மீது",
+    "mode": "indic_slice"
+  },
+  "மு": {
+    "file": "3b8fc8c518d9.mp3",
+    "word": "முன்",
+    "mode": "indic_slice"
+  },
+  "மூ": {
+    "file": "5ba03e32669e.mp3",
+    "word": "மூல",
+    "mode": "indic_slice"
+  },
+  "மெ": {
+    "file": "e7738a8878fd.mp3",
+    "word": "மெட்ரோ",
+    "mode": "indic_slice"
+  },
+  "மே": {
+    "file": "da5fc32c4e8a.mp3",
+    "word": "மேசை",
+    "mode": "indic_slice"
+  },
+  "மை": {
+    "file": "69f558c38bad.mp3",
+    "word": "அமைய",
+    "mode": "indic_slice"
+  },
+  "மொ": {
+    "file": "23f08af91e9f.mp3",
+    "word": "மொழி",
+    "mode": "indic_slice"
+  },
+  "ம்ப": {
+    "file": "3aa7580a08d6.mp3",
+    "word": "குடும்பம்",
+    "mode": "indic_slice"
+  },
+  "ம்பா": {
+    "file": "3c22fae0e81e.mp3",
+    "word": "பெரும்பாலும்",
+    "mode": "indic_slice"
+  },
+  "ம்பி": {
+    "file": "1e1fe0d234e6.mp3",
+    "word": "நம்பிக்கை",
+    "mode": "indic_slice"
+  },
+  "ம்பு": {
+    "file": "793f05317fdf.mp3",
+    "word": "வரம்பு",
+    "mode": "indic_slice"
+  },
+  "ம்போ": {
+    "file": "12d8f2472c2d.mp3",
+    "word": "இருக்கும்போது",
+    "mode": "indic_slice"
+  },
+  "ம்மா": {
+    "file": "f1ef95d23b1e.mp3",
+    "word": "அம்மா",
+    "mode": "indic_slice"
+  },
+  "யா": {
+    "file": "5db328ee467e.mp3",
+    "word": "மாயா",
+    "mode": "indic_slice"
+  },
+  "யி": {
+    "file": "6ccf0935f0ec.mp3",
+    "word": "வயிறு",
+    "mode": "indic_slice"
+  },
+  "யீ": {
+    "file": "7ae6f43011f6.mp3",
+    "word": "புவியீர்ப்பு",
+    "mode": "indic_slice"
+  },
+  "யு": {
+    "file": "12f233aa066a.mp3",
+    "word": "ஆராயும்",
+    "mode": "indic_slice"
+  },
+  "யெ": {
+    "file": "6d3b636b36aa.mp3",
+    "word": "கையெழுத்திட்டனர்",
+    "mode": "indic_slice"
+  },
+  "யே": {
+    "file": "113e86a57e56.mp3",
+    "word": "வழியே",
+    "mode": "indic_slice"
+  },
+  "யை": {
+    "file": "67580a556471.mp3",
+    "word": "பையை",
+    "mode": "indic_slice"
+  },
+  "ய்க": {
+    "file": "713ff72ef14c.mp3",
+    "word": "காய்கறிகள்",
+    "mode": "indic_slice"
+  },
+  "ய்கி": {
+    "file": "59a37676598a.mp3",
+    "word": "பாய்கிறது",
+    "mode": "indic_slice"
+  },
+  "ய்ச்ச": {
+    "file": "b35a4834edb7.mp3",
+    "word": "காய்ச்சல்",
+    "mode": "indic_slice"
+  },
+  "ய்ச்சி": {
+    "file": "b4b8f3fec570.mp3",
+    "word": "ஆராய்ச்சி",
+    "mode": "indic_slice"
+  },
+  "ய்த": {
+    "file": "d036f483d962.mp3",
+    "word": "செய்தன",
+    "mode": "indic_slice"
+  },
+  "ய்தா": {
+    "file": "f6d7a55ef79e.mp3",
+    "word": "செய்தால்",
+    "mode": "indic_slice"
+  },
+  "ய்தி": {
+    "file": "edf240f0feac.mp3",
+    "word": "செய்தி",
+    "mode": "indic_slice"
+  },
+  "ய்து": {
+    "file": "289d59c794ee.mp3",
+    "word": "தயவுசெய்து",
+    "mode": "indic_slice"
+  },
+  "ய்தோ": {
+    "file": "0b4c85ff21b4.mp3",
+    "word": "செய்தோம்",
+    "mode": "indic_slice"
+  },
+  "ய்ப்பு": {
+    "file": "40ead8adb4c8.mp3",
+    "word": "வாய்ப்பு",
+    "mode": "indic_slice"
+  },
+  "ய்ப்பை": {
+    "file": "2c26316b6c0f.mp3",
+    "word": "வாய்ப்பைக்",
+    "mode": "indic_slice"
+  },
+  "ய்மை": {
+    "file": "89da9d1cf441.mp3",
+    "word": "தூய்மையான",
+    "mode": "indic_slice"
+  },
+  "ய்ய": {
+    "file": "300139a98aeb.mp3",
+    "word": "பெய்ய",
+    "mode": "indic_slice"
+  },
+  "ய்யு": {
+    "file": "9c9dd952f4d8.mp3",
+    "word": "செய்யும்",
+    "mode": "indic_slice"
+  },
+  "ய்வ": {
+    "file": "48325b401d1b.mp3",
+    "word": "செய்வதே",
+    "mode": "indic_slice"
+  },
+  "ய்வா": {
+    "file": "50ab44b7120b.mp3",
+    "word": "ஆய்வாளர்களுக்குப்",
+    "mode": "indic_slice"
+  },
+  "ய்வு": {
+    "file": "783f35d57cf5.mp3",
+    "word": "ஓய்வு",
+    "mode": "indic_slice"
+  },
+  "ய்வை": {
+    "file": "8f7c0ef5c9e6.mp3",
+    "word": "மீளாய்வைச்",
+    "mode": "indic_slice"
+  },
+  "ரா": {
+    "file": "2776a2eb4a7f.mp3",
+    "word": "நேராக",
+    "mode": "indic_slice"
+  },
+  "ரி": {
+    "file": "607c863566ef.mp3",
+    "word": "பெரிய",
+    "mode": "indic_slice"
+  },
+  "ரு": {
+    "file": "bbd3d5baba18.mp3",
+    "word": "ஒரு",
+    "mode": "indic_slice"
+  },
+  "ரூ": {
+    "file": "be46112d1a4a.mp3",
+    "word": "நிரூபிக்கிறது",
+    "mode": "indic_slice"
+  },
+  "ரே": {
+    "file": "31320b2d202a.mp3",
+    "word": "ஒரே",
+    "mode": "indic_slice"
+  },
+  "ரை": {
+    "file": "fd2a5d9b7463.mp3",
+    "word": "வரை",
+    "mode": "indic_slice"
+  },
+  "ரொ": {
+    "file": "ff44ec670356.mp3",
+    "word": "ரொட்டி",
+    "mode": "indic_slice"
+  },
+  "ரோ": {
+    "file": "23dff3618761.mp3",
+    "word": "ஆரோக்கியமான",
+    "mode": "indic_slice"
+  },
+  "ர்க": {
+    "file": "48e9a53d599f.mp3",
+    "word": "அவர்கள்",
+    "mode": "indic_slice"
+  },
+  "ர்கா": {
+    "file": "f614c5e9a030.mp3",
+    "word": "குளிர்கால",
+    "mode": "indic_slice"
+  },
+  "ர்கி": {
+    "file": "053d29e2ddb7.mp3",
+    "word": "வளர்கிறது",
+    "mode": "indic_slice"
+  },
+  "ர்கொ": {
+    "file": "57c0e9d79043.mp3",
+    "word": "எதிர்கொண்டது",
+    "mode": "indic_slice"
+  },
+  "ர்க்க": {
+    "file": "3beabb2dd9ea.mp3",
+    "word": "பார்க்க",
+    "mode": "indic_slice"
+  },
+  "ர்க்கி": {
+    "file": "f1ec2dad3372.mp3",
+    "word": "தீர்க்கின்றன",
+    "mode": "indic_slice"
+  },
+  "ர்சி": {
+    "file": "3520c044e48c.mp3",
+    "word": "விமர்சிக்க",
+    "mode": "indic_slice"
+  },
+  "ர்ச்சி": {
+    "file": "c6ad7c2fb53e.mp3",
+    "word": "அதிர்ச்சி",
+    "mode": "indic_slice"
+  },
+  "ர்ண": {
+    "file": "e9ac43a5c6de.mp3",
+    "word": "நிர்ணயிக்கப்பட்ட",
+    "mode": "indic_slice"
+  },
+  "ர்த": {
+    "file": "0f38490af053.mp3",
+    "word": "உணர்தல்",
+    "mode": "indic_slice"
+  },
+  "ர்தி": {
+    "file": "07008d350ae8.mp3",
+    "word": "சீர்திருத்தம்",
+    "mode": "indic_slice"
+  },
+  "ர்த்த": {
+    "file": "1df4573ec60a.mp3",
+    "word": "பார்த்தல்",
+    "mode": "indic_slice"
+  },
+  "ர்த்தா": {
+    "file": "f6401f633812.mp3",
+    "word": "பார்த்தால்",
+    "mode": "indic_slice"
+  },
+  "ர்த்தி": {
+    "file": "7475ebc5c5f7.mp3",
+    "word": "போர்த்தியது",
+    "mode": "indic_slice"
+  },
+  "ர்த்து": {
+    "file": "be3d5dbc4c6c.mp3",
+    "word": "தீர்த்து",
+    "mode": "indic_slice"
+  },
+  "ர்த்தெ": {
+    "file": "67bbc96a4dc2.mp3",
+    "word": "வளர்த்தெடுக்க",
+    "mode": "indic_slice"
+  },
+  "ர்த்தை": {
+    "file": "34b18b0ad60f.mp3",
+    "word": "பேச்சுவார்த்தை",
+    "mode": "indic_slice"
+  },
+  "ர்த்தோ": {
+    "file": "02de5144aee2.mp3",
+    "word": "பார்த்தோம்",
+    "mode": "indic_slice"
+  },
+  "ர்ந்த": {
+    "file": "2533d843ff4e.mp3",
+    "word": "உயர்ந்த",
+    "mode": "indic_slice"
+  },
+  "ர்ந்து": {
+    "file": "373514d715ec.mp3",
+    "word": "அமர்ந்து",
+    "mode": "indic_slice"
+  },
+  "ர்ப": {
+    "file": "b94a1c563c21.mp3",
+    "word": "கார்பனை",
+    "mode": "indic_slice"
+  },
+  "ர்பா": {
+    "file": "6b13878ce9f5.mp3",
+    "word": "தொடர்பாடல்",
+    "mode": "indic_slice"
+  },
+  "ர்பு": {
+    "file": "be708b4fc7b8.mp3",
+    "word": "சார்புநிலை",
+    "mode": "indic_slice"
+  },
+  "ர்ப்ப": {
+    "file": "46547b45fd5c.mp3",
+    "word": "பார்ப்பதை",
+    "mode": "indic_slice"
+  },
+  "ர்ப்பா": {
+    "file": "4a6c6a573cf3.mp3",
+    "word": "நீர்ப்பாசனம்",
+    "mode": "indic_slice"
+  },
+  "ர்ப்பி": {
+    "file": "7835c59e59ea.mp3",
+    "word": "தீர்ப்பிற்கு",
+    "mode": "indic_slice"
+  },
+  "ர்ப்பு": {
+    "file": "0e90cd28121e.mp3",
+    "word": "தீர்ப்பு",
+    "mode": "indic_slice"
+  },
+  "ர்ப்போ": {
+    "file": "4623eec6f1a3.mp3",
+    "word": "சரிபார்ப்போம்",
+    "mode": "indic_slice"
+  },
+  "ர்ம": {
+    "file": "5c83491480e8.mp3",
+    "word": "தர்மசங்கடம்",
+    "mode": "indic_slice"
+  },
+  "ர்மா": {
+    "file": "f4ccd930e135.mp3",
+    "word": "தீர்மானிக்கிறது",
+    "mode": "indic_slice"
+  },
+  "ர்மை": {
+    "file": "5059e2b5e590.mp3",
+    "word": "நேர்மை",
+    "mode": "indic_slice"
+  },
+  "ர்வ": {
+    "file": "ca692b95e414.mp3",
+    "word": "ஆர்வம்",
+    "mode": "indic_slice"
+  },
+  "ர்வி": {
+    "file": "8a900e981660.mp3",
+    "word": "தேர்வின்",
+    "mode": "indic_slice"
+  },
+  "ர்வு": {
+    "file": "5d0a44f27f3d.mp3",
+    "word": "தேர்வு",
+    "mode": "indic_slice"
+  },
+  "ர்வை": {
+    "file": "b4b2423361b2.mp3",
+    "word": "புலனுணர்வை",
+    "mode": "indic_slice"
+  },
+  "றா": {
+    "file": "038a11a4b345.mp3",
+    "word": "நெய்கிறார்",
+    "mode": "indic_slice"
+  },
+  "றி": {
+    "file": "4f687229d9c2.mp3",
+    "word": "சிறிய",
+    "mode": "indic_slice"
+  },
+  "றீ": {
+    "file": "060cbdccb15d.mp3",
+    "word": "பேசுகிறீர்கள்",
+    "mode": "indic_slice"
+  },
+  "று": {
+    "file": "691742ba928c.mp3",
+    "word": "ஆறு",
+    "mode": "indic_slice"
+  },
+  "றே": {
+    "file": "df1e58d1fe8f.mp3",
+    "word": "செய்கிறேன்",
+    "mode": "indic_slice"
+  },
+  "றை": {
+    "file": "1d1c5af33e3c.mp3",
+    "word": "அறை",
+    "mode": "indic_slice"
+  },
+  "றோ": {
+    "file": "98bc0efd779e.mp3",
+    "word": "செய்கிறோம்",
+    "mode": "indic_slice"
+  },
+  "ற்க": {
+    "file": "06a0eef10481.mp3",
+    "word": "கடற்கரை",
+    "mode": "indic_slice"
+  },
+  "ற்கா": {
+    "file": "cfe33e9ac2ec.mp3",
+    "word": "ஆண்டிற்கான",
+    "mode": "indic_slice"
+  },
+  "ற்கி": {
+    "file": "26e84b881081.mp3",
+    "word": "இதற்கிடையில்",
+    "mode": "indic_slice"
+  },
+  "ற்கு": {
+    "file": "893287e02f2f.mp3",
+    "word": "இதற்கு",
+    "mode": "indic_slice"
+  },
+  "ற்கை": {
+    "file": "83bf02f03e31.mp3",
+    "word": "இயற்கையுடன்",
+    "mode": "indic_slice"
+  },
+  "ற்சி": {
+    "file": "5f2354b380c4.mp3",
+    "word": "பயிற்சி",
+    "mode": "indic_slice"
+  },
+  "ற்ப": {
+    "file": "5b5c71732ced.mp3",
+    "word": "ஏற்ப",
+    "mode": "indic_slice"
+  },
+  "ற்பெ": {
+    "file": "b3c4af616ed3.mp3",
+    "word": "தற்பெருமையை",
+    "mode": "indic_slice"
+  },
+  "ற்போ": {
+    "file": "7fc173d25058.mp3",
+    "word": "பூத்தாற்போல்",
+    "mode": "indic_slice"
+  },
+  "ற்ற": {
+    "file": "f8fd2452ddd2.mp3",
+    "word": "ஏற்ற",
+    "mode": "indic_slice"
+  },
+  "ற்றா": {
+    "file": "e3d306735389.mp3",
+    "word": "நூற்றாண்டுகளையும்",
+    "mode": "indic_slice"
+  },
+  "ற்றி": {
+    "file": "079f44760383.mp3",
+    "word": "பற்றி",
+    "mode": "indic_slice"
+  },
+  "ற்று": {
+    "file": "90b99043da14.mp3",
+    "word": "சற்று",
+    "mode": "indic_slice"
+  },
+  "ற்றை": {
+    "file": "d3c7a9d37d47.mp3",
+    "word": "வரலாற்றைக்",
+    "mode": "indic_slice"
+  },
+  "ற்றொ": {
+    "file": "e3b8459c2dc4.mp3",
+    "word": "மற்றொரு",
+    "mode": "indic_slice"
+  },
+  "ற்றோ": {
+    "file": "473a2e26509f.mp3",
+    "word": "பெற்றோம்",
+    "mode": "indic_slice"
+  },
+  "லா": {
+    "file": "c6f26e4cbd43.mp3",
+    "word": "லாபம்",
+    "mode": "indic_slice"
+  },
+  "லி": {
+    "file": "bc67683b2ea2.mp3",
+    "word": "வலி",
+    "mode": "indic_slice"
+  },
+  "லீ": {
+    "file": "d95bb88ee2fa.mp3",
+    "word": "முதலீடு",
+    "mode": "indic_slice"
+  },
+  "லு": {
+    "file": "f1486cb311fc.mp3",
+    "word": "மேலும்",
+    "mode": "indic_slice"
+  },
+  "லே": {
+    "file": "1bb064a64480.mp3",
+    "word": "லேசான",
+    "mode": "indic_slice"
+  },
+  "லை": {
+    "file": "b516b2e67566.mp3",
+    "word": "மலை",
+    "mode": "indic_slice"
+  },
+  "லோ": {
+    "file": "8df249372a88.mp3",
+    "word": "கடலோரச்",
+    "mode": "indic_slice"
+  },
+  "ல்க": {
+    "file": "f730309f46ee.mp3",
+    "word": "சவால்களை",
+    "mode": "indic_slice"
+  },
+  "ல்கி": {
+    "file": "e345bccecb11.mp3",
+    "word": "சொல்கிறது",
+    "mode": "indic_slice"
+  },
+  "ல்சா": {
+    "file": "9930df74e377.mp3",
+    "word": "கடல்சார்",
+    "mode": "indic_slice"
+  },
+  "ல்த": {
+    "file": "edb59871aac7.mp3",
+    "word": "பல்தரப்பு",
+    "mode": "indic_slice"
+  },
+  "ல்தா": {
+    "file": "a6b87703b5b0.mp3",
+    "word": "புரிந்துகொள்வதில்தான்",
+    "mode": "indic_slice"
+  },
+  "ல்து": {
+    "file": "b7d1d7351aab.mp3",
+    "word": "காவல்துறை",
+    "mode": "indic_slice"
+  },
+  "ல்ப": {
+    "file": "6c12b7d93fa3.mp3",
+    "word": "கால்பந்து",
+    "mode": "indic_slice"
+  },
+  "ல்பா": {
+    "file": "90e526306e07.mp3",
+    "word": "இயல்பானது",
+    "mode": "indic_slice"
+  },
+  "ல்பை": {
+    "file": "396ed188640b.mp3",
+    "word": "இயல்பைப்",
+    "mode": "indic_slice"
+  },
+  "ல்மு": {
+    "file": "426beafba76e.mp3",
+    "word": "செயல்முறை",
+    "mode": "indic_slice"
+  },
+  "ல்ல": {
+    "file": "f674feeac497.mp3",
+    "word": "சொல்ல",
+    "mode": "indic_slice"
+  },
+  "ல்லா": {
+    "file": "586171402911.mp3",
+    "word": "எல்லா",
+    "mode": "indic_slice"
+  },
+  "ல்லி": {
+    "file": "9d6a8ed61f5d.mp3",
+    "word": "துல்லியம்",
+    "mode": "indic_slice"
+  },
+  "ல்லு": {
+    "file": "07f731f27da6.mp3",
+    "word": "செல்லும்",
+    "mode": "indic_slice"
+  },
+  "ல்லெ": {
+    "file": "e3c2adbb5367.mp3",
+    "word": "நல்லெண்ணத்துடன்",
+    "mode": "indic_slice"
+  },
+  "ல்லை": {
+    "file": "9b82696d818a.mp3",
+    "word": "இல்லை",
+    "mode": "indic_slice"
+  },
+  "ல்வ": {
+    "file": "d19fb247d918.mp3",
+    "word": "செல்வது",
+    "mode": "indic_slice"
+  },
+  "ல்வா": {
+    "file": "2ebf3f9e4311.mp3",
+    "word": "நல்வாழ்த்துகள்",
+    "mode": "indic_slice"
+  },
+  "ல்வி": {
+    "file": "bf0c1ca7143f.mp3",
+    "word": "கல்வி",
+    "mode": "indic_slice"
+  },
+  "ல்வோ": {
+    "file": "cb8750c50ea8.mp3",
+    "word": "செல்வோம்",
+    "mode": "indic_slice"
+  },
+  "ளா": {
+    "file": "06bbc44906fd.mp3",
+    "word": "மக்களாட்சி",
+    "mode": "indic_slice"
+  },
+  "ளி": {
+    "file": "848c92ef30ac.mp3",
+    "word": "ஒளி",
+    "mode": "indic_slice"
+  },
+  "ளு": {
+    "file": "60fbb965a2f8.mp3",
+    "word": "கேளுங்கள்",
+    "mode": "indic_slice"
+  },
+  "ளே": {
+    "file": "63a3093a69a6.mp3",
+    "word": "தீர்வுகளே",
+    "mode": "indic_slice"
+  },
+  "ளை": {
+    "file": "5073477e1f95.mp3",
+    "word": "நாளை",
+    "mode": "indic_slice"
+  },
+  "ள்க": {
+    "file": "fb3510553404.mp3",
+    "word": "திரள்களை",
+    "mode": "indic_slice"
+  },
+  "ள்கி": {
+    "file": "9c45f09223a2.mp3",
+    "word": "எதிர்கொள்கிறது",
+    "mode": "indic_slice"
+  },
+  "ள்கை": {
+    "file": "f17c324dabb8.mp3",
+    "word": "கொள்கை",
+    "mode": "indic_slice"
+  },
+  "ள்த": {
+    "file": "e112c4b30e1d.mp3",
+    "word": "மீள்தன்மை",
+    "mode": "indic_slice"
+  },
+  "ள்ள": {
+    "file": "6917ff1283e1.mp3",
+    "word": "உள்ள",
+    "mode": "indic_slice"
+  },
+  "ள்ளா": {
+    "file": "230a00059ac0.mp3",
+    "word": "உள்ளாட்சி",
+    "mode": "indic_slice"
+  },
+  "ள்ளி": {
+    "file": "5ff675efebb0.mp3",
+    "word": "பள்ளி",
+    "mode": "indic_slice"
+  },
+  "ள்ளு": {
+    "file": "7aff650a2f95.mp3",
+    "word": "தள்ளுபடி",
+    "mode": "indic_slice"
+  },
+  "ள்ளூ": {
+    "file": "d1fb55ed228a.mp3",
+    "word": "உள்ளூர்",
+    "mode": "indic_slice"
+  },
+  "ள்ளே": {
+    "file": "18a42e722eea.mp3",
+    "word": "உள்ளே",
+    "mode": "indic_slice"
+  },
+  "ள்ளை": {
+    "file": "2a69b554ffa6.mp3",
+    "word": "வெள்ளை",
+    "mode": "indic_slice"
+  },
+  "ள்ளொ": {
+    "file": "b113148affdf.mp3",
+    "word": "உள்ளொளி",
+    "mode": "indic_slice"
+  },
+  "ள்வ": {
+    "file": "a8e8bddc5902.mp3",
+    "word": "ஏற்றுக்கொள்வது",
+    "mode": "indic_slice"
+  },
+  "ள்வி": {
+    "file": "9e19fe644f88.mp3",
+    "word": "கேள்வி",
+    "mode": "indic_slice"
+  },
+  "ள்வீ": {
+    "file": "29484eb4f49b.mp3",
+    "word": "கொள்வீர்களா",
+    "mode": "indic_slice"
+  },
+  "ழா": {
+    "file": "5d1d39204b79.mp3",
+    "word": "விழா",
+    "mode": "indic_slice"
+  },
+  "ழி": {
+    "file": "e212fc76c48a.mp3",
+    "word": "வழி",
+    "mode": "indic_slice"
+  },
+  "ழு": {
+    "file": "1cc1e9a16677.mp3",
+    "word": "ஏழு",
+    "mode": "indic_slice"
+  },
+  "ழை": {
+    "file": "04fedb1be57e.mp3",
+    "word": "மழை",
+    "mode": "indic_slice"
+  },
+  "ழ்கி": {
+    "file": "84857bd39d31.mp3",
+    "word": "திகழ்கின்றன",
+    "mode": "indic_slice"
+  },
+  "ழ்க்கை": {
+    "file": "0695d858d574.mp3",
+    "word": "வாழ்க்கை",
+    "mode": "indic_slice"
+  },
+  "ழ்ச்சி": {
+    "file": "a15583376d08.mp3",
+    "word": "மகிழ்ச்சி",
+    "mode": "indic_slice"
+  },
+  "ழ்த்து": {
+    "file": "1c7c9f4d1faf.mp3",
+    "word": "நல்வாழ்த்துகள்",
+    "mode": "indic_slice"
+  },
+  "ழ்நா": {
+    "file": "2d11a3215528.mp3",
+    "word": "வாழ்நாள்",
+    "mode": "indic_slice"
+  },
+  "ழ்வி": {
+    "file": "c142764d7850.mp3",
+    "word": "வாழ்வில்",
+    "mode": "indic_slice"
+  },
+  "வா": {
+    "file": "f7784fdefb79.mp3",
+    "word": "வார",
+    "mode": "indic_slice"
+  },
+  "வி": {
+    "file": "900a27fd9248.mp3",
+    "word": "விட",
+    "mode": "indic_slice"
+  },
+  "வீ": {
+    "file": "e6b529bdca19.mp3",
+    "word": "வீடு",
+    "mode": "indic_slice"
+  },
+  "வு": {
+    "file": "dbc3c8dfc9c8.mp3",
+    "word": "இரவு",
+    "mode": "indic_slice"
+  },
+  "வெ": {
+    "file": "1d8939629d4f.mp3",
+    "word": "வென்ற",
+    "mode": "indic_slice"
+  },
+  "வே": {
+    "file": "e6fbd520bc09.mp3",
+    "word": "வேலை",
+    "mode": "indic_slice"
+  },
+  "வை": {
+    "file": "25a1bd944570.mp3",
+    "word": "தேவை",
+    "mode": "indic_slice"
+  },
+  "வோ": {
+    "file": "380dd5bec0ab.mp3",
+    "word": "தேடுவோம்",
+    "mode": "indic_slice"
+  },
+  "வ்வா": {
+    "file": "08c1241469b2.mp3",
+    "word": "எவ்வாறு",
+    "mode": "indic_slice"
+  },
+  "வ்வி": {
+    "file": "93c06e74d591.mp3",
+    "word": "செவ்வியல்",
+    "mode": "indic_slice"
+  },
+  "வ்வொ": {
+    "file": "2a3bde88d23f.mp3",
+    "word": "ஒவ்வொரு",
+    "mode": "indic_slice"
+  },
+  "ஸ்ப": {
+    "file": "1ba1ce48739d.mp3",
+    "word": "பரஸ்பர",
+    "mode": "indic_slice"
   }
 }

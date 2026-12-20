@@ -1,218 +1,3377 @@
 {
   "అ": {
     "file": "ecb2e10beb0f.mp3",
-    "word": "అది"
+    "word": "అది",
+    "mode": "indic_slice"
   },
   "ఆ": {
     "file": "7f867a0629a2.mp3",
-    "word": "ఆమె"
+    "word": "ఆమె",
+    "mode": "indic_slice"
   },
   "ఇ": {
     "file": "06bff3df8ebc.mp3",
-    "word": "ఇరు"
+    "word": "ఇరు",
+    "mode": "indic_slice"
   },
   "ఈ": {
     "file": "b9f86ee8f3f2.mp3",
-    "word": "ఈత"
+    "word": "ఈత",
+    "mode": "indic_slice"
   },
   "ఉ": {
     "file": "4981beacd23c.mp3",
-    "word": "ఉంది"
+    "word": "ఉన్న",
+    "mode": "indic_slice"
   },
   "ఊ": {
     "file": "faddd1137aa0.mp3",
-    "word": "ఊపిరి"
+    "word": "ఊపిరి",
+    "mode": "indic_slice"
   },
   "ఋ": {
     "file": "705c0025f4dd.mp3",
-    "word": "ఋతువులో"
+    "word": "ఋతువులో",
+    "mode": "indic_slice"
+  },
+  "ౠ": {
+    "file": "42e44197eb8d.mp3",
+    "word": "ౠ",
+    "mode": "direct"
   },
   "ఎ": {
     "file": "367dba21903c.mp3",
-    "word": "ఎలా"
+    "word": "ఎలా",
+    "mode": "indic_slice"
   },
   "ఏ": {
     "file": "41b2a0c9a799.mp3",
-    "word": "ఏడు"
+    "word": "ఏడు",
+    "mode": "indic_slice"
   },
   "ఐ": {
     "file": "b19a31b49298.mp3",
-    "word": "ఐదు"
+    "word": "ఐదు",
+    "mode": "indic_slice"
   },
   "ఒ": {
     "file": "f4c49c51a787.mp3",
-    "word": "ఒక"
+    "word": "ఒక",
+    "mode": "indic_slice"
   },
   "ఓ": {
     "file": "08b4a0bc7df6.mp3",
-    "word": "ఓటు"
+    "word": "ఓటు",
+    "mode": "indic_slice"
+  },
+  "ఔ": {
+    "file": "d43fc277b0a4.mp3",
+    "word": "ఔ",
+    "mode": "direct"
   },
   "అం": {
     "file": "44fd7ae55bfb.mp3",
-    "word": "అంతా"
+    "word": "అంతా",
+    "mode": "indic_slice"
+  },
+  "అః": {
+    "file": "bc48a38c69d7.mp3",
+    "word": "అః",
+    "mode": "direct"
   },
   "క": {
     "file": "da3efe1efff6.mp3",
-    "word": "ఒక"
+    "word": "ఒక",
+    "mode": "indic_slice"
   },
   "ఖ": {
     "file": "6449bd9fb25c.mp3",
-    "word": "ముఖ్యం"
+    "word": "ఖరీదైన",
+    "mode": "indic_slice"
   },
   "గ": {
     "file": "1e9018751936.mp3",
-    "word": "నగర"
+    "word": "గల",
+    "mode": "indic_slice"
   },
   "ఘ": {
     "file": "4bb7585ab106.mp3",
-    "word": "మేఘం"
+    "word": "ఘ",
+    "mode": "direct"
+  },
+  "ఙ": {
+    "file": "b51ddb2a3dd7.mp3",
+    "word": "ఙ",
+    "mode": "direct"
   },
   "చ": {
     "file": "04b0204c0921.mp3",
-    "word": "మంచి"
+    "word": "చలి",
+    "mode": "indic_slice"
   },
   "ఛ": {
     "file": "d1d3493714b4.mp3",
-    "word": "స్వేచ్ఛ"
+    "word": "ఛ",
+    "mode": "direct"
   },
   "జ": {
     "file": "b6655bdfcd8e.mp3",
-    "word": "సజీవ"
+    "word": "భోజనం",
+    "mode": "indic_slice"
+  },
+  "ఝ": {
+    "file": "15efa84ed583.mp3",
+    "word": "ఝ",
+    "mode": "direct"
   },
   "ఞ": {
     "file": "9f25214775f3.mp3",
-    "word": "జ్ఞానం"
+    "word": "ఞ",
+    "mode": "direct"
   },
   "ట": {
     "file": "38d6532000c9.mp3",
-    "word": "పటం"
+    "word": "వంట",
+    "mode": "indic_slice"
   },
   "ఠ": {
     "file": "312fb19f99e6.mp3",
-    "word": "పాఠం"
+    "word": "పాఠశాల",
+    "mode": "indic_slice"
   },
   "డ": {
     "file": "868e53cb0e05.mp3",
-    "word": "ఏడు"
+    "word": "డబ్బు",
+    "mode": "indic_slice"
   },
   "ఢ": {
     "file": "cdf944d50448.mp3",
-    "word": "దృఢమైన"
+    "word": "దృఢమైన",
+    "mode": "indic_slice"
   },
   "ణ": {
     "file": "e5e6afb5f6fd.mp3",
-    "word": "కరుణ"
+    "word": "కరుణ",
+    "mode": "indic_slice"
   },
   "త": {
     "file": "84dafbc9fd92.mp3",
-    "word": "ఈత"
+    "word": "తన",
+    "mode": "indic_slice"
   },
   "థ": {
     "file": "9a5a8ddb307d.mp3",
-    "word": "కథ"
+    "word": "కథ",
+    "mode": "indic_slice"
   },
   "ద": {
     "file": "4ee73f2ce763.mp3",
-    "word": "ఐదు"
+    "word": "మీద",
+    "mode": "indic_slice"
   },
   "ధ": {
     "file": "d6be1dd2f7f6.mp3",
-    "word": "బాధ"
+    "word": "ధర",
+    "mode": "indic_slice"
   },
   "న": {
     "file": "1d771ed560a9.mp3",
-    "word": "తన"
+    "word": "తన",
+    "mode": "indic_slice"
   },
   "ప": {
     "file": "16cc52ad9f71.mp3",
-    "word": "ఆప్త"
+    "word": "పది",
+    "mode": "indic_slice"
   },
   "ఫ": {
     "file": "de46c5895b54.mp3",
-    "word": "కాఫీ"
+    "word": "ఫలకాలు",
+    "mode": "indic_slice"
   },
   "బ": {
     "file": "8d07bd9808e6.mp3",
-    "word": "డబ్బు"
+    "word": "బల్ల",
+    "mode": "indic_slice"
   },
   "భ": {
     "file": "9839d7bf2999.mp3",
-    "word": "శుభ"
+    "word": "శుభ",
+    "mode": "indic_slice"
   },
   "మ": {
     "file": "b74b39b313a9.mp3",
-    "word": "తమ"
+    "word": "తమ",
+    "mode": "indic_slice"
   },
   "య": {
     "file": "7ccd025a2a5b.mp3",
-    "word": "మాయ"
+    "word": "మాయ",
+    "mode": "indic_slice"
   },
   "ర": {
     "file": "6cfce86e16aa.mp3",
-    "word": "ధర"
+    "word": "ధర",
+    "mode": "indic_slice"
   },
   "ల": {
     "file": "5d78857bade3.mp3",
-    "word": "గల"
+    "word": "గల",
+    "mode": "indic_slice"
   },
   "వ": {
     "file": "75ed94af7ad2.mp3",
-    "word": "పవన"
+    "word": "భావ",
+    "mode": "indic_slice"
   },
   "శ": {
     "file": "2aa2e398a331.mp3",
-    "word": "ఆశతో"
+    "word": "శక్తి",
+    "mode": "indic_slice"
   },
   "ష": {
     "file": "dbe65fbe780e.mp3",
-    "word": "భాష"
+    "word": "భాష",
+    "mode": "indic_slice"
   },
   "స": {
     "file": "40b5fec17a45.mp3",
-    "word": "వసంత"
+    "word": "సమీప",
+    "mode": "indic_slice"
   },
   "హ": {
     "file": "bf378b470ad5.mp3",
-    "word": "దాహం"
+    "word": "హక్కు",
+    "mode": "indic_slice"
   },
   "ళ": {
     "file": "3e3f4d799208.mp3",
-    "word": "కళ"
+    "word": "కళ",
+    "mode": "indic_slice"
   },
   "క్ష": {
     "file": "9f1ce2e4d7fe.mp3",
-    "word": "పక్షి"
+    "word": "పరీక్ష",
+    "mode": "indic_slice"
+  },
+  "ఱ": {
+    "file": "29d9df132691.mp3",
+    "word": "ఱ",
+    "mode": "direct"
   },
   "క్క": {
     "file": "a5b335d4c6bc.mp3",
-    "word": "ఎక్కడ"
+    "word": "యొక్క",
+    "mode": "indic_slice"
   },
   "త్త": {
     "file": "e2f0969d1b3b.mp3",
-    "word": "ఉత్తమ"
+    "word": "కొత్త",
+    "mode": "indic_slice"
   },
   "న్న": {
     "file": "dc0bf4dfab71.mp3",
-    "word": "ఉన్న"
+    "word": "ఉన్న",
+    "mode": "indic_slice"
   },
   "మ్మ": {
     "file": "1910fd357de5.mp3",
-    "word": "అమ్మ"
+    "word": "అమ్మ",
+    "mode": "indic_slice"
   },
   "ల్ల": {
     "file": "ed78045e785b.mp3",
-    "word": "బల్ల"
+    "word": "బల్ల",
+    "mode": "indic_slice"
   },
   "ష్ట": {
     "file": "9268c2f6c98f.mp3",
-    "word": "ఇష్టం"
+    "word": "ఇష్టమైన",
+    "mode": "indic_slice"
   },
   "జ్ఞ": {
     "file": "9220074ceba4.mp3",
-    "word": "జిజ్ఞాస"
+    "word": "స్థితప్రజ్ఞత",
+    "mode": "indic_slice"
   },
   "శ్ర": {
     "file": "0840ef793cef.mp3",
-    "word": "ఆశ్రయం"
+    "word": "ఆశ్రయం",
+    "mode": "indic_slice"
+  },
+  "ఆం": {
+    "file": "f346bf34f776.mp3",
+    "word": "ఆందోళన",
+    "mode": "indic_slice"
+  },
+  "ఇం": {
+    "file": "f61160e9ae70.mp3",
+    "word": "ఇంట్లో",
+    "mode": "indic_slice"
+  },
+  "ఉం": {
+    "file": "abcf7313b261.mp3",
+    "word": "ఉంది",
+    "mode": "indic_slice"
+  },
+  "ఎం": {
+    "file": "0841558e3e73.mp3",
+    "word": "ఎంత",
+    "mode": "indic_slice"
+  },
+  "కం": {
+    "file": "613b8c7c0281.mp3",
+    "word": "వంటకం",
+    "mode": "indic_slice"
+  },
+  "కా": {
+    "file": "d3ce65705cce.mp3",
+    "word": "కాదు",
+    "mode": "indic_slice"
+  },
+  "కాం": {
+    "file": "352c51670393.mp3",
+    "word": "ధ్రువకాంతుల",
+    "mode": "indic_slice"
+  },
+  "కి": {
+    "file": "5130b777783c.mp3",
+    "word": "పనికి",
+    "mode": "indic_slice"
+  },
+  "కిం": {
+    "file": "7918ccc605d7.mp3",
+    "word": "తాకింది",
+    "mode": "indic_slice"
+  },
+  "కీ": {
+    "file": "8795a4b0add0.mp3",
+    "word": "కీలకం",
+    "mode": "indic_slice"
+  },
+  "కు": {
+    "file": "6ca590ff0fd1.mp3",
+    "word": "నాకు",
+    "mode": "indic_slice"
+  },
+  "కుం": {
+    "file": "558f2841124e.mp3",
+    "word": "లేకుండా",
+    "mode": "indic_slice"
+  },
+  "కూ": {
+    "file": "4d4d25929b48.mp3",
+    "word": "కూర",
+    "mode": "indic_slice"
+  },
+  "కృ": {
+    "file": "ca5328d6c6e1.mp3",
+    "word": "కృషి",
+    "mode": "indic_slice"
+  },
+  "కె": {
+    "file": "9d65f2df74cd.mp3",
+    "word": "టికెట్",
+    "mode": "indic_slice"
+  },
+  "కే": {
+    "file": "5b9b489571e5.mp3",
+    "word": "ఒకే",
+    "mode": "indic_slice"
+  },
+  "కేం": {
+    "file": "1782fc2d2ea3.mp3",
+    "word": "కేంద్రానికి",
+    "mode": "indic_slice"
+  },
+  "కై": {
+    "file": "9beb6d99b1f2.mp3",
+    "word": "చురుకైన",
+    "mode": "indic_slice"
+  },
+  "కొ": {
+    "file": "0fc8afa4e741.mp3",
+    "word": "కొత్త",
+    "mode": "indic_slice"
+  },
+  "కొం": {
+    "file": "e8f2d266c7a4.mp3",
+    "word": "కొంత",
+    "mode": "indic_slice"
+  },
+  "కో": {
+    "file": "537b1f2e192c.mp3",
+    "word": "కోటు",
+    "mode": "indic_slice"
+  },
+  "కోం": {
+    "file": "9178097f2407.mp3",
+    "word": "ఉంచుకోండి",
+    "mode": "indic_slice"
+  },
+  "క్": {
+    "file": "c4a73697797c.mp3",
+    "word": "బుక్",
+    "mode": "indic_slice"
+  },
+  "క్కం": {
+    "file": "676e7b381b6e.mp3",
+    "word": "ఎక్కండి",
+    "mode": "indic_slice"
+  },
+  "క్కా": {
+    "file": "d514fe3d88e7.mp3",
+    "word": "చొక్కా",
+    "mode": "indic_slice"
+  },
+  "క్కి": {
+    "file": "367a6f73d715.mp3",
+    "word": "నొక్కి",
+    "mode": "indic_slice"
+  },
+  "క్కిం": {
+    "file": "c9fad52c9afe.mp3",
+    "word": "లెక్కించింది",
+    "mode": "indic_slice"
+  },
+  "క్కు": {
+    "file": "220d6e4a412a.mp3",
+    "word": "హక్కు",
+    "mode": "indic_slice"
+  },
+  "క్కోం": {
+    "file": "37c8df86b316.mp3",
+    "word": "కడుక్కోండి",
+    "mode": "indic_slice"
+  },
+  "క్చా": {
+    "file": "11d2ce275708.mp3",
+    "word": "వాక్చాతుర్యం",
+    "mode": "indic_slice"
+  },
+  "క్ట్": {
+    "file": "3eb80a91f0ce.mp3",
+    "word": "ప్రాజెక్ట్",
+    "mode": "indic_slice"
+  },
+  "క్త": {
+    "file": "434d6cad76e3.mp3",
+    "word": "ఉద్రిక్తత",
+    "mode": "indic_slice"
+  },
+  "క్తి": {
+    "file": "60a8bae58928.mp3",
+    "word": "శక్తి",
+    "mode": "indic_slice"
+  },
+  "క్తీ": {
+    "file": "84bf8d69d673.mp3",
+    "word": "వ్యక్తీకరించడం",
+    "mode": "indic_slice"
+  },
+  "క్తు": {
+    "file": "0ad76b273c81.mp3",
+    "word": "పంక్తుల్లోనే",
+    "mode": "indic_slice"
+  },
+  "క్ప": {
+    "file": "742727b0d0d7.mp3",
+    "word": "దృక్పథం",
+    "mode": "indic_slice"
+  },
+  "క్ర": {
+    "file": "05a7fee73736.mp3",
+    "word": "శుక్రవారం",
+    "mode": "indic_slice"
+  },
+  "క్రిం": {
+    "file": "0772b03293c9.mp3",
+    "word": "క్రింద",
+    "mode": "indic_slice"
+  },
+  "క్రీ": {
+    "file": "9cc1f1d3884e.mp3",
+    "word": "క్రీడ",
+    "mode": "indic_slice"
+  },
+  "క్లి": {
+    "file": "d845b62cd7b2.mp3",
+    "word": "సంక్లిష్టమైన",
+    "mode": "indic_slice"
+  },
+  "క్షా": {
+    "file": "d543d09f01b1.mp3",
+    "word": "పక్షాలు",
+    "mode": "indic_slice"
+  },
+  "క్షి": {
+    "file": "5e77af5895c2.mp3",
+    "word": "పక్షి",
+    "mode": "indic_slice"
+  },
+  "క్షిం": {
+    "file": "376122d5908c.mp3",
+    "word": "సమీక్షించిన",
+    "mode": "indic_slice"
+  },
+  "క్షే": {
+    "file": "3fac026dd051.mp3",
+    "word": "క్షేత్రస్థాయి",
+    "mode": "indic_slice"
+  },
+  "క్షో": {
+    "file": "a7414a8b2bc3.mp3",
+    "word": "సంక్షోభాలను",
+    "mode": "indic_slice"
+  },
+  "క్ష్మ": {
+    "file": "1ec9dc5dd745.mp3",
+    "word": "సూక్ష్మ",
+    "mode": "indic_slice"
+  },
+  "క్ష్మం": {
+    "file": "d2a9d2a4ddff.mp3",
+    "word": "సూక్ష్మంగా",
+    "mode": "indic_slice"
+  },
+  "క్ష్య": {
+    "file": "02af5d1a21f0.mp3",
+    "word": "కక్ష్యలో",
+    "mode": "indic_slice"
+  },
+  "క్ష్యం": {
+    "file": "41ec27606e2a.mp3",
+    "word": "లక్ష్యం",
+    "mode": "indic_slice"
+  },
+  "క్స్‌ప్రె": {
+    "file": "5adcef0dc56e.mp3",
+    "word": "ఎక్స్‌ప్రెస్",
+    "mode": "indic_slice"
+  },
+  "క్‌ను": {
+    "file": "70bdea5b2075.mp3",
+    "word": "ప్యాక్‌ను",
+    "mode": "indic_slice"
+  },
+  "ఖం": {
+    "file": "c0efbee30f00.mp3",
+    "word": "కళాఖండం",
+    "mode": "indic_slice"
+  },
+  "ఖా": {
+    "file": "411fe6cc27b9.mp3",
+    "word": "ఖాతాకు",
+    "mode": "indic_slice"
+  },
+  "ఖ్య": {
+    "file": "798264987a8e.mp3",
+    "word": "వ్యాఖ్య",
+    "mode": "indic_slice"
+  },
+  "ఖ్యం": {
+    "file": "1264a083c44a.mp3",
+    "word": "ముఖ్యం",
+    "mode": "indic_slice"
+  },
+  "గం": {
+    "file": "3580913f43cc.mp3",
+    "word": "రాగం",
+    "mode": "indic_slice"
+  },
+  "గా": {
+    "file": "2e838aeec19c.mp3",
+    "word": "బాగా",
+    "mode": "indic_slice"
+  },
+  "గి": {
+    "file": "ab5208f8e309.mp3",
+    "word": "దాగి",
+    "mode": "indic_slice"
+  },
+  "గిం": {
+    "file": "55f2a653b2ff.mp3",
+    "word": "ముగింపు",
+    "mode": "indic_slice"
+  },
+  "గీ": {
+    "file": "629689cedc08.mp3",
+    "word": "సంగీత",
+    "mode": "indic_slice"
+  },
+  "గు": {
+    "file": "fdbb3d34bfa6.mp3",
+    "word": "గొడుగు",
+    "mode": "indic_slice"
+  },
+  "గుం": {
+    "file": "190d4f3a8f5d.mp3",
+    "word": "గుండా",
+    "mode": "indic_slice"
+  },
+  "గే": {
+    "file": "ffd1ac48a07f.mp3",
+    "word": "జరిగే",
+    "mode": "indic_slice"
+  },
+  "గై": {
+    "file": "db6cc69e6931.mp3",
+    "word": "మెరుగైన",
+    "mode": "indic_slice"
+  },
+  "గొ": {
+    "file": "f69555a32dcb.mp3",
+    "word": "గొప్ప",
+    "mode": "indic_slice"
+  },
+  "గో": {
+    "file": "355bb1990ff8.mp3",
+    "word": "గోప్యత",
+    "mode": "indic_slice"
+  },
+  "గౌ": {
+    "file": "5a84e04c9c0b.mp3",
+    "word": "గౌరవం",
+    "mode": "indic_slice"
+  },
+  "గ్": {
+    "file": "116844852db6.mp3",
+    "word": "ఇంజనీరింగ్",
+    "mode": "indic_slice"
+  },
+  "గ్గ": {
+    "file": "22e04de71f71.mp3",
+    "word": "దగ్గర",
+    "mode": "indic_slice"
+  },
+  "గ్గా": {
+    "file": "cad91ee71589.mp3",
+    "word": "సరిగ్గా",
+    "mode": "indic_slice"
+  },
+  "గ్గి": {
+    "file": "65c3bdef6fe8.mp3",
+    "word": "తగ్గిస్తుంది",
+    "mode": "indic_slice"
+  },
+  "గ్గిం": {
+    "file": "995cee870c90.mp3",
+    "word": "తగ్గించుకోండి",
+    "mode": "indic_slice"
+  },
+  "గ్దా": {
+    "file": "126283efbd85.mp3",
+    "word": "వాగ్దానం",
+    "mode": "indic_slice"
+  },
+  "గ్న": {
+    "file": "4fbc65e72abf.mp3",
+    "word": "సిగ్నల్",
+    "mode": "indic_slice"
+  },
+  "గ్య": {
+    "file": "7557738dd33d.mp3",
+    "word": "ప్రజారోగ్య",
+    "mode": "indic_slice"
+  },
+  "గ్యం": {
+    "file": "f3d88725afb1.mp3",
+    "word": "వ్యంగ్యం",
+    "mode": "indic_slice"
+  },
+  "గ్యా": {
+    "file": "32360cc61d85.mp3",
+    "word": "వ్యంగ్యాన్ని",
+    "mode": "indic_slice"
+  },
+  "గ్ర": {
+    "file": "4a359405451b.mp3",
+    "word": "సమగ్ర",
+    "mode": "indic_slice"
+  },
+  "గ్రం": {
+    "file": "768b60c5fc1f.mp3",
+    "word": "గ్రంథాలను",
+    "mode": "indic_slice"
+  },
+  "గ్రా": {
+    "file": "b7b1df36a5a5.mp3",
+    "word": "గ్రామీణ",
+    "mode": "indic_slice"
+  },
+  "గ్లా": {
+    "file": "b21e8d5c8380.mp3",
+    "word": "గ్లాసు",
+    "mode": "indic_slice"
+  },
+  "ఘం": {
+    "file": "144220d3bc70.mp3",
+    "word": "మేఘం",
+    "mode": "indic_slice"
+  },
+  "ఘా": {
+    "file": "cf23e61e17fb.mp3",
+    "word": "మేఘాలు",
+    "mode": "indic_slice"
+  },
+  "ఘీ": {
+    "file": "87532877fe2b.mp3",
+    "word": "సంఘీభావం",
+    "mode": "indic_slice"
+  },
+  "చం": {
+    "file": "6a2ff24f33a0.mp3",
+    "word": "ధరించండి",
+    "mode": "indic_slice"
+  },
+  "చా": {
+    "file": "e37b216e36ca.mp3",
+    "word": "చాలా",
+    "mode": "indic_slice"
+  },
+  "చి": {
+    "file": "26db3fb269fa.mp3",
+    "word": "మంచి",
+    "mode": "indic_slice"
+  },
+  "చిం": {
+    "file": "bb1b89b7736a.mp3",
+    "word": "వీచింది",
+    "mode": "indic_slice"
+  },
+  "చీ": {
+    "file": "75c55d997f13.mp3",
+    "word": "చీకటి",
+    "mode": "indic_slice"
+  },
+  "చు": {
+    "file": "b9634f65dbcf.mp3",
+    "word": "మంచు",
+    "mode": "indic_slice"
+  },
+  "చూ": {
+    "file": "1de785a4a9bb.mp3",
+    "word": "చూడటం",
+    "mode": "indic_slice"
+  },
+  "చె": {
+    "file": "abce119cfc0e.mp3",
+    "word": "చెట్టు",
+    "mode": "indic_slice"
+  },
+  "చెం": {
+    "file": "87059cc3bd59.mp3",
+    "word": "చెందకండి",
+    "mode": "indic_slice"
+  },
+  "చే": {
+    "file": "d737e6cab9a5.mp3",
+    "word": "చేయి",
+    "mode": "indic_slice"
+  },
+  "చై": {
+    "file": "6a6490e6a81b.mp3",
+    "word": "చైతన్య",
+    "mode": "indic_slice"
+  },
+  "చొ": {
+    "file": "f1ef27ca2d77.mp3",
+    "word": "చొక్కా",
+    "mode": "indic_slice"
+  },
+  "చౌ": {
+    "file": "c76756b33484.mp3",
+    "word": "చౌక",
+    "mode": "indic_slice"
+  },
+  "చ్చ": {
+    "file": "9f2e1b918e53.mp3",
+    "word": "వెచ్చని",
+    "mode": "indic_slice"
+  },
+  "చ్చా": {
+    "file": "2b88a650ac3b.mp3",
+    "word": "చూడవచ్చా",
+    "mode": "indic_slice"
+  },
+  "చ్చి": {
+    "file": "75bcba6aaccc.mp3",
+    "word": "వచ్చి",
+    "mode": "indic_slice"
+  },
+  "చ్చిం": {
+    "file": "800d90f13259.mp3",
+    "word": "వచ్చింది",
+    "mode": "indic_slice"
+  },
+  "చ్చు": {
+    "file": "0f43696061d6.mp3",
+    "word": "చేసుకోవచ్చు",
+    "mode": "indic_slice"
+  },
+  "చ్చే": {
+    "file": "297cc0e6885e.mp3",
+    "word": "వచ్చే",
+    "mode": "indic_slice"
+  },
+  "చ్ఛ": {
+    "file": "2e7b6f57148d.mp3",
+    "word": "స్వేచ్ఛ",
+    "mode": "indic_slice"
+  },
+  "చ్ఛం": {
+    "file": "2a6ab9719ffc.mp3",
+    "word": "స్వచ్ఛంద",
+    "mode": "indic_slice"
+  },
+  "చ్ఛా": {
+    "file": "bfd514e66708.mp3",
+    "word": "స్వేచ్ఛాయుత",
+    "mode": "indic_slice"
+  },
+  "జం": {
+    "file": "d034856f5134.mp3",
+    "word": "సమాజం",
+    "mode": "indic_slice"
+  },
+  "జా": {
+    "file": "d23ef2c9df19.mp3",
+    "word": "తాజా",
+    "mode": "indic_slice"
+  },
+  "జి": {
+    "file": "d4f3d5752128.mp3",
+    "word": "జిజ్ఞాస",
+    "mode": "indic_slice"
+  },
+  "జీ": {
+    "file": "c975d094f646.mp3",
+    "word": "రాజీ",
+    "mode": "indic_slice"
+  },
+  "జు": {
+    "file": "1f2eacd04997.mp3",
+    "word": "రోజు",
+    "mode": "indic_slice"
+  },
+  "జూ": {
+    "file": "27e94f3647ad.mp3",
+    "word": "ప్రతిరోజూ",
+    "mode": "indic_slice"
+  },
+  "జె": {
+    "file": "d9bc77c54664.mp3",
+    "word": "ప్రాజెక్ట్",
+    "mode": "indic_slice"
+  },
+  "జై": {
+    "file": "cf9065561e9d.mp3",
+    "word": "రోజైనా",
+    "mode": "indic_slice"
+  },
+  "జ్ఞా": {
+    "file": "6d9a67a59d8c.mp3",
+    "word": "జిజ్ఞాస",
+    "mode": "indic_slice"
+  },
+  "జ్య": {
+    "file": "cad3bc570f30.mp3",
+    "word": "వాణిజ్య",
+    "mode": "indic_slice"
+  },
+  "జ్యాం": {
+    "file": "755bda36e587.mp3",
+    "word": "రాజ్యాంగం",
+    "mode": "indic_slice"
+  },
+  "జ్వ": {
+    "file": "ce3964a3c443.mp3",
+    "word": "జ్వరం",
+    "mode": "indic_slice"
+  },
+  "టం": {
+    "file": "7f346cac1b59.mp3",
+    "word": "పటం",
+    "mode": "indic_slice"
+  },
+  "టా": {
+    "file": "6fa22e35a07f.mp3",
+    "word": "డేటా",
+    "mode": "indic_slice"
+  },
+  "టి": {
+    "file": "e51645819448.mp3",
+    "word": "నేటి",
+    "mode": "indic_slice"
+  },
+  "టీ": {
+    "file": "f696120a4271.mp3",
+    "word": "కమిటీ",
+    "mode": "indic_slice"
+  },
+  "టు": {
+    "file": "a8c159de93d8.mp3",
+    "word": "ఓటు",
+    "mode": "indic_slice"
+  },
+  "టుం": {
+    "file": "84a1413953eb.mp3",
+    "word": "కుటుంబం",
+    "mode": "indic_slice"
+  },
+  "టూ": {
+    "file": "70156c6ab704.mp3",
+    "word": "నడుచుకుంటూ",
+    "mode": "indic_slice"
+  },
+  "టె": {
+    "file": "36da423a3581.mp3",
+    "word": "టెలిస్కోపులు",
+    "mode": "indic_slice"
+  },
+  "టే": {
+    "file": "a145aeae8147.mp3",
+    "word": "ఉంటే",
+    "mode": "indic_slice"
+  },
+  "టో": {
+    "file": "a40101c47a31.mp3",
+    "word": "ఫోటోగ్రఫీ",
+    "mode": "indic_slice"
+  },
+  "ట్": {
+    "file": "9d4e6e9b8ea9.mp3",
+    "word": "టికెట్",
+    "mode": "indic_slice"
+  },
+  "ట్ట": {
+    "file": "58f377a268c7.mp3",
+    "word": "పట్టణాలు",
+    "mode": "indic_slice"
+  },
+  "ట్టం": {
+    "file": "e9c8303127b4.mp3",
+    "word": "చట్టం",
+    "mode": "indic_slice"
+  },
+  "ట్టా": {
+    "file": "92cbbaeb02cf.mp3",
+    "word": "చట్టాలు",
+    "mode": "indic_slice"
+  },
+  "ట్టి": {
+    "file": "59651af9a093.mp3",
+    "word": "కాబట్టి",
+    "mode": "indic_slice"
+  },
+  "ట్టిం": {
+    "file": "f3ba43407991.mp3",
+    "word": "ఆరబెట్టింది",
+    "mode": "indic_slice"
+  },
+  "ట్టు": {
+    "file": "3d0d6a57248f.mp3",
+    "word": "పట్టు",
+    "mode": "indic_slice"
+  },
+  "ట్టూ": {
+    "file": "28aa09d5590d.mp3",
+    "word": "చుట్టూ",
+    "mode": "indic_slice"
+  },
+  "ట్టె": {
+    "file": "ed42de050e1f.mp3",
+    "word": "రొట్టె",
+    "mode": "indic_slice"
+  },
+  "ట్రా": {
+    "file": "201f7fc0807a.mp3",
+    "word": "ట్రాఫిక్",
+    "mode": "indic_slice"
+  },
+  "ట్రి": {
+    "file": "44dc4cb1514c.mp3",
+    "word": "ట్రిబ్యునల్‌కు",
+    "mode": "indic_slice"
+  },
+  "ట్రో": {
+    "file": "0897ebb67bcd.mp3",
+    "word": "మెట్రో",
+    "mode": "indic_slice"
+  },
+  "ట్ల": {
+    "file": "1b05ffa19508.mp3",
+    "word": "పట్ల",
+    "mode": "indic_slice"
+  },
+  "ట్లా": {
+    "file": "87c8e0f67105.mp3",
+    "word": "మాట్లాడే",
+    "mode": "indic_slice"
+  },
+  "ట్లు": {
+    "file": "1abaccf8f24a.mp3",
+    "word": "బూట్లు",
+    "mode": "indic_slice"
+  },
+  "ట్లో": {
+    "file": "fe8f1f8248cc.mp3",
+    "word": "ఇంట్లో",
+    "mode": "indic_slice"
+  },
+  "ట్‌కు": {
+    "file": "e6d4956fcc9c.mp3",
+    "word": "బడ్జెట్‌కు",
+    "mode": "indic_slice"
+  },
+  "ట్‌ను": {
+    "file": "b70c85fa6e49.mp3",
+    "word": "టికెట్‌ను",
+    "mode": "indic_slice"
+  },
+  "ట్‌బా": {
+    "file": "114e68fc1e75.mp3",
+    "word": "ఫుట్‌బాల్",
+    "mode": "indic_slice"
+  },
+  "ట్‌బు": {
+    "file": "fdbdb4d3641d.mp3",
+    "word": "నోట్‌బుక్",
+    "mode": "indic_slice"
+  },
+  "ట్‌మెం": {
+    "file": "35e4cafe21a4.mp3",
+    "word": "అపాయింట్‌మెంట్",
+    "mode": "indic_slice"
+  },
+  "ట్‌లో": {
+    "file": "7aab4424ed1e.mp3",
+    "word": "సైలెంట్‌లో",
+    "mode": "indic_slice"
+  },
+  "ఠం": {
+    "file": "7671c11d5e70.mp3",
+    "word": "పాఠం",
+    "mode": "indic_slice"
+  },
+  "డం": {
+    "file": "d377d6568306.mp3",
+    "word": "రావడం",
+    "mode": "indic_slice"
+  },
+  "డా": {
+    "file": "1a406a82b961.mp3",
+    "word": "కూడా",
+    "mode": "indic_slice"
+  },
+  "డి": {
+    "file": "1b13548f7095.mp3",
+    "word": "వేడి",
+    "mode": "indic_slice"
+  },
+  "డిం": {
+    "file": "24cb23ba3421.mp3",
+    "word": "పడింది",
+    "mode": "indic_slice"
+  },
+  "డు": {
+    "file": "a7093b0e4c72.mp3",
+    "word": "ఏడు",
+    "mode": "indic_slice"
+  },
+  "డూ": {
+    "file": "260a2b5a7b52.mp3",
+    "word": "పౌరుడూ",
+    "mode": "indic_slice"
+  },
+  "డె": {
+    "file": "2f4c7d1627d8.mp3",
+    "word": "గుండె",
+    "mode": "indic_slice"
+  },
+  "డే": {
+    "file": "18ef9fb2bb59.mp3",
+    "word": "పడే",
+    "mode": "indic_slice"
+  },
+  "డై": {
+    "file": "d743c78e6bcb.mp3",
+    "word": "ఎప్పుడైనా",
+    "mode": "indic_slice"
+  },
+  "డౌ": {
+    "file": "531c945ca679.mp3",
+    "word": "డౌన్‌లోడ్",
+    "mode": "indic_slice"
+  },
+  "డ్": {
+    "file": "be5027c49d40.mp3",
+    "word": "డౌన్‌లోడ్",
+    "mode": "indic_slice"
+  },
+  "డ్జె": {
+    "file": "e8c9eef57aa3.mp3",
+    "word": "బడ్జెట్",
+    "mode": "indic_slice"
+  },
+  "డ్డు": {
+    "file": "593af613925b.mp3",
+    "word": "అడ్డుకుంది",
+    "mode": "indic_slice"
+  },
+  "డ్ప": {
+    "file": "d5d36582bab5.mp3",
+    "word": "తోడ్పడింది",
+    "mode": "indic_slice"
+  },
+  "డ్లు": {
+    "file": "23479814a2a3.mp3",
+    "word": "పండ్లు",
+    "mode": "indic_slice"
+  },
+  "ణం": {
+    "file": "27957054da67.mp3",
+    "word": "కారణం",
+    "mode": "indic_slice"
+  },
+  "ణా": {
+    "file": "4f3b39ae3a30.mp3",
+    "word": "రవాణా",
+    "mode": "indic_slice"
+  },
+  "ణి": {
+    "file": "6aba7cf84ecb.mp3",
+    "word": "వాణిజ్య",
+    "mode": "indic_slice"
+  },
+  "ణు": {
+    "file": "f3efb609469f.mp3",
+    "word": "నిపుణులు",
+    "mode": "indic_slice"
+  },
+  "ణ్య": {
+    "file": "51ffd5506ae9.mp3",
+    "word": "నాణ్యతలో",
+    "mode": "indic_slice"
+  },
+  "ణ్యం": {
+    "file": "2cd06e770b89.mp3",
+    "word": "నైపుణ్యం",
+    "mode": "indic_slice"
+  },
+  "ణ్యా": {
+    "file": "e71e0a2e67da.mp3",
+    "word": "వర్షారణ్యాలు",
+    "mode": "indic_slice"
+  },
+  "తం": {
+    "file": "eb050e7693fa.mp3",
+    "word": "సైతం",
+    "mode": "indic_slice"
+  },
+  "తా": {
+    "file": "fe94b4d62ec0.mp3",
+    "word": "అంతా",
+    "mode": "indic_slice"
+  },
+  "తాం": {
+    "file": "60431b65813d.mp3",
+    "word": "జీవితాంతం",
+    "mode": "indic_slice"
+  },
+  "తి": {
+    "file": "59f68076f4ea.mp3",
+    "word": "ప్రతి",
+    "mode": "indic_slice"
+  },
+  "తిం": {
+    "file": "d4df804b946e.mp3",
+    "word": "తింటాము",
+    "mode": "indic_slice"
+  },
+  "తీ": {
+    "file": "4bd5bfef2a6d.mp3",
+    "word": "తీర",
+    "mode": "indic_slice"
+  },
+  "తు": {
+    "file": "0b4064051da8.mp3",
+    "word": "తుది",
+    "mode": "indic_slice"
+  },
+  "తుం": {
+    "file": "456dbbfc5710.mp3",
+    "word": "పడుతుంది",
+    "mode": "indic_slice"
+  },
+  "తె": {
+    "file": "a7f8850d75c0.mp3",
+    "word": "తెర",
+    "mode": "indic_slice"
+  },
+  "తే": {
+    "file": "13e1d7182aee.mp3",
+    "word": "తేడా",
+    "mode": "indic_slice"
+  },
+  "తై": {
+    "file": "d11e6055bdee.mp3",
+    "word": "లోతైన",
+    "mode": "indic_slice"
+  },
+  "తొ": {
+    "file": "e0e8aff50710.mp3",
+    "word": "తొలకరి",
+    "mode": "indic_slice"
+  },
+  "తో": {
+    "file": "8f37c2964732.mp3",
+    "word": "తోట",
+    "mode": "indic_slice"
+  },
+  "తోం": {
+    "file": "b995de273771.mp3",
+    "word": "చదువుతోంది",
+    "mode": "indic_slice"
+  },
+  "త్": {
+    "file": "7c43d50c428b.mp3",
+    "word": "విద్యుత్",
+    "mode": "indic_slice"
+  },
+  "త్తం": {
+    "file": "c519195c295b.mp3",
+    "word": "మొత్తంలో",
+    "mode": "indic_slice"
+  },
+  "త్తి": {
+    "file": "192e5319b661.mp3",
+    "word": "ఉత్పత్తి",
+    "mode": "indic_slice"
+  },
+  "త్తు": {
+    "file": "d3866f8a0134.mp3",
+    "word": "భవిష్యత్తు",
+    "mode": "indic_slice"
+  },
+  "త్ని": {
+    "file": "d3fa32d42303.mp3",
+    "word": "ప్రయత్నిస్తాను",
+    "mode": "indic_slice"
+  },
+  "త్ప": {
+    "file": "2beff0560a76.mp3",
+    "word": "ఉత్పత్తి",
+    "mode": "indic_slice"
+  },
+  "త్పా": {
+    "file": "43f39b2c7894.mp3",
+    "word": "పునరుత్పాదక",
+    "mode": "indic_slice"
+  },
+  "త్మ": {
+    "file": "966dd03f32b4.mp3",
+    "word": "అంతరాత్మ",
+    "mode": "indic_slice"
+  },
+  "త్మా": {
+    "file": "a8438551780d.mp3",
+    "word": "ఆత్మావలోకనం",
+    "mode": "indic_slice"
+  },
+  "త్మీ": {
+    "file": "962a540623b8.mp3",
+    "word": "ఆత్మీయ",
+    "mode": "indic_slice"
+  },
+  "త్య": {
+    "file": "e2507f248d3a.mp3",
+    "word": "అనిత్యత",
+    "mode": "indic_slice"
+  },
+  "త్యం": {
+    "file": "a39bcb900534.mp3",
+    "word": "నృత్యం",
+    "mode": "indic_slice"
+  },
+  "త్యా": {
+    "file": "8001de4e5cc3.mp3",
+    "word": "ప్రత్యామ్నాయ",
+    "mode": "indic_slice"
+  },
+  "త్యు": {
+    "file": "79dcb2ff0039.mp3",
+    "word": "అత్యుత్తమ",
+    "mode": "indic_slice"
+  },
+  "త్యే": {
+    "file": "0068499e41a6.mp3",
+    "word": "ప్రత్యేకమైన",
+    "mode": "indic_slice"
+  },
+  "త్ర": {
+    "file": "0239473dc66d.mp3",
+    "word": "యాత్ర",
+    "mode": "indic_slice"
+  },
+  "త్రం": {
+    "file": "9950434f3878.mp3",
+    "word": "పత్రం",
+    "mode": "indic_slice"
+  },
+  "త్రా": {
+    "file": "f1acd45fab36.mp3",
+    "word": "పత్రాల",
+    "mode": "indic_slice"
+  },
+  "త్రి": {
+    "file": "b222899a40e0.mp3",
+    "word": "రాత్రి",
+    "mode": "indic_slice"
+  },
+  "త్రు": {
+    "file": "546b1809f477.mp3",
+    "word": "రాత్రులు",
+    "mode": "indic_slice"
+  },
+  "త్రే": {
+    "file": "1c13220b52fa.mp3",
+    "word": "రాత్రే",
+    "mode": "indic_slice"
+  },
+  "త్వ": {
+    "file": "20d7576fcb58.mp3",
+    "word": "తత్వవేత్తలు",
+    "mode": "indic_slice"
+  },
+  "త్వం": {
+    "file": "c7e2f837986d.mp3",
+    "word": "కవిత్వం",
+    "mode": "indic_slice"
+  },
+  "త్వా": {
+    "file": "a8095a3eb7c8.mp3",
+    "word": "సహజత్వాన్ని",
+    "mode": "indic_slice"
+  },
+  "త్స": {
+    "file": "879962429239.mp3",
+    "word": "ఉత్సవం",
+    "mode": "indic_slice"
+  },
+  "త్సా": {
+    "file": "c9d96c900282.mp3",
+    "word": "ఉత్సాహంగా",
+    "mode": "indic_slice"
+  },
+  "థం": {
+    "file": "29beeecaaede.mp3",
+    "word": "దృక్పథం",
+    "mode": "indic_slice"
+  },
+  "థా": {
+    "file": "9e1d0a84d416.mp3",
+    "word": "గ్రంథాలను",
+    "mode": "indic_slice"
+  },
+  "థి": {
+    "file": "d588745ad4e4.mp3",
+    "word": "అతిథి",
+    "mode": "indic_slice"
+  },
+  "థ్యం": {
+    "file": "8153364691fd.mp3",
+    "word": "నేపథ్యంలో",
+    "mode": "indic_slice"
+  },
+  "దం": {
+    "file": "deac39be1060.mp3",
+    "word": "పదం",
+    "mode": "indic_slice"
+  },
+  "దా": {
+    "file": "30a541707879.mp3",
+    "word": "ఆదా",
+    "mode": "indic_slice"
+  },
+  "దాం": {
+    "file": "bda1d5c75a7f.mp3",
+    "word": "మాట్లాడుకుందాం",
+    "mode": "indic_slice"
+  },
+  "ది": {
+    "file": "c90dd17f52c5.mp3",
+    "word": "పది",
+    "mode": "indic_slice"
+  },
+  "దిం": {
+    "file": "bcc2c0e341ef.mp3",
+    "word": "అందించారు",
+    "mode": "indic_slice"
+  },
+  "దీ": {
+    "file": "bc8999cd52e6.mp3",
+    "word": "దీని",
+    "mode": "indic_slice"
+  },
+  "దు": {
+    "file": "f8e578602fe0.mp3",
+    "word": "ఐదు",
+    "mode": "indic_slice"
+  },
+  "దూ": {
+    "file": "07374ad9125d.mp3",
+    "word": "దూరం",
+    "mode": "indic_slice"
+  },
+  "దృ": {
+    "file": "9e505beacad0.mp3",
+    "word": "దృష్టి",
+    "mode": "indic_slice"
+  },
+  "దే": {
+    "file": "23a341c4d9a9.mp3",
+    "word": "అదే",
+    "mode": "indic_slice"
+  },
+  "దై": {
+    "file": "c3382143f407.mp3",
+    "word": "ఏదైనా",
+    "mode": "indic_slice"
+  },
+  "దొ": {
+    "file": "6d354d4c0786.mp3",
+    "word": "దొరుకుతాయి",
+    "mode": "indic_slice"
+  },
+  "దో": {
+    "file": "94b6707d4e82.mp3",
+    "word": "ఉందో",
+    "mode": "indic_slice"
+  },
+  "దౌ": {
+    "file": "e7b523d2e79b.mp3",
+    "word": "దౌత్యం",
+    "mode": "indic_slice"
+  },
+  "ద్ద": {
+    "file": "454c19433ad7.mp3",
+    "word": "వద్ద",
+    "mode": "indic_slice"
+  },
+  "ద్దాం": {
+    "file": "c1ab587edd4f.mp3",
+    "word": "చేద్దాం",
+    "mode": "indic_slice"
+  },
+  "ద్దు": {
+    "file": "50a14600b1b4.mp3",
+    "word": "వద్దు",
+    "mode": "indic_slice"
+  },
+  "ద్దే": {
+    "file": "ada52fdfceb4.mp3",
+    "word": "ఉద్దేశించారో",
+    "mode": "indic_slice"
+  },
+  "ద్ధ": {
+    "file": "9c78f3a1cce0.mp3",
+    "word": "శ్రద్ధతో",
+    "mode": "indic_slice"
+  },
+  "ద్ధం": {
+    "file": "261de3f6b83a.mp3",
+    "word": "సిద్ధం",
+    "mode": "indic_slice"
+  },
+  "ద్ధాం": {
+    "file": "62798211f79e.mp3",
+    "word": "సిద్ధాంతం",
+    "mode": "indic_slice"
+  },
+  "ద్ధి": {
+    "file": "5c6bc501e33e.mp3",
+    "word": "వృద్ధి",
+    "mode": "indic_slice"
+  },
+  "ద్భా": {
+    "file": "2fde872e18f8.mp3",
+    "word": "సద్భావనతో",
+    "mode": "indic_slice"
+  },
+  "ద్భు": {
+    "file": "64d412d92037.mp3",
+    "word": "అద్భుత",
+    "mode": "indic_slice"
+  },
+  "ద్య": {
+    "file": "ab1752e71329.mp3",
+    "word": "విద్య",
+    "mode": "indic_slice"
+  },
+  "ద్యా": {
+    "file": "72202d6f4c09.mp3",
+    "word": "విద్యా",
+    "mode": "indic_slice"
+  },
+  "ద్యు": {
+    "file": "b53faf22a422.mp3",
+    "word": "వైద్యుడు",
+    "mode": "indic_slice"
+  },
+  "ద్యో": {
+    "file": "e36137a65522.mp3",
+    "word": "ఉద్యోగం",
+    "mode": "indic_slice"
+  },
+  "ద్ర": {
+    "file": "4244f03847bb.mp3",
+    "word": "ముద్ర",
+    "mode": "indic_slice"
+  },
+  "ద్రం": {
+    "file": "227471da9a2b.mp3",
+    "word": "సముద్రం",
+    "mode": "indic_slice"
+  },
+  "ద్రా": {
+    "file": "2e57fd3b2c70.mp3",
+    "word": "కేంద్రానికి",
+    "mode": "indic_slice"
+  },
+  "ద్రి": {
+    "file": "d68d5b1b2cc6.mp3",
+    "word": "ఉద్రిక్తత",
+    "mode": "indic_slice"
+  },
+  "ద్రు": {
+    "file": "44ee37dba08c.mp3",
+    "word": "చంద్రుడిని",
+    "mode": "indic_slice"
+  },
+  "ద్వం": {
+    "file": "9ba0e79aeab7.mp3",
+    "word": "ద్వంద్వార్థం",
+    "mode": "indic_slice"
+  },
+  "ద్వా": {
+    "file": "91b456041a37.mp3",
+    "word": "ద్వంద్వార్థం",
+    "mode": "indic_slice"
+  },
+  "ద్వే": {
+    "file": "b0d241622000.mp3",
+    "word": "భావోద్వేగ",
+    "mode": "indic_slice"
+  },
+  "ధం": {
+    "file": "56cd114d7e46.mp3",
+    "word": "విధంగా",
+    "mode": "indic_slice"
+  },
+  "ధా": {
+    "file": "1c9d8c314b3d.mp3",
+    "word": "ఆధారం",
+    "mode": "indic_slice"
+  },
+  "ధి": {
+    "file": "c6e404ee6d24.mp3",
+    "word": "వారధి",
+    "mode": "indic_slice"
+  },
+  "ధిం": {
+    "file": "07486656f817.mp3",
+    "word": "సాధించడం",
+    "mode": "indic_slice"
+  },
+  "ధు": {
+    "file": "66202e5071f0.mp3",
+    "word": "మధుర",
+    "mode": "indic_slice"
+  },
+  "ధృ": {
+    "file": "a339bd856a84.mp3",
+    "word": "ధృవీకరించింది",
+    "mode": "indic_slice"
+  },
+  "ధై": {
+    "file": "486c28096824.mp3",
+    "word": "ధైర్యవంతుడు",
+    "mode": "indic_slice"
+  },
+  "ధ్య": {
+    "file": "630adc827384.mp3",
+    "word": "మధ్య",
+    "mode": "indic_slice"
+  },
+  "ధ్యం": {
+    "file": "df81186e0303.mp3",
+    "word": "సాధ్యం",
+    "mode": "indic_slice"
+  },
+  "ధ్యా": {
+    "file": "8c1fd9f88ce9.mp3",
+    "word": "అధ్యాయం",
+    "mode": "indic_slice"
+  },
+  "ధ్రు": {
+    "file": "dc8039f87c19.mp3",
+    "word": "ధ్రువకాంతుల",
+    "mode": "indic_slice"
+  },
+  "ధ్వ": {
+    "file": "e77e45b26482.mp3",
+    "word": "ప్రతిధ్వని",
+    "mode": "indic_slice"
+  },
+  "నం": {
+    "file": "25d8c0a65d1c.mp3",
+    "word": "మనం",
+    "mode": "indic_slice"
+  },
+  "నా": {
+    "file": "ace99ab4c99b.mp3",
+    "word": "నాకు",
+    "mode": "indic_slice"
+  },
+  "ని": {
+    "file": "a25caa8af2e3.mp3",
+    "word": "పని",
+    "mode": "indic_slice"
+  },
+  "నిం": {
+    "file": "617f7fa66a48.mp3",
+    "word": "గమనించారు",
+    "mode": "indic_slice"
+  },
+  "నీ": {
+    "file": "ec64fdffdf11.mp3",
+    "word": "నీలం",
+    "mode": "indic_slice"
+  },
+  "ను": {
+    "file": "727451087c92.mp3",
+    "word": "నేను",
+    "mode": "indic_slice"
+  },
+  "నుం": {
+    "file": "e0296a062024.mp3",
+    "word": "నుండి",
+    "mode": "indic_slice"
+  },
+  "నూ": {
+    "file": "d4bf40f4c025.mp3",
+    "word": "మెనూ",
+    "mode": "indic_slice"
+  },
+  "నృ": {
+    "file": "db23e16d7433.mp3",
+    "word": "నృత్యం",
+    "mode": "indic_slice"
+  },
+  "నె": {
+    "file": "4b52b8f1694e.mp3",
+    "word": "నెల",
+    "mode": "indic_slice"
+  },
+  "నే": {
+    "file": "d9af50469948.mp3",
+    "word": "నేను",
+    "mode": "indic_slice"
+  },
+  "నై": {
+    "file": "80a3cfc3252b.mp3",
+    "word": "నైతిక",
+    "mode": "indic_slice"
+  },
+  "నొ": {
+    "file": "9ddf955475a6.mp3",
+    "word": "నొప్పి",
+    "mode": "indic_slice"
+  },
+  "నో": {
+    "file": "d19d1b6cd3d9.mp3",
+    "word": "నోట్‌బుక్",
+    "mode": "indic_slice"
+  },
+  "న్": {
+    "file": "dd1ff3d7f01b.mp3",
+    "word": "ఫోన్",
+    "mode": "indic_slice"
+  },
+  "న్నం": {
+    "file": "17794d78f240.mp3",
+    "word": "అన్నం",
+    "mode": "indic_slice"
+  },
+  "న్నా": {
+    "file": "c89c75b97d03.mp3",
+    "word": "ఉన్నాను",
+    "mode": "indic_slice"
+  },
+  "న్ని": {
+    "file": "c8079dbd851e.mp3",
+    "word": "అన్ని",
+    "mode": "indic_slice"
+  },
+  "న్ను": {
+    "file": "290c53931af1.mp3",
+    "word": "నన్ను",
+    "mode": "indic_slice"
+  },
+  "న్నె": {
+    "file": "9ae59967a112.mp3",
+    "word": "వెన్నెముకగా",
+    "mode": "indic_slice"
+  },
+  "న్నెం": {
+    "file": "85b83c818f21.mp3",
+    "word": "పన్నెండు",
+    "mode": "indic_slice"
+  },
+  "న్పు": {
+    "file": "d8c632e2686c.mp3",
+    "word": "మాన్పుతుంది",
+    "mode": "indic_slice"
+  },
+  "న్య": {
+    "file": "c9f16a8bcd0f.mp3",
+    "word": "చైతన్య",
+    "mode": "indic_slice"
+  },
+  "న్యం": {
+    "file": "a0c280e33751.mp3",
+    "word": "చైతన్యం",
+    "mode": "indic_slice"
+  },
+  "న్యా": {
+    "file": "7b18a14badc7.mp3",
+    "word": "ఉపన్యాస",
+    "mode": "indic_slice"
+  },
+  "న్లో": {
+    "file": "c0f3e410ae82.mp3",
+    "word": "ఫోన్లో",
+    "mode": "indic_slice"
+  },
+  "న్వే": {
+    "file": "c0c7b035b336.mp3",
+    "word": "అన్వేషిస్తూనే",
+    "mode": "indic_slice"
+  },
+  "న్సా": {
+    "file": "27af7756aedb.mp3",
+    "word": "సెన్సార్లను",
+    "mode": "indic_slice"
+  },
+  "న్‌ను": {
+    "file": "2469e5c75d11.mp3",
+    "word": "ఫోన్‌ను",
+    "mode": "indic_slice"
+  },
+  "న్‌లో": {
+    "file": "37c1656e6adb.mp3",
+    "word": "డౌన్‌లోడ్",
+    "mode": "indic_slice"
+  },
+  "పం": {
+    "file": "e9d33adf1f3c.mp3",
+    "word": "కోపం",
+    "mode": "indic_slice"
+  },
+  "పా": {
+    "file": "6b4eefa535e5.mp3",
+    "word": "పాట",
+    "mode": "indic_slice"
+  },
+  "పాం": {
+    "file": "014c17283f5c.mp3",
+    "word": "పాండిత్యం",
+    "mode": "indic_slice"
+  },
+  "పి": {
+    "file": "9ee972670fee.mp3",
+    "word": "ఊపిరి",
+    "mode": "indic_slice"
+  },
+  "పిం": {
+    "file": "fbd706fb979b.mp3",
+    "word": "తెలిపింది",
+    "mode": "indic_slice"
+  },
+  "పీ": {
+    "file": "49237a8dfc37.mp3",
+    "word": "పీల్చుకోండి",
+    "mode": "indic_slice"
+  },
+  "పు": {
+    "file": "4a83e57353ca.mp3",
+    "word": "రేపు",
+    "mode": "indic_slice"
+  },
+  "పూ": {
+    "file": "e2140c1d3e95.mp3",
+    "word": "పూలు",
+    "mode": "indic_slice"
+  },
+  "పె": {
+    "file": "e5f69841365d.mp3",
+    "word": "పెద్ద",
+    "mode": "indic_slice"
+  },
+  "పెం": {
+    "file": "9c494e54bc23.mp3",
+    "word": "పెంచింది",
+    "mode": "indic_slice"
+  },
+  "పే": {
+    "file": "23dfe21eb925.mp3",
+    "word": "పేరు",
+    "mode": "indic_slice"
+  },
+  "పై": {
+    "file": "a20f70c7fb87.mp3",
+    "word": "నేలపై",
+    "mode": "indic_slice"
+  },
+  "పొ": {
+    "file": "081fac62a1f9.mp3",
+    "word": "పొరలు",
+    "mode": "indic_slice"
+  },
+  "పొం": {
+    "file": "dce4bef7915c.mp3",
+    "word": "రూపొందిస్తాయి",
+    "mode": "indic_slice"
+  },
+  "పో": {
+    "file": "71e378f31f15.mp3",
+    "word": "పోలీసు",
+    "mode": "indic_slice"
+  },
+  "పౌ": {
+    "file": "1388dd8b416d.mp3",
+    "word": "పౌర",
+    "mode": "indic_slice"
+  },
+  "ప్": {
+    "file": "deda0c5bdb1a.mp3",
+    "word": "యాప్",
+    "mode": "indic_slice"
+  },
+  "ప్త": {
+    "file": "4c52e3327ecd.mp3",
+    "word": "ఆప్త",
+    "mode": "indic_slice"
+  },
+  "ప్ప": {
+    "file": "4e2e6fc0fd59.mp3",
+    "word": "గొప్ప",
+    "mode": "indic_slice"
+  },
+  "ప్పం": {
+    "file": "7d72dbb5a66b.mp3",
+    "word": "ఒప్పంద",
+    "mode": "indic_slice"
+  },
+  "ప్పా": {
+    "file": "a362530df98b.mp3",
+    "word": "చెప్పారు",
+    "mode": "indic_slice"
+  },
+  "ప్పి": {
+    "file": "96bfa28f5bf7.mp3",
+    "word": "నొప్పి",
+    "mode": "indic_slice"
+  },
+  "ప్పిం": {
+    "file": "57edb3de9c15.mp3",
+    "word": "ఒప్పించే",
+    "mode": "indic_slice"
+  },
+  "ప్పు": {
+    "file": "97bac22ed05c.mp3",
+    "word": "కప్పు",
+    "mode": "indic_slice"
+  },
+  "ప్పూ": {
+    "file": "74c75c8be3aa.mp3",
+    "word": "తప్పూ",
+    "mode": "indic_slice"
+  },
+  "ప్పే": {
+    "file": "6250cff336fc.mp3",
+    "word": "కప్పేసింది",
+    "mode": "indic_slice"
+  },
+  "ప్య": {
+    "file": "bd9bf9eff9b8.mp3",
+    "word": "గోప్యత",
+    "mode": "indic_slice"
+  },
+  "ప్యా": {
+    "file": "2f90c99e0785.mp3",
+    "word": "ఆప్యాయతతో",
+    "mode": "indic_slice"
+  },
+  "ప్యూ": {
+    "file": "f7d04e555003.mp3",
+    "word": "కంప్యూటర్",
+    "mode": "indic_slice"
+  },
+  "ప్ర": {
+    "file": "1b8e755d0b7e.mp3",
+    "word": "సంప్రదాయం",
+    "mode": "indic_slice"
+  },
+  "ప్రా": {
+    "file": "155755e1fdd2.mp3",
+    "word": "అభిప్రాయం",
+    "mode": "indic_slice"
+  },
+  "ప్రాం": {
+    "file": "a98f6cc7b1e6.mp3",
+    "word": "ప్రాంత",
+    "mode": "indic_slice"
+  },
+  "ప్రో": {
+    "file": "a64004d39756.mp3",
+    "word": "ప్రోత్సహిస్తుంది",
+    "mode": "indic_slice"
+  },
+  "ప్లా": {
+    "file": "b20000390ab9.mp3",
+    "word": "ప్లాన్",
+    "mode": "indic_slice"
+  },
+  "ప్‌డే": {
+    "file": "e7293c5e28ca.mp3",
+    "word": "అప్‌డేట్",
+    "mode": "indic_slice"
+  },
+  "ఫా": {
+    "file": "355f6442856c.mp3",
+    "word": "తుఫాను",
+    "mode": "indic_slice"
+  },
+  "ఫి": {
+    "file": "20c645e1943f.mp3",
+    "word": "ట్రాఫిక్",
+    "mode": "indic_slice"
+  },
+  "ఫీ": {
+    "file": "4651f4ead4e6.mp3",
+    "word": "కాఫీ",
+    "mode": "indic_slice"
+  },
+  "ఫు": {
+    "file": "50115bd7da8e.mp3",
+    "word": "ఫుట్‌బాల్",
+    "mode": "indic_slice"
+  },
+  "ఫో": {
+    "file": "3c790735730d.mp3",
+    "word": "ఫోన్",
+    "mode": "indic_slice"
+  },
+  "ఫ్‌లై": {
+    "file": "92ba83f6c3c9.mp3",
+    "word": "ఆఫ్‌లైన్",
+    "mode": "indic_slice"
+  },
+  "బం": {
+    "file": "38f5de4fc1cc.mp3",
+    "word": "కుటుంబం",
+    "mode": "indic_slice"
+  },
+  "బా": {
+    "file": "e1e7fa123048.mp3",
+    "word": "బాధ",
+    "mode": "indic_slice"
+  },
+  "బి": {
+    "file": "c5c5e21ce48b.mp3",
+    "word": "బిల్లు",
+    "mode": "indic_slice"
+  },
+  "బు": {
+    "file": "e89b70ebcdf1.mp3",
+    "word": "బుక్",
+    "mode": "indic_slice"
+  },
+  "బూ": {
+    "file": "b6a97d799527.mp3",
+    "word": "బూట్లు",
+    "mode": "indic_slice"
+  },
+  "బృం": {
+    "file": "1eeef239add3.mp3",
+    "word": "బృంద",
+    "mode": "indic_slice"
+  },
+  "బె": {
+    "file": "7bbf9064e5ab.mp3",
+    "word": "ఆరబెట్టింది",
+    "mode": "indic_slice"
+  },
+  "బొ": {
+    "file": "4433171e26de.mp3",
+    "word": "బొమ్మ",
+    "mode": "indic_slice"
+  },
+  "బౌ": {
+    "file": "c0e5bbf8e5ed.mp3",
+    "word": "బౌద్ధిక",
+    "mode": "indic_slice"
+  },
+  "బ్దా": {
+    "file": "8988296eaaf2.mp3",
+    "word": "శతాబ్దాలను",
+    "mode": "indic_slice"
+  },
+  "బ్బు": {
+    "file": "1f196a1db64a.mp3",
+    "word": "డబ్బు",
+    "mode": "indic_slice"
+  },
+  "బ్యు": {
+    "file": "3310ccf691d5.mp3",
+    "word": "ట్రిబ్యునల్‌కు",
+    "mode": "indic_slice"
+  },
+  "బ్లా": {
+    "file": "d7f8a10dd825.mp3",
+    "word": "బ్లాక్",
+    "mode": "indic_slice"
+  },
+  "భం": {
+    "file": "d70eed2c9dae.mp3",
+    "word": "లాభం",
+    "mode": "indic_slice"
+  },
+  "భా": {
+    "file": "cc7a4ca574b0.mp3",
+    "word": "భాష",
+    "mode": "indic_slice"
+  },
+  "భి": {
+    "file": "523c526992ea.mp3",
+    "word": "అభినయం",
+    "mode": "indic_slice"
+  },
+  "భిం": {
+    "file": "2fa4fb4def35.mp3",
+    "word": "లభించే",
+    "mode": "indic_slice"
+  },
+  "భు": {
+    "file": "8b4bcceddea5.mp3",
+    "word": "ప్రభుత్వం",
+    "mode": "indic_slice"
+  },
+  "భూ": {
+    "file": "3a005aee397d.mp3",
+    "word": "భూమి",
+    "mode": "indic_slice"
+  },
+  "భే": {
+    "file": "f7399a4df2c3.mp3",
+    "word": "విభేదాలకు",
+    "mode": "indic_slice"
+  },
+  "భై": {
+    "file": "a67a2c749f65.mp3",
+    "word": "నలభై",
+    "mode": "indic_slice"
+  },
+  "భో": {
+    "file": "f21bbfc4149e.mp3",
+    "word": "భోజనం",
+    "mode": "indic_slice"
+  },
+  "భౌ": {
+    "file": "d378d45f4e66.mp3",
+    "word": "సార్వభౌమత్వం",
+    "mode": "indic_slice"
+  },
+  "మం": {
+    "file": "e8b43e40fb95.mp3",
+    "word": "క్రమంగా",
+    "mode": "indic_slice"
+  },
+  "మా": {
+    "file": "5bc4d12136a1.mp3",
+    "word": "మాయ",
+    "mode": "indic_slice"
+  },
+  "మి": {
+    "file": "062672eadf65.mp3",
+    "word": "ఏమి",
+    "mode": "indic_slice"
+  },
+  "మిం": {
+    "file": "59fcea00b8c0.mp3",
+    "word": "క్షమించి",
+    "mode": "indic_slice"
+  },
+  "మీ": {
+    "file": "7db166f73105.mp3",
+    "word": "మీద",
+    "mode": "indic_slice"
+  },
+  "ము": {
+    "file": "71afa939eba6.mp3",
+    "word": "మేము",
+    "mode": "indic_slice"
+  },
+  "ముం": {
+    "file": "f15a75016b4d.mp3",
+    "word": "ముందే",
+    "mode": "indic_slice"
+  },
+  "మూ": {
+    "file": "3e9b0dfcf41e.mp3",
+    "word": "మూల",
+    "mode": "indic_slice"
+  },
+  "మృ": {
+    "file": "07ed3c381408.mp3",
+    "word": "సమృద్ధంగా",
+    "mode": "indic_slice"
+  },
+  "మె": {
+    "file": "9e069988a877.mp3",
+    "word": "ఆమె",
+    "mode": "indic_slice"
+  },
+  "మే": {
+    "file": "96c3c178784b.mp3",
+    "word": "మేము",
+    "mode": "indic_slice"
+  },
+  "మై": {
+    "file": "c01830b07083.mp3",
+    "word": "బలమైన",
+    "mode": "indic_slice"
+  },
+  "మైం": {
+    "file": "d35623a07286.mp3",
+    "word": "అర్థమైంది",
+    "mode": "indic_slice"
+  },
+  "మొ": {
+    "file": "a5e81eb58be7.mp3",
+    "word": "మొదటి",
+    "mode": "indic_slice"
+  },
+  "మో": {
+    "file": "4b79f4d87d77.mp3",
+    "word": "ఆమోదం",
+    "mode": "indic_slice"
+  },
+  "మ్": {
+    "file": "8061a5ae24dc.mp3",
+    "word": "అల్గారిథమ్",
+    "mode": "indic_slice"
+  },
+  "మ్నా": {
+    "file": "a6dad69899a1.mp3",
+    "word": "ప్రత్యామ్నాయ",
+    "mode": "indic_slice"
+  },
+  "మ్ము": {
+    "file": "3b526fe339e0.mp3",
+    "word": "కమ్ముకున్నాయి",
+    "mode": "indic_slice"
+  },
+  "మ్యం": {
+    "file": "da33125deb83.mp3",
+    "word": "ప్రజాస్వామ్యం",
+    "mode": "indic_slice"
+  },
+  "మ్యూ": {
+    "file": "dc111211ec75.mp3",
+    "word": "మ్యూజియం",
+    "mode": "indic_slice"
+  },
+  "యం": {
+    "file": "d5d4ba61dd84.mp3",
+    "word": "న్యాయం",
+    "mode": "indic_slice"
+  },
+  "యా": {
+    "file": "91bcb412e1bb.mp3",
+    "word": "యాప్",
+    "mode": "indic_slice"
+  },
+  "యి": {
+    "file": "e50758bfcd54.mp3",
+    "word": "చేయి",
+    "mode": "indic_slice"
+  },
+  "యిం": {
+    "file": "124dacdbac62.mp3",
+    "word": "అయింది",
+    "mode": "indic_slice"
+  },
+  "యు": {
+    "file": "02203503c309.mp3",
+    "word": "వాయు",
+    "mode": "indic_slice"
+  },
+  "యే": {
+    "file": "6f43146123d4.mp3",
+    "word": "కృషియే",
+    "mode": "indic_slice"
+  },
+  "యొ": {
+    "file": "b2b85efba574.mp3",
+    "word": "యొక్క",
+    "mode": "indic_slice"
+  },
+  "యో": {
+    "file": "01248890a68b.mp3",
+    "word": "ప్రయోగం",
+    "mode": "indic_slice"
+  },
+  "య్య": {
+    "file": "42ec43e77b51.mp3",
+    "word": "తాతయ్య",
+    "mode": "indic_slice"
+  },
+  "య్యా": {
+    "file": "701970662bc9.mp3",
+    "word": "సిద్ధమయ్యాను",
+    "mode": "indic_slice"
+  },
+  "రం": {
+    "file": "b6b3ef45ca50.mp3",
+    "word": "వరం",
+    "mode": "indic_slice"
+  },
+  "రా": {
+    "file": "918770ee7fe4.mp3",
+    "word": "రాజీ",
+    "mode": "indic_slice"
+  },
+  "రాం": {
+    "file": "f119d2b995b9.mp3",
+    "word": "వారాంతపు",
+    "mode": "indic_slice"
+  },
+  "రి": {
+    "file": "cdd6b51de974.mp3",
+    "word": "వారి",
+    "mode": "indic_slice"
+  },
+  "రిం": {
+    "file": "e2a2547b0147.mp3",
+    "word": "మరింత",
+    "mode": "indic_slice"
+  },
+  "రీ": {
+    "file": "a4f5b47f0ceb.mp3",
+    "word": "భారీ",
+    "mode": "indic_slice"
+  },
+  "రు": {
+    "file": "108374e1240e.mp3",
+    "word": "ఆరు",
+    "mode": "indic_slice"
+  },
+  "రూ": {
+    "file": "17b51e239122.mp3",
+    "word": "ఎవరూ",
+    "mode": "indic_slice"
+  },
+  "రెం": {
+    "file": "2bf3770f83aa.mp3",
+    "word": "రెండు",
+    "mode": "indic_slice"
+  },
+  "రే": {
+    "file": "79c2b63bbd88.mp3",
+    "word": "రేపు",
+    "mode": "indic_slice"
+  },
+  "రై": {
+    "file": "8e500ae03909.mp3",
+    "word": "రైలు",
+    "mode": "indic_slice"
+  },
+  "రొ": {
+    "file": "268c25bb0e34.mp3",
+    "word": "రొట్టె",
+    "mode": "indic_slice"
+  },
+  "రో": {
+    "file": "531fb3817759.mp3",
+    "word": "రోజు",
+    "mode": "indic_slice"
+  },
+  "ర్": {
+    "file": "95cfdbc55f01.mp3",
+    "word": "కెరీర్",
+    "mode": "indic_slice"
+  },
+  "ర్కు": {
+    "file": "ab89f7ea364d.mp3",
+    "word": "పార్కులు",
+    "mode": "indic_slice"
+  },
+  "ర్కె": {
+    "file": "77bb264a9e62.mp3",
+    "word": "మార్కెట్",
+    "mode": "indic_slice"
+  },
+  "ర్కొం": {
+    "file": "8890e1c8e88a.mp3",
+    "word": "ఎదుర్కొంది",
+    "mode": "indic_slice"
+  },
+  "ర్గ": {
+    "file": "421d982f6b78.mp3",
+    "word": "అంతర్గత",
+    "mode": "indic_slice"
+  },
+  "ర్గా": {
+    "file": "4aced5f48441.mp3",
+    "word": "మార్గాన్ని",
+    "mode": "indic_slice"
+  },
+  "ర్ఘ": {
+    "file": "051171a844b5.mp3",
+    "word": "సుదీర్ఘ",
+    "mode": "indic_slice"
+  },
+  "ర్చ": {
+    "file": "c54411539f5e.mp3",
+    "word": "చర్చ",
+    "mode": "indic_slice"
+  },
+  "ర్చా": {
+    "file": "5301385dbf61.mp3",
+    "word": "అమర్చారు",
+    "mode": "indic_slice"
+  },
+  "ర్చి": {
+    "file": "8f4827d2c953.mp3",
+    "word": "మార్చిన",
+    "mode": "indic_slice"
+  },
+  "ర్చు": {
+    "file": "9b63b1065f49.mp3",
+    "word": "నేర్చుకునే",
+    "mode": "indic_slice"
+  },
+  "ర్చోం": {
+    "file": "e7dc228e6b46.mp3",
+    "word": "కూర్చోండి",
+    "mode": "indic_slice"
+  },
+  "ర్జా": {
+    "file": "4aa3c620d8aa.mp3",
+    "word": "అంతర్జాలం",
+    "mode": "indic_slice"
+  },
+  "ర్జీ": {
+    "file": "df0f076281fb.mp3",
+    "word": "పునర్జీవం",
+    "mode": "indic_slice"
+  },
+  "ర్ట్": {
+    "file": "a29bbe23492e.mp3",
+    "word": "పాస్‌పోర్ట్",
+    "mode": "indic_slice"
+  },
+  "ర్ట్‌ను": {
+    "file": "733a296b9cc3.mp3",
+    "word": "పాస్‌పోర్ట్‌ను",
+    "mode": "indic_slice"
+  },
+  "ర్డు": {
+    "file": "ef588e7c213a.mp3",
+    "word": "కార్డు",
+    "mode": "indic_slice"
+  },
+  "ర్ణ": {
+    "file": "007d56858c82.mp3",
+    "word": "పూర్ణ",
+    "mode": "indic_slice"
+  },
+  "ర్ణీ": {
+    "file": "f232c36ff77c.mp3",
+    "word": "నిర్ణీత",
+    "mode": "indic_slice"
+  },
+  "ర్త": {
+    "file": "e98d393ff26e.mp3",
+    "word": "వార్తలు",
+    "mode": "indic_slice"
+  },
+  "ర్తా": {
+    "file": "8ebd7c0ec90c.mp3",
+    "word": "వార్తాపత్రిక",
+    "mode": "indic_slice"
+  },
+  "ర్తి": {
+    "file": "a031ff8bad83.mp3",
+    "word": "పూర్తి",
+    "mode": "indic_slice"
+  },
+  "ర్తిం": {
+    "file": "65f01dc583a1.mp3",
+    "word": "గుర్తించడం",
+    "mode": "indic_slice"
+  },
+  "ర్థ": {
+    "file": "81dace8eaa00.mp3",
+    "word": "అర్థమైంది",
+    "mode": "indic_slice"
+  },
+  "ర్థం": {
+    "file": "43489eb90afc.mp3",
+    "word": "ద్వంద్వార్థం",
+    "mode": "indic_slice"
+  },
+  "ర్థా": {
+    "file": "1917498a6460.mp3",
+    "word": "అంతరార్థాన్ని",
+    "mode": "indic_slice"
+  },
+  "ర్థి": {
+    "file": "7227250ba849.mp3",
+    "word": "ఆర్థిక",
+    "mode": "indic_slice"
+  },
+  "ర్థిం": {
+    "file": "842ecd7d9e82.mp3",
+    "word": "సమర్థించండి",
+    "mode": "indic_slice"
+  },
+  "ర్థు": {
+    "file": "13e382dbf855.mp3",
+    "word": "విద్యార్థులకు",
+    "mode": "indic_slice"
+  },
+  "ర్దృ": {
+    "file": "ae36b2236b47.mp3",
+    "word": "అంతర్దృష్టి",
+    "mode": "indic_slice"
+  },
+  "ర్ధా": {
+    "file": "b27f22b92058.mp3",
+    "word": "నిర్ధారణకు",
+    "mode": "indic_slice"
+  },
+  "ర్ని": {
+    "file": "55ab87b1db30.mp3",
+    "word": "పునర్నిర్మాణానికి",
+    "mode": "indic_slice"
+  },
+  "ర్నె": {
+    "file": "ccd32b683394.mp3",
+    "word": "ఇంటర్నెట్",
+    "mode": "indic_slice"
+  },
+  "ర్పు": {
+    "file": "514076901c0c.mp3",
+    "word": "ఓర్పు",
+    "mode": "indic_slice"
+  },
+  "ర్బ": {
+    "file": "55f5d80110b2.mp3",
+    "word": "కర్బనాన్ని",
+    "mode": "indic_slice"
+  },
+  "ర్మ": {
+    "file": "c303a7997550.mp3",
+    "word": "నిర్మలంగా",
+    "mode": "indic_slice"
+  },
+  "ర్మా": {
+    "file": "62977465fd03.mp3",
+    "word": "మర్మాన్ని",
+    "mode": "indic_slice"
+  },
+  "ర్మి": {
+    "file": "5c9a2961f225.mp3",
+    "word": "నిర్మిస్తుంది",
+    "mode": "indic_slice"
+  },
+  "ర్మిం": {
+    "file": "6bd769d3e128.mp3",
+    "word": "నిర్మించిన",
+    "mode": "indic_slice"
+  },
+  "ర్య": {
+    "file": "11e14ca5a73e.mp3",
+    "word": "చర్య",
+    "mode": "indic_slice"
+  },
+  "ర్యం": {
+    "file": "f39f19c785af.mp3",
+    "word": "ఆశ్చర్యం",
+    "mode": "indic_slice"
+  },
+  "ర్యా": {
+    "file": "d04ad37cfa6b.mp3",
+    "word": "కార్యాలయం",
+    "mode": "indic_slice"
+  },
+  "ర్యు": {
+    "file": "6640390a2af1.mp3",
+    "word": "సూర్యుడు",
+    "mode": "indic_slice"
+  },
+  "ర్యో": {
+    "file": "4c355afb69b0.mp3",
+    "word": "సూర్యోదయానికి",
+    "mode": "indic_slice"
+  },
+  "ర్ల": {
+    "file": "b2ae8d120829.mp3",
+    "word": "ఓటర్లపై",
+    "mode": "indic_slice"
+  },
+  "ర్లీ": {
+    "file": "8964912c1cff.mp3",
+    "word": "అంతర్లీన",
+    "mode": "indic_slice"
+  },
+  "ర్లు": {
+    "file": "00c4fbf8b08f.mp3",
+    "word": "కొన్నిసార్లు",
+    "mode": "indic_slice"
+  },
+  "ర్వ": {
+    "file": "f011e220c054.mp3",
+    "word": "పర్వతం",
+    "mode": "indic_slice"
+  },
+  "ర్వా": {
+    "file": "2040488e4c0e.mp3",
+    "word": "తర్వాత",
+    "mode": "indic_slice"
+  },
+  "ర్వి": {
+    "file": "5f40b864d78b.mp3",
+    "word": "పునర్వినియోగం",
+    "mode": "indic_slice"
+  },
+  "ర్శ": {
+    "file": "4cc2d431f44d.mp3",
+    "word": "పారదర్శక",
+    "mode": "indic_slice"
+  },
+  "ర్శి": {
+    "file": "034191d6060d.mp3",
+    "word": "సందర్శిస్తాము",
+    "mode": "indic_slice"
+  },
+  "ర్శిం": {
+    "file": "76398f201e7d.mp3",
+    "word": "విమర్శించడానికి",
+    "mode": "indic_slice"
+  },
+  "ర్ష": {
+    "file": "08097d0935c2.mp3",
+    "word": "గురుత్వాకర్షణ",
+    "mode": "indic_slice"
+  },
+  "ర్షం": {
+    "file": "2bb386f7b0ea.mp3",
+    "word": "వర్షం",
+    "mode": "indic_slice"
+  },
+  "ర్షా": {
+    "file": "fab53eddfd0a.mp3",
+    "word": "వర్షారణ్యాలు",
+    "mode": "indic_slice"
+  },
+  "ర్సు": {
+    "file": "b19806076e54.mp3",
+    "word": "నర్సుకు",
+    "mode": "indic_slice"
+  },
+  "లం": {
+    "file": "983c106d6f8b.mp3",
+    "word": "నీలం",
+    "mode": "indic_slice"
+  },
+  "లా": {
+    "file": "677c8f9e23d2.mp3",
+    "word": "ఎలా",
+    "mode": "indic_slice"
+  },
+  "లాం": {
+    "file": "37690e0c5b84.mp3",
+    "word": "ఎలాంటి",
+    "mode": "indic_slice"
+  },
+  "లి": {
+    "file": "52c8e92de7fb.mp3",
+    "word": "చలి",
+    "mode": "indic_slice"
+  },
+  "లిం": {
+    "file": "5dd4cf934f92.mp3",
+    "word": "పరిశీలించండి",
+    "mode": "indic_slice"
+  },
+  "లీ": {
+    "file": "78ef8b333363.mp3",
+    "word": "పోలీసు",
+    "mode": "indic_slice"
+  },
+  "లు": {
+    "file": "ad49a84bf2a8.mp3",
+    "word": "పలు",
+    "mode": "indic_slice"
+  },
+  "లూ": {
+    "file": "aec587a2d2fe.mp3",
+    "word": "గంటలూ",
+    "mode": "indic_slice"
+  },
+  "లె": {
+    "file": "3bea78e5e5d4.mp3",
+    "word": "లెక్కించింది",
+    "mode": "indic_slice"
+  },
+  "లెం": {
+    "file": "db6c9cb6777c.mp3",
+    "word": "సైలెంట్‌లో",
+    "mode": "indic_slice"
+  },
+  "లే": {
+    "file": "06877aca901c.mp3",
+    "word": "లేదు",
+    "mode": "indic_slice"
+  },
+  "లో": {
+    "file": "3d41123775b9.mp3",
+    "word": "లోయ",
+    "mode": "indic_slice"
+  },
+  "ల్": {
+    "file": "4de21512e9ea.mp3",
+    "word": "హోటల్",
+    "mode": "indic_slice"
+  },
+  "ల్కొ": {
+    "file": "ba4304d52651.mp3",
+    "word": "మేల్కొల్పింది",
+    "mode": "indic_slice"
+  },
+  "ల్గా": {
+    "file": "c3f0309d8378.mp3",
+    "word": "అల్గారిథమ్",
+    "mode": "indic_slice"
+  },
+  "ల్గొ": {
+    "file": "29378baa92ac.mp3",
+    "word": "పాల్గొన్నారు",
+    "mode": "indic_slice"
+  },
+  "ల్చ": {
+    "file": "0786903a78dd.mp3",
+    "word": "పోల్చడం",
+    "mode": "indic_slice"
+  },
+  "ల్చం": {
+    "file": "1755e3ac228d.mp3",
+    "word": "పోల్చండి",
+    "mode": "indic_slice"
+  },
+  "ల్చు": {
+    "file": "5a01ad20ae81.mp3",
+    "word": "పీల్చుకోండి",
+    "mode": "indic_slice"
+  },
+  "ల్ని": {
+    "file": "8f724f58edf3.mp3",
+    "word": "మిమ్మల్ని",
+    "mode": "indic_slice"
+  },
+  "ల్ప": {
+    "file": "9dc34c4bd64f.mp3",
+    "word": "స్వల్ప",
+    "mode": "indic_slice"
+  },
+  "ల్పం": {
+    "file": "323fd852a7ef.mp3",
+    "word": "వాస్తుశిల్పం",
+    "mode": "indic_slice"
+  },
+  "ల్పా": {
+    "file": "a542c962b8e6.mp3",
+    "word": "అల్పాహారం",
+    "mode": "indic_slice"
+  },
+  "ల్పి": {
+    "file": "43258671c531.mp3",
+    "word": "కల్పిస్తుంది",
+    "mode": "indic_slice"
+  },
+  "ల్పిం": {
+    "file": "54f672c63410.mp3",
+    "word": "మేల్కొల్పింది",
+    "mode": "indic_slice"
+  },
+  "ల్పో": {
+    "file": "17e9559a8f6c.mp3",
+    "word": "కోల్పోవడం",
+    "mode": "indic_slice"
+  },
+  "ల్య": {
+    "file": "2fb7a8ccb438.mp3",
+    "word": "సమతుల్య",
+    "mode": "indic_slice"
+  },
+  "ల్యాం": {
+    "file": "0f00831f54d4.mp3",
+    "word": "మూల్యాంకన",
+    "mode": "indic_slice"
+  },
+  "ల్లా": {
+    "file": "99dfbed09d89.mp3",
+    "word": "అల్లారు",
+    "mode": "indic_slice"
+  },
+  "ల్లిం": {
+    "file": "11ba52e9081c.mp3",
+    "word": "చెల్లించడం",
+    "mode": "indic_slice"
+  },
+  "ల్లు": {
+    "file": "c09d00d26b1d.mp3",
+    "word": "ఇల్లు",
+    "mode": "indic_slice"
+  },
+  "ల్లో": {
+    "file": "f714d54fbe74.mp3",
+    "word": "నగరాల్లో",
+    "mode": "indic_slice"
+  },
+  "ల్వ": {
+    "file": "ea3ecf76f428.mp3",
+    "word": "నిల్వను",
+    "mode": "indic_slice"
+  },
+  "ల్‌కు": {
+    "file": "5b7c2b32fafb.mp3",
+    "word": "ట్రిబ్యునల్‌కు",
+    "mode": "indic_slice"
+  },
+  "ళా": {
+    "file": "a374b775ba5a.mp3",
+    "word": "కళాఖండం",
+    "mode": "indic_slice"
+  },
+  "ళి": {
+    "file": "1a20a37c607b.mp3",
+    "word": "మానవాళిని",
+    "mode": "indic_slice"
+  },
+  "ళ్తా": {
+    "file": "696bbc223e74.mp3",
+    "word": "వెళ్తాను",
+    "mode": "indic_slice"
+  },
+  "ళ్దాం": {
+    "file": "faca6d727479.mp3",
+    "word": "వెళ్దాం",
+    "mode": "indic_slice"
+  },
+  "ళ్ళ": {
+    "file": "d7189115ec8d.mp3",
+    "word": "కళ్ళకు",
+    "mode": "indic_slice"
+  },
+  "ళ్ళం": {
+    "file": "b887214563a5.mp3",
+    "word": "వెళ్ళండి",
+    "mode": "indic_slice"
+  },
+  "ళ్ళి": {
+    "file": "d7bc8bcac260.mp3",
+    "word": "వెళ్ళి",
+    "mode": "indic_slice"
+  },
+  "ళ్ళు": {
+    "file": "95fbc33f79cc.mp3",
+    "word": "నీళ్ళు",
+    "mode": "indic_slice"
+  },
+  "ళ్ళే": {
+    "file": "65fe81bcf40a.mp3",
+    "word": "వెళ్ళే",
+    "mode": "indic_slice"
+  },
+  "వం": {
+    "file": "cbe9dab26329.mp3",
+    "word": "జీవం",
+    "mode": "indic_slice"
+  },
+  "వా": {
+    "file": "41ad633ef66a.mp3",
+    "word": "వాన",
+    "mode": "indic_slice"
+  },
+  "వి": {
+    "file": "0ee2baa377d4.mp3",
+    "word": "విని",
+    "mode": "indic_slice"
+  },
+  "విం": {
+    "file": "8d5e00d6062b.mp3",
+    "word": "విందులో",
+    "mode": "indic_slice"
+  },
+  "వీ": {
+    "file": "003771a7f5ea.mp3",
+    "word": "వీలు",
+    "mode": "indic_slice"
+  },
+  "వు": {
+    "file": "9aab5ad6869e.mp3",
+    "word": "అవును",
+    "mode": "indic_slice"
+  },
+  "వృ": {
+    "file": "946ac533ce79.mp3",
+    "word": "వృద్ధి",
+    "mode": "indic_slice"
+  },
+  "వె": {
+    "file": "7ce33feff5e7.mp3",
+    "word": "వెళ్ళి",
+    "mode": "indic_slice"
+  },
+  "వే": {
+    "file": "d05395d9b7e8.mp3",
+    "word": "వేల",
+    "mode": "indic_slice"
+  },
+  "వై": {
+    "file": "3ef3318a866d.mp3",
+    "word": "వైపు",
+    "mode": "indic_slice"
+  },
+  "వో": {
+    "file": "6bcfe8353ee1.mp3",
+    "word": "భావోద్వేగ",
+    "mode": "indic_slice"
+  },
+  "వ్": {
+    "file": "ae7ab581d629.mp3",
+    "word": "సేవ్",
+    "mode": "indic_slice"
+  },
+  "వ్య": {
+    "file": "4977c9b32838.mp3",
+    "word": "వ్యవస్థ",
+    "mode": "indic_slice"
+  },
+  "వ్యం": {
+    "file": "09558bdbf671.mp3",
+    "word": "వ్యంగ్యం",
+    "mode": "indic_slice"
+  },
+  "వ్యా": {
+    "file": "252437b9045e.mp3",
+    "word": "వ్యాసం",
+    "mode": "indic_slice"
+  },
+  "వ్యూ": {
+    "file": "d5eaab8e4e39.mp3",
+    "word": "వ్యూహం",
+    "mode": "indic_slice"
+  },
+  "వ్వ": {
+    "file": "3272cb7576a6.mp3",
+    "word": "ఇవ్వగలరా",
+    "mode": "indic_slice"
+  },
+  "వ్వం": {
+    "file": "e05f8d0b20e0.mp3",
+    "word": "ఇవ్వండి",
+    "mode": "indic_slice"
+  },
+  "వ్వా": {
+    "file": "3354c3e3dffa.mp3",
+    "word": "ఇవ్వాలి",
+    "mode": "indic_slice"
+  },
+  "వ్వు": {
+    "file": "d24af858edd6.mp3",
+    "word": "పువ్వు",
+    "mode": "indic_slice"
+  },
+  "వ్వూ": {
+    "file": "718b29bb977f.mp3",
+    "word": "పువ్వూ",
+    "mode": "indic_slice"
+  },
+  "శం": {
+    "file": "b97b87958c5d.mp3",
+    "word": "ఆకాశం",
+    "mode": "indic_slice"
+  },
+  "శా": {
+    "file": "def56ba09e7e.mp3",
+    "word": "చేశారు",
+    "mode": "indic_slice"
+  },
+  "శాం": {
+    "file": "7c88a98027e3.mp3",
+    "word": "ప్రశాంత",
+    "mode": "indic_slice"
+  },
+  "శి": {
+    "file": "270ad3b7beb3.mp3",
+    "word": "శిఖరాన్ని",
+    "mode": "indic_slice"
+  },
+  "శిం": {
+    "file": "df4cd7cd6e2f.mp3",
+    "word": "ఉద్దేశించారో",
+    "mode": "indic_slice"
+  },
+  "శీ": {
+    "file": "155fda85a87e.mp3",
+    "word": "ఆశీర్వాదం",
+    "mode": "indic_slice"
+  },
+  "శు": {
+    "file": "55cda033777a.mp3",
+    "word": "శుభ",
+    "mode": "indic_slice"
+  },
+  "శో": {
+    "file": "0dc34c7fb740.mp3",
+    "word": "శోధన",
+    "mode": "indic_slice"
+  },
+  "శ్చ": {
+    "file": "c017f9cfa6df.mp3",
+    "word": "ఆశ్చర్యం",
+    "mode": "indic_slice"
+  },
+  "శ్న": {
+    "file": "ea1a586164f8.mp3",
+    "word": "ప్రశ్న",
+    "mode": "indic_slice"
+  },
+  "శ్నిం": {
+    "file": "dc7d1e3b2259.mp3",
+    "word": "ప్రశ్నించండి",
+    "mode": "indic_slice"
+  },
+  "శ్మి": {
+    "file": "3e7fde4af2aa.mp3",
+    "word": "సూర్యరశ్మి",
+    "mode": "indic_slice"
+  },
+  "శ్రాం": {
+    "file": "4054e9b150ca.mp3",
+    "word": "విశ్రాంతి",
+    "mode": "indic_slice"
+  },
+  "శ్రే": {
+    "file": "b19fc9bca4ea.mp3",
+    "word": "శ్రేయస్సు",
+    "mode": "indic_slice"
+  },
+  "శ్లే": {
+    "file": "25d1bcd49d7b.mp3",
+    "word": "విశ్లేషణ",
+    "mode": "indic_slice"
+  },
+  "శ్వ": {
+    "file": "1a67dba0b22c.mp3",
+    "word": "శాశ్వత",
+    "mode": "indic_slice"
+  },
+  "శ్వం": {
+    "file": "280c892c0bcc.mp3",
+    "word": "విశ్వం",
+    "mode": "indic_slice"
+  },
+  "శ్వా": {
+    "file": "08f6235e0d25.mp3",
+    "word": "విశ్వాసాన్ని",
+    "mode": "indic_slice"
+  },
+  "షం": {
+    "file": "744f935278de.mp3",
+    "word": "సంతోషం",
+    "mode": "indic_slice"
+  },
+  "షా": {
+    "file": "61ec8f562f08.mp3",
+    "word": "భాషా",
+    "mode": "indic_slice"
+  },
+  "షి": {
+    "file": "211872cd7c85.mp3",
+    "word": "కృషి",
+    "mode": "indic_slice"
+  },
+  "ష్క": {
+    "file": "5781a00ee810.mp3",
+    "word": "పుష్కలంగా",
+    "mode": "indic_slice"
+  },
+  "ష్కా": {
+    "file": "3ce6b8a94533.mp3",
+    "word": "పరిష్కారం",
+    "mode": "indic_slice"
+  },
+  "ష్టం": {
+    "file": "cc40c385d055.mp3",
+    "word": "ఇష్టం",
+    "mode": "indic_slice"
+  },
+  "ష్టి": {
+    "file": "05afd3bb47b4.mp3",
+    "word": "దృష్టి",
+    "mode": "indic_slice"
+  },
+  "ష్ప": {
+    "file": "f629b47a16f7.mp3",
+    "word": "నిష్పక్షపాత",
+    "mode": "indic_slice"
+  },
+  "ష్య": {
+    "file": "f0b61428cdeb.mp3",
+    "word": "భవిష్యత్తు",
+    "mode": "indic_slice"
+  },
+  "ష్యం": {
+    "file": "f25b4473e51b.mp3",
+    "word": "కాలుష్యం",
+    "mode": "indic_slice"
+  },
+  "ష్యా": {
+    "file": "fa12b55932d9.mp3",
+    "word": "కాలుష్యాన్ని",
+    "mode": "indic_slice"
+  },
+  "సం": {
+    "file": "9f0d08632cf5.mp3",
+    "word": "కోసం",
+    "mode": "indic_slice"
+  },
+  "సా": {
+    "file": "33c7014db083.mp3",
+    "word": "సాధ్యం",
+    "mode": "indic_slice"
+  },
+  "సాం": {
+    "file": "af57db806fd4.mp3",
+    "word": "సాంకేతిక",
+    "mode": "indic_slice"
+  },
+  "సి": {
+    "file": "0d20b464f4be.mp3",
+    "word": "సిద్ధం",
+    "mode": "indic_slice"
+  },
+  "సిం": {
+    "file": "165a0428b6b9.mp3",
+    "word": "పోసింది",
+    "mode": "indic_slice"
+  },
+  "సీ": {
+    "file": "5b5163d869c6.mp3",
+    "word": "రసీదు",
+    "mode": "indic_slice"
+  },
+  "సు": {
+    "file": "1a0e2cec85ed.mp3",
+    "word": "గ్లాసు",
+    "mode": "indic_slice"
+  },
+  "సూ": {
+    "file": "08e4c9294218.mp3",
+    "word": "సూక్ష్మ",
+    "mode": "indic_slice"
+  },
+  "సృ": {
+    "file": "ad884cd11c08.mp3",
+    "word": "సృష్టిస్తాయి",
+    "mode": "indic_slice"
+  },
+  "సె": {
+    "file": "a41e580fb03b.mp3",
+    "word": "సెన్సార్లను",
+    "mode": "indic_slice"
+  },
+  "సే": {
+    "file": "fd5522a9c134.mp3",
+    "word": "సేవ్",
+    "mode": "indic_slice"
+  },
+  "సై": {
+    "file": "13c2c8baf9d4.mp3",
+    "word": "సైతం",
+    "mode": "indic_slice"
+  },
+  "సో": {
+    "file": "5e6d4f2b8a86.mp3",
+    "word": "సోదరి",
+    "mode": "indic_slice"
+  },
+  "సౌ": {
+    "file": "6a4e2e754cc2.mp3",
+    "word": "సౌర",
+    "mode": "indic_slice"
+  },
+  "సౌం": {
+    "file": "cfed8f26e8e3.mp3",
+    "word": "సౌందర్య",
+    "mode": "indic_slice"
+  },
+  "స్": {
+    "file": "6a18b464dabd.mp3",
+    "word": "ఎక్స్‌ప్రెస్",
+    "mode": "indic_slice"
+  },
+  "స్క": {
+    "file": "1db04399845d.mp3",
+    "word": "సంస్కరణ",
+    "mode": "indic_slice"
+  },
+  "స్కా": {
+    "file": "5ef3a8eafac2.mp3",
+    "word": "నమస్కారం",
+    "mode": "indic_slice"
+  },
+  "స్కృ": {
+    "file": "ff628a76daac.mp3",
+    "word": "సంస్కృతి",
+    "mode": "indic_slice"
+  },
+  "స్కో": {
+    "file": "f4a6ce290829.mp3",
+    "word": "టెలిస్కోపులు",
+    "mode": "indic_slice"
+  },
+  "స్టే": {
+    "file": "1cff45860151.mp3",
+    "word": "స్టేషన్",
+    "mode": "indic_slice"
+  },
+  "స్త": {
+    "file": "f73fe7eeb03b.mp3",
+    "word": "కాస్త",
+    "mode": "indic_slice"
+  },
+  "స్తా": {
+    "file": "73531819750e.mp3",
+    "word": "వస్తాను",
+    "mode": "indic_slice"
+  },
+  "స్తు": {
+    "file": "0ea625f45bbf.mp3",
+    "word": "అంతస్తులో",
+    "mode": "indic_slice"
+  },
+  "స్తుం": {
+    "file": "828c48c5cddc.mp3",
+    "word": "వస్తుంది",
+    "mode": "indic_slice"
+  },
+  "స్తూ": {
+    "file": "c77fccb7e357.mp3",
+    "word": "అన్వేషిస్తూనే",
+    "mode": "indic_slice"
+  },
+  "స్తే": {
+    "file": "4e3b88a41fca.mp3",
+    "word": "చేస్తే",
+    "mode": "indic_slice"
+  },
+  "స్తోం": {
+    "file": "22fa49cd6229.mp3",
+    "word": "వస్తోంది",
+    "mode": "indic_slice"
+  },
+  "స్త్ర": {
+    "file": "aa988273b8ac.mp3",
+    "word": "శాస్త్రవేత్తలు",
+    "mode": "indic_slice"
+  },
+  "స్త్రం": {
+    "file": "44f9d80f0b4d.mp3",
+    "word": "కంఠవస్త్రం",
+    "mode": "indic_slice"
+  },
+  "స్త్రీ": {
+    "file": "4512e4d8e077.mp3",
+    "word": "శాస్త్రీయ",
+    "mode": "indic_slice"
+  },
+  "స్థ": {
+    "file": "225e36c31fbf.mp3",
+    "word": "మధ్యస్థ",
+    "mode": "indic_slice"
+  },
+  "స్థా": {
+    "file": "3fcfba733fd9.mp3",
+    "word": "ప్రస్థానం",
+    "mode": "indic_slice"
+  },
+  "స్థి": {
+    "file": "5344ed43b170.mp3",
+    "word": "సుస్థిరత",
+    "mode": "indic_slice"
+  },
+  "స్థై": {
+    "file": "b52335d14c7c.mp3",
+    "word": "మనోస్థైర్యం",
+    "mode": "indic_slice"
+  },
+  "స్నే": {
+    "file": "8781ae5872a9.mp3",
+    "word": "స్నేహితుడు",
+    "mode": "indic_slice"
+  },
+  "స్ప": {
+    "file": "5181b72fdf4b.mp3",
+    "word": "పరస్పర",
+    "mode": "indic_slice"
+  },
+  "స్ఫూ": {
+    "file": "005948bed30e.mp3",
+    "word": "స్ఫూర్తిదాయకమైన",
+    "mode": "indic_slice"
+  },
+  "స్మి": {
+    "file": "952216a0723b.mp3",
+    "word": "ఆకస్మిక",
+    "mode": "indic_slice"
+  },
+  "స్మృ": {
+    "file": "6a3dbc3ac522.mp3",
+    "word": "స్మృతి",
+    "mode": "indic_slice"
+  },
+  "స్య": {
+    "file": "14c5ec364fa3.mp3",
+    "word": "రహస్య",
+    "mode": "indic_slice"
+  },
+  "స్యం": {
+    "file": "db4b6c498361.mp3",
+    "word": "ఆలస్యంగా",
+    "mode": "indic_slice"
+  },
+  "స్యా": {
+    "file": "0a691472e42d.mp3",
+    "word": "ఆలస్యాలు",
+    "mode": "indic_slice"
+  },
+  "స్వ": {
+    "file": "d594500cf258.mp3",
+    "word": "స్వల్ప",
+    "mode": "indic_slice"
+  },
+  "స్వం": {
+    "file": "e4cde0aa2cb3.mp3",
+    "word": "స్వంత",
+    "mode": "indic_slice"
+  },
+  "స్వా": {
+    "file": "71e26881fefb.mp3",
+    "word": "సుస్వాగతం",
+    "mode": "indic_slice"
+  },
+  "స్వీ": {
+    "file": "1318c03a897d.mp3",
+    "word": "స్వీకరించడం",
+    "mode": "indic_slice"
+  },
+  "స్వే": {
+    "file": "4094298911dd.mp3",
+    "word": "స్వేచ్ఛ",
+    "mode": "indic_slice"
+  },
+  "స్సు": {
+    "file": "1262dc73febf.mp3",
+    "word": "బస్సు",
+    "mode": "indic_slice"
+  },
+  "స్‌పో": {
+    "file": "4a749166dd1a.mp3",
+    "word": "పాస్‌పోర్ట్",
+    "mode": "indic_slice"
+  },
+  "హం": {
+    "file": "4f3484f7f982.mp3",
+    "word": "దాహం",
+    "mode": "indic_slice"
+  },
+  "హా": {
+    "file": "0599dd7c7d42.mp3",
+    "word": "సలహా",
+    "mode": "indic_slice"
+  },
+  "హి": {
+    "file": "86f3bcb8b668.mp3",
+    "word": "సాహిత్యం",
+    "mode": "indic_slice"
+  },
+  "హిం": {
+    "file": "dbc9214c6c83.mp3",
+    "word": "వహించిన",
+    "mode": "indic_slice"
+  },
+  "హీ": {
+    "file": "9211702d2f9d.mp3",
+    "word": "బలహీనులకు",
+    "mode": "indic_slice"
+  },
+  "హు": {
+    "file": "9aa1ad37ed9c.mp3",
+    "word": "బహుమతి",
+    "mode": "indic_slice"
+  },
+  "హుం": {
+    "file": "f20ae950650c.mp3",
+    "word": "హుందాతనం",
+    "mode": "indic_slice"
+  },
+  "హృ": {
+    "file": "d3e07c2c1c65.mp3",
+    "word": "హృదయం",
+    "mode": "indic_slice"
+  },
+  "హో": {
+    "file": "e61a55b1a9ab.mp3",
+    "word": "హోటల్",
+    "mode": "indic_slice"
+  },
+  "హ్న": {
+    "file": "1ed617777425.mp3",
+    "word": "మధ్యాహ్న",
+    "mode": "indic_slice"
+  },
+  "హ్నం": {
+    "file": "0988974c0c55.mp3",
+    "word": "మధ్యాహ్నం",
+    "mode": "indic_slice"
+  },
+  "హ్నా": {
+    "file": "1ceaf694def2.mp3",
+    "word": "మధ్యాహ్నాలు",
+    "mode": "indic_slice"
+  },
+  "హ్వా": {
+    "file": "0e6e6d4f20e8.mp3",
+    "word": "ఆహ్వానం",
+    "mode": "indic_slice"
   }
 }

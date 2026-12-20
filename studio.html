@@ -2255,6 +2255,59 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         return true;
       } catch { return false; }
     }
+    const _studioAudioIndexCache = new Map();
+    const _studioAudioBlobCache = new Map();
+    async function tryPlayStudioPackAudioClip(text, langCode) {
+      const key = String(text || '').trim().normalize('NFC');
+      if (!key || /\s/.test(key) || key.length > 16) return false;
+      try {
+        const ghBase = `https://raw.githubusercontent.com/${APP_CONFIG.githubRepo}/${APP_CONFIG.githubBranch || 'main'}/courses/audio/${langCode}`;
+        const preferGh = String(window.location?.hostname || '').toLowerCase().endsWith('.pages.dev');
+        let idxMap = _studioAudioIndexCache.get(langCode);
+        if (idxMap === undefined) {
+          idxMap = null;
+          const urls = preferGh
+            ? [`${ghBase}/index.json?v=v2`]
+            : [`./courses/audio/${langCode}/index.json?v=v2`, `${ghBase}/index.json?v=v2`];
+          for (const u of urls) {
+            try {
+              const r = await fetch(u);
+              const ct = String(r.headers.get('content-type') || '').toLowerCase();
+              if (r.ok && !ct.includes('text/html')) {
+                const parsed = await r.json();
+                if (parsed && typeof parsed === 'object') { idxMap = parsed; break; }
+              }
+            } catch {}
+          }
+          _studioAudioIndexCache.set(langCode, idxMap);
+        }
+        const entry = idxMap && idxMap[key];
+        if (!entry || !entry.file) return false;
+        const ck = `${langCode}::${entry.file}`;
+        let srcUrl = _studioAudioBlobCache.get(ck);
+        if (!srcUrl) {
+          const mp3Urls = preferGh
+            ? [`${ghBase}/${entry.file}?v=v2`]
+            : [`./courses/audio/${langCode}/${entry.file}`, `${ghBase}/${entry.file}?v=v2`];
+          for (const u of mp3Urls) {
+            try {
+              const r = await fetch(u);
+              const ct = String(r.headers.get('content-type') || '').toLowerCase();
+              if (r.ok && !ct.includes('text/html')) {
+                const blob = await r.blob();
+                if (blob && blob.size > 300) { srcUrl = URL.createObjectURL(blob); break; }
+              }
+            } catch {}
+          }
+          if (srcUrl) _studioAudioBlobCache.set(ck, srcUrl);
+        }
+        if (!srcUrl) return false;
+        if (studioTtsAudio) { try { studioTtsAudio.pause(); studioTtsAudio.src = ''; } catch {} }
+        studioTtsAudio = new Audio(srcUrl);
+        await studioTtsAudio.play();
+        return true;
+      } catch { return false; }
+    }
     function speakStudioText(text, langCode = getActiveGuideLang()) {
       const clean = String(text || '').trim().normalize('NFC').replace(/\u0D4D\u200C/g, '\u0D4D');
       if (!clean) return;
@@ -2269,10 +2322,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           return;
         } catch {}
       }
-      // 2. Smart carrier + auto-trim for bare Malayalam conjuncts
-      if (baseLang === 'ml' && isBareMalayalamConjunct(clean) && navigator.onLine !== false) {
-        playStudioTrimmedConjunct(clean).then((ok) => {
-          if (!ok) playStudioTtsProxy(clean, baseLang);
+      // 2. Pre-cut verified clip from courses/audio/<lang>/ (then carrier trim fallback for unindexed ml conjuncts)
+      if (clean.length <= 16 && !/\s/.test(clean) && navigator.onLine !== false) {
+        tryPlayStudioPackAudioClip(clean, baseLang).then((played) => {
+          if (played) return;
+          if (baseLang === 'ml' && isBareMalayalamConjunct(clean)) {
+            playStudioTrimmedConjunct(clean).then((ok) => {
+              if (!ok) playStudioTtsProxy(clean, baseLang);
+            });
+          } else {
+            playStudioTtsProxy(clean, baseLang);
+          }
         });
         return;
       }

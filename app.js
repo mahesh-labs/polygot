@@ -1330,11 +1330,19 @@ function getCustomCharAudio(text) {
   return '';
 }
 
-function isBareMalayalamConjunct(text) {
+const INDIC_CARRIER_MAP = { ml: 'അ', ta: 'அ', kn: 'ಅ', te: 'అ', hi: 'अ' };
+const INDIC_VIRAMA_RE_MAP = {
+  ml: /[\u0D15-\u0D3A]\u0D4D[\u0D15-\u0D3A]/,
+  ta: /[\u0B95-\u0BB9]\u0BCD[\u0B95-\u0BB9]?/,
+  kn: /[\u0C95-\u0CB9]\u0CCD[\u0C95-\u0CB9]/,
+  te: /[\u0C15-\u0C39]\u0C4D[\u0C15-\u0C39]/,
+  hi: /[\u0915-\u0939]\u094D[\u0915-\u0939]/
+};
+function isBareIndicConjunct(text, langCode) {
   const s = String(text || '').trim().normalize('NFC');
-  if (!s || /\s/.test(s) || s.length > 9) return false;
-  // Contains Malayalam virama (്) followed by another Malayalam consonant
-  return /[\u0D15-\u0D39]\u0D4D[\u0D15-\u0D39]/.test(s);
+  if (!s || /\s/.test(s) || s.length > 14) return false;
+  const re = INDIC_VIRAMA_RE_MAP[langCode];
+  return Boolean(re && re.test(s));
 }
 
 const trimmedConjunctCache = new Map();
@@ -1350,17 +1358,18 @@ function getTtsAudioCtx() {
   return _sharedTtsAudioCtx;
 }
 
-async function playTrimmedMalayalamConjunct(conjunct, reqId) {
+async function playTrimmedIndicConjunct(conjunct, langCode, reqId) {
   const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
-  if (!apiBase) return false;
+  const carrierChar = INDIC_CARRIER_MAP[langCode];
+  if (!apiBase || !carrierChar) return false;
   const ctx = getTtsAudioCtx();
   if (!ctx) return false;
-  const key = `ml::${conjunct}`;
+  const key = `${langCode}::${conjunct}`;
   try {
     let buffer = trimmedConjunctCache.get(key) || null;
     if (!buffer) {
-      const carrier = 'അ' + conjunct;
-      const url = `${apiBase}/api/tts?tl=ml&q=${encodeURIComponent(carrier)}`;
+      const carrier = carrierChar + conjunct;
+      const url = `${apiBase}/api/tts?tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(carrier)}`;
       const resp = await fetch(url);
       if (!resp.ok) return false;
       const arr = await resp.arrayBuffer();
@@ -1373,25 +1382,44 @@ async function playTrimmedMalayalamConjunct(conjunct, reqId) {
       trimmedConjunctCache.set(key, buffer);
     }
     if (reqId !== ttsRequestSeq) return true;
-    // Detect transition energy dip after leading 'അ' vowel (~85ms to ~300ms)
+    // Locate active speech start, carrier vowel peak, then energy valley strictly AFTER the carrier peak
     const ch = buffer.getChannelData(0);
     const sr = buffer.sampleRate;
-    const win = Math.max(128, Math.floor(sr * 0.012));
-    const startIdx = Math.floor(sr * 0.085);
-    const endIdx = Math.min(ch.length - win - 1, Math.floor(sr * 0.31));
-    let bestPos = Math.floor(sr * 0.175);
-    let minE = Infinity;
-    for (let i = startIdx; i < endIdx; i += win) {
+    const win = Math.max(128, Math.floor(sr * 0.010));
+    const nFrames = Math.floor(ch.length / win);
+    const rms = new Float32Array(nFrames);
+    let maxRms = 0;
+    for (let f = 0; f < nFrames; f++) {
       let sum = 0;
-      for (let j = 0; j < win; j++) sum += ch[i + j] * ch[i + j];
-      const rms = Math.sqrt(sum / win);
-      if (rms < minE) {
-        minE = rms;
-        bestPos = i;
-      }
+      const base = f * win;
+      for (let j = 0; j < win; j++) sum += ch[base + j] * ch[base + j];
+      const v = Math.sqrt(sum / win);
+      rms[f] = v;
+      if (v > maxRms) maxRms = v;
     }
-    const offsetSec = Math.max(0.06, Math.min(buffer.duration * 0.48, bestPos / sr));
-    const playDur = Math.max(0.18, buffer.duration - offsetSec);
+    const thr = maxRms * 0.07;
+    let firstF = 0;
+    while (firstF < nFrames && rms[firstF] <= thr) firstF++;
+    let lastF = nFrames - 1;
+    while (lastF > firstF && rms[lastF] <= thr) lastF--;
+    const act = Math.max(10, lastF - firstF);
+    // Carrier vowel peak sits in first ~32% of active speech
+    let carrierPeakF = firstF + Math.floor(act * 0.14);
+    let carrierPeakV = -1;
+    const pHi = Math.min(lastF, firstF + Math.floor(act * 0.34));
+    for (let f = firstF; f <= pHi; f++) {
+      if (rms[f] > carrierPeakV) { carrierPeakV = rms[f]; carrierPeakF = f; }
+    }
+    // Find deepest energy valley strictly AFTER carrier peak (up to 62% of active speech)
+    const vLo = Math.min(lastF - 2, carrierPeakF + 2);
+    const vHi = Math.min(lastF - 2, firstF + Math.floor(act * 0.62));
+    let bestF = Math.min(vHi, firstF + Math.floor(act * 0.36));
+    let minE = Infinity;
+    for (let f = vLo; f <= vHi; f++) {
+      if (rms[f] < minE) { minE = rms[f]; bestF = f; }
+    }
+    const offsetSec = Math.max(0.05, Math.min(buffer.duration * 0.58, (bestF * win) / sr));
+    const playDur = Math.max(0.16, buffer.duration - offsetSec);
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const gain = ctx.createGain();
@@ -1487,23 +1515,37 @@ async function playOnlineTtsFallback(text, langCode) {
   }
 }
 
+const CHAR_AUDIO_PACK_VERSION = 'v2';
 const _charAudioIndexCache = new Map();
 const _charAudioBlobCache = new Map();
+function isRemotePagesHost() {
+  try {
+    const h = String(window.location?.hostname || '').toLowerCase();
+    return h.endsWith('.pages.dev') || h.endsWith('.workers.dev');
+  } catch {
+    return false;
+  }
+}
 async function tryPlayPackAudioClip(text, langCode) {
   const key = String(text || '').trim().normalize('NFC');
-  if (!key || /\s/.test(key) || key.length > 9) return false;
+  if (!key || /\s/.test(key) || key.length > 16) return false;
   try {
+    const ghBase = `https://raw.githubusercontent.com/${APP_CONFIG.githubRepo}/${APP_CONFIG.githubBranch || 'main'}/courses/audio/${langCode}`;
+    const preferGh = isRemotePagesHost();
     let idxMap = _charAudioIndexCache.get(langCode);
     if (idxMap === undefined) {
       idxMap = null;
-      const urls = [
-        `./courses/audio/${langCode}/index.json`,
-        `https://raw.githubusercontent.com/${APP_CONFIG.githubRepo}/${APP_CONFIG.githubBranch || 'main'}/courses/audio/${langCode}/index.json`
-      ];
+      const urls = preferGh
+        ? [`${ghBase}/index.json?v=${CHAR_AUDIO_PACK_VERSION}`]
+        : [`./courses/audio/${langCode}/index.json?v=${CHAR_AUDIO_PACK_VERSION}`, `${ghBase}/index.json?v=${CHAR_AUDIO_PACK_VERSION}`];
       for (const u of urls) {
         try {
           const r = await fetch(u);
-          if (r.ok) { idxMap = await r.json(); break; }
+          const ct = String(r.headers.get('content-type') || '').toLowerCase();
+          if (r.ok && !ct.includes('text/html')) {
+            const parsed = await r.json();
+            if (parsed && typeof parsed === 'object') { idxMap = parsed; break; }
+          }
         } catch {}
       }
       _charAudioIndexCache.set(langCode, idxMap);
@@ -1513,14 +1555,21 @@ async function tryPlayPackAudioClip(text, langCode) {
     const cacheKey = `${langCode}::${entry.file}`;
     let srcUrl = _charAudioBlobCache.get(cacheKey);
     if (!srcUrl) {
-      const ghUrl = `https://raw.githubusercontent.com/${APP_CONFIG.githubRepo}/${APP_CONFIG.githubBranch || 'main'}/courses/audio/${langCode}/${entry.file}`;
-      try {
-        const r = await fetch(`./courses/audio/${langCode}/${entry.file}`);
-        if (r.ok) srcUrl = URL.createObjectURL(await r.blob());
-      } catch {}
-      if (!srcUrl) {
-        const r2 = await fetch(ghUrl);
-        if (r2.ok) srcUrl = URL.createObjectURL(await r2.blob());
+      const mp3Urls = preferGh
+        ? [`${ghBase}/${entry.file}?v=${CHAR_AUDIO_PACK_VERSION}`]
+        : [`./courses/audio/${langCode}/${entry.file}`, `${ghBase}/${entry.file}?v=${CHAR_AUDIO_PACK_VERSION}`];
+      for (const u of mp3Urls) {
+        try {
+          const r = await fetch(u);
+          const ct = String(r.headers.get('content-type') || '').toLowerCase();
+          if (r.ok && !ct.includes('text/html')) {
+            const blob = await r.blob();
+            if (blob && blob.size > 300) {
+              srcUrl = URL.createObjectURL(blob);
+              break;
+            }
+          }
+        } catch {}
       }
       if (srcUrl) _charAudioBlobCache.set(cacheKey, srcUrl);
     }
@@ -1555,13 +1604,13 @@ function speakText(text, locale) {
     } catch {}
   }
 
-  // 0.5 Pre-cut real-word clip from courses/audio/<lang>/ for ANY character/conjunct across all languages
-  if (clean.length <= 9 && !/\s/.test(clean) && navigator.onLine !== false) {
+  // 0.5 Pre-cut real-word / verified clip from courses/audio/<lang>/ for ANY letter, conjunct, or split word tile
+  if (clean.length <= 16 && !/\s/.test(clean) && navigator.onLine !== false) {
     const reqId = ++ttsRequestSeq;
     tryPlayPackAudioClip(clean, langCode).then((played) => {
       if (played || reqId !== ttsRequestSeq) return;
-      if (langCode === 'ml' && isBareMalayalamConjunct(clean)) {
-        playTrimmedMalayalamConjunct(clean, reqId).then((ok) => {
+      if (isBareIndicConjunct(clean, langCode)) {
+        playTrimmedIndicConjunct(clean, langCode, reqId).then((ok) => {
           if (!ok && reqId === ttsRequestSeq) playOnlineTtsFallback(clean, langCode);
         });
       } else {
