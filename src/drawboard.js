@@ -53,6 +53,7 @@ export function mountDrawBoard(container, {
   let currentStrokes = strokes.map((s) => s.map((pt) => ({ ...pt })));
   let activeStroke = null;
   let overlayResult = false;
+  let animRafId = null;
   const inkWidth = ruled ? 7 : 13;
   let computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
     ? strokeGuides
@@ -80,7 +81,7 @@ export function mountDrawBoard(container, {
     ctx.fill();
   }
 
-  function drawStrokeGuideArrows() {
+  function drawStrokeGuideArrows(onlyStepIdx = null) {
     if (!computedGuides.length) return;
     const light = isLightTheme();
     const strokePalette = light
@@ -94,15 +95,17 @@ export function mountDrawBoard(container, {
     const placedBadges = [];
 
     computedGuides.forEach((pts, idx) => {
+      if (onlyStepIdx !== null && idx > onlyStepIdx) return;
+      const isFadedDone = onlyStepIdx !== null && idx < onlyStepIdx;
       if (!Array.isArray(pts) || pts.length < 1) return;
-      const color = strokePalette[idx % strokePalette.length];
-      const badgeBg = badgeBgPalette[idx % badgeBgPalette.length];
+      const color = isFadedDone ? '#10b981' : strokePalette[idx % strokePalette.length];
+      const badgeBg = isFadedDone ? '#10b981' : badgeBgPalette[idx % badgeBgPalette.length];
       const isDot = pts.length === 1 || (pts.length === 2 && Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) < 1.5);
       if (isDot) {
         const dr = ruled ? 5.5 : 8;
         ctx.save();
         ctx.fillStyle = color;
-        ctx.globalAlpha = light ? 0.9 : 0.95;
+        ctx.globalAlpha = isFadedDone ? 0.35 : light ? 0.9 : 0.95;
         ctx.beginPath();
         ctx.arc(pts[0].x, pts[0].y, dr, 0, Math.PI * 2);
         ctx.fill();
@@ -117,9 +120,9 @@ export function mountDrawBoard(container, {
       // 1. Smooth dashed curve through stroke guide points
       ctx.beginPath();
       ctx.strokeStyle = color;
-      ctx.globalAlpha = light ? 0.84 : 0.9;
-      ctx.lineWidth = ruled ? 2.1 : 2.8;
-      ctx.setLineDash([5, 4]);
+      ctx.globalAlpha = isFadedDone ? 0.28 : light ? 0.84 : 0.9;
+      ctx.lineWidth = isFadedDone ? (ruled ? 1.8 : 2.2) : (onlyStepIdx !== null ? (ruled ? 3.2 : 4.2) : (ruled ? 2.1 : 2.8));
+      ctx.setLineDash(isFadedDone ? [] : [5, 4]);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.moveTo(pts[0].x, pts[0].y);
@@ -246,7 +249,11 @@ export function mountDrawBoard(container, {
       ctx.fillText(glyph, width / 2, height / 2);
       ctx.restore();
       if (guideMode === 'arrows' && !overlayResult) {
-        drawStrokeGuideArrows();
+        drawStrokeGuideArrows(null);
+      } else if (guideMode === 'step' && !overlayResult) {
+        // #18: Beginner stroke-by-stroke mode — highlight only the next stroke to draw
+        const stepIdx = Math.min(currentStrokes.length, Math.max(0, computedGuides.length - 1));
+        drawStrokeGuideArrows(stepIdx);
       }
     }
 
@@ -351,10 +358,113 @@ export function mountDrawBoard(container, {
       return computedGuides.length;
     },
     evaluate() {
-      const res = evaluateDrawing(glyph, currentStrokes, width, height, ruled);
+      const res = evaluateDrawing(glyph, currentStrokes, width, height, ruled, computedGuides);
       overlayResult = true;
       redraw();
       return res;
+    },
+    stopAnimation() {
+      if (animRafId) {
+        cancelAnimationFrame(animRafId);
+        animRafId = null;
+        redraw();
+      }
+    },
+    playAnimation(speed = 1, onDone = null) {
+      if (animRafId) {
+        cancelAnimationFrame(animRafId);
+        animRafId = null;
+      }
+      if (!computedGuides.length) {
+        if (onDone) onDone();
+        return;
+      }
+      const light = isLightTheme();
+      const palette = ['#facc15', '#38bdf8', '#34d399', '#fb7185', '#fb923c', '#a78bfa'];
+      const tracks = computedGuides.map((pts) => {
+        const dense = flattenGuideQuadratic(pts);
+        const isDot = dense.length <= 2 && Math.hypot(dense[dense.length - 1].x - dense[0].x, dense[dense.length - 1].y - dense[0].y) < 1.5;
+        let totalLen = 0;
+        const cum = [0];
+        for (let i = 1; i < dense.length; i++) {
+          totalLen += Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y);
+          cum.push(totalLen);
+        }
+        return { pts: dense, cum, totalLen, isDot };
+      });
+      const pxPerSec = Math.max(90, Math.min(width, height) * 0.9 * Math.max(0.25, speed));
+      const pauseMs = Math.round(120 / Math.max(0.4, speed));
+      const durations = tracks.map((t) =>
+        t.isDot ? Math.round(240 / Math.max(0.4, speed)) : Math.max(180, Math.min(3400, Math.round((t.totalLen / pxPerSec) * 1000)))
+      );
+      const starts = [];
+      let acc = 0;
+      durations.forEach((d, i) => {
+        starts.push(acc);
+        acc += d + (i < durations.length - 1 ? pauseMs : 0);
+      });
+      const t0 = performance.now();
+      const stepFrame = (now) => {
+        const elapsed = now - t0;
+        if (elapsed >= acc) {
+          animRafId = null;
+          redraw();
+          if (onDone) onDone();
+          return;
+        }
+        redraw();
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 0; i < tracks.length; i++) {
+          if (elapsed < starts[i]) break;
+          const tr = tracks[i];
+          const col = palette[i % palette.length];
+          const done = elapsed >= starts[i] + durations[i];
+          const localT = done ? 1 : Math.max(0, Math.min(1, (elapsed - starts[i]) / Math.max(1, durations[i])));
+          if (tr.isDot) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(tr.pts[0].x, tr.pts[0].y, (inkWidth * 0.55) * (done ? 1 : 0.7 + 0.3 * Math.sin(localT * Math.PI)), 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
+          const targetD = tr.totalLen * (done ? 1 : easeInOutCubic(localT));
+          ctx.strokeStyle = col;
+          ctx.lineWidth = done ? inkWidth * 0.7 : inkWidth * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(tr.pts[0].x, tr.pts[0].y);
+          let tip = tr.pts[0];
+          for (let k = 1; k < tr.pts.length; k++) {
+            if (tr.cum[k] <= targetD) {
+              ctx.lineTo(tr.pts[k].x, tr.pts[k].y);
+              tip = tr.pts[k];
+            } else {
+              const seg = Math.max(0.001, tr.cum[k] - tr.cum[k - 1]);
+              const frac = (targetD - tr.cum[k - 1]) / seg;
+              tip = {
+                x: tr.pts[k - 1].x + (tr.pts[k].x - tr.pts[k - 1].x) * frac,
+                y: tr.pts[k - 1].y + (tr.pts[k].y - tr.pts[k - 1].y) * frac
+              };
+              ctx.lineTo(tip.x, tip.y);
+              break;
+            }
+          }
+          ctx.stroke();
+          if (!done && tip) {
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, inkWidth * 0.65, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = col;
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+        animRafId = requestAnimationFrame(stepFrame);
+      };
+      animRafId = requestAnimationFrame(stepFrame);
     },
     getStrokes() {
       return currentStrokes;
@@ -362,7 +472,124 @@ export function mountDrawBoard(container, {
   };
 }
 
-export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, isWordMode = false) {
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function flattenGuideQuadratic(pts) {
+  if (!Array.isArray(pts) || pts.length <= 2) return pts || [];
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p0 = i === 1 ? pts[0] : { x: (pts[i - 1].x + pts[i].x) / 2, y: (pts[i - 1].y + pts[i].y) / 2 };
+    const cp = pts[i];
+    const p2 = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
+    const segLen = Math.hypot(cp.x - p0.x, cp.y - p0.y) + Math.hypot(p2.x - cp.x, p2.y - cp.y);
+    const steps = Math.max(4, Math.min(20, Math.ceil(segLen / 3)));
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      const mt = 1 - t;
+      out.push({
+        x: mt * mt * p0.x + 2 * mt * t * cp.x + t * t * p2.x,
+        y: mt * mt * p0.y + 2 * mt * t * cp.y + t * t * p2.y
+      });
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+function resamplePolyline(pts, n = 16) {
+  if (!Array.isArray(pts) || !pts.length) return [];
+  if (pts.length === 1) return Array.from({ length: n }, () => ({ x: pts[0].x, y: pts[0].y }));
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  if (total < 1e-3) return Array.from({ length: n }, () => ({ x: pts[0].x, y: pts[0].y }));
+  const step = total / (n - 1);
+  const out = [{ x: pts[0].x, y: pts[0].y }];
+  let d = 0;
+  let i = 1;
+  let prev = { x: pts[0].x, y: pts[0].y };
+  while (i < pts.length && out.length < n) {
+    const cur = pts[i];
+    const seg = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+    if (d + seg >= step && seg > 1e-5) {
+      const frac = (step - d) / seg;
+      const q = { x: prev.x + (cur.x - prev.x) * frac, y: prev.y + (cur.y - prev.y) * frac };
+      out.push(q);
+      prev = q;
+      d = 0;
+    } else {
+      d += seg;
+      prev = cur;
+      i++;
+    }
+  }
+  while (out.length < n) out.push({ x: pts[pts.length - 1].x, y: pts[pts.length - 1].y });
+  return out;
+}
+
+/**
+ * #15: Stroke-based order, direction & shape similarity scoring.
+ */
+function scoreStrokeSequences(userStrokes, guideStrokes, width, height) {
+  if (!Array.isArray(guideStrokes) || !guideStrokes.length || !Array.isArray(userStrokes) || !userStrokes.length) {
+    return null;
+  }
+  const diag = Math.max(1, Math.hypot(width, height));
+  const pairs = Math.min(userStrokes.length, guideStrokes.length);
+  let sumShape = 0;
+  let reversedCount = 0;
+  const details = [];
+  for (let i = 0; i < pairs; i++) {
+    const u = resamplePolyline(userStrokes[i], 16);
+    const g = resamplePolyline(guideStrokes[i], 16);
+    let fwd = 0, rev = 0;
+    for (let k = 0; k < 16; k++) {
+      fwd += Math.hypot(u[k].x - g[k].x, u[k].y - g[k].y);
+      rev += Math.hypot(u[k].x - g[15 - k].x, u[k].y - g[15 - k].y);
+    }
+    const fwdAvg = fwd / 16 / diag;
+    const revAvg = rev / 16 / diag;
+    const isRev = revAvg < fwdAvg * 0.72 && fwdAvg > 0.08;
+    if (isRev) reversedCount++;
+    const strokeScore = Math.max(0, Math.min(1, 1 - fwdAvg * 2.8));
+    sumShape += strokeScore;
+    details.push({ idx: i, score: Math.round(strokeScore * 100), reversed: isRev });
+  }
+  const countRatio = Math.min(userStrokes.length, guideStrokes.length) / Math.max(userStrokes.length, guideStrokes.length);
+  const shapeAvg = pairs > 0 ? sumShape / pairs : 0;
+  return {
+    orderScore: Math.max(0, Math.min(1, shapeAvg * 0.75 + countRatio * 0.25)),
+    reversedCount,
+    strokeCountMatch: userStrokes.length === guideStrokes.length,
+    details
+  };
+}
+
+/**
+ * #14: On-device Roughbook Stroke-to-Text recognizer.
+ * Matches freehand strokes against candidate glyphs in the active script.
+ */
+export function matchRoughbookCharacter(userStrokes, candidateGlyphs = [], width = 340, height = 340, rtl = false) {
+  if (!Array.isArray(userStrokes) || !userStrokes.length || !Array.isArray(candidateGlyphs) || !candidateGlyphs.length) {
+    return [];
+  }
+  const results = [];
+  for (const raw of candidateGlyphs.slice(0, 120)) {
+    const g = typeof raw === 'string' ? raw : raw?.glyph;
+    if (!g) continue;
+    const guides = buildAccurateStrokeGuides(g, width, height, computeFittedFont, rtl);
+    if (!guides.length) continue;
+    const seq = scoreStrokeSequences(userStrokes, guides, width, height);
+    if (!seq) continue;
+    const pct = Math.round(seq.orderScore * 100);
+    results.push({ glyph: g, romaji: raw?.romaji || '', score: pct, strokeCount: guides.length });
+  }
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, 5);
+}
+
+export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, isWordMode = false, guideStrokes = null) {
   if (!strokes || strokes.length === 0) {
     return { passed: false, score: 0, feedback: 'Write on the board first before checking.' };
   }
@@ -549,14 +776,20 @@ export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, 
   );
   const bboxScore = Math.max(0, Math.min(1, (0.45 * wRatio + 0.45 * hRatio + 0.1 * Math.max(0, 1 - centerShift * 3))));
 
-  // Final stroke-accurate score with explicit external-pixel subtraction & stray-stroke penalty
-  const rawScore =
+  // #15: Blend stroke-order, direction & shape similarity scoring (when guide strokes are available)
+  const seq = !isWordMode && Array.isArray(guideStrokes) && guideStrokes.length
+    ? scoreStrokeSequences(strokes, guideStrokes, displayW, displayH)
+    : null;
+  const rawPixelScore =
     0.36 * coverage +
     0.32 * strokePathAccuracy +
     0.20 * precision +
     0.12 * bboxScore -
     0.42 * outsideRatio -
     0.08 * strayStrokeCount;
+  const rawScore = seq
+    ? 0.72 * rawPixelScore + 0.28 * seq.orderScore - (seq.reversedCount > 0 ? 0.06 * seq.reversedCount : 0)
+    : rawPixelScore;
 
   const score = Math.max(0, Math.min(100, Math.round(rawScore * 100)));
 
@@ -569,6 +802,7 @@ export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, 
     return {
       passed: false,
       score,
+      orderScore: seq ? Math.round(seq.orderScore * 100) : null,
       feedback: `Too many strokes outside "${glyph}" (${score}% stroke accuracy) — trace closely along the outline.`
     };
   }
@@ -576,6 +810,7 @@ export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, 
     return {
       passed: false,
       score,
+      orderScore: seq ? Math.round(seq.orderScore * 100) : null,
       feedback: `Finish tracing all strokes of "${glyph}" (${score}% stroke accuracy).`
     };
   }
@@ -583,19 +818,33 @@ export function evaluateDrawing(glyph, strokes, displayW = 280, displayH = 280, 
     return {
       passed: false,
       score,
+      orderScore: seq ? Math.round(seq.orderScore * 100) : null,
       feedback: `Keep your stroke paths aligned with "${glyph}" (${score}% stroke accuracy).`
+    };
+  }
+  if (seq && seq.reversedCount > 0 && score < passScore + 8) {
+    const firstRev = seq.details.find((d) => d.reversed);
+    return {
+      passed: false,
+      score,
+      orderScore: Math.round(seq.orderScore * 100),
+      feedback: `Stroke ${firstRev ? firstRev.idx + 1 : 1} looked reversed — follow the arrow direction (${score}% match).`
     };
   }
   if (score >= passScore) {
     return {
       passed: true,
       score,
-      feedback: `Great stroke accuracy! ${score}% match!`
+      orderScore: seq ? Math.round(seq.orderScore * 100) : null,
+      feedback: seq && seq.strokeCountMatch
+        ? `Great stroke order & shape! ${score}% match!`
+        : `Great stroke accuracy! ${score}% match!`
     };
   }
   return {
     passed: false,
     score,
+    orderScore: seq ? Math.round(seq.orderScore * 100) : null,
     feedback: `Almost there (${score}% stroke accuracy) — compare with the overlay and try again!`
   };
 }

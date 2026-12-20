@@ -1005,19 +1005,19 @@ select option:checked {
 
 .draw-canvas-wrap {
   position: relative;
-  border-radius: 22px;
-  border: 3px solid var(--border);
+  border-radius: 20px;
+  border: 2.5px solid var(--border);
   background: var(--surface-elevated);
-  padding: 6px;
+  padding: 2px;
   box-shadow: 0 7px 0 var(--card-lip);
   width: 100%;
-  max-width: 420px;
+  max-width: min(560px, 100%);
   display: flex;
   justify-content: center;
 }
 
 .draw-canvas-wrap.wide {
-  max-width: 560px;
+  max-width: 100%;
 }
 
 @media (max-width: 760px) {

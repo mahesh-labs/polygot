@@ -1,7 +1,7 @@
 import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } from './src/srs.js';
 import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
-import { mountDrawBoard, preloadStrokeGuides } from './src/drawboard.js';
+import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter } from './src/drawboard.js';
 import { syncLiveStrokeGuides } from './src/strokeGuides.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
@@ -2685,6 +2685,7 @@ function renderCharactersView(course) {
     const ch = ds.items[ds.index];
     const mastery = Math.min(4, state.progress.charMastery[ch.glyph] || 0);
     const guideLabels = {
+      step: 'Step',
       arrows: 'Arrows',
       full: 'Guide',
       faint: 'Faint',
@@ -2765,7 +2766,9 @@ function renderCharactersView(course) {
         <div class="draw-toolbar">
           <button class="btn btn-sm" id="draw-undo-btn">↩ Undo</button>
           <button class="btn btn-sm" id="draw-clear-btn">🧹 Clear</button>
-          <button class="btn btn-sm" id="draw-guide-btn">👁 ${escapeHtml(guideLabels[ds.guideMode] || 'Guide')}</button>
+          <button class="btn btn-sm" id="draw-guide-btn" title="Cycle guide mode (Step → Arrows → Guide → Faint → Blank)">👁 ${escapeHtml(guideLabels[ds.guideMode] || 'Guide')}</button>
+          <button class="btn btn-sm" id="draw-animate-btn" title="Animate stroke order with length-based speed">▶ Animate</button>
+          <button class="btn btn-sm" id="draw-roughbook-btn" title="Open freehand Roughbook scratchpad with stroke-to-text">✎ Roughbook</button>
         </div>
 
         <div class="draw-nav-row" style="display:flex;gap:8px;width:100%;max-width:${isWordMode ? '540px' : '420px'};justify-content:center;align-items:center;">
@@ -6525,14 +6528,31 @@ function attachEvents(course) {
       const guideBtn = document.getElementById('draw-guide-btn');
       if (guideBtn) {
         guideBtn.addEventListener('click', () => {
-          const order = ['arrows', 'full', 'faint', 'off'];
+          const order = ['step', 'arrows', 'full', 'faint', 'off'];
           const nextMode = order[(order.indexOf(ds.guideMode) + 1) % order.length];
           ds.guideMode = nextMode;
-          const matchIdx = WRITE_STEPS.findIndex((s) => s.mode === nextMode);
-          if (matchIdx >= 0 && !isTestMode && !isWordMode) ds.stepIndex = matchIdx;
-          state.drawController?.setGuide(ds.guideMode);
           playSfx('select');
-          render();
+          if (state.drawController) state.drawController.setGuide(nextMode);
+          guideBtn.textContent = `👁 ${guideLabels[nextMode] || 'Guide'}`;
+        });
+      }
+      const animBtn = document.getElementById('draw-animate-btn');
+      if (animBtn && state.drawController?.playAnimation) {
+        animBtn.addEventListener('click', () => {
+          playSfx('select');
+          animBtn.disabled = true;
+          animBtn.textContent = '⏳ Playing...';
+          state.drawController.playAnimation(1, () => {
+            animBtn.disabled = false;
+            animBtn.textContent = '▶ Animate';
+          });
+        });
+      }
+      const roughBtn = document.getElementById('draw-roughbook-btn');
+      if (roughBtn) {
+        roughBtn.addEventListener('click', () => {
+          playSfx('select');
+          openRoughbookModal(ds.items, ds.speechLocale, Boolean(ds.rtl));
         });
       }
 
@@ -9902,8 +9922,157 @@ async function init() {
   }
 }
 
+// #14: Freehand Roughbook Scratchpad + On-Device Stroke-to-Text Recognizer
+function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = false) {
+  document.getElementById('roughbook-modal-backdrop')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'roughbook-modal-backdrop';
+  overlay.className = 'ol-select-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Roughbook & Stroke-to-Text');
+  overlay.innerHTML = `
+    <div class="ol-select-modal" style="max-width:520px;width:100%;">
+      <div class="ol-select-modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${renderMascot('writing', { size: 44, interactive: true })}
+          <div>
+            <div class="ol-select-modal-title">✎ Roughbook Scratchpad</div>
+            <div style="font-size:12px;color:var(--text-muted);">Write freely &amp; tap Identify to detect the closest character!</div>
+          </div>
+        </div>
+        <button type="button" class="ol-select-close" id="roughbook-close-btn" aria-label="Close">${uiIcon('x', 18)}</button>
+      </div>
+      <div style="padding:14px;display:grid;gap:10px;">
+        <div style="border-radius:18px;border:2.5px solid var(--border);background:var(--surface-elevated);padding:4px;">
+          <canvas id="roughbook-canvas" style="width:100%;aspect-ratio:1/1;display:block;touch-action:none;cursor:crosshair;"></canvas>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="btn btn-sm" id="roughbook-undo-btn">↩ Undo</button>
+          <button type="button" class="btn btn-sm" id="roughbook-clear-btn">🧹 Clear</button>
+          <button type="button" class="btn btn-primary btn-sm" id="roughbook-identify-btn">🔍 Identify Character</button>
+        </div>
+        <div id="roughbook-results" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:42px;align-items:center;">
+          <span style="font-size:12px;color:var(--text-muted);">Draw any character above, then click Identify.</span>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const canvas = document.getElementById('roughbook-canvas');
+  const size = 340;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  let strokes = [];
+  let active = null;
+
+  const redraw = () => {
+    ctx.clearRect(0, 0, size, size);
+    const light = document.body.classList.contains('theme-light');
+    ctx.save();
+    ctx.strokeStyle = light ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.18)';
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(size / 2, 10); ctx.lineTo(size / 2, size - 10);
+    ctx.moveTo(10, size / 2); ctx.lineTo(size - 10, size / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = light ? '#ca8a04' : '#f5b800';
+    ctx.lineWidth = 11;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const all = active ? [...strokes, active] : strokes;
+    all.forEach((pts) => {
+      if (!pts.length) return;
+      ctx.beginPath();
+      if (pts.length === 1) {
+        ctx.arc(pts[0].x, pts[0].y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fill();
+        return;
+      }
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    });
+    ctx.restore();
+  };
+  redraw();
+
+  const getPt = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * size, y: ((e.clientY - r.top) / r.height) * size };
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    active = [getPt(e)];
+    redraw();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!active) return;
+    e.preventDefault();
+    const p = getPt(e);
+    const prev = active[active.length - 1];
+    if (Math.hypot(p.x - prev.x, p.y - prev.y) >= 2.2) {
+      active.push(p);
+      redraw();
+    }
+  });
+  const endDraw = () => {
+    if (!active) return;
+    strokes.push(active);
+    active = null;
+    redraw();
+  };
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('pointercancel', endDraw);
+
+  const close = () => overlay.remove();
+  document.getElementById('roughbook-close-btn')?.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.getElementById('roughbook-undo-btn')?.addEventListener('click', () => { strokes.pop(); redraw(); });
+  document.getElementById('roughbook-clear-btn')?.addEventListener('click', () => {
+    strokes = [];
+    active = null;
+    redraw();
+    const out = document.getElementById('roughbook-results');
+    if (out) out.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">Draw any character above, then click Identify.</span>';
+  });
+  document.getElementById('roughbook-identify-btn')?.addEventListener('click', () => {
+    const out = document.getElementById('roughbook-results');
+    if (!out) return;
+    if (!strokes.length) {
+      out.innerHTML = '<span style="font-size:12px;color:var(--danger);">Draw at least one stroke first!</span>';
+      return;
+    }
+    const matches = matchRoughbookCharacter(strokes, candidateItems, size, size, rtl);
+    if (!matches.length) {
+      out.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">No close match found — try writing larger in the center.</span>';
+      return;
+    }
+    out.innerHTML = matches
+      .map((m, idx) => `
+        <button type="button" class="btn ${idx === 0 ? 'btn-primary' : ''} btn-sm" data-rb-speak="${escapeHtml(m.glyph)}" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;">
+          <span style="font-size:20px;font-weight:800;line-height:1;">${escapeHtml(m.glyph)}</span>
+          <span style="font-size:11px;opacity:0.9;">${m.romaji ? escapeHtml(m.romaji) + ' · ' : ''}${m.score}%</span>
+        </button>
+      `)
+      .join('');
+    out.querySelectorAll('[data-rb-speak]').forEach((b) => {
+      b.addEventListener('click', () => speakText(b.dataset.rbSpeak, speechLocale));
+    });
+  });
+}
+
 // #20: Proper Back / Swipe-Back Navigation Handler for Android, Desktop & Mobile Web
 window.__handleAppBackButton = () => {
+  const rb = document.getElementById('roughbook-modal-backdrop');
+  if (rb) { rb.remove(); return true; }
   if (state.showFeedbackModal) { state.showFeedbackModal = false; render(); return true; }
   if (state.showAddCourseModal) { state.showAddCourseModal = false; render(); return true; }
   if (state.showAppGuide) { state.showAppGuide = false; render(); return true; }
