@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T09:52:45Z",
+  "updatedAt": "2026-12-20T13:20:14Z",
   "bundles": {
     "registry": {
       "path": "courses/registry.json",
@@ -147,15 +147,15 @@
       },
       "arabic": {
         "path": "courses/strokes/arabic.json",
-        "hash": "0699f32fe80a"
+        "hash": "eee91af5235f"
       },
       "cjk": {
         "path": "courses/strokes/cjk.json",
-        "hash": "8dd4e1899439"
+        "hash": "45d57c8f2506"
       },
       "hindi": {
         "path": "courses/strokes/hindi.json",
-        "hash": "cf5e16fb4a68"
+        "hash": "763a4204deac"
       },
       "kannada_telugu": {
         "path": "courses/strokes/kannada_telugu.json",
@@ -167,7 +167,7 @@
       },
       "tamil": {
         "path": "courses/strokes/tamil.json",
-        "hash": "995ac6262844"
+        "hash": "03c02a313322"
       }
     },
     "community": {
