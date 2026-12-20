@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T14:07:04Z",
+  "updatedAt": "2026-12-20T14:14:43Z",
   "bundles": {
     "registry": {
       "path": "courses/registry.json",
@@ -8,7 +8,7 @@
     },
     "syllabus": {
       "path": "courses/matrix/syllabus.json",
-      "hash": "9138a321a5e3"
+      "hash": "d8ec6d65cfe9"
     },
     "roles": {
       "path": "courses/roles.json",
@@ -21,59 +21,59 @@
     "langs": {
       "ar": {
         "path": "courses/langs/ar.json",
-        "hash": "235833978742"
+        "hash": "f48d76a10edf"
       },
       "en": {
         "path": "courses/langs/en.json",
-        "hash": "4c5919b5aee6"
+        "hash": "40c971e2094b"
       },
       "es": {
         "path": "courses/langs/es.json",
-        "hash": "ffadee36e9db"
+        "hash": "6620ce50a3a1"
       },
       "fr": {
         "path": "courses/langs/fr.json",
-        "hash": "0fb34b7b333e"
+        "hash": "6c2220d29136"
       },
       "hi": {
         "path": "courses/langs/hi.json",
-        "hash": "763e6425832e"
+        "hash": "85576dbb77ef"
       },
       "ja": {
         "path": "courses/langs/ja.json",
-        "hash": "904c70dec076"
+        "hash": "1d3deb5ea592"
       },
       "kn": {
         "path": "courses/langs/kn.json",
-        "hash": "fa831a9af248"
+        "hash": "0bb89ac5c26f"
       },
       "ko": {
         "path": "courses/langs/ko.json",
-        "hash": "6a166ec30259"
+        "hash": "8dfd8a91057b"
       },
       "ml": {
         "path": "courses/langs/ml.json",
-        "hash": "158229dfce45"
+        "hash": "d51b6014d7b4"
       },
       "ru": {
         "path": "courses/langs/ru.json",
-        "hash": "375e15f1a002"
+        "hash": "156afcc637bf"
       },
       "sv": {
         "path": "courses/langs/sv.json",
-        "hash": "d0afa6b36d6b"
+        "hash": "8aaeab0b2a2c"
       },
       "ta": {
         "path": "courses/langs/ta.json",
-        "hash": "3ff41a2075d6"
+        "hash": "38baa7591fa0"
       },
       "te": {
         "path": "courses/langs/te.json",
-        "hash": "e8d8266d438d"
+        "hash": "73e363daa068"
       },
       "zh": {
         "path": "courses/langs/zh.json",
-        "hash": "f6d7c73c473b"
+        "hash": "96fd1ddcc17d"
       }
     },
     "i18n": {
