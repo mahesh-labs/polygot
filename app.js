@@ -1549,14 +1549,18 @@ function speakText(text, locale) {
     } catch {}
   }
 
-  // 0.5 Pre-cut real-word clip from courses/audio/<lang>/, then smart carrier + auto-trim for bare Malayalam conjuncts
-  if (langCode === 'ml' && isBareMalayalamConjunct(clean) && navigator.onLine !== false) {
+  // 0.5 Pre-cut real-word clip from courses/audio/<lang>/ for ANY character/conjunct across all languages
+  if (clean.length <= 9 && !/\s/.test(clean) && navigator.onLine !== false) {
     const reqId = ++ttsRequestSeq;
     tryPlayPackAudioClip(clean, langCode).then((played) => {
       if (played || reqId !== ttsRequestSeq) return;
-      playTrimmedMalayalamConjunct(clean, reqId).then((ok) => {
-        if (!ok && reqId === ttsRequestSeq) playOnlineTtsFallback(clean, langCode);
-      });
+      if (langCode === 'ml' && isBareMalayalamConjunct(clean)) {
+        playTrimmedMalayalamConjunct(clean, reqId).then((ok) => {
+          if (!ok && reqId === ttsRequestSeq) playOnlineTtsFallback(clean, langCode);
+        });
+      } else {
+        playOnlineTtsFallback(clean, langCode);
+      }
     });
     return;
   }

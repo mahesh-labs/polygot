@@ -1,0 +1,138 @@
+{
+  "A": {
+    "file": "6dcd4ce23d88.mp3",
+    "word": "¿Adónde"
+  },
+  "B": {
+    "file": "ae4f281df5a5.mp3",
+    "word": "Bebe"
+  },
+  "C": {
+    "file": "32096c2e0eff.mp3",
+    "word": "¿Cómo"
+  },
+  "D": {
+    "file": "50c9e8d5fc98.mp3",
+    "word": "¿Dónde"
+  },
+  "E": {
+    "file": "e0184adedf91.mp3",
+    "word": "El"
+  },
+  "F": {
+    "file": "e69f20e9f683.mp3",
+    "word": "Fue"
+  },
+  "G": {
+    "file": "a36a6718f545.mp3",
+    "word": "Gira"
+  },
+  "H": {
+    "file": "7cf184f4c67a.mp3",
+    "word": "¿Hay"
+  },
+  "I": {
+    "file": "ca73ab65568c.mp3",
+    "word": "Ir"
+  },
+  "J": {
+    "file": "58668e7669fd.mp3",
+    "word": "Justicia"
+  },
+  "L": {
+    "file": "d160e0986aca.mp3",
+    "word": "Lo"
+  },
+  "M": {
+    "file": "c63ae6dd4fc9.mp3",
+    "word": "¿Me"
+  },
+  "N": {
+    "file": "b51a60734da6.mp3",
+    "word": "¿Nos"
+  },
+  "O": {
+    "file": "08a914cde050.mp3",
+    "word": "Ojo"
+  },
+  "P": {
+    "file": "511993d3c997.mp3",
+    "word": "¿Puedo"
+  },
+  "Q": {
+    "file": "c3156e00d3c2.mp3",
+    "word": "¿Qué"
+  },
+  "R": {
+    "file": "06576556d1ad.mp3",
+    "word": "Río"
+  },
+  "S": {
+    "file": "02aa629c8b16.mp3",
+    "word": "Sí"
+  },
+  "T": {
+    "file": "c2c53d669482.mp3",
+    "word": "¿Tomas"
+  },
+  "U": {
+    "file": "b2c7c0caa10a.mp3",
+    "word": "Un"
+  },
+  "V": {
+    "file": "c9ee5681d3c5.mp3",
+    "word": "Voy"
+  },
+  "Y": {
+    "file": "23eb4d3f4155.mp3",
+    "word": "Yo"
+  },
+  "Z": {
+    "file": "909f99a779ad.mp3",
+    "word": "Zapatos"
+  },
+  "á": {
+    "file": "2b9cc8d86a48.mp3",
+    "word": "Más"
+  },
+  "é": {
+    "file": "bf15be717ac1.mp3",
+    "word": "té"
+  },
+  "í": {
+    "file": "265a0ae38fd8.mp3",
+    "word": "Sí"
+  },
+  "ó": {
+    "file": "a6abd767c025.mp3",
+    "word": "cómo"
+  },
+  "ú": {
+    "file": "3f3f9d1ec56f.mp3",
+    "word": "Tú"
+  },
+  "ü": {
+    "file": "94a759fd3773.mp3",
+    "word": "Ambigüedad"
+  },
+  "ñ": {
+    "file": "c94bcf8c2a99.mp3",
+    "word": "Año"
+  },
+  "ch": {
+    "file": "482bd64c6c9f.mp3",
+    "word": "ocho"
+  },
+  "ll": {
+    "file": "110c8a30c160.mp3",
+    "word": "Ella"
+  },
+  "rr": {
+    "file": "843cbacc61c8.mp3",
+    "word": "Arroz"
+  },
+  "¿": {
+    "file": "1b989a74aa12.mp3",
+    "word": "¿Me"
+  }
+}
