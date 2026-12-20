@@ -16,7 +16,11 @@
     .studio-shell { max-width: 100%; width: 100%; margin: 0; padding: 10px 14px 20px; box-sizing: border-box; }
     .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); }
     .studio-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-    .studio-status-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 80; max-width: min(92vw, 560px); padding: 10px 16px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--accent); color: var(--text); font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+    .studio-status-toast { position: fixed; top: 60px; right: 16px; z-index: 1100; max-width: min(90vw, 400px); padding: 9px 14px; border-radius: 11px; background: var(--surface-elevated); border: 1.5px solid var(--accent-border); color: var(--text); font-size: 12.5px; font-weight: 700; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42); cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease; }
+    .stroke-split-pill { display: inline-flex; align-items: stretch; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-elevated); overflow: hidden; }
+    .stroke-split-pill .stroke-vis-btn { border: none !important; border-radius: 0 !important; padding: 4px 8px; }
+    .stroke-split-pill .stroke-vis-btn + .stroke-vis-btn { border-left: 1px solid var(--border) !important; padding: 4px 7px; }
+    .stroke-dock-sep { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
     .studio-layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; align-items: start; }
     .studio-sidebar { position: sticky; top: 14px; display: grid; gap: 12px; }
     .studio-item-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; padding: 12px; border-radius: 14px; background: var(--surface-elevated); border: 2px solid var(--border); }
@@ -1610,7 +1614,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
     // ---- Studio UI i18n (#4) ----
     const STUDIO_UI_LABELS = {
-      en: { tabMeta: 'Course', tabBuilder: 'Units', tabActivities: 'Activities', tabStrokes: 'Strokes', tabJson: 'Publish', theme: 'Theme', app: '← App', animateText: '✨ Animate Text', controls: '⌨ Controls', hear: '🔊 Hear', lines: 'Lines', ghost: 'Ghost', strokes: 'Strokes', handles: 'Handles', grid: 'Grid', dot: '• Dot', merge: 'Merge ↓' },
+      en: { tabMeta: 'Course', tabBuilder: 'Units', tabActivities: 'Activities', tabStrokes: 'Strokes', tabJson: 'Publish', theme: 'Theme', app: '← App', animateText: '✨ Animate Text', controls: '⌨ Controls', hear: '🔊 Hear', lines: 'Lines', ghost: 'Shape', strokes: 'Strokes', handles: 'Handles', grid: 'Grid', dot: '• Dot', merge: 'Merge ↓' },
       ml: { tabMeta: 'കോഴ്സ്', tabBuilder: 'യൂണിറ്റുകൾ', tabActivities: 'പ്രവർത്തനങ്ങൾ', tabStrokes: 'സ്ട്രോക്കുകൾ', tabJson: 'പ്രസിദ്ധീകരിക്കുക', theme: 'തീം', app: '← ആപ്പ്', animateText: '✨ ആനിമേറ്റ്', controls: '⌨ കൺട്രോൾസ്', hear: '🔊 കേൾക്കുക', lines: 'ലൈനുകൾ', ghost: 'ഗോസ്റ്റ്', strokes: 'സ്ട്രോക്കുകൾ', handles: 'ഹാൻഡിലുകൾ', grid: 'ഗ്രിഡ്', dot: '• കുത്ത്', merge: 'ചേർക്കുക ↓' },
       ta: { tabMeta: 'பாடம்', tabBuilder: 'அலகுகள்', tabActivities: 'பயிற்சிகள்', tabStrokes: 'கோடுகள்', tabJson: 'வெளியிடு', theme: 'தீம்', app: '← செயலி', animateText: '✨ அனிமேட்', controls: '⌨ கட்டுப்பாடு', hear: '🔊 கேள்', lines: 'கோடுகள்', ghost: 'நிழல்', strokes: 'எழுத்து', handles: 'கைப்பிடி', grid: 'கட்டம்', dot: '• புள்ளி', merge: 'இணை ↓' },
       hi: { tabMeta: 'कोर्स', tabBuilder: 'इकाइयाँ', tabActivities: 'गतिविधियाँ', tabStrokes: 'स्ट्रोक', tabJson: 'प्रकाशित करें', theme: 'थीम', app: '← ऐप', animateText: '✨ एनिमेट', controls: '⌨ नियंत्रण', hear: '🔊 सुनें', lines: 'रेखाएँ', ghost: 'घोस्ट', strokes: 'स्ट्रोक', handles: 'हैंडल', grid: 'ग्रिड', dot: '• बिंदु', merge: 'जोड़ें ↓' },
@@ -2592,10 +2596,29 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function showStatus(msg) {
+    let studioStatusTimer = null;
+    function showStatus(msg, durationMs = 3500) {
       const box = document.getElementById('studio-status');
+      if (!box) return;
+      if (studioStatusTimer) { clearTimeout(studioStatusTimer); studioStatusTimer = null; }
+      if (!msg) {
+        box.textContent = '';
+        box.style.display = 'none';
+        return;
+      }
       box.textContent = msg;
-      box.style.display = msg ? 'block' : 'none';
+      box.style.display = 'block';
+      box.title = 'Click to dismiss';
+      box.onclick = () => {
+        if (studioStatusTimer) { clearTimeout(studioStatusTimer); studioStatusTimer = null; }
+        box.style.display = 'none';
+      };
+      if (durationMs > 0) {
+        studioStatusTimer = setTimeout(() => {
+          box.style.display = 'none';
+          studioStatusTimer = null;
+        }, durationMs);
+      }
     }
 
     function getUnits() {
@@ -4897,16 +4920,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               <div class="stroke-toolbar-bar">
                 <div class="stroke-toolbar-group" aria-label="Show or hide overlays">
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.grid ? 'is-on' : ''}" data-stroke-vis="grid">${uiT('grid')}</button>
-                  <button type="button" class="stroke-vis-btn ${strokeVisibility.lines ? 'is-on' : ''}" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">${uiT('lines')}</button>
                   ${(() => {
                     const gl = getWritingGuideLines(getActiveGuideLang(), selectedStrokeChar);
                     return `
-                      <button type="button" class="stroke-vis-btn ${!gl.locked ? 'is-on' : ''}" id="stroke-guide-lock-btn" title="${gl.locked ? 'Lines locked — click to unlock and drag Top/Bottom lines for this character' : 'Lines unlocked — drag Top (cyan) or Bottom (coral) line on canvas for this character, click to lock'}">${gl.locked ? '🔒 Lines' : '🔓 Move Lines'}${gl.isCustomChar ? ' •' : ''}</button>
-                      ${!gl.locked && strokeVisibility.lines ? `<button type="button" class="stroke-vis-btn" id="stroke-guide-reset-btn" title="${gl.isCustomChar ? 'Reset this character to language default lines' : 'Reset language default lines'}" style="padding:3px 7px;">↺</button>` : ''}
+                      <span class="stroke-split-pill">
+                        <button type="button" class="stroke-vis-btn ${strokeVisibility.lines ? 'is-on' : ''}" data-stroke-vis="lines" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">${uiT('lines')}</button>
+                        <button type="button" class="stroke-vis-btn ${!gl.locked ? 'is-on' : ''}" id="stroke-guide-lock-btn" title="${gl.locked ? 'Lines locked — click to unlock and drag Top/Bottom lines for this character' : 'Lines unlocked — drag Top (cyan) or Bottom (coral) line on canvas, click to lock'}">${gl.locked ? '🔒' : '🔓'}${gl.isCustomChar ? '•' : ''}</button>
+                        ${!gl.locked && strokeVisibility.lines ? `<button type="button" class="stroke-vis-btn" id="stroke-guide-reset-btn" title="${gl.isCustomChar ? 'Reset this character to language default lines' : 'Reset language default lines'}">↺</button>` : ''}
+                      </span>
                     `;
                   })()}
-                  <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost">${uiT('ghost')}</button>
-                  <button type="button" class="stroke-vis-btn ${showGhostEditor ? 'is-on' : ''}" id="stroke-ghost-edit-toggle-btn" title="Edit Ghost (original character) position, scale, rotation &amp; opacity">✎ Ghost</button>
+                  <span class="stroke-split-pill">
+                    <button type="button" class="stroke-vis-btn ${strokeVisibility.ghost ? 'is-on' : ''}" data-stroke-vis="ghost" title="Show/hide character Shape">${uiT('ghost')}</button>
+                    <button type="button" class="stroke-vis-btn ${showGhostEditor ? 'is-on' : ''}" id="stroke-ghost-edit-toggle-btn" title="Edit Shape vector layers, points, thickness &amp; position">✎</button>
+                  </span>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.strokes ? 'is-on' : ''}" data-stroke-vis="strokes">${uiT('strokes')}</button>
                   <button type="button" class="stroke-vis-btn ${strokeVisibility.handles ? 'is-on' : ''}" data-stroke-vis="handles">${uiT('handles')}</button>
                 </div>
@@ -4934,6 +4961,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   </label>
                   <button type="button" class="btn btn-sm" id="stroke-view-reset-all-btn" title="Reset zoom, pan &amp; rotation (0)" style="padding:3px 8px;font-size:11px;">↺ Reset View</button>
                 </div>
+                <span class="stroke-dock-sep" aria-hidden="true"></span>
+                <div class="stroke-toolbar-group" aria-label="Playback and sound">
+                  <button type="button" class="btn btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'} title="Animate strokes (${strokeAnimSpeed}×)" style="padding:4px 9px;">▶ Animate (${strokeAnimSpeed}×)</button>
+                  <button type="button" class="btn btn-sm" id="hear-stroke-char-btn" title="Hear pronunciation" style="padding:4px 9px;">${uiT('hear')}</button>
+                </div>
+                <span class="stroke-dock-sep" aria-hidden="true"></span>
                 <div class="stroke-toolbar-group" aria-label="Canvas movement controls">
                   <button type="button" class="btn btn-sm" id="stroke-zoom-out-btn" title="Zoom out (-)" style="padding:4px 9px;">−</button>
                   <button type="button" class="btn btn-sm" id="stroke-zoom-reset-btn" title="Reset zoom &amp; pan (0)" style="padding:4px 8px;min-width:50px;">${Math.round(strokeView.zoom * 100)}%</button>
@@ -4977,7 +5010,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                     </div>
                   </div>
                   <div style="display:flex;gap:4px;">
-                    <button type="button" class="btn btn-sm" id="hear-stroke-char-btn" title="Hear pronunciation" style="padding:5px 8px;">${uiT('hear')}</button>
                     <button type="button" class="btn btn-sm" id="prev-stroke-char-btn" ${curIdxInList <= 0 ? 'disabled' : ''} title="Previous character" style="padding:5px 9px;">←</button>
                     <button type="button" class="btn btn-sm" id="next-stroke-char-btn" ${curIdxInList < 0 || curIdxInList >= filteredKeys.length - 1 ? 'disabled' : ''} title="Next character" style="padding:5px 9px;">→</button>
                   </div>
@@ -5019,7 +5051,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                         return `
                           <div class="ghost-editor-panel">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                              <span style="font-size:11px;font-weight:800;color:#c084fc;">✎ Vector Ghost (${esc(selectedStrokeChar)})</span>
+                              <span style="font-size:11px;font-weight:800;color:#c084fc;">✎ Vector Shape (${esc(selectedStrokeChar)})</span>
                               <button type="button" class="btn btn-sm" id="reset-ghost-shape-btn" style="padding:2px 6px;font-size:10px;" title="Reset ghost layers &amp; transform">↺ Reset</button>
                             </div>
 
@@ -5172,11 +5204,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                         ? `<button type="button" class="btn btn-primary btn-sm" id="finish-waypoints-btn" style="width:100%;justify-content:center;" ${pendingWaypoints.length < 2 ? 'disabled' : ''}>✓ Finish Stroke (${pendingWaypoints.length} pts)</button>`
                         : ''
                 }
-                <div class="inspector-btn-grid">
-                  <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? '' : 'disabled'} title="Undo last edit (Ctrl+Z)${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).undo.length} step(s)` : ''}">↩ Undo</button>
-                  <button type="button" class="btn btn-sm" id="redo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? '' : 'disabled'} title="Redo edit (Ctrl+Y / Ctrl+Shift+Z)${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).redo.length} step(s)` : ''}">↪ Redo</button>
-                  <button type="button" class="btn btn-sm" id="animate-strokes-btn" ${curStrokes.length ? '' : 'disabled'}>▶ Animate (${strokeAnimSpeed}×)</button>
-                  <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn">✨ Built-In</button>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                  <button type="button" class="btn btn-sm" id="undo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? '' : 'disabled'} title="Undo last edit (Ctrl+Z)${getGlyphStrokeHistory(selectedStrokeChar).undo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).undo.length} step(s)` : ''}" style="justify-content:center;">↩ Undo</button>
+                  <button type="button" class="btn btn-sm" id="redo-stroke-btn" ${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? '' : 'disabled'} title="Redo edit (Ctrl+Y / Ctrl+Shift+Z)${getGlyphStrokeHistory(selectedStrokeChar).redo.length ? ` · ${getGlyphStrokeHistory(selectedStrokeChar).redo.length} step(s)` : ''}" style="justify-content:center;">↪ Redo</button>
+                  <button type="button" class="btn btn-sm" id="load-builtin-strokes-btn" style="justify-content:center;">✨ Built-In</button>
                 </div>
                 <button type="button" class="btn btn-danger btn-sm" id="clear-strokes-btn" style="width:100%;justify-content:center;" ${curStrokes.length || pendingPenNodes.length || pendingWaypoints.length ? '' : 'disabled'}>🗑 Clear All Strokes</button>
 
@@ -5218,7 +5249,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               <div class="inspector-section" style="flex:1;">
                 <div class="inspector-v2-tabs" role="tablist" aria-label="Layer panel switcher">
                   <button type="button" class="${!showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="strokes">Strokes (${curStrokes.length})</button>
-                  <button type="button" class="${showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="ghost">Ghost (${(getGhostShape(selectedStrokeChar).layers || []).length})</button>
+                  <button type="button" class="${showGhostEditor ? 'is-active' : ''}" data-v2-layer-tab="ghost">Shape (${(getGhostShape(selectedStrokeChar).layers || []).length})</button>
                 </div>
                 <div class="inspector-label">
                   <span>Strokes (${curStrokes.length})</span>
@@ -5370,7 +5401,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                         <button type="button" class="stroke-vis-btn ${wordAnimState.showLines ? 'is-on' : ''}" id="word-anim-lines-btn" title="Show/hide Top (cyan) &amp; Bottom (coral) writing lines">Lines</button>
                         <button type="button" class="stroke-vis-btn ${!getWritingGuideLines(langCode).locked ? 'is-on' : ''}" id="word-anim-lock-lines-btn" title="Unlock to drag Top &amp; Bottom lines">${getWritingGuideLines(langCode).locked ? '🔒 Lines' : '🔓 Move Lines'}</button>
                         <button type="button" class="stroke-vis-btn" id="word-anim-reset-lines-btn" title="Reset Top &amp; Bottom lines to defaults" style="display:${!getWritingGuideLines(langCode).locked && wordAnimState.showLines ? 'inline-flex' : 'none'};padding:3px 7px;">↺</button>
-                        <button type="button" class="stroke-vis-btn ${wordAnimState.showGhost ? 'is-on' : ''}" id="word-anim-ghost-btn">Ghost</button>
+                        <button type="button" class="stroke-vis-btn ${wordAnimState.showGhost ? 'is-on' : ''}" id="word-anim-ghost-btn">Shape</button>
                         <button type="button" class="stroke-vis-btn ${wordAnimState.showNumbers ? 'is-on' : ''}" id="word-anim-nums-btn">Numbers</button>
                         <button type="button" class="stroke-vis-btn ${wordAnimState.loop ? 'is-on' : ''}" id="word-anim-loop-btn">🔁 Loop</button>
                       </div>
@@ -9230,7 +9261,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         { label: '🚀 Validate & Publish', hint: 'Workspace', run: () => { activeTab = 'json'; render(); } },
         { label: '✨ Word & Sentence Animator', hint: 'Action', run: () => openWordAnimModal() },
         { label: '⌨ Keyboard Controls & Shortcuts', hint: 'Action', run: () => { showControlsModal = true; render(); } },
-        { label: '✎ Toggle Vector Ghost Editor', hint: 'Strokes', run: () => { activeTab = 'strokes'; showGhostEditor = !showGhostEditor; if (showGhostEditor) strokeVisibility.ghost = true; render(); } },
+        { label: '✎ Toggle Vector Shape Editor', hint: 'Strokes', run: () => { activeTab = 'strokes'; showGhostEditor = !showGhostEditor; if (showGhostEditor) strokeVisibility.ghost = true; render(); } },
         { label: '🌗 Toggle Light / Dark Theme', hint: 'Action', run: () => { document.body.classList.toggle('theme-light'); saveStudioViewState(); } },
         { label: '⬇ Export Course JSON', hint: 'Action', run: () => downloadCurrentJson() }
       ];
