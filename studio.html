@@ -877,6 +877,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let selectedPenIdx = Number.isInteger(savedStudioView.selectedPenIdx) ? savedStudioView.selectedPenIdx : (pendingPenNodes.length ? pendingPenNodes.length - 1 : -1);
     let selectedPenEndIdx = -1; // Optional range end index for smoothing a selected area of the curve
     let selectedLayerIdx = Number.isInteger(savedStudioView.selectedLayerIdx) ? savedStudioView.selectedLayerIdx : -1; // Selected stroke index in 'move' (Layer Transform) mode
+    let selectedLayerIndices = selectedLayerIdx >= 0 ? [selectedLayerIdx] : []; // Multi-selected stroke indices for group Move/Resize/Rotate/Flip
+    let selectedGhostLayerIndices = []; // Multi-selected ghost layer indices for group Move/Transform
     let layerTransformOriginals = {}; // { [`${glyph}::${idx}`]: { stroke, penNodes } } for Reset Transform
     let strokeHistoryByGlyph = {}; // { [glyph]: { undo: Snap[], redo: Snap[] } }
     const STROKE_HISTORY_LIMIT = 100;
@@ -3591,6 +3593,82 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       };
     }
 
+    function getActiveStrokeSelection(list) {
+      const len = Array.isArray(list) ? list.length : 0;
+      if (!len) return [];
+      const cleaned = [...new Set(selectedLayerIndices.filter((i) => Number.isInteger(i) && i >= 0 && i < len))].sort((a, b) => a - b);
+      if (cleaned.length) {
+        selectedLayerIndices = cleaned;
+        if (!cleaned.includes(selectedLayerIdx)) selectedLayerIdx = cleaned[0];
+        return cleaned;
+      }
+      if (selectedLayerIdx >= 0 && selectedLayerIdx < len) {
+        selectedLayerIndices = [selectedLayerIdx];
+        return selectedLayerIndices;
+      }
+      selectedLayerIndices = [];
+      selectedLayerIdx = -1;
+      return [];
+    }
+
+    function setStrokeSelection(indices, primaryIdx = null) {
+      const cleaned = [...new Set((indices || []).filter((i) => Number.isInteger(i) && i >= 0))].sort((a, b) => a - b);
+      selectedLayerIndices = cleaned;
+      selectedLayerIdx = primaryIdx !== null && cleaned.includes(primaryIdx) ? primaryIdx : (cleaned.length ? cleaned[0] : -1);
+    }
+
+    function getMultiStrokeBoundsPx(list, indices, normToPx) {
+      if (!Array.isArray(list) || !Array.isArray(indices) || !indices.length) return null;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      let found = false;
+      indices.forEach((idx) => {
+        const st = list[idx];
+        if (!Array.isArray(st) || !st.length) return;
+        st.forEach((npt) => {
+          const [x, y] = normToPx(npt);
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+          found = true;
+        });
+      });
+      if (!found) return null;
+      const pad = 12;
+      return {
+        minX: minX - pad,
+        minY: minY - pad,
+        maxX: maxX + pad,
+        maxY: maxY + pad,
+        rawMinX: minX,
+        rawMinY: minY,
+        rawMaxX: maxX,
+        rawMaxY: maxY,
+        cx: (minX + maxX) / 2,
+        cy: (minY + maxY) / 2,
+        w: Math.max(1, maxX - minX),
+        h: Math.max(1, maxY - minY)
+      };
+    }
+
+    function getActiveGhostSelection(layers) {
+      const len = Array.isArray(layers) ? layers.length : 0;
+      if (!len) return [];
+      const cleaned = [...new Set(selectedGhostLayerIndices.filter((i) => Number.isInteger(i) && i >= 0 && i < len))].sort((a, b) => a - b);
+      if (cleaned.length) {
+        selectedGhostLayerIndices = cleaned;
+        if (!cleaned.includes(selectedGhostLayerIdx)) selectedGhostLayerIdx = cleaned[0];
+        return cleaned;
+      }
+      if (selectedGhostLayerIdx >= 0 && selectedGhostLayerIdx < len) {
+        selectedGhostLayerIndices = [selectedGhostLayerIdx];
+        return selectedGhostLayerIndices;
+      }
+      selectedGhostLayerIndices = [];
+      selectedGhostLayerIdx = -1;
+      return [];
+    }
+
     function transformStrokeLayerPx(glyph, idx, mapPx, normToPx, pxToNorm) {
       const st = draft.characterStrokes?.[glyph]?.[idx];
       if (!Array.isArray(st) || st.length < 2) return false;
@@ -4635,7 +4713,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                 ? `
                                   <div class="ghost-layer-list">
                                     ${layers.map((ly, li) => `
-                                      <div class="ghost-layer-row ${li === selectedGhostLayerIdx ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" data-ghost-layer-select="${li}">
+                                      <div class="ghost-layer-row ${(selectedGhostLayerIndices.includes(li) || li === selectedGhostLayerIdx) ? 'is-sel' : ''} ${ly.visible === false ? 'is-hidden' : ''}" data-ghost-layer-select="${li}" title="Click to select · Shift+click to multi-select ghost layers">
                                         <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
                                           <span class="ghost-layer-badge ${ly.type === 'glyph' ? 'is-glyph' : ''}">${ly.type === 'glyph' ? 'T' : '◆'}</span>
                                           <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ly.name || (ly.type === 'glyph' ? ly.text : `Shape ${li + 1}`))}</span>
@@ -4731,21 +4809,34 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                       })()
                     : strokeInputMode === 'move'
                       ? (() => {
-                          const hasLayer = selectedLayerIdx >= 0 && selectedLayerIdx < curStrokes.length;
-                          const canResetT = hasLayer && hasLayerTransformChanges(selectedStrokeChar, selectedLayerIdx);
+                          const selList = getActiveStrokeSelection(curStrokes);
+                          const hasLayer = selList.length > 0;
+                          const isMulti = selList.length > 1;
+                          const canResetT = selList.some((i) => hasLayerTransformChanges(selectedStrokeChar, i));
+                          const selLabel = isMulti
+                            ? `${selList.length} strokes (${selList.map((i) => `#${i + 1}`).join(', ')})`
+                            : hasLayer
+                              ? `Stroke #${selList[0] + 1}`
+                              : '';
                           return `
                             <div style="font-size:11.5px;color:var(--text-muted);padding:5px 8px;border-radius:10px;background:var(--surface-elevated);border:1px solid var(--border);line-height:1.35;">
-                              ${hasLayer ? `Active Layer: <strong style="color:var(--accent-text);">Stroke #${selectedLayerIdx + 1}</strong> · Drag box to move · 8 handles to resize · Top knob to rotate` : 'Click any stroke on canvas or below to select a layer'}
+                              ${hasLayer ? `Active: <strong style="color:var(--accent-text);">${esc(selLabel)}</strong> · Shift+click to add/remove` : 'Click stroke to select · Shift+click to multi-select'}
                             </div>
+                            ${curStrokes.length > 1 ? `
+                              <div style="display:flex;gap:4px;">
+                                <button type="button" class="btn btn-sm" id="layer-select-all-btn" style="flex:1;justify-content:center;padding:3px 6px;font-size:10.5px;">Select All (${curStrokes.length})</button>
+                                <button type="button" class="btn btn-sm" id="layer-clear-sel-btn" ${hasLayer ? '' : 'disabled'} style="flex:1;justify-content:center;padding:3px 6px;font-size:10.5px;">Clear Sel</button>
+                              </div>
+                            ` : ''}
                             <div class="inspector-btn-grid">
-                              <button type="button" class="btn btn-primary btn-sm" id="layer-copy-btn" ${hasLayer ? '' : 'disabled'} title="Copy ONLY this individual stroke to paste on another letter (Ctrl+C)">📋 Copy S${hasLayer ? selectedLayerIdx + 1 : ''}</button>
-                              <button type="button" class="btn btn-sm" id="layer-dup-btn" ${hasLayer ? '' : 'disabled'} title="Duplicate selected stroke layer">⧉ Duplicate</button>
-                              <button type="button" class="btn btn-sm" id="layer-edit-pen-btn" ${hasLayer ? '' : 'disabled'} title="Edit this layer in Curve Pen">✒ Edit Curve</button>
-                              <button type="button" class="btn btn-sm" id="layer-reset-transform-btn" ${canResetT ? '' : 'disabled'} title="Reset all move, resize, rotate &amp; flip transforms on this stroke">↺ Reset Transform</button>
-                              <button type="button" class="btn btn-sm" id="layer-flip-h-btn" ${hasLayer ? '' : 'disabled'} title="Flip layer horizontally">↔ Flip H</button>
-                              <button type="button" class="btn btn-sm" id="layer-flip-v-btn" ${hasLayer ? '' : 'disabled'} title="Flip layer vertically">↕ Flip V</button>
-                              <button type="button" class="btn btn-sm" id="layer-rot-ccw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate -5 degrees">↺ -5°</button>
-                              <button type="button" class="btn btn-sm" id="layer-rot-cw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate +5 degrees">↻ +5°</button>
+                              <button type="button" class="btn btn-primary btn-sm" id="layer-copy-btn" ${hasLayer ? '' : 'disabled'} title="Copy selected stroke(s) to paste on another letter (Ctrl+C)">📋 Copy ${isMulti ? `(${selList.length})` : (hasLayer ? `S${selList[0] + 1}` : '')}</button>
+                              <button type="button" class="btn btn-sm" id="layer-dup-btn" ${hasLayer ? '' : 'disabled'} title="Duplicate selected stroke layer(s)">⧉ Duplicate${isMulti ? ` (${selList.length})` : ''}</button>
+                              <button type="button" class="btn btn-sm" id="layer-edit-pen-btn" ${selList.length === 1 ? '' : 'disabled'} title="Edit single layer in Curve Pen">✒ Edit Curve</button>
+                              <button type="button" class="btn btn-sm" id="layer-reset-transform-btn" ${canResetT ? '' : 'disabled'} title="Reset all move, resize, rotate &amp; flip transforms on selected stroke(s)">↺ Reset Transform</button>
+                              <button type="button" class="btn btn-sm" id="layer-flip-h-btn" ${hasLayer ? '' : 'disabled'} title="Flip selected layer(s) horizontally">↔ Flip H</button>
+                              <button type="button" class="btn btn-sm" id="layer-flip-v-btn" ${hasLayer ? '' : 'disabled'} title="Flip selected layer(s) vertically">↕ Flip V</button>
+                              <button type="button" class="btn btn-sm" id="layer-rot-ccw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate selected layer(s) -5 degrees">↺ -5°</button>
+                              <button type="button" class="btn btn-sm" id="layer-rot-cw-btn" ${hasLayer ? '' : 'disabled'} title="Rotate selected layer(s) +5 degrees">↻ +5°</button>
                             </div>
                           `;
                         })()
@@ -4812,7 +4903,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                           .map((st, idx) => {
                             const col = pal[idx % pal.length];
                             const isRep = replacingStrokeIdx === idx;
-                            const isSelLayer = strokeInputMode === 'move' && selectedLayerIdx === idx;
+                            const isSelLayer = strokeInputMode === 'move' && (selectedLayerIndices.includes(idx) || selectedLayerIdx === idx);
                             const isDot = isDotStroke(st);
                             return `
                               <div class="stroke-row" style="${isRep || isSelLayer ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
@@ -6119,10 +6210,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.restore();
           });
 
-          // Move / Transform Layer bounding box + 8 resize handles + top rotate handle
-          if (strokeInputMode === 'move' && animState === null && selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
-            const b = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+          // Move / Transform Layer bounding box (single or multi-stroke union) + 8 resize handles + top rotate handle
+          if (strokeInputMode === 'move' && animState === null) {
+            const selIndices = getActiveStrokeSelection(list);
+            const b = selIndices.length ? getMultiStrokeBoundsPx(list, selIndices, normToPx) : null;
             if (b) {
+              if (selIndices.length > 1) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(129, 140, 248, 0.35)';
+                ctx.lineWidth = 1.2 * invZ;
+                ctx.setLineDash([4 * invZ, 4 * invZ]);
+                selIndices.forEach((si) => {
+                  const sb = getStrokeLayerBoundsPx(list[si], normToPx);
+                  if (sb) ctx.strokeRect(sb.minX, sb.minY, sb.maxX - sb.minX, sb.maxY - sb.minY);
+                });
+                ctx.restore();
+              }
               ctx.save();
               ctx.strokeStyle = '#818cf8';
               ctx.lineWidth = 1.8 * invZ;
@@ -6683,7 +6786,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               if (ly && !ly.locked) {
                 try { canvas.setPointerCapture(e.pointerId); } catch {}
                 if (ghostEditMode === 'move') {
-                  ghostDragState = { kind: 'move', startPt: pt, origDx: ly.dx || 0, origDy: ly.dy || 0, layerIdx: selectedGhostLayerIdx };
+                  const selG = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
+                  const items = (selG.length ? selG : [selectedGhostLayerIdx]).map((i) => ({
+                    idx: i,
+                    origDx: gs.layers[i]?.dx || 0,
+                    origDy: gs.layers[i]?.dy || 0
+                  }));
+                  ghostDragState = { kind: 'move', startPt: pt, origDx: ly.dx || 0, origDy: ly.dy || 0, layerIdx: selectedGhostLayerIdx, items };
                   canvas.style.cursor = 'grabbing';
                   return;
                 }
@@ -6736,25 +6845,32 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               const list = draft.characterStrokes[glyph] || [];
               if (!list.length) return;
               canvas.setPointerCapture(e.pointerId);
-              // 1. Check rotate handle + 8 resize handles on currently selected layer first
-              if (selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
-                const curB = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+              const makeDragItems = (idxs) => idxs.map((si) => {
+                ensureLayerTransformBaseline(glyph, si);
+                return {
+                  idx: si,
+                  origStrokePx: list[si].map(normToPx),
+                  origPenNodesPx: (loadPenNodesForStroke(glyph, si) || []).map((nd) => ({
+                    p: normToPx(nd.p),
+                    hIn: nd.hIn ? normToPx(nd.hIn) : null,
+                    hOut: nd.hOut ? normToPx(nd.hOut) : null
+                  }))
+                };
+              });
+              const curSel = getActiveStrokeSelection(list);
+              // 1. Check rotate handle + 8 resize handles on current selection union box first
+              if (curSel.length) {
+                const curB = getMultiStrokeBoundsPx(list, curSel, normToPx);
                 const handle = hitTestLayerHandle(pt, curB);
                 if (handle) {
-                  ensureLayerTransformBaseline(glyph, selectedLayerIdx);
                   layerDragState = {
                     kind: handle.kind, // 'scale' | 'rotate'
                     handle,
-                    idx: selectedLayerIdx,
+                    idx: curSel[0],
+                    items: makeDragItems(curSel),
                     startPt: pt,
                     startAngle: Math.atan2(pt[1] - curB.cy, pt[0] - curB.cx),
                     liveDeg: 0,
-                    origStrokePx: list[selectedLayerIdx].map(normToPx),
-                    origPenNodesPx: (loadPenNodesForStroke(glyph, selectedLayerIdx) || []).map((nd) => ({
-                      p: normToPx(nd.p),
-                      hIn: nd.hIn ? normToPx(nd.hIn) : null,
-                      hOut: nd.hOut ? normToPx(nd.hOut) : null
-                    })),
                     origBounds: curB,
                     preDragSnap: cloneStrokeState(glyph),
                     moved: false
@@ -6763,35 +6879,45 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   return;
                 }
               }
-              // 2. Check clicking on a stroke (or inside selected bounding box)
+              // 2. Check clicking on a stroke (or inside selected union bounding box)
               let targetIdx = hitTestStrokeLayer(pt);
-              if (targetIdx < 0 && selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
-                const curB = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+              if (targetIdx >= 0 && e.shiftKey) {
+                // Shift+click toggles stroke in/out of multi-selection
+                const next = curSel.includes(targetIdx)
+                  ? curSel.filter((i) => i !== targetIdx)
+                  : [...curSel, targetIdx];
+                setStrokeSelection(next, targetIdx);
+                render();
+                return;
+              }
+              let dragSel = curSel;
+              let changedSelection = false;
+              if (targetIdx >= 0) {
+                if (!curSel.includes(targetIdx)) {
+                  setStrokeSelection([targetIdx], targetIdx);
+                  dragSel = [targetIdx];
+                  changedSelection = true;
+                }
+              } else if (curSel.length) {
+                const curB = getMultiStrokeBoundsPx(list, curSel, normToPx);
                 if (curB && pt[0] >= curB.minX && pt[0] <= curB.maxX && pt[1] >= curB.minY && pt[1] <= curB.maxY) {
-                  targetIdx = selectedLayerIdx;
+                  targetIdx = curSel[0];
+                  dragSel = curSel;
                 }
               }
-              if (targetIdx >= 0) {
-                const changedSelection = targetIdx !== selectedLayerIdx;
-                selectedLayerIdx = targetIdx;
-                ensureLayerTransformBaseline(glyph, selectedLayerIdx);
+              if (targetIdx >= 0 && dragSel.length) {
                 layerDragState = {
                   kind: 'move',
-                  idx: selectedLayerIdx,
+                  idx: dragSel[0],
+                  items: makeDragItems(dragSel),
                   startPt: pt,
-                  origStrokePx: list[selectedLayerIdx].map(normToPx),
-                  origPenNodesPx: (loadPenNodesForStroke(glyph, selectedLayerIdx) || []).map((nd) => ({
-                    p: normToPx(nd.p),
-                    hIn: nd.hIn ? normToPx(nd.hIn) : null,
-                    hOut: nd.hOut ? normToPx(nd.hOut) : null
-                  })),
                   preDragSnap: cloneStrokeState(glyph),
                   moved: false,
                   changedSelection
                 };
                 drawStudioCanvas();
               } else {
-                selectedLayerIdx = -1;
+                setStrokeSelection([]);
                 render();
               }
               return;
@@ -6861,8 +6987,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               const ly = Array.isArray(gs.layers) ? gs.layers[ghostDragState.layerIdx] : null;
               if (ly) {
                 if (ghostDragState.kind === 'move') {
-                  ly.dx = ghostDragState.origDx + (pt[0] - ghostDragState.startPt[0]) / size;
-                  ly.dy = ghostDragState.origDy + (pt[1] - ghostDragState.startPt[1]) / size;
+                  const ddx = (pt[0] - ghostDragState.startPt[0]) / size;
+                  const ddy = (pt[1] - ghostDragState.startPt[1]) / size;
+                  const items = Array.isArray(ghostDragState.items) && ghostDragState.items.length
+                    ? ghostDragState.items
+                    : [{ idx: ghostDragState.layerIdx, origDx: ghostDragState.origDx, origDy: ghostDragState.origDy }];
+                  items.forEach((it) => {
+                    if (!gs.layers[it.idx]) return;
+                    gs.layers[it.idx].dx = it.origDx + ddx;
+                    gs.layers[it.idx].dy = it.origDy + ddy;
+                  });
                   saveGhostLayers(glyph, gs.layers);
                   drawStudioCanvas();
                   return;
@@ -6980,21 +7114,27 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   };
                 }
                 if (mapFn) {
-                  draft.characterStrokes[glyph][layerDragState.idx] = layerDragState.origStrokePx.map((p) => pxToNorm(mapFn(p)));
-                  if (layerDragState.origPenNodesPx.length >= 2) {
-                    savePenNodesForStroke(glyph, layerDragState.idx, layerDragState.origPenNodesPx.map((nd) => ({
-                      p: pxToNorm(mapFn(nd.p)),
-                      hIn: nd.hIn ? pxToNorm(mapFn(nd.hIn)) : null,
-                      hOut: nd.hOut ? pxToNorm(mapFn(nd.hOut)) : null
-                    })));
-                  }
+                  const items = Array.isArray(layerDragState.items) && layerDragState.items.length
+                    ? layerDragState.items
+                    : [{ idx: layerDragState.idx, origStrokePx: layerDragState.origStrokePx, origPenNodesPx: layerDragState.origPenNodesPx }];
+                  items.forEach((it) => {
+                    draft.characterStrokes[glyph][it.idx] = it.origStrokePx.map((p) => pxToNorm(mapFn(p)));
+                    if (it.origPenNodesPx && it.origPenNodesPx.length >= 2) {
+                      savePenNodesForStroke(glyph, it.idx, it.origPenNodesPx.map((nd) => ({
+                        p: pxToNorm(mapFn(nd.p)),
+                        hIn: nd.hIn ? pxToNorm(mapFn(nd.hIn)) : null,
+                        hOut: nd.hOut ? pxToNorm(mapFn(nd.hOut)) : null
+                      })));
+                    }
+                  });
                   drawStudioCanvas();
                 }
                 return;
               }
               const list = draft.characterStrokes[glyph] || [];
-              if (selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
-                const curB = getStrokeLayerBoundsPx(list[selectedLayerIdx], normToPx);
+              const curSel = getActiveStrokeSelection(list);
+              if (curSel.length) {
+                const curB = getMultiStrokeBoundsPx(list, curSel, normToPx);
                 const h = hitTestLayerHandle(pt, curB);
                 if (h) {
                   canvas.style.cursor = h.cursor;
@@ -7348,10 +7488,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             if (e.target.closest('button')) return;
             const li = Number(row.dataset.ghostLayerSelect);
             if (!Number.isInteger(li)) return;
-            selectedGhostLayerIdx = li;
-            selectedGhostNodeIdx = -1;
             const gs = getGhostShape(glyph);
-            const ly = gs.layers?.[li];
+            if (e.shiftKey) {
+              const cur = getActiveGhostSelection(gs.layers);
+              selectedGhostLayerIndices = cur.includes(li) ? cur.filter((x) => x !== li) : [...cur, li].sort((a, b) => a - b);
+              selectedGhostLayerIdx = selectedGhostLayerIndices.includes(li) ? li : (selectedGhostLayerIndices[0] ?? -1);
+            } else {
+              selectedGhostLayerIndices = [li];
+              selectedGhostLayerIdx = li;
+            }
+            selectedGhostNodeIdx = -1;
+            const ly = gs.layers?.[selectedGhostLayerIdx];
             if (ly && ghostEditMode === 'pen' && ly.type !== 'shape') ghostEditMode = 'move';
             render();
           });
@@ -7475,9 +7622,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const f = e.currentTarget.dataset.ghostLayerField;
             const v = Number(e.currentTarget.value);
             const gs = getGhostShape(glyph);
-            const ly = gs.layers?.[selectedGhostLayerIdx];
-            if (!ly) return;
-            ly[f] = v;
+            const primary = gs.layers?.[selectedGhostLayerIdx];
+            if (!primary) return;
+            const selG = getActiveGhostSelection(gs.layers).filter((i) => gs.layers[i] && !gs.layers[i].locked);
+            const targets = selG.length ? selG : [selectedGhostLayerIdx];
+            const delta = (f === 'dx' || f === 'dy') ? (v - (Number(primary[f]) || 0)) : 0;
+            targets.forEach((gi) => {
+              const target = gs.layers[gi];
+              if (!target) return;
+              if (targets.length > 1 && (f === 'dx' || f === 'dy')) {
+                target[f] = (Number(target[f]) || 0) + delta;
+              } else {
+                target[f] = v;
+              }
+            });
             saveGhostLayers(glyph, gs.layers);
             const lbl = e.currentTarget.parentElement;
             if (lbl && lbl.firstChild) {
@@ -8115,45 +8273,65 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           syncPenToolbarInPlace();
           showStatus(`Smoothed entire curve (${n} dots) — click again for extra smoothness or Ctrl+Z to undo.`);
         });
+        document.getElementById('layer-select-all-btn')?.addEventListener('click', () => {
+          const list = draft.characterStrokes[glyph] || [];
+          if (!list.length) return;
+          setStrokeSelection(list.map((_, i) => i), 0);
+          render();
+        });
+        document.getElementById('layer-clear-sel-btn')?.addEventListener('click', () => {
+          setStrokeSelection([]);
+          render();
+        });
         document.getElementById('layer-copy-btn')?.addEventListener('click', () => {
           const list = draft.characterStrokes[glyph] || [];
-          if (selectedLayerIdx < 0 || selectedLayerIdx >= list.length) return;
-          if (copyStrokesToClipboard(glyph, [selectedLayerIdx])) render();
+          const sel = getActiveStrokeSelection(list);
+          if (!sel.length) return;
+          if (copyStrokesToClipboard(glyph, sel)) render();
         });
         document.getElementById('layer-reset-transform-btn')?.addEventListener('click', () => {
-          const key = `${glyph}::${selectedLayerIdx}`;
-          const orig = layerTransformOriginals[key];
           const list = draft.characterStrokes[glyph] || [];
-          if (!orig || selectedLayerIdx < 0 || selectedLayerIdx >= list.length) return;
+          const sel = getActiveStrokeSelection(list).filter((i) => layerTransformOriginals[`${glyph}::${i}`]);
+          if (!sel.length) return;
           pushStrokeUndoSnapshot(glyph);
-          draft.characterStrokes[glyph][selectedLayerIdx] = JSON.parse(JSON.stringify(orig.stroke));
-          savePenNodesForStroke(glyph, selectedLayerIdx, orig.penNodes ? JSON.parse(JSON.stringify(orig.penNodes)) : null);
-          delete layerTransformOriginals[key];
+          sel.forEach((si) => {
+            const key = `${glyph}::${si}`;
+            const orig = layerTransformOriginals[key];
+            draft.characterStrokes[glyph][si] = JSON.parse(JSON.stringify(orig.stroke));
+            savePenNodesForStroke(glyph, si, orig.penNodes ? JSON.parse(JSON.stringify(orig.penNodes)) : null);
+            delete layerTransformOriginals[key];
+          });
           adminEditedChars.add(glyph);
           saveDraft();
-          showStatus(`Reset all transforms on Stroke #${selectedLayerIdx + 1} (Ctrl+Z to undo).`);
+          showStatus(`Reset all transforms on ${sel.length} stroke(s) (Ctrl+Z to undo).`);
           render();
         });
         document.getElementById('layer-dup-btn')?.addEventListener('click', () => {
           const list = draft.characterStrokes[glyph] || [];
-          if (selectedLayerIdx < 0 || selectedLayerIdx >= list.length) return;
+          const sel = getActiveStrokeSelection(list);
+          if (!sel.length) return;
           pushStrokeUndoSnapshot(glyph);
-          const orig = list[selectedLayerIdx];
-          const shifted = orig.map(([x, y]) => [
-            Number(Math.max(-0.15, Math.min(1.15, x + 0.04)).toFixed(3)),
-            Number(Math.max(-0.15, Math.min(1.15, y + 0.04)).toFixed(3))
-          ]);
-          const newIdx = list.length;
-          list.push(shifted);
-          const savedPen = loadPenNodesForStroke(glyph, selectedLayerIdx);
-          if (savedPen) {
-            const sp = (p) => p ? [
-              Number(Math.max(-0.15, Math.min(1.15, p[0] + 0.04)).toFixed(3)),
-              Number(Math.max(-0.15, Math.min(1.15, p[1] + 0.04)).toFixed(3))
-            ] : null;
-            savePenNodesForStroke(glyph, newIdx, savedPen.map((nd) => ({ p: sp(nd.p), hIn: sp(nd.hIn), hOut: sp(nd.hOut) })));
-          }
-          selectedLayerIdx = newIdx;
+          const newIndices = [];
+          sel.forEach((si) => {
+            const orig = list[si];
+            if (!Array.isArray(orig)) return;
+            const shifted = orig.map(([x, y]) => [
+              Number(Math.max(-0.15, Math.min(1.15, x + 0.04)).toFixed(3)),
+              Number(Math.max(-0.15, Math.min(1.15, y + 0.04)).toFixed(3))
+            ]);
+            const newIdx = list.length;
+            list.push(shifted);
+            newIndices.push(newIdx);
+            const savedPen = loadPenNodesForStroke(glyph, si);
+            if (savedPen) {
+              const sp = (p) => p ? [
+                Number(Math.max(-0.15, Math.min(1.15, p[0] + 0.04)).toFixed(3)),
+                Number(Math.max(-0.15, Math.min(1.15, p[1] + 0.04)).toFixed(3))
+              ] : null;
+              savePenNodesForStroke(glyph, newIdx, savedPen.map((nd) => ({ p: sp(nd.p), hIn: sp(nd.hIn), hOut: sp(nd.hOut) })));
+            }
+          });
+          setStrokeSelection(newIndices, newIndices[0] ?? -1);
           adminEditedChars.add(glyph);
           saveDraft();
           render();
@@ -8179,41 +8357,46 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           render();
         });
         document.getElementById('layer-flip-h-btn')?.addEventListener('click', () => {
-          const st = draft.characterStrokes[glyph]?.[selectedLayerIdx];
-          if (!st) return;
-          const b = getStrokeLayerBoundsPx(st, normToPx);
+          const list = draft.characterStrokes[glyph] || [];
+          const sel = getActiveStrokeSelection(list);
+          if (!sel.length) return;
+          const b = getMultiStrokeBoundsPx(list, sel, normToPx);
           if (!b) return;
           pushStrokeUndoSnapshot(glyph);
-          transformStrokeLayerPx(glyph, selectedLayerIdx, ([x, y]) => [2 * b.cx - x, y], normToPx, pxToNorm);
+          sel.forEach((si) => transformStrokeLayerPx(glyph, si, ([x, y]) => [2 * b.cx - x, y], normToPx, pxToNorm));
           render();
         });
         document.getElementById('layer-flip-v-btn')?.addEventListener('click', () => {
-          const st = draft.characterStrokes[glyph]?.[selectedLayerIdx];
-          if (!st) return;
-          const b = getStrokeLayerBoundsPx(st, normToPx);
+          const list = draft.characterStrokes[glyph] || [];
+          const sel = getActiveStrokeSelection(list);
+          if (!sel.length) return;
+          const b = getMultiStrokeBoundsPx(list, sel, normToPx);
           if (!b) return;
           pushStrokeUndoSnapshot(glyph);
-          transformStrokeLayerPx(glyph, selectedLayerIdx, ([x, y]) => [x, 2 * b.cy - y], normToPx, pxToNorm);
+          sel.forEach((si) => transformStrokeLayerPx(glyph, si, ([x, y]) => [x, 2 * b.cy - y], normToPx, pxToNorm));
           render();
         });
         const rotateSelectedLayer = (deg) => {
-          const st = draft.characterStrokes[glyph]?.[selectedLayerIdx];
-          if (!st) return;
-          const b = getStrokeLayerBoundsPx(st, normToPx);
+          const list = draft.characterStrokes[glyph] || [];
+          const sel = getActiveStrokeSelection(list);
+          if (!sel.length) return;
+          const b = getMultiStrokeBoundsPx(list, sel, normToPx);
           if (!b) return;
           const rad = (deg * Math.PI) / 180;
           const cos = Math.cos(rad), sin = Math.sin(rad);
           pushStrokeUndoSnapshot(glyph);
-          transformStrokeLayerPx(
-            glyph,
-            selectedLayerIdx,
-            ([x, y]) => {
-              const dx = x - b.cx, dy = y - b.cy;
-              return [b.cx + dx * cos - dy * sin, b.cy + dx * sin + dy * cos];
-            },
-            normToPx,
-            pxToNorm
-          );
+          sel.forEach((si) => {
+            transformStrokeLayerPx(
+              glyph,
+              si,
+              ([x, y]) => {
+                const dx = x - b.cx, dy = y - b.cy;
+                return [b.cx + dx * cos - dy * sin, b.cy + dx * sin + dy * cos];
+              },
+              normToPx,
+              pxToNorm
+            );
+          });
           render();
         };
         document.getElementById('layer-rot-ccw-btn')?.addEventListener('click', () => rotateSelectedLayer(-5));
