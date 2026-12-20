@@ -985,6 +985,7 @@ public class MainActivity extends Activity {
             aliasMap.put("es", ".IconAliasEs");
             aliasMap.put("fr", ".IconAliasFr");
             aliasMap.put("ru", ".IconAliasRu");
+            aliasMap.put("sv", ".IconAliasSv");
             aliasMap.put("star", ".IconAliasStar");
             aliasMap.put("diamond", ".IconAliasDiamond");
             aliasMap.put("triangle", ".IconAliasTriangle");

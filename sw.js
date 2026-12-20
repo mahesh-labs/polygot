@@ -55,6 +55,7 @@ const ASSETS = [
   './courses/langs/es.json',
   './courses/langs/fr.json',
   './courses/langs/ru.json',
+  './courses/langs/sv.json',
   './courses/i18n/en.json',
   './courses/i18n/ml.json',
   './courses/i18n/ta.json',
@@ -67,7 +68,8 @@ const ASSETS = [
   './courses/i18n/ar.json',
   './courses/i18n/es.json',
   './courses/i18n/fr.json',
-  './courses/i18n/ru.json'
+  './courses/i18n/ru.json',
+  './courses/i18n/sv.json'
   // AUTO-GENERATED MATRIX LANGS END
 ];
 

@@ -4,10 +4,26 @@
   "subtitle": "Original cognate-first Spanish track inspired by pattern-transfer learning (-tion → -ción, -al → -al, -ity → -idad).",
   "author": "Polygot Official",
   "version": "1.0.0",
-  "sourceLang": { "code": "en", "name": "English", "nativeName": "English", "speechLocale": "en-US", "dir": "ltr" },
-  "targetLang": { "code": "es", "name": "Spanish", "nativeName": "Español", "speechLocale": "es-ES", "dir": "ltr" },
+  "sourceLang": {
+    "code": "en",
+    "name": "English",
+    "nativeName": "English",
+    "speechLocale": "en-US",
+    "dir": "ltr"
+  },
+  "targetLang": {
+    "code": "es",
+    "name": "Spanish",
+    "nativeName": "Español",
+    "speechLocale": "es-ES",
+    "dir": "ltr"
+  },
   "standardName": "Track",
-  "levelLabels": ["Module 1", "Module 2", "Module 3"],
+  "levelLabels": [
+    "Module 1",
+    "Module 2",
+    "Module 3"
+  ],
   "units": [
     {
       "id": "es-cog-u1",
@@ -20,11 +36,41 @@
           "id": "es-cog-l1",
           "title": "Everyday -ción Words",
           "items": [
-            { "id": "ec-1", "term": "información", "romaji": "in-for-ma-SYÓN", "meaning": "information" },
-            { "id": "ec-2", "term": "estación", "romaji": "es-ta-SYÓN", "meaning": "station" },
-            { "id": "ec-3", "term": "nación", "romaji": "na-SYÓN", "meaning": "nation" },
-            { "id": "ec-4", "term": "canción", "romaji": "kan-SYÓN", "meaning": "song" },
-            { "id": "ec-5", "term": "atención", "romaji": "a-ten-SYÓN", "meaning": "attention" }
+            {
+              "id": "ec-1",
+              "term": "información",
+              "romaji": "in-for-ma-SYÓN",
+              "meaning": "information",
+              "translation": "information"
+            },
+            {
+              "id": "ec-2",
+              "term": "estación",
+              "romaji": "es-ta-SYÓN",
+              "meaning": "station",
+              "translation": "station"
+            },
+            {
+              "id": "ec-3",
+              "term": "nación",
+              "romaji": "na-SYÓN",
+              "meaning": "nation",
+              "translation": "nation"
+            },
+            {
+              "id": "ec-4",
+              "term": "canción",
+              "romaji": "kan-SYÓN",
+              "meaning": "song",
+              "translation": "song"
+            },
+            {
+              "id": "ec-5",
+              "term": "atención",
+              "romaji": "a-ten-SYÓN",
+              "meaning": "attention",
+              "translation": "attention"
+            }
           ]
         }
       ],
@@ -33,9 +79,15 @@
           "type": "guide",
           "summary": "Swap English -tion to Spanish -ción. Stress always lands on the final syllable (marked with ó).",
           "sections": [
-            { "heading": "Pattern Hint", "body": "Almost all -ción nouns are feminine: la información, la estación, la nación." }
+            {
+              "heading": "Pattern Hint",
+              "body": "Almost all -ción nouns are feminine: la información, la estación, la nación."
+            }
           ],
-          "checklist": ["Practice pronouncing the final -syón stress", "Notice all -ción words take 'la'"]
+          "checklist": [
+            "Practice pronouncing the final -syón stress",
+            "Notice all -ción words take 'la'"
+          ]
         }
       ]
     },
@@ -50,11 +102,41 @@
           "id": "es-cog-l2",
           "title": "-al & -idad Patterns",
           "items": [
-            { "id": "ec-6", "term": "hospital", "romaji": "os-pi-TAL", "meaning": "hospital" },
-            { "id": "ec-7", "term": "natural", "romaji": "na-tu-RAL", "meaning": "natural" },
-            { "id": "ec-8", "term": "ciudad", "romaji": "syu-DAD", "meaning": "city" },
-            { "id": "ec-9", "term": "universidad", "romaji": "u-ni-ver-si-DAD", "meaning": "university" },
-            { "id": "ec-10", "term": "realidad", "romaji": "re-a-li-DAD", "meaning": "reality" }
+            {
+              "id": "ec-6",
+              "term": "hospital",
+              "romaji": "os-pi-TAL",
+              "meaning": "hospital",
+              "translation": "hospital"
+            },
+            {
+              "id": "ec-7",
+              "term": "natural",
+              "romaji": "na-tu-RAL",
+              "meaning": "natural",
+              "translation": "natural"
+            },
+            {
+              "id": "ec-8",
+              "term": "ciudad",
+              "romaji": "syu-DAD",
+              "meaning": "city",
+              "translation": "city"
+            },
+            {
+              "id": "ec-9",
+              "term": "universidad",
+              "romaji": "u-ni-ver-si-DAD",
+              "meaning": "university",
+              "translation": "university"
+            },
+            {
+              "id": "ec-10",
+              "term": "realidad",
+              "romaji": "re-a-li-DAD",
+              "meaning": "reality",
+              "translation": "reality"
+            }
           ]
         }
       ]
