@@ -3192,7 +3192,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.fillStyle = light ? `rgba(15,23,42,${Math.min(0.4, gs.opacity * 0.65)})` : `rgba(248,250,252,${Math.min(0.4, gs.opacity * 0.65)})`;
             drawGhostGlyph(ctx, cell.glyph, 0, 0, cell.size, cell.size, STUDIO_FONT, gs.layers);
             ctx.restore();
-          });
           }
           // Per-character custom Top (cyan) & Bottom (coral) lines inside each cell
           if (wordAnimState.showLines) {
@@ -5788,7 +5787,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.strokeRect(box.minX, box.minY, spanX, spanY);
             ctx.setLineDash([]);
             ctx.restore();
-          });
           }
 
           // Ghost glyph (#2 editable transform + vector multi-layer shapes + #26 exact center)
@@ -5891,7 +5889,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
             }
             ctx.restore();
-          });
           }
 
           // Keep top-right 42x42 Glyph Preview synchronized with canvas ghost shape
@@ -6121,7 +6118,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.fillText(String(idx + 1), sub[0][0], sub[0][1] + 0.5);
             ctx.restore();
           });
-          });
 
           // Move / Transform Layer bounding box + 8 resize handles + top rotate handle
           if (strokeInputMode === 'move' && animState === null && selectedLayerIdx >= 0 && selectedLayerIdx < list.length) {
@@ -6220,7 +6216,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               ctx.fill();
             });
             ctx.restore();
-          });
           }
 
           // Live Curve Pen Bézier spline, selected area halo, rubber-band preview, handles & anchor dots
@@ -6376,7 +6371,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
             });
             ctx.restore();
-          });
           }
 
           ctx.restore(); // End zoom/pan transform
@@ -8606,8 +8600,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     });
 
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
-    document.getElementById('studio-word-anim-btn').addEventListener('click', openWordAnimModal);
-    document.getElementById('studio-controls-btn').addEventListener('click', () => { showControlsModal = true; render(); });
+    document.getElementById('studio-word-anim-btn')?.addEventListener('click', openWordAnimModal);
+    document.getElementById('studio-controls-btn')?.addEventListener('click', () => { showControlsModal = true; render(); });
     document.getElementById('studio-guidelines-btn').addEventListener('click', () => { showGuidelinesModal = true; render(); });
     document.getElementById('studio-bug-btn').addEventListener('click', () => {
       showBugModal = true;
