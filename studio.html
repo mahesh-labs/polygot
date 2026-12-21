@@ -1722,17 +1722,33 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
 
     // ---- Per-Glyph Vector Ghost Shape & Multi-Layer Editor (#2+) ----
+    let _ghostShapesMemCache = null;
+    let _ghostShapesQuotaWarned = false;
     function loadAllGhostShapes() {
+      if (_ghostShapesMemCache && typeof _ghostShapesMemCache === 'object') {
+        globalThis.__polygotGhostShapes = _ghostShapesMemCache;
+        return _ghostShapesMemCache;
+      }
       try {
         const raw = JSON.parse(localStorage.getItem(STUDIO_GHOST_SHAPES_KEY) || '{}');
-        const out = raw && typeof raw === 'object' ? raw : {};
-        globalThis.__polygotGhostShapes = out;
-        return out;
-      } catch { return {}; }
+        _ghostShapesMemCache = raw && typeof raw === 'object' ? raw : {};
+      } catch {
+        _ghostShapesMemCache = {};
+      }
+      globalThis.__polygotGhostShapes = _ghostShapesMemCache;
+      return _ghostShapesMemCache;
     }
     function persistAllGhostShapes(all) {
-      globalThis.__polygotGhostShapes = all;
-      try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(all)); } catch {}
+      _ghostShapesMemCache = all && typeof all === 'object' ? all : {};
+      globalThis.__polygotGhostShapes = _ghostShapesMemCache;
+      try {
+        localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(_ghostShapesMemCache));
+      } catch {
+        if (!_ghostShapesQuotaWarned) {
+          _ghostShapesQuotaWarned = true;
+          try { showStatus('⚠️ Browser storage full — split shape layers kept in memory this session. Export/Publish soon.', 7000); } catch {}
+        }
+      }
     }
     function makeGhostLayerId() {
       return `gl_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -1987,13 +2003,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try { img = ctx.getImageData(0, 0, S, S).data; } catch { return null; }
       const mask = new Uint8Array(S * S);
       for (let i = 0; i < S * S; i++) {
-        if (img[i * 4 + 3] >= 128) mask[i] = 1;
+        if (img[i * 4 + 3] >= 110) mask[i] = 1;
       }
 
-      // 8-connected flood-fill to extract each ink island
+      // 4-connected flood-fill to extract each ink island without bridging diagonally-touching shapes
       const visited = new Uint8Array(S * S);
       const islands = [];
       const stack = [];
+      const dirs4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
       for (let y = 0; y < S; y++) {
         for (let x = 0; x < S; x++) {
           const idx0 = y * S + x;
@@ -2008,27 +2025,23 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const cy = (cur - cx) / S;
             pixels.push(cur);
             sumX += cx; sumY += cy;
-            for (let dy = -1; dy <= 1; dy++) {
-              const ny = cy + dy;
-              if (ny < 0 || ny >= S) continue;
-              for (let dx = -1; dx <= 1; dx++) {
-                if (dx === 0 && dy === 0) continue;
-                const nx = cx + dx;
-                if (nx < 0 || nx >= S) continue;
-                const nidx = ny * S + nx;
-                if (mask[nidx] && !visited[nidx]) {
-                  visited[nidx] = 1;
-                  stack.push(nidx);
-                }
+            for (let d = 0; d < 4; d++) {
+              const nx = cx + dirs4[d][0];
+              const ny = cy + dirs4[d][1];
+              if (nx < 0 || nx >= S || ny < 0 || ny >= S) continue;
+              const nidx = ny * S + nx;
+              if (mask[nidx] && !visited[nidx]) {
+                visited[nidx] = 1;
+                stack.push(nidx);
               }
             }
           }
-          if (pixels.length >= 24) {
+          if (pixels.length >= 8) {
             islands.push({ pixels, cx: sumX / pixels.length, cy: sumY / pixels.length });
           }
         }
       }
-      if (islands.length < 2) return null;
+      if (!islands.length) return null;
 
       // Sort islands top-to-bottom (left-to-right within same row band)
       islands.sort((a, b) => (Math.abs(a.cy - b.cy) > S * 0.14 ? a.cy - b.cy : a.cx - b.cx));
@@ -2086,9 +2099,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 edge = cands[0];
               }
             }
-            if (pts.length >= 6) {
+            if (pts.length >= 4) {
               const smoothed = smoothClosedLoop(pts, 3);
-              const simplified = rdpSimplifyClosedLoop(smoothed, 0.0022);
+              let lx0 = Infinity, lx1 = -Infinity, ly0 = Infinity, ly1 = -Infinity;
+              for (const p of smoothed) {
+                if (p.x < lx0) lx0 = p.x; if (p.x > lx1) lx1 = p.x;
+                if (p.y < ly0) ly0 = p.y; if (p.y > ly1) ly1 = p.y;
+              }
+              const loopMaxDim = Math.max(lx1 - lx0, ly1 - ly0);
+              const eps = Math.min(0.0018, Math.max(0.0005, loopMaxDim * 0.032));
+              const simplified = rdpSimplifyClosedLoop(smoothed, eps);
               if (simplified.length >= 3) {
                 loops.push({ pts: simplified, area: Math.abs(polygonSignedArea(simplified)) });
               }
@@ -2112,12 +2132,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const outer = loopPointsToSmoothNodes(shiftLoop(loops[0].pts));
         const holes = loops
           .slice(1)
-          .filter((lp) => lp.area >= 0.00025)
+          .filter((lp) => lp.area >= 0.00008)
           .map((lp) => loopPointsToSmoothNodes(shiftLoop(lp.pts)));
 
         outLayers.push(normalizeGhostLayer({
           id: makeGhostLayerId(),
-          name: `Island ${k + 1}`,
+          name: islands.length === 1 ? `Shape` : `Island ${k + 1}`,
           type: 'shape',
           nodes: outer,
           ...(holes.length ? { holes } : {}),
@@ -2129,7 +2149,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           scaleX: 1, scaleY: 1, rot: 0, opacity: 1
         }));
       }
-      return outLayers.length >= 2 ? outLayers : null;
+      return outLayers.length >= 1 ? outLayers : null;
     }
     function buildDefaultGhostLayers(glyph) {
       const g = String(glyph || '').trim();
@@ -2147,12 +2167,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }));
       }
       // Split every disconnected ink island into its own editable vector shape layer
+      // (returns 1 editable vector shape layer for connected glyphs so ligatures are never broken!)
       try {
         const islandLayers = extractGhostIslandsFromGlyph(g);
-        if (Array.isArray(islandLayers) && islandLayers.length >= 2) {
+        if (Array.isArray(islandLayers) && islandLayers.length >= 1) {
           return islandLayers;
         }
-      } catch {}
+      } catch (err) {
+        console.warn('Split layers island extraction failed:', err);
+      }
       // Fallback: split combining/conjunct characters into separate editable symbol layers (dropping virama ്)
       let chars = Array.from(g).filter((c) => c !== '\u0d4d' && c !== '\u200d' && c !== '\u200c' && c.trim());
       // If still a single precomposed glyph (e.g. ê, é, à, ñ, å, ö, ü, ç, ё, й), decompose via NFD
@@ -9494,10 +9517,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.getElementById('ghost-init-layers-btn')?.addEventListener('click', () => {
           const layers = buildDefaultGhostLayers(glyph);
+          if (!Array.isArray(layers) || !layers.length) {
+            showStatus(`Could not extract shape layers from "${glyph}".`);
+            return;
+          }
+          pushGhostUndoSnapshot(glyph);
           saveGhostLayers(glyph, layers);
-          selectedGhostLayerIdx = layers.length ? 0 : -1;
+          selectedGhostLayerIdx = 0;
+          selectedGhostLayerIndices = [0];
           selectedGhostNodeIdx = -1;
           ghostEditMode = 'move';
+          if (!strokeVisibility.ghost) strokeVisibility.ghost = true;
+          showStatus(
+            layers.length > 1
+              ? `Split "${glyph}" into ${layers.length} editable shape layers (Ctrl+Z to undo).`
+              : `Converted "${glyph}" into 1 editable vector shape layer (Ctrl+Z to undo).`
+          );
           render();
         });
         document.getElementById('ghost-add-shape-btn')?.addEventListener('click', () => {
