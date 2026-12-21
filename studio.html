@@ -2322,20 +2322,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           return;
         } catch {}
       }
-      // 2. Pre-cut verified clip from courses/audio/<lang>/ (then carrier trim fallback for unindexed ml conjuncts)
-      if (clean.length <= 16 && !/\s/.test(clean) && navigator.onLine !== false) {
-        tryPlayStudioPackAudioClip(clean, baseLang).then((played) => {
-          if (played) return;
-          if (baseLang === 'ml' && isBareMalayalamConjunct(clean)) {
-            playStudioTrimmedConjunct(clean).then((ok) => {
-              if (!ok) playStudioTtsProxy(clean, baseLang);
-            });
-          } else {
-            playStudioTtsProxy(clean, baseLang);
-          }
-        });
-        return;
-      }
       try {
         if (studioTtsAudio) {
           try { studioTtsAudio.pause(); studioTtsAudio.src = ''; } catch {}

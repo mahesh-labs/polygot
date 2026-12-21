@@ -1604,22 +1604,6 @@ function speakText(text, locale) {
     } catch {}
   }
 
-  // 0.5 Pre-cut real-word / verified clip from courses/audio/<lang>/ for ANY letter, conjunct, or split word tile
-  if (clean.length <= 16 && !/\s/.test(clean) && navigator.onLine !== false) {
-    const reqId = ++ttsRequestSeq;
-    tryPlayPackAudioClip(clean, langCode).then((played) => {
-      if (played || reqId !== ttsRequestSeq) return;
-      if (isBareIndicConjunct(clean, langCode)) {
-        playTrimmedIndicConjunct(clean, langCode, reqId).then((ok) => {
-          if (!ok && reqId === ttsRequestSeq) playOnlineTtsFallback(clean, langCode);
-        });
-      } else {
-        playOnlineTtsFallback(clean, langCode);
-      }
-    });
-    return;
-  }
-
   // 1. Native Android TextToSpeech bridge (returns false if language pack isn't installed locally)
   if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
     try {
