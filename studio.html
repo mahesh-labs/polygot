@@ -1519,23 +1519,29 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return adminStrokeLang || draft?.targetLang?.code || 'default';
     }
 
+    let _writingGuideLinesCache = null;
+
     function loadAllWritingGuideLines() {
+      if (_writingGuideLinesCache && typeof _writingGuideLinesCache === 'object') {
+        return _writingGuideLinesCache;
+      }
       try {
         const raw = JSON.parse(localStorage.getItem(STUDIO_GUIDE_LINES_KEY) || '{}');
-        return raw && typeof raw === 'object' ? raw : {};
+        _writingGuideLinesCache = raw && typeof raw === 'object' ? raw : {};
       } catch {
-        return {};
+        _writingGuideLinesCache = {};
       }
+      return _writingGuideLinesCache;
     }
 
     function clampWritingGuidePair(top, bottom) {
       let t = Number.isFinite(Number(top)) ? Number(top) : DEFAULT_WRITING_GUIDES.top;
       let b = Number.isFinite(Number(bottom)) ? Number(bottom) : DEFAULT_WRITING_GUIDES.bottom;
-      t = Math.max(0.04, Math.min(0.88, t));
-      b = Math.max(0.12, Math.min(0.96, b));
-      if (b - t < 0.06) {
-        b = Math.min(0.96, t + 0.06);
-        t = Math.max(0.04, b - 0.06);
+      t = Math.max(-0.25, Math.min(1.15, t));
+      b = Math.max(-0.15, Math.min(1.25, b));
+      if (b - t < 0.04) {
+        b = Math.min(1.25, t + 0.04);
+        t = Math.max(-0.25, b - 0.04);
       }
       return { top: Math.round(t * 1000) / 1000, bottom: Math.round(b * 1000) / 1000 };
     }
@@ -1580,6 +1586,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         );
         all[key] = { ...curLang, ...clamped };
       }
+      _writingGuideLinesCache = all;
       try {
         localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(all));
       } catch {}
@@ -7560,7 +7567,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const unlocked = !gl.locked;
             const drawGuideLine = (which, normY, col, tag) => {
               const y = normY * size;
-              const isHot = unlocked && (guideLineDragState === which || guideLineHover === which);
+              const isHot = (guideLineDragState === which) || (unlocked && guideLineHover === which);
               ctx.save();
               ctx.strokeStyle = col;
               ctx.globalAlpha = isHot ? 1 : unlocked ? 0.92 : 0.78;
@@ -8629,10 +8636,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
           canvas.addEventListener('pointermove', (e) => {
             const [sx, sy] = screenPtFromEvent(e);
+            // Active Top/Base writing-line drag ALWAYS takes priority (works in both Strokes & Shape tabs!)
+            if (guideLineDragState) {
+              const ptG = ptFromEvent(e);
+              const norm = ptG[1] / size;
+              saveWritingGuideLines(guideLang, guideLineDragState === 'top' ? { top: norm } : { bottom: norm }, glyph);
+              canvas.style.cursor = 'ns-resize';
+              drawStudioCanvas();
+              return;
+            }
             // Ctrl hover cursor for Top/Base writing lines
             if (!ghostDragState && !layerDragState && !guideLineDragState && (e.ctrlKey || e.metaKey) && strokeVisibility.lines) {
               const hitG = hitTestGuideLine(ptFromEvent(e), { ignoreLock: true, pickNearest: true });
               if (hitG) {
+                guideLineHover = hitG;
                 canvas.style.cursor = 'ns-resize';
                 return;
               }
@@ -8807,7 +8824,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               return;
             }
             if (!penDragState && !layerDragState && !activeDrawPts) {
-              const hoverGuide = hitTestGuideLine(pt, { ignoreLock: e.altKey, pickNearest: false });
+              const hoverGuide = hitTestGuideLine(pt, { ignoreLock: e.ctrlKey || e.metaKey, pickNearest: false });
               if (hoverGuide !== guideLineHover) {
                 guideLineHover = hoverGuide;
                 drawStudioCanvas();
