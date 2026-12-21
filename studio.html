@@ -3815,6 +3815,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return createDefaultDraft();
     })();
 
+    let _draftQuotaWarned = false;
     function saveDraft() {
       try {
         const json = JSON.stringify(draft);
@@ -3822,7 +3823,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (!_isRestoringGlobalDraft && activeTab !== 'strokes') {
           captureGlobalDraftUndo(json);
         }
-      } catch {}
+      } catch (err) {
+        if (!_draftQuotaWarned) {
+          _draftQuotaWarned = true;
+          try { showStatus('⚠️ Browser storage is full — edits stay active now, so Export/Publish soon to save them permanently.', 7000); } catch {}
+        }
+      }
     }
 
     function esc(s) {
@@ -3973,6 +3979,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     function samplePenNodesToPolyline(nodes) {
       if (!Array.isArray(nodes) || nodes.length < 2) return [];
       const sampled = [[nodes[0].x, nodes[0].y]];
+      const multiSeg = nodes.length > 2;
       for (let i = 0; i < nodes.length - 1; i++) {
         const a = nodes[i];
         const b = nodes[i + 1];
@@ -3982,6 +3989,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const c2 = b.hIn ? [b.hIn[0], b.hIn[1]] : p3;
         const isStraight = !a.hOut && !b.hIn;
         if (isStraight) {
+          const segLen = Math.hypot(p3[0] - p0[0], p3[1] - p0[1]);
+          // Add tight inset anchors on multi-segment straight spans so quadratic spline rendering keeps corners crisp.
+          if (multiSeg && segLen > 12) {
+            const g = Math.min(3.5, segLen * 0.08) / segLen;
+            sampled.push([p0[0] + (p3[0] - p0[0]) * g, p0[1] + (p3[1] - p0[1]) * g]);
+            sampled.push([p3[0] - (p3[0] - p0[0]) * g, p3[1] - (p3[1] - p0[1]) * g]);
+          }
           sampled.push(p3);
           continue;
         }
@@ -3989,12 +4003,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           Math.hypot(c1[0] - p0[0], c1[1] - p0[1]) +
           Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) +
           Math.hypot(p3[0] - c2[0], p3[1] - c2[1]);
-        const steps = Math.max(8, Math.min(48, Math.ceil(ctrlLen / 8.5)));
+        const steps = Math.max(12, Math.min(64, Math.ceil(ctrlLen / 5.0)));
+        const segPts = [p0];
         for (let s = 1; s <= steps; s++) {
-          sampled.push(evalCubicBezier(p0, c1, c2, p3, s / steps));
+          segPts.push(evalCubicBezier(p0, c1, c2, p3, s / steps));
+        }
+        // Simplify PER SEGMENT with tight 0.55px tolerance so subtle curve tweaks, tight loops & sharp corners are never discarded!
+        const cleanSeg = simplifyCanvasStroke(segPts, 0.55);
+        for (let k = 1; k < cleanSeg.length; k++) {
+          sampled.push(cleanSeg[k]);
         }
       }
-      return simplifyCanvasStroke(sampled, 2.4);
+      return sampled;
     }
 
     function computeAutoSmoothHandles(nodes, idx) {
@@ -4027,48 +4047,68 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
 
     const PEN_NODES_STORAGE_KEY = 'polygot_studio_pen_nodes_v1';
+    let _penNodesMemCache = null;
+    let _penNodesQuotaWarned = false;
     function readPenNodesStore() {
+      if (_penNodesMemCache && typeof _penNodesMemCache === 'object') return _penNodesMemCache;
       try {
         const raw = JSON.parse(localStorage.getItem(PEN_NODES_STORAGE_KEY) || '{}');
-        return raw && typeof raw === 'object' ? raw : {};
+        _penNodesMemCache = raw && typeof raw === 'object' ? raw : {};
       } catch {
-        return {};
+        _penNodesMemCache = {};
+      }
+      return _penNodesMemCache;
+    }
+    function persistPenNodesStore(store) {
+      _penNodesMemCache = store && typeof store === 'object' ? store : {};
+      try {
+        localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(_penNodesMemCache));
+      } catch {
+        if (!_penNodesQuotaWarned) {
+          _penNodesQuotaWarned = true;
+          try { showStatus('⚠️ Browser storage full — Bézier curve handles kept in memory this session. Export/Publish soon.', 7000); } catch {}
+        }
       }
     }
     function savePenNodesForStroke(glyph, strokeIdx, normNodes) {
-      try {
-        const store = readPenNodesStore();
-        if (!store[glyph] || typeof store[glyph] !== 'object') store[glyph] = {};
-        if (Array.isArray(normNodes) && normNodes.length >= 2) {
-          store[glyph][String(strokeIdx)] = normNodes;
-        } else {
-          delete store[glyph][String(strokeIdx)];
-        }
-        localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(store));
-      } catch {}
+      const store = readPenNodesStore();
+      if (!store[glyph] || typeof store[glyph] !== 'object') store[glyph] = {};
+      if (Array.isArray(normNodes) && normNodes.length >= 2) {
+        store[glyph][String(strokeIdx)] = normNodes;
+      } else {
+        delete store[glyph][String(strokeIdx)];
+      }
+      persistPenNodesStore(store);
     }
     function loadPenNodesForStroke(glyph, strokeIdx) {
       const store = readPenNodesStore();
       const hit = store[glyph]?.[String(strokeIdx)];
       return Array.isArray(hit) && hit.length >= 2 ? hit : null;
     }
+    function penNodesMatchStroke(normNodes, stroke) {
+      if (!Array.isArray(normNodes) || normNodes.length < 2 || !Array.isArray(stroke) || stroke.length < 2) return false;
+      const p0 = normNodes[0]?.p;
+      const p1 = normNodes[normNodes.length - 1]?.p;
+      const s0 = stroke[0];
+      const s1 = stroke[stroke.length - 1];
+      if (!Array.isArray(p0) || !Array.isArray(p1) || !Array.isArray(s0) || !Array.isArray(s1)) return false;
+      const d0 = Math.hypot(Number(p0[0]) - Number(s0[0]), Number(p0[1]) - Number(s0[1]));
+      const d1 = Math.hypot(Number(p1[0]) - Number(s1[0]), Number(p1[1]) - Number(s1[1]));
+      return d0 < 0.06 && d1 < 0.06;
+    }
     function clearPenNodesForGlyph(glyph) {
-      try {
-        const store = readPenNodesStore();
-        delete store[glyph];
-        localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(store));
-      } catch {}
+      const store = readPenNodesStore();
+      delete store[glyph];
+      persistPenNodesStore(store);
     }
     function setPenNodesMapForGlyph(glyph, penMap) {
-      try {
-        const store = readPenNodesStore();
-        if (penMap && typeof penMap === 'object' && Object.keys(penMap).length) {
-          store[glyph] = JSON.parse(JSON.stringify(penMap));
-        } else {
-          delete store[glyph];
-        }
-        localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(store));
-      } catch {}
+      const store = readPenNodesStore();
+      if (penMap && typeof penMap === 'object' && Object.keys(penMap).length) {
+        store[glyph] = JSON.parse(JSON.stringify(penMap));
+      } else {
+        delete store[glyph];
+      }
+      persistPenNodesStore(store);
     }
 
     function getGlyphStrokeHistory(glyph) {
@@ -7386,8 +7426,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
         const normToPx = ([nx, ny]) => [box.minX + nx * spanX, box.minY + ny * spanY];
         const pxToNorm = ([px, py]) => [
-          Number(Math.max(-3.0, Math.min(4.0, (px - box.minX) / spanX)).toFixed(3)),
-          Number(Math.max(-3.0, Math.min(4.0, (py - box.minY) / spanY)).toFixed(3))
+          Number(Math.max(-3.0, Math.min(4.0, (px - box.minX) / spanX)).toFixed(4)),
+          Number(Math.max(-3.0, Math.min(4.0, (py - box.minY) / spanY)).toFixed(4))
         ];
 
         const clampZoom = (z) => Math.max(0.5, Math.min(5.0, Math.round(z * 100) / 100));
@@ -7885,19 +7925,35 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.moveTo(sub[0][0], sub[0][1]);
-            if (isAnimatingThis || sub.length === 2) {
-              // Animation track is already densely evaluated along the exact quadratic Bézier spline every ~2px
-              for (let i = 1; i < sub.length; i++) {
-                ctx.lineTo(sub[i][0], sub[i][1]);
+            const savedPenForDraw = animState === null ? loadPenNodesForStroke(glyph, idx) : null;
+            if (savedPenForDraw && penNodesMatchStroke(savedPenForDraw, st)) {
+              // Exact cubic Bézier match with Pen preview (100% WYSIWYG on Finish Curve!)
+              const p0 = normToPx(savedPenForDraw[0].p);
+              ctx.moveTo(p0[0], p0[1]);
+              for (let i = 0; i < savedPenForDraw.length - 1; i++) {
+                const a = savedPenForDraw[i];
+                const b = savedPenForDraw[i + 1];
+                const pa = normToPx(a.p);
+                const pb = normToPx(b.p);
+                const c1 = a.hOut ? normToPx(a.hOut) : pa;
+                const c2 = b.hIn ? normToPx(b.hIn) : pb;
+                ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], pb[0], pb[1]);
               }
             } else {
-              for (let i = 1; i < sub.length - 1; i++) {
-                const mx = (sub[i][0] + sub[i + 1][0]) / 2;
-                const my = (sub[i][1] + sub[i + 1][1]) / 2;
-                ctx.quadraticCurveTo(sub[i][0], sub[i][1], mx, my);
+              ctx.moveTo(sub[0][0], sub[0][1]);
+              if (isAnimatingThis || sub.length === 2) {
+                // Animation track is already densely evaluated along the exact quadratic Bézier spline every ~2px
+                for (let i = 1; i < sub.length; i++) {
+                  ctx.lineTo(sub[i][0], sub[i][1]);
+                }
+              } else {
+                for (let i = 1; i < sub.length - 1; i++) {
+                  const mx = (sub[i][0] + sub[i + 1][0]) / 2;
+                  const my = (sub[i][1] + sub[i + 1][1]) / 2;
+                  ctx.quadraticCurveTo(sub[i][0], sub[i][1], mx, my);
+                }
+                ctx.lineTo(sub[sub.length - 1][0], sub[sub.length - 1][1]);
               }
-              ctx.lineTo(sub[sub.length - 1][0], sub[sub.length - 1][1]);
             }
             ctx.stroke();
             ctx.setLineDash([]);
@@ -8339,7 +8395,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const commitPenCurve = () => {
           if (pendingPenNodes.length < 2) return;
           const poly = samplePenNodesToPolyline(pendingPenNodes);
-          if (poly.length < 2) return;
+          if (poly.length < 2) {
+            showStatus('Curve needs at least 2 distinct points before finishing.');
+            return;
+          }
           pushStrokeUndoSnapshot(glyph);
           const norm = poly.map(pxToNorm);
           const normPenNodes = pendingPenNodes.map((n) => ({
@@ -8357,10 +8416,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             targetIdx = draft.characterStrokes[glyph].length;
             draft.characterStrokes[glyph].push(norm);
           }
+          delete layerTransformOriginals[`${glyph}::${targetIdx}`];
           savePenNodesForStroke(glyph, targetIdx, normPenNodes);
           adminEditedChars.add(glyph);
           pendingPenNodes = [];
           selectedPenIdx = -1;
+          selectedPenEndIdx = -1;
           strokeInsertMode = false;
           saveDraft();
           render();
@@ -8786,7 +8847,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
               return;
             }
-            if (strokeInputMode === 'pen') {
+            if (strokeInputMode === 'pen' && !showGhostEditor) {
               canvas.setPointerCapture(e.pointerId);
               // Insert Dot mode or Shift+click on curve splits cleanly before hitting empty space
               if ((strokeInsertMode || e.shiftKey) && pendingPenNodes.length >= 2) {
@@ -9127,7 +9188,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               canvas.style.cursor = hitL >= 0 ? 'move' : 'default';
               return;
             }
-            if (strokeInputMode === 'pen') {
+            if (strokeInputMode === 'pen' && !showGhostEditor) {
               penHoverPt = pt;
               penHoverShift = Boolean(e.shiftKey);
               if (penDragState) {
@@ -9338,7 +9399,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
               return;
             }
-            if (strokeInputMode === 'pen') {
+            if (strokeInputMode === 'pen' && !showGhostEditor) {
               if (!penDragState) return;
               const finishedDrag = penDragState;
               penDragState = null;
@@ -10229,7 +10290,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             render();
             return;
           }
-          if (strokeInputMode === 'pen') {
+          if (strokeInputMode === 'pen' && !showGhostEditor) {
             if (e.key === 'Enter' && pendingPenNodes.length >= 2) {
               e.preventDefault();
               commitPenCurve();
@@ -10559,6 +10620,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               pushStrokeUndoSnapshot(glyph);
             }
             strokeInputMode = b.dataset.strokeMode;
+            if (strokeInputMode !== 'pen') replacingStrokeIdx = null;
             pendingWaypoints = [];
             pendingPenNodes = [];
             selectedPenIdx = -1;
@@ -10673,7 +10735,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           replacingStrokeIdx = selectedLayerIdx;
           pendingWaypoints = [];
           const savedNormNodes = loadPenNodesForStroke(glyph, selectedLayerIdx);
-          if (savedNormNodes) {
+          if (savedNormNodes && penNodesMatchStroke(savedNormNodes, st)) {
             pendingPenNodes = savedNormNodes.map((n) => {
               const [x, y] = normToPx(n.p);
               return { x, y, hIn: n.hIn ? normToPx(n.hIn) : null, hOut: n.hOut ? normToPx(n.hOut) : null };
@@ -11032,7 +11094,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             replacingStrokeIdx = i;
             pendingWaypoints = [];
             const savedNormNodes = loadPenNodesForStroke(glyph, i);
-            if (savedNormNodes) {
+            if (savedNormNodes && penNodesMatchStroke(savedNormNodes, st)) {
               pendingPenNodes = savedNormNodes.map((n) => {
                 const [x, y] = normToPx(n.p);
                 return {
@@ -11152,8 +11214,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             const stB = Array.isArray(arr[idx + 1]) ? arr[idx + 1].map((p) => [...p]) : [];
             const merged = [...stA, ...stB];
             arr.splice(idx, 2, merged);
-            savePenNodesForStroke(glyph, idx, null);
-            savePenNodesForStroke(glyph, idx + 1, null);
+            // Clear merged pen nodes & shift subsequent indices down so curve handles stay matched to their stroke!
+            const penStore = readPenNodesStore();
+            const oldMap = penStore[glyph] || {};
+            const nextMap = {};
+            Object.entries(oldMap).forEach(([k, val]) => {
+              const idxNum = Number(k);
+              if (idxNum < idx) nextMap[String(idxNum)] = val;
+              else if (idxNum > idx + 1) nextMap[String(idxNum - 1)] = val;
+            });
+            setPenNodesMapForGlyph(glyph, nextMap);
             clearLayerTransformBaselinesForGlyph(glyph);
             replacingStrokeIdx = null;
             selectedLayerIdx = idx;
