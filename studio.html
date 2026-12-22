@@ -5547,6 +5547,287 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
     }
     function updateSaveSessionButtonUI(state = 'idle', detail = '') {
+      const btn = document.getElementById('studio-save-session-btn');
+      if (!btn) return;
+      btn.disabled = state === 'saving';
+      if (state === 'saving') {
+        btn.textContent = '⏳ Saving…';
+        btn.title = 'Saving session & undo history to your Google account…';
+      } else if (state === 'saved') {
+        const t = new Date(_studioLastCloudSavedAt || Date.now());
+        const hh = String(t.getHours()).padStart(2, '0');
+        const mm = String(t.getMinutes()).padStart(2, '0');
+        btn.textContent = `✓ Saved ${hh}:${mm}`;
+        btn.title = `Session + undo history saved to your Google account at ${hh}:${mm} (auto-saves every step)`;
+      } else if (state === 'dirty') {
+        btn.textContent = '💾 Save Session •';
+        btn.title = 'Unsaved cloud changes (auto-saved locally — click to sync to account now)';
+      } else if (state === 'local') {
+        btn.textContent = '💾 Save Session';
+        btn.title = detail || 'Saved locally on this device. Click to save to your Google account.';
+      } else if (state === 'error') {
+        btn.textContent = '⚠ Save Retry';
+        btn.title = detail || 'Cloud save failed — safely saved locally. Click to retry.';
+      } else {
+        btn.textContent = '💾 Save Session';
+        btn.title = 'Save entire Studio session & undo history to your Google account (auto-saves every step)';
+      }
+    }
+    function capHistoryMap(mapObj, maxPerKey = 35) {
+      const out = {};
+      if (!mapObj || typeof mapObj !== 'object') return out;
+      Object.entries(mapObj).forEach(([k, h]) => {
+        if (!h || typeof h !== 'object') return;
+        const undo = Array.isArray(h.undo) ? h.undo.slice(-maxPerKey) : [];
+        const redo = Array.isArray(h.redo) ? h.redo.slice(-maxPerKey) : [];
+        if (undo.length || redo.length) out[k] = { undo, redo };
+      });
+      return out;
+    }
+    function buildStudioSessionSnapshot() {
+      const gUser = getCurrentGoogleUser();
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        savedAtMs: Date.now(),
+        email: String(gUser?.email || '').toLowerCase(),
+        draft,
+        penNodes: readPenNodesStore(),
+        ghostShapes: loadAllGhostShapes(),
+        guideLines: loadAllWritingGuideLines(),
+        strokeWidths: readStrokeWidthsStore(),
+        adminStrokeOverrides: loadAdminStrokeOverrides(),
+        adminScriptOverrides: loadAdminScriptOverrides(),
+        viewState: {
+          activeTab,
+          selectedUnitIdx,
+          selectedLessonIdx,
+          selectedStrokeChar,
+          strokeInputMode,
+          pendingPenNodes,
+          selectedPenIdx,
+          replacingStrokeIdx,
+          selectedLayerIdx,
+          selectedLayerIndices,
+          selectedGhostLayerIdx,
+          selectedGhostLayerIndices,
+          showGhostEditor,
+          ghostEditMode,
+          strokeView,
+          strokeCanvasExpanded,
+          strokeCharViewMode,
+          strokeLeftPaneWidth,
+          strokeRightPaneWidth,
+          strokeAnimSpeed,
+          strokeAnimPace,
+          strokeVisibility,
+          adminCourseSrc,
+          adminCourseTgt,
+          adminStrokeLang,
+          adminStrokeTabId,
+          adminStrokeSearch,
+          adminLoadedPackFile,
+          studioUiLang,
+          themeLight: document.body.classList.contains('theme-light'),
+          scroll: { ...studioScrollState }
+        },
+        history: {
+          strokeHistoryByGlyph: capHistoryMap(strokeHistoryByGlyph, 30),
+          ghostHistoryByGlyph: capHistoryMap(ghostHistoryByGlyph, 30),
+          globalDraftHistory: {
+            undo: Array.isArray(globalDraftHistory?.undo) ? globalDraftHistory.undo.slice(-20) : [],
+            redo: Array.isArray(globalDraftHistory?.redo) ? globalDraftHistory.redo.slice(-20) : []
+          },
+          scriptSetUndoStack: Array.isArray(scriptSetUndoStack) ? scriptSetUndoStack.slice(-25) : [],
+          scriptSetRedoStack: Array.isArray(scriptSetRedoStack) ? scriptSetRedoStack.slice(-25) : [],
+          studioUndoTimeline: Array.isArray(studioUndoTimeline) ? studioUndoTimeline.slice(-120) : [],
+          studioRedoTimeline: Array.isArray(studioRedoTimeline) ? studioRedoTimeline.slice(-120) : []
+        }
+      };
+    }
+    function applyStudioSessionSnapshot(snap, { source = 'cloud' } = {}) {
+      if (!snap || typeof snap !== 'object' || !snap.draft || !Array.isArray(snap.draft.sections)) return false;
+      _studioIsApplyingSession = true;
+      try {
+        draft = JSON.parse(JSON.stringify(snap.draft));
+        if (snap.penNodes && typeof snap.penNodes === 'object') {
+          _penNodesMemCache = JSON.parse(JSON.stringify(snap.penNodes));
+          persistPenNodesStore(_penNodesMemCache);
+        }
+        if (snap.ghostShapes && typeof snap.ghostShapes === 'object') {
+          _ghostShapesMemCache = JSON.parse(JSON.stringify(snap.ghostShapes));
+          persistAllGhostShapes(_ghostShapesMemCache);
+        }
+        if (snap.guideLines && typeof snap.guideLines === 'object') {
+          _writingGuideLinesCache = JSON.parse(JSON.stringify(snap.guideLines));
+          try { localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(_writingGuideLinesCache)); } catch {}
+        }
+        if (snap.strokeWidths && typeof snap.strokeWidths === 'object') {
+          try { localStorage.setItem(STROKE_WIDTHS_STORAGE_KEY, JSON.stringify(snap.strokeWidths)); } catch {}
+        }
+        if (snap.adminStrokeOverrides && typeof snap.adminStrokeOverrides === 'object') {
+          saveAdminStrokeOverrides(snap.adminStrokeOverrides);
+          adminEditedChars = new Set(Object.keys(snap.adminStrokeOverrides));
+        }
+        if (snap.adminScriptOverrides && typeof snap.adminScriptOverrides === 'object') {
+          saveAdminScriptOverrides(snap.adminScriptOverrides);
+          adminEditedScriptLangs = new Set(Object.keys(snap.adminScriptOverrides));
+          Object.entries(snap.adminScriptOverrides).forEach(([lc, tabs]) => {
+            if (SCRIPT_SETS[lc] && Array.isArray(tabs)) SCRIPT_SETS[lc].tabs = JSON.parse(JSON.stringify(tabs));
+          });
+        }
+        const h = snap.history;
+        if (h && typeof h === 'object') {
+          if (h.strokeHistoryByGlyph && typeof h.strokeHistoryByGlyph === 'object') {
+            strokeHistoryByGlyph = JSON.parse(JSON.stringify(h.strokeHistoryByGlyph));
+          }
+          if (h.ghostHistoryByGlyph && typeof h.ghostHistoryByGlyph === 'object') {
+            ghostHistoryByGlyph = JSON.parse(JSON.stringify(h.ghostHistoryByGlyph));
+          }
+          if (h.globalDraftHistory && typeof h.globalDraftHistory === 'object') {
+            globalDraftHistory = JSON.parse(JSON.stringify(h.globalDraftHistory));
+          }
+          if (Array.isArray(h.scriptSetUndoStack)) scriptSetUndoStack = JSON.parse(JSON.stringify(h.scriptSetUndoStack));
+          if (Array.isArray(h.scriptSetRedoStack)) scriptSetRedoStack = JSON.parse(JSON.stringify(h.scriptSetRedoStack));
+          if (Array.isArray(h.studioUndoTimeline)) studioUndoTimeline = JSON.parse(JSON.stringify(h.studioUndoTimeline));
+          if (Array.isArray(h.studioRedoTimeline)) studioRedoTimeline = JSON.parse(JSON.stringify(h.studioRedoTimeline));
+        }
+        const v = snap.viewState;
+        if (v && typeof v === 'object') {
+          if (typeof v.activeTab === 'string') activeTab = v.activeTab;
+          if (Number.isInteger(v.selectedUnitIdx)) selectedUnitIdx = v.selectedUnitIdx;
+          if (Number.isInteger(v.selectedLessonIdx)) selectedLessonIdx = v.selectedLessonIdx;
+          if (typeof v.selectedStrokeChar === 'string') selectedStrokeChar = v.selectedStrokeChar;
+          if (typeof v.strokeInputMode === 'string') strokeInputMode = v.strokeInputMode;
+          pendingPenNodes = Array.isArray(v.pendingPenNodes) ? JSON.parse(JSON.stringify(v.pendingPenNodes)) : [];
+          selectedPenIdx = Number.isInteger(v.selectedPenIdx) ? v.selectedPenIdx : -1;
+          replacingStrokeIdx = Number.isInteger(v.replacingStrokeIdx) ? v.replacingStrokeIdx : null;
+          selectedLayerIdx = Number.isInteger(v.selectedLayerIdx) ? v.selectedLayerIdx : -1;
+          selectedLayerIndices = Array.isArray(v.selectedLayerIndices) ? v.selectedLayerIndices : (selectedLayerIdx >= 0 ? [selectedLayerIdx] : []);
+          selectedGhostLayerIdx = Number.isInteger(v.selectedGhostLayerIdx) ? v.selectedGhostLayerIdx : -1;
+          selectedGhostLayerIndices = Array.isArray(v.selectedGhostLayerIndices) ? v.selectedGhostLayerIndices : [];
+          showGhostEditor = Boolean(v.showGhostEditor);
+          ghostEditMode = typeof v.ghostEditMode === 'string' ? v.ghostEditMode : (showGhostEditor ? 'move' : 'off');
+          if (v.strokeView && typeof v.strokeView === 'object') strokeView = { ...strokeView, ...v.strokeView };
+          if (typeof v.strokeCanvasExpanded === 'boolean') strokeCanvasExpanded = v.strokeCanvasExpanded;
+          if (v.strokeCharViewMode === 'grid' || v.strokeCharViewMode === 'list') strokeCharViewMode = v.strokeCharViewMode;
+          if (Number.isFinite(Number(v.strokeLeftPaneWidth))) strokeLeftPaneWidth = Number(v.strokeLeftPaneWidth);
+          if (Number.isFinite(Number(v.strokeRightPaneWidth))) strokeRightPaneWidth = Number(v.strokeRightPaneWidth);
+          if (Number.isFinite(Number(v.strokeAnimSpeed))) strokeAnimSpeed = Number(v.strokeAnimSpeed);
+          if (v.strokeAnimPace === 'segment_pace' || v.strokeAnimPace === 'smooth_arc') strokeAnimPace = v.strokeAnimPace;
+          if (v.strokeVisibility && typeof v.strokeVisibility === 'object') strokeVisibility = { ...strokeVisibility, ...v.strokeVisibility };
+          if (typeof v.adminCourseSrc === 'string') adminCourseSrc = v.adminCourseSrc;
+          if (typeof v.adminCourseTgt === 'string') adminCourseTgt = v.adminCourseTgt;
+          if (typeof v.adminStrokeLang === 'string') adminStrokeLang = v.adminStrokeLang;
+          if (typeof v.adminStrokeTabId === 'string') adminStrokeTabId = v.adminStrokeTabId;
+          if (typeof v.adminStrokeSearch === 'string') adminStrokeSearch = v.adminStrokeSearch;
+          if (typeof v.adminLoadedPackFile === 'string') adminLoadedPackFile = v.adminLoadedPackFile;
+          if (typeof v.themeLight === 'boolean') document.body.classList.toggle('theme-light', v.themeLight);
+          if (v.scroll && typeof v.scroll === 'object') studioScrollState = { ...studioScrollState, ...v.scroll };
+        }
+        _lastGlobalDraftSnap = JSON.stringify(draft);
+        try { localStorage.setItem(DRAFT_KEY, _lastGlobalDraftSnap); } catch {}
+        saveStudioViewState();
+        _studioSessionDirty = false;
+        _studioLastCloudSavedAt = Number(snap.savedAtMs) || Date.parse(snap.savedAt || '') || Date.now();
+        updateSaveSessionButtonUI(source === 'cloud' ? 'saved' : 'local');
+        const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
+        showStatus(`✓ Restored ${source === 'cloud' ? 'cloud' : 'crash-recovery'} session (${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 5000);
+        render();
+        return true;
+      } finally {
+        _studioIsApplyingSession = false;
+      }
+    }
+    async function saveStudioSessionNow({ manual = false } = {}) {
+      if (_studioSessionSaving) return;
+      const gUser = getCurrentGoogleUser();
+      const snap = buildStudioSessionSnapshot();
+      await idbWriteStudioSession(snap);
+      if (!gUser) {
+        updateSaveSessionButtonUI('local', 'Sign in with Google to save to your account.');
+        if (manual) showStatus('Saved locally. Sign in with Google to back up to your account.');
+        return;
+      }
+      _studioSessionSaving = true;
+      updateSaveSessionButtonUI('saving');
+      try {
+        const res = await saveStudioSessionToGoogleDrive(snap, {
+          silentOnly: !manual,
+          webClientId: APP_CONFIG.googleClientId
+        });
+        _studioSessionDirty = false;
+        _studioLastCloudSavedAt = Date.now();
+        updateSaveSessionButtonUI('saved');
+        if (manual) {
+          const kb = Math.max(1, Math.round((res?.bytes || 0) / 1024));
+          const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
+          showStatus(`☁ Saved session to your account (${kb} KB · ${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 4500);
+        }
+      } catch (err) {
+        updateSaveSessionButtonUI(manual ? 'error' : 'local', err?.message || 'Cloud sync paused (saved locally).');
+        if (manual) {
+          showStatus(`Saved locally — cloud backup failed: ${err?.message || 'Sign in again to sync.'}`, 6000);
+        }
+      } finally {
+        _studioSessionSaving = false;
+      }
+    }
+    async function restoreStudioSessionFromCloud({ silentCheck = false } = {}) {
+      if (!getCurrentGoogleUser()) {
+        if (!silentCheck) showStatus('Sign in with Google to restore your saved session.');
+        return false;
+      }
+      try {
+        if (!silentCheck) showStatus('☁ Checking your Google account for saved Studio session…');
+        const res = await loadStudioSessionFromGoogleDrive({ webClientId: APP_CONFIG.googleClientId });
+        if (!res?.data) {
+          if (!silentCheck) showStatus('No saved Studio session found in your Google account yet.');
+          return false;
+        }
+        const cloudMs = Number(res.data.savedAtMs) || Date.parse(res.modifiedTime || '') || 0;
+        const localSnap = await idbReadStudioSession();
+        const localMs = Number(localSnap?.savedAtMs) || 0;
+        if (silentCheck) {
+          if (cloudMs > localMs + 15000 && !_studioSessionRestoredOnce) {
+            _studioSessionRestoredOnce = true;
+            const dt = new Date(cloudMs);
+            const label = dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            showStatus(`☁ Newer saved session (${label}) found in your account — click ⋯ → Restore Session.`, 9000);
+          }
+          return false;
+        }
+        return applyStudioSessionSnapshot(res.data, { source: 'cloud' });
+      } catch (err) {
+        if (!silentCheck) showStatus(`Could not restore session: ${err?.message || 'Try again.'}`, 6000);
+        return false;
+      }
+    }
+    function scheduleStudioAutoSave() {
+      if (_studioIsApplyingSession) return;
+      _studioSessionDirty = true;
+      if (!_studioSessionSaving) updateSaveSessionButtonUI('dirty');
+      if (_studioIdbTimer) clearTimeout(_studioIdbTimer);
+      _studioIdbTimer = setTimeout(() => {
+        _studioIdbTimer = null;
+        idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
+      }, 300);
+      if (_studioCloudSaveTimer) clearTimeout(_studioCloudSaveTimer);
+      if (getCurrentGoogleUser()) {
+        _studioCloudSaveTimer = setTimeout(() => {
+          _studioCloudSaveTimer = null;
+          if (_studioSessionDirty && !_studioSessionSaving) {
+            saveStudioSessionNow({ manual: false });
+          }
+        }, 4500);
+      }
+    }
+    window._studioScheduleAutoSave = scheduleStudioAutoSave;
+    window._studioSaveSessionNow = saveStudioSessionNow;
+    window._studioRestoreSessionFromCloud = restoreStudioSessionFromCloud;
+    window._studioIdbReadSession = idbReadStudioSession;
+    window._studioApplySessionSnapshot = applyStudioSessionSnapshot;
+
 
     function render() {
       // Preserve live scroll positions across EVERY re-render (save, publish, finish curve, edit, etc.)
@@ -5641,287 +5922,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
       if (authControls) authControls.style.display = 'flex';
       if (saveSessionBtn) saveSessionBtn.style.display = 'inline-flex';
-        if (!btn) return;
-        btn.disabled = state === 'saving';
-        if (state === 'saving') {
-          btn.textContent = '⏳ Saving…';
-          btn.title = 'Saving session & undo history to your Google account…';
-        } else if (state === 'saved') {
-          const t = new Date(_studioLastCloudSavedAt || Date.now());
-          const hh = String(t.getHours()).padStart(2, '0');
-          const mm = String(t.getMinutes()).padStart(2, '0');
-          btn.textContent = `✓ Saved ${hh}:${mm}`;
-          btn.title = `Session + undo history saved to your Google account at ${hh}:${mm} (auto-saves every step)`;
-        } else if (state === 'dirty') {
-          btn.textContent = '💾 Save Session •';
-          btn.title = 'Unsaved cloud changes (auto-saved locally — click to sync to account now)';
-        } else if (state === 'local') {
-          btn.textContent = '💾 Save Session';
-          btn.title = detail || 'Saved locally on this device. Click to save to your Google account.';
-        } else if (state === 'error') {
-          btn.textContent = '⚠ Save Retry';
-          btn.title = detail || 'Cloud save failed — safely saved locally. Click to retry.';
-        } else {
-          btn.textContent = '💾 Save Session';
-          btn.title = 'Save entire Studio session & undo history to your Google account (auto-saves every step)';
-        }
-      }
-      function capHistoryMap(mapObj, maxPerKey = 35) {
-        const out = {};
-        if (!mapObj || typeof mapObj !== 'object') return out;
-        Object.entries(mapObj).forEach(([k, h]) => {
-          if (!h || typeof h !== 'object') return;
-          const undo = Array.isArray(h.undo) ? h.undo.slice(-maxPerKey) : [];
-          const redo = Array.isArray(h.redo) ? h.redo.slice(-maxPerKey) : [];
-          if (undo.length || redo.length) out[k] = { undo, redo };
-        });
-        return out;
-      }
-      function buildStudioSessionSnapshot() {
-        const gUser = getCurrentGoogleUser();
-        return {
-          version: 1,
-          savedAt: new Date().toISOString(),
-          savedAtMs: Date.now(),
-          email: String(gUser?.email || '').toLowerCase(),
-          draft,
-          penNodes: readPenNodesStore(),
-          ghostShapes: loadAllGhostShapes(),
-          guideLines: loadAllWritingGuideLines(),
-          strokeWidths: readStrokeWidthsStore(),
-          adminStrokeOverrides: loadAdminStrokeOverrides(),
-          adminScriptOverrides: loadAdminScriptOverrides(),
-          viewState: {
-            activeTab,
-            selectedUnitIdx,
-            selectedLessonIdx,
-            selectedStrokeChar,
-            strokeInputMode,
-            pendingPenNodes,
-            selectedPenIdx,
-            replacingStrokeIdx,
-            selectedLayerIdx,
-            selectedLayerIndices,
-            selectedGhostLayerIdx,
-            selectedGhostLayerIndices,
-            showGhostEditor,
-            ghostEditMode,
-            strokeView,
-            strokeCanvasExpanded,
-            strokeCharViewMode,
-            strokeLeftPaneWidth,
-            strokeRightPaneWidth,
-            strokeAnimSpeed,
-            strokeAnimPace,
-            strokeVisibility,
-            adminCourseSrc,
-            adminCourseTgt,
-            adminStrokeLang,
-            adminStrokeTabId,
-            adminStrokeSearch,
-            adminLoadedPackFile,
-            studioUiLang,
-            themeLight: document.body.classList.contains('theme-light'),
-            scroll: { ...studioScrollState }
-          },
-          history: {
-            strokeHistoryByGlyph: capHistoryMap(strokeHistoryByGlyph, 30),
-            ghostHistoryByGlyph: capHistoryMap(ghostHistoryByGlyph, 30),
-            globalDraftHistory: {
-              undo: Array.isArray(globalDraftHistory?.undo) ? globalDraftHistory.undo.slice(-20) : [],
-              redo: Array.isArray(globalDraftHistory?.redo) ? globalDraftHistory.redo.slice(-20) : []
-            },
-            scriptSetUndoStack: Array.isArray(scriptSetUndoStack) ? scriptSetUndoStack.slice(-25) : [],
-            scriptSetRedoStack: Array.isArray(scriptSetRedoStack) ? scriptSetRedoStack.slice(-25) : [],
-            studioUndoTimeline: Array.isArray(studioUndoTimeline) ? studioUndoTimeline.slice(-120) : [],
-            studioRedoTimeline: Array.isArray(studioRedoTimeline) ? studioRedoTimeline.slice(-120) : []
-          }
-        };
-      }
-      function applyStudioSessionSnapshot(snap, { source = 'cloud' } = {}) {
-        if (!snap || typeof snap !== 'object' || !snap.draft || !Array.isArray(snap.draft.sections)) return false;
-        _studioIsApplyingSession = true;
-        try {
-          draft = JSON.parse(JSON.stringify(snap.draft));
-          if (snap.penNodes && typeof snap.penNodes === 'object') {
-            _penNodesMemCache = JSON.parse(JSON.stringify(snap.penNodes));
-            persistPenNodesStore(_penNodesMemCache);
-          }
-          if (snap.ghostShapes && typeof snap.ghostShapes === 'object') {
-            _ghostShapesMemCache = JSON.parse(JSON.stringify(snap.ghostShapes));
-            persistAllGhostShapes(_ghostShapesMemCache);
-          }
-          if (snap.guideLines && typeof snap.guideLines === 'object') {
-            _writingGuideLinesCache = JSON.parse(JSON.stringify(snap.guideLines));
-            try { localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(_writingGuideLinesCache)); } catch {}
-          }
-          if (snap.strokeWidths && typeof snap.strokeWidths === 'object') {
-            try { localStorage.setItem(STROKE_WIDTHS_STORAGE_KEY, JSON.stringify(snap.strokeWidths)); } catch {}
-          }
-          if (snap.adminStrokeOverrides && typeof snap.adminStrokeOverrides === 'object') {
-            saveAdminStrokeOverrides(snap.adminStrokeOverrides);
-            adminEditedChars = new Set(Object.keys(snap.adminStrokeOverrides));
-          }
-          if (snap.adminScriptOverrides && typeof snap.adminScriptOverrides === 'object') {
-            saveAdminScriptOverrides(snap.adminScriptOverrides);
-            adminEditedScriptLangs = new Set(Object.keys(snap.adminScriptOverrides));
-            Object.entries(snap.adminScriptOverrides).forEach(([lc, tabs]) => {
-              if (SCRIPT_SETS[lc] && Array.isArray(tabs)) SCRIPT_SETS[lc].tabs = JSON.parse(JSON.stringify(tabs));
-            });
-          }
-          const h = snap.history;
-          if (h && typeof h === 'object') {
-            if (h.strokeHistoryByGlyph && typeof h.strokeHistoryByGlyph === 'object') {
-              strokeHistoryByGlyph = JSON.parse(JSON.stringify(h.strokeHistoryByGlyph));
-            }
-            if (h.ghostHistoryByGlyph && typeof h.ghostHistoryByGlyph === 'object') {
-              ghostHistoryByGlyph = JSON.parse(JSON.stringify(h.ghostHistoryByGlyph));
-            }
-            if (h.globalDraftHistory && typeof h.globalDraftHistory === 'object') {
-              globalDraftHistory = JSON.parse(JSON.stringify(h.globalDraftHistory));
-            }
-            if (Array.isArray(h.scriptSetUndoStack)) scriptSetUndoStack = JSON.parse(JSON.stringify(h.scriptSetUndoStack));
-            if (Array.isArray(h.scriptSetRedoStack)) scriptSetRedoStack = JSON.parse(JSON.stringify(h.scriptSetRedoStack));
-            if (Array.isArray(h.studioUndoTimeline)) studioUndoTimeline = JSON.parse(JSON.stringify(h.studioUndoTimeline));
-            if (Array.isArray(h.studioRedoTimeline)) studioRedoTimeline = JSON.parse(JSON.stringify(h.studioRedoTimeline));
-          }
-          const v = snap.viewState;
-          if (v && typeof v === 'object') {
-            if (typeof v.activeTab === 'string') activeTab = v.activeTab;
-            if (Number.isInteger(v.selectedUnitIdx)) selectedUnitIdx = v.selectedUnitIdx;
-            if (Number.isInteger(v.selectedLessonIdx)) selectedLessonIdx = v.selectedLessonIdx;
-            if (typeof v.selectedStrokeChar === 'string') selectedStrokeChar = v.selectedStrokeChar;
-            if (typeof v.strokeInputMode === 'string') strokeInputMode = v.strokeInputMode;
-            pendingPenNodes = Array.isArray(v.pendingPenNodes) ? JSON.parse(JSON.stringify(v.pendingPenNodes)) : [];
-            selectedPenIdx = Number.isInteger(v.selectedPenIdx) ? v.selectedPenIdx : -1;
-            replacingStrokeIdx = Number.isInteger(v.replacingStrokeIdx) ? v.replacingStrokeIdx : null;
-            selectedLayerIdx = Number.isInteger(v.selectedLayerIdx) ? v.selectedLayerIdx : -1;
-            selectedLayerIndices = Array.isArray(v.selectedLayerIndices) ? v.selectedLayerIndices : (selectedLayerIdx >= 0 ? [selectedLayerIdx] : []);
-            selectedGhostLayerIdx = Number.isInteger(v.selectedGhostLayerIdx) ? v.selectedGhostLayerIdx : -1;
-            selectedGhostLayerIndices = Array.isArray(v.selectedGhostLayerIndices) ? v.selectedGhostLayerIndices : [];
-            showGhostEditor = Boolean(v.showGhostEditor);
-            ghostEditMode = typeof v.ghostEditMode === 'string' ? v.ghostEditMode : (showGhostEditor ? 'move' : 'off');
-            if (v.strokeView && typeof v.strokeView === 'object') strokeView = { ...strokeView, ...v.strokeView };
-            if (typeof v.strokeCanvasExpanded === 'boolean') strokeCanvasExpanded = v.strokeCanvasExpanded;
-            if (v.strokeCharViewMode === 'grid' || v.strokeCharViewMode === 'list') strokeCharViewMode = v.strokeCharViewMode;
-            if (Number.isFinite(Number(v.strokeLeftPaneWidth))) strokeLeftPaneWidth = Number(v.strokeLeftPaneWidth);
-            if (Number.isFinite(Number(v.strokeRightPaneWidth))) strokeRightPaneWidth = Number(v.strokeRightPaneWidth);
-            if (Number.isFinite(Number(v.strokeAnimSpeed))) strokeAnimSpeed = Number(v.strokeAnimSpeed);
-            if (v.strokeAnimPace === 'segment_pace' || v.strokeAnimPace === 'smooth_arc') strokeAnimPace = v.strokeAnimPace;
-            if (v.strokeVisibility && typeof v.strokeVisibility === 'object') strokeVisibility = { ...strokeVisibility, ...v.strokeVisibility };
-            if (typeof v.adminCourseSrc === 'string') adminCourseSrc = v.adminCourseSrc;
-            if (typeof v.adminCourseTgt === 'string') adminCourseTgt = v.adminCourseTgt;
-            if (typeof v.adminStrokeLang === 'string') adminStrokeLang = v.adminStrokeLang;
-            if (typeof v.adminStrokeTabId === 'string') adminStrokeTabId = v.adminStrokeTabId;
-            if (typeof v.adminStrokeSearch === 'string') adminStrokeSearch = v.adminStrokeSearch;
-            if (typeof v.adminLoadedPackFile === 'string') adminLoadedPackFile = v.adminLoadedPackFile;
-            if (typeof v.themeLight === 'boolean') document.body.classList.toggle('theme-light', v.themeLight);
-            if (v.scroll && typeof v.scroll === 'object') studioScrollState = { ...studioScrollState, ...v.scroll };
-          }
-          _lastGlobalDraftSnap = JSON.stringify(draft);
-          try { localStorage.setItem(DRAFT_KEY, _lastGlobalDraftSnap); } catch {}
-          saveStudioViewState();
-          _studioSessionDirty = false;
-          _studioLastCloudSavedAt = Number(snap.savedAtMs) || Date.parse(snap.savedAt || '') || Date.now();
-          updateSaveSessionButtonUI(source === 'cloud' ? 'saved' : 'local');
-          const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
-          showStatus(`✓ Restored ${source === 'cloud' ? 'cloud' : 'crash-recovery'} session (${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 5000);
-          render();
-          return true;
-        } finally {
-          _studioIsApplyingSession = false;
-        }
-      }
-      async function saveStudioSessionNow({ manual = false } = {}) {
-        if (_studioSessionSaving) return;
-        const gUser = getCurrentGoogleUser();
-        const snap = buildStudioSessionSnapshot();
-        await idbWriteStudioSession(snap);
-        if (!gUser) {
-          updateSaveSessionButtonUI('local', 'Sign in with Google to save to your account.');
-          if (manual) showStatus('Saved locally. Sign in with Google to back up to your account.');
-          return;
-        }
-        _studioSessionSaving = true;
-        updateSaveSessionButtonUI('saving');
-        try {
-          const res = await saveStudioSessionToGoogleDrive(snap, {
-            silentOnly: !manual,
-            webClientId: APP_CONFIG.googleClientId
-          });
-          _studioSessionDirty = false;
-          _studioLastCloudSavedAt = Date.now();
-          updateSaveSessionButtonUI('saved');
-          if (manual) {
-            const kb = Math.max(1, Math.round((res?.bytes || 0) / 1024));
-            const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
-            showStatus(`☁ Saved session to your account (${kb} KB · ${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 4500);
-          }
-        } catch (err) {
-          updateSaveSessionButtonUI(manual ? 'error' : 'local', err?.message || 'Cloud sync paused (saved locally).');
-          if (manual) {
-            showStatus(`Saved locally — cloud backup failed: ${err?.message || 'Sign in again to sync.'}`, 6000);
-          }
-        } finally {
-          _studioSessionSaving = false;
-        }
-      }
-      async function restoreStudioSessionFromCloud({ silentCheck = false } = {}) {
-        if (!getCurrentGoogleUser()) {
-          if (!silentCheck) showStatus('Sign in with Google to restore your saved session.');
-          return false;
-        }
-        try {
-          if (!silentCheck) showStatus('☁ Checking your Google account for saved Studio session…');
-          const res = await loadStudioSessionFromGoogleDrive({ webClientId: APP_CONFIG.googleClientId });
-          if (!res?.data) {
-            if (!silentCheck) showStatus('No saved Studio session found in your Google account yet.');
-            return false;
-          }
-          const cloudMs = Number(res.data.savedAtMs) || Date.parse(res.modifiedTime || '') || 0;
-          const localSnap = await idbReadStudioSession();
-          const localMs = Number(localSnap?.savedAtMs) || 0;
-          if (silentCheck) {
-            if (cloudMs > localMs + 15000 && !_studioSessionRestoredOnce) {
-              _studioSessionRestoredOnce = true;
-              const dt = new Date(cloudMs);
-              const label = dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-              showStatus(`☁ Newer saved session (${label}) found in your account — click ⋯ → Restore Session.`, 9000);
-            }
-            return false;
-          }
-          return applyStudioSessionSnapshot(res.data, { source: 'cloud' });
-        } catch (err) {
-          if (!silentCheck) showStatus(`Could not restore session: ${err?.message || 'Try again.'}`, 6000);
-          return false;
-        }
-      }
-      function scheduleStudioAutoSave() {
-        if (_studioIsApplyingSession) return;
-        _studioSessionDirty = true;
-        if (!_studioSessionSaving) updateSaveSessionButtonUI('dirty');
-        if (_studioIdbTimer) clearTimeout(_studioIdbTimer);
-        _studioIdbTimer = setTimeout(() => {
-          _studioIdbTimer = null;
-          idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
-        }, 300);
-        if (_studioCloudSaveTimer) clearTimeout(_studioCloudSaveTimer);
-        if (getCurrentGoogleUser()) {
-          _studioCloudSaveTimer = setTimeout(() => {
-            _studioCloudSaveTimer = null;
-            if (_studioSessionDirty && !_studioSessionSaving) {
-              saveStudioSessionNow({ manual: false });
-            }
-          }, 4500);
-        }
-      }
-      window._studioScheduleAutoSave = scheduleStudioAutoSave;
-      window._studioSaveSessionNow = saveStudioSessionNow;
-      window._studioRestoreSessionFromCloud = restoreStudioSessionFromCloud;
-      window._studioIdbReadSession = idbReadStudioSession;
-      window._studioApplySessionSnapshot = applyStudioSessionSnapshot;
-
-      const btn = document.getElementById('studio-save-session-btn');
       if (studioTabs) studioTabs.style.display = 'flex';
       if (!draft.author && gUser.name) {
         draft.author = gUser.name;
