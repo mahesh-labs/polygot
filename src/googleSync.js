@@ -8,6 +8,7 @@ const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email profile';
 const BACKUP_FILENAME = 'polygot-backup.json';
 const LEGACY_BACKUP_FILENAME = 'openlingo-backup.json';
+const STUDIO_SESSION_FILENAME = 'polygot-studio-session.json';
 const SESSION_STORAGE_KEY = 'polygot_google_session_v1';
 const LEGACY_SESSION_STORAGE_KEY = 'openlingo_google_session_v1';
 
@@ -16,6 +17,7 @@ let accessToken = null;
 let tokenExpiresAt = 0;
 let userProfile = null;
 let backupInFlight = null;
+let studioSessionInFlight = null;
 let refreshInFlight = null;
 let configuredAndroidClientId = '';
 let sessionNeedsReauth = false;
@@ -564,5 +566,123 @@ export async function restoreFromGoogleDrive(allowRetry = true) {
     text,
     modifiedTime: existing.modifiedTime,
     fromLegacyFile: existing.name === LEGACY_BACKUP_FILENAME
+  };
+}
+
+async function findAppDataFileByName(token, filename) {
+  const q = encodeURIComponent(`name = '${filename}' and trashed = false`);
+  const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)&pageSize=10`;
+  const res = await fetchWithTimeout(url, { headers: { Authorization: `Bearer ${token}` } }, 10000);
+  if (res.status === 401) {
+    invalidateExpiredToken();
+    throw new Error('Google session expired.');
+  }
+  if (!res.ok) throw new Error(`Google Drive list failed (HTTP ${res.status}).`);
+  const data = await res.json();
+  const files = Array.isArray(data?.files) ? data.files : [];
+  files.sort((a, b) => new Date(b.modifiedTime || 0) - new Date(a.modifiedTime || 0));
+  return files[0] || null;
+}
+
+async function performSaveStudioSession(sessionPayload, { silentOnly = false, webClientId = '' } = {}) {
+  let token = await ensureFreshAccessToken(false);
+  if (!token && !silentOnly && webClientId && !hasAndroidSilentRefresh()) {
+    try {
+      const refreshed = await silentRefreshGoogleWebToken(webClientId);
+      token = refreshed?.accessToken || null;
+    } catch {}
+  }
+  if (!token) throw new Error('Google session expired or signed out.');
+
+  const existing = await findAppDataFileByName(token, STUDIO_SESSION_FILENAME);
+  const jsonBody = JSON.stringify(sessionPayload);
+
+  if (existing) {
+    const updateUrl = `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`;
+    const res = await fetchWithTimeout(updateUrl, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: jsonBody
+    }, 30000);
+    if (res.status === 401) {
+      invalidateExpiredToken();
+      throw new Error('Google session expired.');
+    }
+    if (!res.ok) throw new Error(`Studio session update failed (HTTP ${res.status}).`);
+    return { updated: true, fileId: existing.id, savedAt: new Date().toISOString(), bytes: jsonBody.length };
+  }
+
+  const boundary = 'polygot_studio_' + Date.now();
+  const metadata = JSON.stringify({
+    name: STUDIO_SESSION_FILENAME,
+    parents: ['appDataFolder']
+  });
+  const multipartBody =
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${metadata}\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${jsonBody}\r\n` +
+    `--${boundary}--`;
+
+  const createRes = await fetchWithTimeout('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': `multipart/related; boundary=${boundary}`
+    },
+    body: multipartBody
+  }, 30000);
+  if (createRes.status === 401) {
+    invalidateExpiredToken();
+    throw new Error('Google session expired.');
+  }
+  if (!createRes.ok) throw new Error(`Studio session upload failed (HTTP ${createRes.status}).`);
+  const created = await createRes.json();
+  return { updated: false, fileId: created.id, savedAt: new Date().toISOString(), bytes: jsonBody.length };
+}
+
+export async function saveStudioSessionToGoogleDrive(sessionPayload, opts = {}) {
+  const run = async () => performSaveStudioSession(sessionPayload, opts);
+  const next = studioSessionInFlight ? studioSessionInFlight.catch(() => null).then(run) : run();
+  studioSessionInFlight = next;
+  try {
+    return await next;
+  } finally {
+    if (studioSessionInFlight === next) studioSessionInFlight = null;
+  }
+}
+
+export async function loadStudioSessionFromGoogleDrive({ webClientId = '' } = {}) {
+  let token = await ensureFreshAccessToken(false);
+  if (!token && webClientId && !hasAndroidSilentRefresh()) {
+    try {
+      const refreshed = await silentRefreshGoogleWebToken(webClientId);
+      token = refreshed?.accessToken || null;
+    } catch {}
+  }
+  if (!token) throw new Error('Google session expired or signed out.');
+
+  const existing = await findAppDataFileByName(token, STUDIO_SESSION_FILENAME);
+  if (!existing) return null;
+
+  const downloadUrl = `https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`;
+  const res = await fetchWithTimeout(downloadUrl, {
+    headers: { Authorization: `Bearer ${token}` }
+  }, 20000);
+  if (res.status === 401) {
+    invalidateExpiredToken();
+    throw new Error('Google session expired.');
+  }
+  if (!res.ok) throw new Error(`Studio session download failed (HTTP ${res.status}).`);
+  const text = await res.text();
+  return {
+    data: JSON.parse(text),
+    modifiedTime: existing.modifiedTime,
+    fileId: existing.id
   };
 }

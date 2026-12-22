@@ -1076,6 +1076,7 @@
       </button>
 
       <div class="studio-topbar-right">
+        <button type="button" class="btn btn-sm" id="studio-save-session-btn" title="Save entire Studio session &amp; undo history to your Google account (auto-saves every step)" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;white-space:nowrap;">💾 Save Session</button>
         <button type="button" class="btn btn-sm" id="studio-ai-guide-top-btn" title="Copy-paste instructions for AI agents to design a Polygot course" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">📘 AI Guide</button>
         <span class="pill accent" id="studio-role-badge" style="font-size:10.5px;padding:3px 8px;display:none;">Role: Learner</span>
         <select class="input" id="studio-ui-lang-select" title="Studio UI Language">
@@ -1098,6 +1099,7 @@
           <div class="studio-more-menu" id="studio-more-menu" role="menu">
             <div id="studio-more-publish-section" style="display:none;flex-direction:column;gap:3px;"></div>
             <span id="studio-auth-controls" style="display:none;flex-direction:column;gap:3px;">
+              <button type="button" class="btn btn-sm" id="studio-restore-session-btn" title="Restore your last saved Studio session &amp; undo history from your Google account">☁ Restore Session</button>
               <button type="button" class="btn btn-sm" id="studio-guidelines-btn" title="AI Course Guidelines">📘 Guidelines</button>
               <button type="button" class="btn btn-sm" id="studio-import-btn" title="Import Course JSON">📥 Import JSON</button>
               <input type="file" id="studio-import-file" accept=".json,application/json" style="display:none;" />
@@ -1160,7 +1162,9 @@
       signInWithGoogle,
       silentRefreshGoogleWebToken,
       signOutGoogle,
-      setGoogleAuthConfig
+      setGoogleAuthConfig,
+      saveStudioSessionToGoogleDrive,
+      loadStudioSessionFromGoogleDrive
     } from './src/googleSync.js';
     import {
       loadRolesAndQueue,
@@ -1244,9 +1248,10 @@
       loop: false
     };
     let showBugModal = false;
-    let bugDraft = { kind: 'bug', title: '', description: '', contact: '' };
+    let bugDraft = { kind: 'bug', title: '', description: '', contact: '', attachContext: true, screenshotDataUrl: '' };
     let bugBusy = false;
     let bugResult = null;
+    let _studioIsApplyingSession = false;
 
     const AI_GUIDELINES_PROMPT = `You are an expert language teacher designing a course JSON file for Polygot (https://github.com/mahesh-labs/polygot).
 
@@ -1435,6 +1440,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (h.undo.length > 80) h.undo.shift();
       h.redo = [];
       recordStudioTimeline('ghost', { glyph: g });
+      if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        scheduleStudioAutoSave();
+      }
     }
     function performGhostUndo(targetGlyph = null) {
       const g = targetGlyph || selectedStrokeChar;
@@ -1748,6 +1756,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           _ghostShapesQuotaWarned = true;
           try { showStatus('⚠️ Browser storage full — split shape layers kept in memory this session. Export/Publish soon.', 7000); } catch {}
         }
+      }
+      if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        scheduleStudioAutoSave();
       }
     }
     function makeGhostLayerId() {
@@ -3839,17 +3850,26 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     })();
 
     let _draftQuotaWarned = false;
+    let _lastSavedDraftJson = '';
     function saveDraft() {
       try {
         const json = JSON.stringify(draft);
+        const changed = json !== _lastSavedDraftJson;
+        _lastSavedDraftJson = json;
         localStorage.setItem(DRAFT_KEY, json);
         if (!_isRestoringGlobalDraft && activeTab !== 'strokes') {
           captureGlobalDraftUndo(json);
+        }
+        if (changed && !_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+          scheduleStudioAutoSave();
         }
       } catch (err) {
         if (!_draftQuotaWarned) {
           _draftQuotaWarned = true;
           try { showStatus('⚠️ Browser storage is full — edits stay active now, so Export/Publish soon to save them permanently.', 7000); } catch {}
+        }
+        if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+          scheduleStudioAutoSave();
         }
       }
     }
@@ -4092,6 +4112,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           try { showStatus('⚠️ Browser storage full — Bézier curve handles kept in memory this session. Export/Publish soon.', 7000); } catch {}
         }
       }
+      if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        scheduleStudioAutoSave();
+      }
     }
     function savePenNodesForStroke(glyph, strokeIdx, normNodes) {
       const store = readPenNodesStore();
@@ -4170,6 +4193,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
       hist.redo = [];
       recordStudioTimeline('stroke', { glyph });
+      if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        scheduleStudioAutoSave();
+      }
     }
 
     function applyStrokeSnapshot(glyph, snap) {
@@ -5465,6 +5491,63 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       `;
     }
 
+    // ---- Studio Session Auto-Save (IndexedDB crash recovery + Google Drive account backup with Undo history) ----
+    const STUDIO_SESSION_IDB_NAME = 'polygot_studio_session_db_v1';
+    const STUDIO_SESSION_IDB_STORE = 'snapshots';
+    const STUDIO_SESSION_IDB_KEY = 'latest';
+    let _studioIdbTimer = null;
+    let _studioCloudSaveTimer = null;
+    let _studioSessionDirty = false;
+    let _studioSessionSaving = false;
+    let _studioLastCloudSavedAt = 0;
+    let _studioSessionRestoredOnce = false;
+
+    function openStudioSessionIdb() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(STUDIO_SESSION_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STUDIO_SESSION_IDB_STORE)) {
+            db.createObjectStore(STUDIO_SESSION_IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('IDB open failed'));
+      });
+    }
+    async function idbWriteStudioSession(payload) {
+      try {
+        const db = await openStudioSessionIdb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STUDIO_SESSION_IDB_STORE, 'readwrite');
+          tx.objectStore(STUDIO_SESSION_IDB_STORE).put(payload, STUDIO_SESSION_IDB_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    async function idbReadStudioSession() {
+      try {
+        const db = await openStudioSessionIdb();
+        const val = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STUDIO_SESSION_IDB_STORE, 'readonly');
+          const req = tx.objectStore(STUDIO_SESSION_IDB_STORE).get(STUDIO_SESSION_IDB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return val;
+      } catch {
+        return null;
+      }
+    }
+    function updateSaveSessionButtonUI(state = 'idle', detail = '') {
+
     function render() {
       // Preserve live scroll positions across EVERY re-render (save, publish, finish curve, edit, etc.)
       if (!initialPackRestoring) {
@@ -5479,6 +5562,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
       const root = document.getElementById('studio-root');
       const authControls = document.getElementById('studio-auth-controls');
+      const saveSessionBtn = document.getElementById('studio-save-session-btn');
       const studioTabs = document.getElementById('studio-tabs');
       const lockBanner = document.getElementById('studio-lock-banner');
       const adminBar = document.getElementById('studio-admin-bar');
@@ -5491,6 +5575,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (v2Body) v2Body.classList.toggle('is-signed-out', !gUser);
       if (!gUser) {
         if (authControls) authControls.style.display = 'none';
+        if (saveSessionBtn) saveSessionBtn.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         const rb = document.getElementById('studio-role-badge');
         if (rb) rb.style.display = 'none';
@@ -5530,6 +5615,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
       if (isPremiumEdition && premiumAccessState === 'denied') {
         if (authControls) authControls.style.display = 'none';
+        if (saveSessionBtn) saveSessionBtn.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         if (lockBanner) { lockBanner.style.display = 'none'; lockBanner.innerHTML = ''; }
         if (adminBar) { adminBar.style.display = 'none'; adminBar.innerHTML = ''; }
@@ -5554,6 +5640,288 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
 
       if (authControls) authControls.style.display = 'flex';
+      if (saveSessionBtn) saveSessionBtn.style.display = 'inline-flex';
+        if (!btn) return;
+        btn.disabled = state === 'saving';
+        if (state === 'saving') {
+          btn.textContent = '⏳ Saving…';
+          btn.title = 'Saving session & undo history to your Google account…';
+        } else if (state === 'saved') {
+          const t = new Date(_studioLastCloudSavedAt || Date.now());
+          const hh = String(t.getHours()).padStart(2, '0');
+          const mm = String(t.getMinutes()).padStart(2, '0');
+          btn.textContent = `✓ Saved ${hh}:${mm}`;
+          btn.title = `Session + undo history saved to your Google account at ${hh}:${mm} (auto-saves every step)`;
+        } else if (state === 'dirty') {
+          btn.textContent = '💾 Save Session •';
+          btn.title = 'Unsaved cloud changes (auto-saved locally — click to sync to account now)';
+        } else if (state === 'local') {
+          btn.textContent = '💾 Save Session';
+          btn.title = detail || 'Saved locally on this device. Click to save to your Google account.';
+        } else if (state === 'error') {
+          btn.textContent = '⚠ Save Retry';
+          btn.title = detail || 'Cloud save failed — safely saved locally. Click to retry.';
+        } else {
+          btn.textContent = '💾 Save Session';
+          btn.title = 'Save entire Studio session & undo history to your Google account (auto-saves every step)';
+        }
+      }
+      function capHistoryMap(mapObj, maxPerKey = 35) {
+        const out = {};
+        if (!mapObj || typeof mapObj !== 'object') return out;
+        Object.entries(mapObj).forEach(([k, h]) => {
+          if (!h || typeof h !== 'object') return;
+          const undo = Array.isArray(h.undo) ? h.undo.slice(-maxPerKey) : [];
+          const redo = Array.isArray(h.redo) ? h.redo.slice(-maxPerKey) : [];
+          if (undo.length || redo.length) out[k] = { undo, redo };
+        });
+        return out;
+      }
+      function buildStudioSessionSnapshot() {
+        const gUser = getCurrentGoogleUser();
+        return {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          savedAtMs: Date.now(),
+          email: String(gUser?.email || '').toLowerCase(),
+          draft,
+          penNodes: readPenNodesStore(),
+          ghostShapes: loadAllGhostShapes(),
+          guideLines: loadAllWritingGuideLines(),
+          strokeWidths: readStrokeWidthsStore(),
+          adminStrokeOverrides: loadAdminStrokeOverrides(),
+          adminScriptOverrides: loadAdminScriptOverrides(),
+          viewState: {
+            activeTab,
+            selectedUnitIdx,
+            selectedLessonIdx,
+            selectedStrokeChar,
+            strokeInputMode,
+            pendingPenNodes,
+            selectedPenIdx,
+            replacingStrokeIdx,
+            selectedLayerIdx,
+            selectedLayerIndices,
+            selectedGhostLayerIdx,
+            selectedGhostLayerIndices,
+            showGhostEditor,
+            ghostEditMode,
+            strokeView,
+            strokeCanvasExpanded,
+            strokeCharViewMode,
+            strokeLeftPaneWidth,
+            strokeRightPaneWidth,
+            strokeAnimSpeed,
+            strokeAnimPace,
+            strokeVisibility,
+            adminCourseSrc,
+            adminCourseTgt,
+            adminStrokeLang,
+            adminStrokeTabId,
+            adminStrokeSearch,
+            adminLoadedPackFile,
+            studioUiLang,
+            themeLight: document.body.classList.contains('theme-light'),
+            scroll: { ...studioScrollState }
+          },
+          history: {
+            strokeHistoryByGlyph: capHistoryMap(strokeHistoryByGlyph, 30),
+            ghostHistoryByGlyph: capHistoryMap(ghostHistoryByGlyph, 30),
+            globalDraftHistory: {
+              undo: Array.isArray(globalDraftHistory?.undo) ? globalDraftHistory.undo.slice(-20) : [],
+              redo: Array.isArray(globalDraftHistory?.redo) ? globalDraftHistory.redo.slice(-20) : []
+            },
+            scriptSetUndoStack: Array.isArray(scriptSetUndoStack) ? scriptSetUndoStack.slice(-25) : [],
+            scriptSetRedoStack: Array.isArray(scriptSetRedoStack) ? scriptSetRedoStack.slice(-25) : [],
+            studioUndoTimeline: Array.isArray(studioUndoTimeline) ? studioUndoTimeline.slice(-120) : [],
+            studioRedoTimeline: Array.isArray(studioRedoTimeline) ? studioRedoTimeline.slice(-120) : []
+          }
+        };
+      }
+      function applyStudioSessionSnapshot(snap, { source = 'cloud' } = {}) {
+        if (!snap || typeof snap !== 'object' || !snap.draft || !Array.isArray(snap.draft.sections)) return false;
+        _studioIsApplyingSession = true;
+        try {
+          draft = JSON.parse(JSON.stringify(snap.draft));
+          if (snap.penNodes && typeof snap.penNodes === 'object') {
+            _penNodesMemCache = JSON.parse(JSON.stringify(snap.penNodes));
+            persistPenNodesStore(_penNodesMemCache);
+          }
+          if (snap.ghostShapes && typeof snap.ghostShapes === 'object') {
+            _ghostShapesMemCache = JSON.parse(JSON.stringify(snap.ghostShapes));
+            persistAllGhostShapes(_ghostShapesMemCache);
+          }
+          if (snap.guideLines && typeof snap.guideLines === 'object') {
+            _writingGuideLinesCache = JSON.parse(JSON.stringify(snap.guideLines));
+            try { localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(_writingGuideLinesCache)); } catch {}
+          }
+          if (snap.strokeWidths && typeof snap.strokeWidths === 'object') {
+            try { localStorage.setItem(STROKE_WIDTHS_STORAGE_KEY, JSON.stringify(snap.strokeWidths)); } catch {}
+          }
+          if (snap.adminStrokeOverrides && typeof snap.adminStrokeOverrides === 'object') {
+            saveAdminStrokeOverrides(snap.adminStrokeOverrides);
+            adminEditedChars = new Set(Object.keys(snap.adminStrokeOverrides));
+          }
+          if (snap.adminScriptOverrides && typeof snap.adminScriptOverrides === 'object') {
+            saveAdminScriptOverrides(snap.adminScriptOverrides);
+            adminEditedScriptLangs = new Set(Object.keys(snap.adminScriptOverrides));
+            Object.entries(snap.adminScriptOverrides).forEach(([lc, tabs]) => {
+              if (SCRIPT_SETS[lc] && Array.isArray(tabs)) SCRIPT_SETS[lc].tabs = JSON.parse(JSON.stringify(tabs));
+            });
+          }
+          const h = snap.history;
+          if (h && typeof h === 'object') {
+            if (h.strokeHistoryByGlyph && typeof h.strokeHistoryByGlyph === 'object') {
+              strokeHistoryByGlyph = JSON.parse(JSON.stringify(h.strokeHistoryByGlyph));
+            }
+            if (h.ghostHistoryByGlyph && typeof h.ghostHistoryByGlyph === 'object') {
+              ghostHistoryByGlyph = JSON.parse(JSON.stringify(h.ghostHistoryByGlyph));
+            }
+            if (h.globalDraftHistory && typeof h.globalDraftHistory === 'object') {
+              globalDraftHistory = JSON.parse(JSON.stringify(h.globalDraftHistory));
+            }
+            if (Array.isArray(h.scriptSetUndoStack)) scriptSetUndoStack = JSON.parse(JSON.stringify(h.scriptSetUndoStack));
+            if (Array.isArray(h.scriptSetRedoStack)) scriptSetRedoStack = JSON.parse(JSON.stringify(h.scriptSetRedoStack));
+            if (Array.isArray(h.studioUndoTimeline)) studioUndoTimeline = JSON.parse(JSON.stringify(h.studioUndoTimeline));
+            if (Array.isArray(h.studioRedoTimeline)) studioRedoTimeline = JSON.parse(JSON.stringify(h.studioRedoTimeline));
+          }
+          const v = snap.viewState;
+          if (v && typeof v === 'object') {
+            if (typeof v.activeTab === 'string') activeTab = v.activeTab;
+            if (Number.isInteger(v.selectedUnitIdx)) selectedUnitIdx = v.selectedUnitIdx;
+            if (Number.isInteger(v.selectedLessonIdx)) selectedLessonIdx = v.selectedLessonIdx;
+            if (typeof v.selectedStrokeChar === 'string') selectedStrokeChar = v.selectedStrokeChar;
+            if (typeof v.strokeInputMode === 'string') strokeInputMode = v.strokeInputMode;
+            pendingPenNodes = Array.isArray(v.pendingPenNodes) ? JSON.parse(JSON.stringify(v.pendingPenNodes)) : [];
+            selectedPenIdx = Number.isInteger(v.selectedPenIdx) ? v.selectedPenIdx : -1;
+            replacingStrokeIdx = Number.isInteger(v.replacingStrokeIdx) ? v.replacingStrokeIdx : null;
+            selectedLayerIdx = Number.isInteger(v.selectedLayerIdx) ? v.selectedLayerIdx : -1;
+            selectedLayerIndices = Array.isArray(v.selectedLayerIndices) ? v.selectedLayerIndices : (selectedLayerIdx >= 0 ? [selectedLayerIdx] : []);
+            selectedGhostLayerIdx = Number.isInteger(v.selectedGhostLayerIdx) ? v.selectedGhostLayerIdx : -1;
+            selectedGhostLayerIndices = Array.isArray(v.selectedGhostLayerIndices) ? v.selectedGhostLayerIndices : [];
+            showGhostEditor = Boolean(v.showGhostEditor);
+            ghostEditMode = typeof v.ghostEditMode === 'string' ? v.ghostEditMode : (showGhostEditor ? 'move' : 'off');
+            if (v.strokeView && typeof v.strokeView === 'object') strokeView = { ...strokeView, ...v.strokeView };
+            if (typeof v.strokeCanvasExpanded === 'boolean') strokeCanvasExpanded = v.strokeCanvasExpanded;
+            if (v.strokeCharViewMode === 'grid' || v.strokeCharViewMode === 'list') strokeCharViewMode = v.strokeCharViewMode;
+            if (Number.isFinite(Number(v.strokeLeftPaneWidth))) strokeLeftPaneWidth = Number(v.strokeLeftPaneWidth);
+            if (Number.isFinite(Number(v.strokeRightPaneWidth))) strokeRightPaneWidth = Number(v.strokeRightPaneWidth);
+            if (Number.isFinite(Number(v.strokeAnimSpeed))) strokeAnimSpeed = Number(v.strokeAnimSpeed);
+            if (v.strokeAnimPace === 'segment_pace' || v.strokeAnimPace === 'smooth_arc') strokeAnimPace = v.strokeAnimPace;
+            if (v.strokeVisibility && typeof v.strokeVisibility === 'object') strokeVisibility = { ...strokeVisibility, ...v.strokeVisibility };
+            if (typeof v.adminCourseSrc === 'string') adminCourseSrc = v.adminCourseSrc;
+            if (typeof v.adminCourseTgt === 'string') adminCourseTgt = v.adminCourseTgt;
+            if (typeof v.adminStrokeLang === 'string') adminStrokeLang = v.adminStrokeLang;
+            if (typeof v.adminStrokeTabId === 'string') adminStrokeTabId = v.adminStrokeTabId;
+            if (typeof v.adminStrokeSearch === 'string') adminStrokeSearch = v.adminStrokeSearch;
+            if (typeof v.adminLoadedPackFile === 'string') adminLoadedPackFile = v.adminLoadedPackFile;
+            if (typeof v.themeLight === 'boolean') document.body.classList.toggle('theme-light', v.themeLight);
+            if (v.scroll && typeof v.scroll === 'object') studioScrollState = { ...studioScrollState, ...v.scroll };
+          }
+          _lastGlobalDraftSnap = JSON.stringify(draft);
+          try { localStorage.setItem(DRAFT_KEY, _lastGlobalDraftSnap); } catch {}
+          saveStudioViewState();
+          _studioSessionDirty = false;
+          _studioLastCloudSavedAt = Number(snap.savedAtMs) || Date.parse(snap.savedAt || '') || Date.now();
+          updateSaveSessionButtonUI(source === 'cloud' ? 'saved' : 'local');
+          const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
+          showStatus(`✓ Restored ${source === 'cloud' ? 'cloud' : 'crash-recovery'} session (${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 5000);
+          render();
+          return true;
+        } finally {
+          _studioIsApplyingSession = false;
+        }
+      }
+      async function saveStudioSessionNow({ manual = false } = {}) {
+        if (_studioSessionSaving) return;
+        const gUser = getCurrentGoogleUser();
+        const snap = buildStudioSessionSnapshot();
+        await idbWriteStudioSession(snap);
+        if (!gUser) {
+          updateSaveSessionButtonUI('local', 'Sign in with Google to save to your account.');
+          if (manual) showStatus('Saved locally. Sign in with Google to back up to your account.');
+          return;
+        }
+        _studioSessionSaving = true;
+        updateSaveSessionButtonUI('saving');
+        try {
+          const res = await saveStudioSessionToGoogleDrive(snap, {
+            silentOnly: !manual,
+            webClientId: APP_CONFIG.googleClientId
+          });
+          _studioSessionDirty = false;
+          _studioLastCloudSavedAt = Date.now();
+          updateSaveSessionButtonUI('saved');
+          if (manual) {
+            const kb = Math.max(1, Math.round((res?.bytes || 0) / 1024));
+            const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
+            showStatus(`☁ Saved session to your account (${kb} KB · ${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 4500);
+          }
+        } catch (err) {
+          updateSaveSessionButtonUI(manual ? 'error' : 'local', err?.message || 'Cloud sync paused (saved locally).');
+          if (manual) {
+            showStatus(`Saved locally — cloud backup failed: ${err?.message || 'Sign in again to sync.'}`, 6000);
+          }
+        } finally {
+          _studioSessionSaving = false;
+        }
+      }
+      async function restoreStudioSessionFromCloud({ silentCheck = false } = {}) {
+        if (!getCurrentGoogleUser()) {
+          if (!silentCheck) showStatus('Sign in with Google to restore your saved session.');
+          return false;
+        }
+        try {
+          if (!silentCheck) showStatus('☁ Checking your Google account for saved Studio session…');
+          const res = await loadStudioSessionFromGoogleDrive({ webClientId: APP_CONFIG.googleClientId });
+          if (!res?.data) {
+            if (!silentCheck) showStatus('No saved Studio session found in your Google account yet.');
+            return false;
+          }
+          const cloudMs = Number(res.data.savedAtMs) || Date.parse(res.modifiedTime || '') || 0;
+          const localSnap = await idbReadStudioSession();
+          const localMs = Number(localSnap?.savedAtMs) || 0;
+          if (silentCheck) {
+            if (cloudMs > localMs + 15000 && !_studioSessionRestoredOnce) {
+              _studioSessionRestoredOnce = true;
+              const dt = new Date(cloudMs);
+              const label = dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+              showStatus(`☁ Newer saved session (${label}) found in your account — click ⋯ → Restore Session.`, 9000);
+            }
+            return false;
+          }
+          return applyStudioSessionSnapshot(res.data, { source: 'cloud' });
+        } catch (err) {
+          if (!silentCheck) showStatus(`Could not restore session: ${err?.message || 'Try again.'}`, 6000);
+          return false;
+        }
+      }
+      function scheduleStudioAutoSave() {
+        if (_studioIsApplyingSession) return;
+        _studioSessionDirty = true;
+        if (!_studioSessionSaving) updateSaveSessionButtonUI('dirty');
+        if (_studioIdbTimer) clearTimeout(_studioIdbTimer);
+        _studioIdbTimer = setTimeout(() => {
+          _studioIdbTimer = null;
+          idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
+        }, 300);
+        if (_studioCloudSaveTimer) clearTimeout(_studioCloudSaveTimer);
+        if (getCurrentGoogleUser()) {
+          _studioCloudSaveTimer = setTimeout(() => {
+            _studioCloudSaveTimer = null;
+            if (_studioSessionDirty && !_studioSessionSaving) {
+              saveStudioSessionNow({ manual: false });
+            }
+          }, 4500);
+        }
+      }
+      window._studioScheduleAutoSave = scheduleStudioAutoSave;
+      window._studioSaveSessionNow = saveStudioSessionNow;
+      window._studioRestoreSessionFromCloud = restoreStudioSessionFromCloud;
+      window._studioIdbReadSession = idbReadStudioSession;
+      window._studioApplySessionSnapshot = applyStudioSessionSnapshot;
+
+      const btn = document.getElementById('studio-save-session-btn');
       if (studioTabs) studioTabs.style.display = 'flex';
       if (!draft.author && gUser.name) {
         draft.author = gUser.name;
@@ -6383,7 +6751,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                             <span style="font-size:11px;color:var(--text-muted);">${isDot ? 'dot' : `${st.length} pts`}</span>
                                           </div>
                                           <div class="stroke-row-actions">
-                                            <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="Edit curve with Pen handles" ${isDot ? 'disabled' : ''}>✒</button>
+                                            <button type="button" class="btn btn-sm ${isRep && strokeInputMode === 'pen' ? 'btn-primary' : ''}" data-stroke-edit-curve="${idx}" title="${isRep && strokeInputMode === 'pen' ? 'Finish editing curve (toggle off)' : 'Edit curve with Pen handles (toggle on)'}" ${isDot ? 'disabled' : ''}>${isRep && strokeInputMode === 'pen' ? '✓' : '✒'}</button>
                                             <button type="button" class="btn btn-sm" data-stroke-copy="${idx}" title="Copy stroke to another letter">📋</button>
                                             <button type="button" class="btn btn-sm" data-stroke-merge="${idx}" ${idx < curStrokes.length - 1 ? `title="Merge last point of Stroke ${idx + 1} into first point of Stroke ${idx + 2}"` : 'disabled title="No next stroke to merge into"'}>🔗</button>
                                             <button type="button" class="btn btn-sm" data-stroke-rev="${idx}" title="Reverse direction" ${isDot ? 'disabled' : ''}>⇄</button>
@@ -6436,7 +6804,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                                           </div>
                                         </div>
                                         <div class="stroke-row-actions">
-                                          <button type="button" class="btn btn-sm ${isEditingShape ? 'btn-primary' : ''}" data-ghost-layer-edit="${li}" title="Edit shape curve with Pen handles" ${isShape ? '' : 'disabled'}>✒</button>
+                                          <button type="button" class="btn btn-sm ${isEditingShape ? 'btn-primary' : ''}" data-ghost-layer-edit="${li}" title="${isEditingShape ? 'Finish editing shape (toggle off)' : 'Edit shape curve with Pen handles (toggle on)'}" ${isShape ? '' : 'disabled'}>${isEditingShape ? '✓' : '✒'}</button>
                                           <button type="button" class="btn btn-sm" data-ghost-layer-copy="${li}" title="Copy shape layer (Ctrl+V to paste onto any glyph)">📋</button>
                                           <button type="button" class="btn btn-sm" data-ghost-layer-merge="${li}" ${isShape && li < gLayers.length - 1 && gLayers[li + 1]?.type === 'shape' ? `title="Merge Shape ${li + 1} with Shape ${li + 2}"` : 'disabled title="Only vector shapes with a following shape can merge"'}>🔗</button>
                                           <button type="button" class="btn btn-sm" data-ghost-layer-rev="${li}" title="Reverse contour direction" ${isShape ? '' : 'disabled'}>⇄</button>
@@ -6562,7 +6930,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                           <div class="inspector-label"><span style="color:#c084fc;">Shape Tools</span><span style="color:var(--text-muted);font-size:9.5px;">Strokes locked</span></div>
                           <div class="inspector-seg" style="grid-template-columns:1fr 1fr;flex-shrink:0;" title="Choose canvas interaction for Ghost shape layers">
                             <button type="button" class="${ghostEditMode === 'move' ? 'is-active' : ''}" data-ghost-mode="move" ${gLayers.length ? '' : 'disabled'}>✥ Move Layer</button>
-                            <button type="button" class="${ghostEditMode === 'pen' ? 'is-active' : ''}" data-ghost-mode="pen" ${selLayer?.type === 'shape' ? '' : 'disabled'}>✒ Edit Shape</button>
+                            <button type="button" class="${ghostEditMode === 'pen' ? 'is-active' : ''}" data-ghost-mode="pen" ${selLayer?.type === 'shape' ? '' : 'disabled'} title="${ghostEditMode === 'pen' ? 'Click to finish editing shape' : 'Click to edit shape curve points &amp; handles'}">${ghostEditMode === 'pen' ? '✓ Finish Shape' : '✒ Edit Shape'}</button>
                           </div>
                           ${
                             selLayer
@@ -6883,8 +7251,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                             <input class="input" type="email" id="studio-bug-contact" value="${esc(bugDraft.contact || '')}" placeholder="Optional — only if you want a reply" maxlength="120" />
                           </div>
                           ${bugResult && !bugResult.ok ? `<div style="font-size:12px;color:#fb7185;padding:8px 10px;border-radius:10px;border:1.5px solid #fb7185;">${esc(bugResult.error || 'Could not auto-submit right now.')}</div>` : ''}
-                          <div style="font-size:11px;color:var(--text-muted);padding:8px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
-                            Auto-attached: <strong>Course Studio v${esc(APP_CONFIG.appVersion)}</strong> · Tab: <code>${esc(activeTab)}</code> · Draft: <code>${esc(draft.id)}</code>
+                          <div style="display:grid;gap:7px;padding:9px 10px;border-radius:10px;background:var(--surface-elevated);border:1.5px solid var(--border);">
+                            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px;line-height:1.35;">
+                              <input type="checkbox" id="studio-bug-attach-ctx" ${bugDraft.attachContext !== false ? 'checked' : ''} style="margin-top:2px;accent-color:var(--accent);" />
+                              <span>
+                                <strong style="color:var(--text);">Attach screenshot &amp; Studio diagnostics</strong><br/>
+                                <span style="font-size:11px;color:var(--text-muted);">Course Studio v${esc(APP_CONFIG.appVersion)} · Tab: <code>${esc(activeTab)}</code> · Draft: <code>${esc(draft.id)}</code></span>
+                              </span>
+                            </label>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                              <label class="btn btn-sm" style="cursor:pointer;margin:0;padding:4px 9px;font-size:11px;">
+                                📷 ${bugDraft.screenshotDataUrl ? 'Change Screenshot' : 'Attach Screenshot'}
+                                <input type="file" id="studio-bug-screenshot-inp" accept="image/*" style="display:none;" />
+                              </label>
+                              ${bugDraft.screenshotDataUrl
+                                ? `<button type="button" class="btn btn-sm btn-danger" id="studio-bug-screenshot-clear-btn" style="padding:4px 8px;font-size:11px;">✕ Remove</button>
+                                   <img src="${bugDraft.screenshotDataUrl}" alt="Attached screenshot preview" style="max-height:44px;border-radius:6px;border:1px solid var(--border);" />`
+                                : `<span style="font-size:11px;color:var(--text-muted);">Optional — auto-captured if left empty</span>`}
+                            </div>
                           </div>
                           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-sm" id="studio-bug-github-btn">GitHub ↗</button>
@@ -7097,11 +7481,88 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.getElementById('studio-bug-title')?.addEventListener('input', (e) => { bugDraft.title = e.target.value; });
       document.getElementById('studio-bug-desc')?.addEventListener('input', (e) => { bugDraft.description = e.target.value; });
       document.getElementById('studio-bug-contact')?.addEventListener('input', (e) => { bugDraft.contact = e.target.value; });
+      document.getElementById('studio-bug-attach-ctx')?.addEventListener('change', (e) => { bugDraft.attachContext = Boolean(e.target.checked); });
+      document.getElementById('studio-bug-screenshot-inp')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, 960 / Math.max(1, img.width || 960));
+              const cv = document.createElement('canvas');
+              cv.width = Math.max(1, Math.round(img.width * scale));
+              cv.height = Math.max(1, Math.round(img.height * scale));
+              const cctx = cv.getContext('2d');
+              cctx.fillStyle = '#0b1020';
+              cctx.fillRect(0, 0, cv.width, cv.height);
+              cctx.drawImage(img, 0, 0, cv.width, cv.height);
+              let url = cv.toDataURL('image/jpeg', 0.72);
+              if (url.length > 620000) url = cv.toDataURL('image/jpeg', 0.45);
+              if (url.length <= 660000) {
+                bugDraft.screenshotDataUrl = url;
+                bugDraft.attachContext = true;
+              } else {
+                showStatus('Screenshot image is too large — try a smaller screenshot.');
+              }
+            } catch {
+              showStatus('Could not process attached screenshot.');
+            }
+            render();
+          };
+          img.onerror = () => { showStatus('Could not read that image file.'); };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('studio-bug-screenshot-clear-btn')?.addEventListener('click', () => {
+        bugDraft.screenshotDataUrl = '';
+        render();
+      });
+      const captureStudioBugScreenshot = async () => {
+        const modal = document.getElementById('studio-bug-modal-backdrop');
+        const prevVis = modal ? modal.style.visibility : '';
+        try {
+          if (typeof window.html2canvas !== 'function') {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = './vendor/html2canvas.min.js';
+              const t = setTimeout(() => reject(new Error('timeout')), 5000);
+              s.onload = () => { clearTimeout(t); resolve(); };
+              s.onerror = () => { clearTimeout(t); reject(new Error('load failed')); };
+              document.head.appendChild(s);
+            });
+          }
+          if (modal) modal.style.visibility = 'hidden';
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const scale = Math.min(1, 720 / Math.max(1, window.innerWidth || 720));
+          const cv = await window.html2canvas(document.body, {
+            logging: false,
+            useCORS: true,
+            scale,
+            windowWidth: window.innerWidth,
+            windowHeight: window.innerHeight,
+            y: window.scrollY || 0,
+            height: window.innerHeight
+          });
+          let url = cv.toDataURL('image/jpeg', 0.65);
+          if (url.length > 620000) url = cv.toDataURL('image/jpeg', 0.42);
+          return url.length <= 660000 ? url : '';
+        } catch {
+          return '';
+        } finally {
+          if (modal) modal.style.visibility = prevVis;
+        }
+      };
       const buildStudioDiagnostics = () => ({
         App: 'Polygot Course Studio',
         Version: APP_CONFIG.appVersion,
         ActiveTab: activeTab,
-        DraftId: draft.id
+        DraftId: draft.id,
+        Glyph: selectedStrokeChar || '',
+        Mode: showGhostEditor ? `shape:${ghostEditMode}` : `stroke:${strokeInputMode}`,
+        Viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`
       });
       document.getElementById('studio-bug-github-btn')?.addEventListener('click', () => {
         const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
@@ -7118,7 +7579,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.getElementById('studio-bug-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (bugBusy) return;
-        const diagnostics = buildStudioDiagnostics();
+        const attachCtx = bugDraft.attachContext !== false && (document.getElementById('studio-bug-attach-ctx')?.checked ?? true);
+        const diagnostics = attachCtx
+          ? buildStudioDiagnostics()
+          : { App: 'Polygot Course Studio', Version: APP_CONFIG.appVersion, snapshotAttached: false };
         const endpoint = APP_CONFIG.apiBaseUrl ? `${APP_CONFIG.apiBaseUrl.replace(/\/+$/, '')}/api/report` : '';
         if (!endpoint) {
           const url = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
@@ -7134,8 +7598,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
         bugBusy = true;
         bugResult = null;
+        const cachedScreenshot = bugDraft.screenshotDataUrl;
         render();
         try {
+          let screenshotDataUrl = '';
+          if (attachCtx) {
+            screenshotDataUrl = cachedScreenshot || (await captureStudioBugScreenshot());
+            diagnostics.snapshotAttached = Boolean(screenshotDataUrl);
+          }
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -7144,13 +7614,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               title: bugDraft.title,
               description: bugDraft.description,
               reporterEmail: bugDraft.contact || '',
-              diagnostics
+              diagnostics,
+              screenshotDataUrl
             })
           });
           const data = await res.json().catch(() => ({}));
           bugBusy = false;
           if (res.ok && data.ok) {
-            bugDraft = { kind: 'bug', title: '', description: '', contact: '' };
+            bugDraft = { kind: 'bug', title: '', description: '', contact: '', attachContext: true, screenshotDataUrl: '' };
             bugResult = { ok: true, issueNumber: data.issueNumber || null, issueUrl: data.issueUrl || '' };
             showStatus(data.issueNumber ? `Submitted! GitHub Issue #${data.issueNumber} created.` : 'Submitted report!');
           } else {
@@ -8430,8 +8901,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             hOut: n.hOut ? pxToNorm(n.hOut) : null
           }));
           if (!Array.isArray(draft.characterStrokes[glyph])) draft.characterStrokes[glyph] = [];
+          const wasEditingExisting = replacingStrokeIdx !== null && replacingStrokeIdx >= 0 && replacingStrokeIdx < draft.characterStrokes[glyph].length;
           let targetIdx;
-          if (replacingStrokeIdx !== null && replacingStrokeIdx >= 0 && replacingStrokeIdx < draft.characterStrokes[glyph].length) {
+          if (wasEditingExisting) {
             targetIdx = replacingStrokeIdx;
             draft.characterStrokes[glyph][targetIdx] = norm;
             replacingStrokeIdx = null;
@@ -8446,6 +8918,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           selectedPenIdx = -1;
           selectedPenEndIdx = -1;
           strokeInsertMode = false;
+          if (wasEditingExisting) {
+            strokeInputMode = 'move';
+            setStrokeSelection([targetIdx], targetIdx);
+          }
           saveDraft();
           render();
         };
@@ -9510,7 +9986,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.querySelectorAll('[data-ghost-mode]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            ghostEditMode = btn.dataset.ghostMode || 'off';
+            const targetMode = btn.dataset.ghostMode || 'off';
+            if (targetMode === 'pen' && ghostEditMode === 'pen') {
+              ghostEditMode = 'move';
+              selectedGhostNodeIdx = -1;
+              showStatus('Finished editing shape.');
+            } else {
+              ghostEditMode = targetMode;
+            }
             if (ghostEditMode !== 'off' && !strokeVisibility.ghost) strokeVisibility.ghost = true;
             render();
           });
@@ -10286,7 +10769,74 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               }
             }
           }
-          if (strokeInputMode === 'move' && selectedLayerIdx >= 0 && selectedLayerIdx < (draft.characterStrokes[glyph] || []).length) {
+          if (showGhostEditor && (ghostEditMode === 'move' || ghostEditMode === 'pen')) {
+            const step = e.shiftKey ? 12 : 2;
+            let dx = 0, dy = 0;
+            if (e.key === 'ArrowLeft') dx = -step;
+            else if (e.key === 'ArrowRight') dx = step;
+            else if (e.key === 'ArrowUp') dy = -step;
+            else if (e.key === 'ArrowDown') dy = step;
+            if (dx || dy) {
+              const gsBase = getGhostShape(glyph);
+              const layers = Array.isArray(gsBase.layers) ? JSON.parse(JSON.stringify(gsBase.layers)) : [];
+              if (layers.length) {
+                const effDx = dx / Math.max(0.2, Number(gsBase.scaleX) || 1);
+                const effDy = dy / Math.max(0.2, Number(gsBase.scaleY) || 1);
+                const gRotRad = (-(Number(gsBase.rot) || 0) * Math.PI) / 180;
+                const gx = effDx * Math.cos(gRotRad) - effDy * Math.sin(gRotRad);
+                const gy = effDx * Math.sin(gRotRad) + effDy * Math.cos(gRotRad);
+                if (ghostEditMode === 'pen') {
+                  const ly = selectedGhostLayerIdx >= 0 ? layers[selectedGhostLayerIdx] : null;
+                  if (ly && !ly.locked && ly.type === 'shape' && selectedGhostNodeIdx >= 0 && Array.isArray(ly.nodes) && ly.nodes[selectedGhostNodeIdx]) {
+                    e.preventDefault();
+                    pushGhostUndoSnapshot(glyph);
+                    const lRotRad = (-(Number(ly.rot) || 0) * Math.PI) / 180;
+                    const lScaleX = Number(ly.scaleX) || 1;
+                    const lScaleY = Number(ly.scaleY) || 1;
+                    const ldx = (gx * Math.cos(lRotRad) - gy * Math.sin(lRotRad)) / (size * lScaleX);
+                    const ldy = (gx * Math.sin(lRotRad) + gy * Math.cos(lRotRad)) / (size * lScaleY);
+                    const nd = ly.nodes[selectedGhostNodeIdx];
+                    nd.p = { x: +(nd.p.x + ldx).toFixed(4), y: +(nd.p.y + ldy).toFixed(4) };
+                    if (nd.hIn) nd.hIn = { x: +(nd.hIn.x + ldx).toFixed(4), y: +(nd.hIn.y + ldy).toFixed(4) };
+                    if (nd.hOut) nd.hOut = { x: +(nd.hOut.x + ldx).toFixed(4), y: +(nd.hOut.y + ldy).toFixed(4) };
+                    saveGhostLayers(glyph, layers);
+                    drawStudioCanvas();
+                    return;
+                  }
+                }
+                const selList = getActiveGhostSelection(layers).filter((i) => layers[i] && !layers[i].locked);
+                if (selList.length) {
+                  e.preventDefault();
+                  pushGhostUndoSnapshot(glyph);
+                  const dNormX = gx / size;
+                  const dNormY = gy / size;
+                  selList.forEach((si) => {
+                    layers[si].dx = +((Number(layers[si].dx) || 0) + dNormX).toFixed(4);
+                    layers[si].dy = +((Number(layers[si].dy) || 0) + dNormY).toFixed(4);
+                  });
+                  saveGhostLayers(glyph, layers);
+                  const primary = layers[selectedGhostLayerIdx];
+                  if (primary) {
+                    const xSl = document.querySelector('[data-ghost-layer-field="dx"]');
+                    const ySl = document.querySelector('[data-ghost-layer-field="dy"]');
+                    if (xSl) {
+                      xSl.value = String(primary.dx || 0);
+                      const lbl = xSl.closest('label')?.childNodes?.[0];
+                      if (lbl && lbl.nodeType === 3) lbl.nodeValue = `X (${Math.round((primary.dx || 0) * 100)}%)`;
+                    }
+                    if (ySl) {
+                      ySl.value = String(primary.dy || 0);
+                      const lbl = ySl.closest('label')?.childNodes?.[0];
+                      if (lbl && lbl.nodeType === 3) lbl.nodeValue = `Y (${Math.round((primary.dy || 0) * 100)}%)`;
+                    }
+                  }
+                  drawStudioCanvas();
+                  return;
+                }
+              }
+            }
+          }
+          if (!showGhostEditor && strokeInputMode === 'move' && selectedLayerIdx >= 0 && selectedLayerIdx < (draft.characterStrokes[glyph] || []).length) {
             const step = e.shiftKey ? 12 : 2;
             let dx = 0, dy = 0;
             if (e.key === 'ArrowLeft') dx = -step;
@@ -11122,6 +11672,22 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-stroke-edit-curve]').forEach((b) => {
           b.addEventListener('click', () => {
             const i = Number(b.dataset.strokeEditCurve);
+            // Toggle behavior: clicking again on the active editing stroke finishes/commits it!
+            if (replacingStrokeIdx === i && strokeInputMode === 'pen') {
+              if (pendingPenNodes.length >= 2) {
+                commitPenCurve();
+                showStatus(`Finished editing Stroke #${i + 1}.`);
+              } else {
+                replacingStrokeIdx = null;
+                pendingPenNodes = [];
+                selectedPenIdx = -1;
+                selectedPenEndIdx = -1;
+                strokeInputMode = 'move';
+                setStrokeSelection([i], i);
+                render();
+              }
+              return;
+            }
             const st = draft.characterStrokes[glyph]?.[i];
             if (!Array.isArray(st) || st.length < 2) return;
             pushStrokeUndoSnapshot(glyph);
@@ -11360,6 +11926,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     });
 
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
+    document.getElementById('studio-save-session-btn')?.addEventListener('click', () => saveStudioSessionNow({ manual: true }));
+    document.getElementById('studio-restore-session-btn')?.addEventListener('click', () => restoreStudioSessionFromCloud({ silentCheck: false }));
     document.getElementById('studio-word-anim-btn')?.addEventListener('click', openWordAnimModal);
     document.getElementById('studio-controls-btn')?.addEventListener('click', () => { showControlsModal = true; render(); });
     document.getElementById('studio-ai-guide-top-btn')?.addEventListener('click', () => { showGuidelinesModal = true; render(); });
@@ -11382,6 +11950,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       studioScrollState.windowY = window.scrollY || document.documentElement.scrollTop || 0;
       scheduleSaveStudioViewState();
     }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
+        if (_studioSessionDirty && getCurrentGoogleUser() && !_studioSessionSaving) {
+          saveStudioSessionNow({ manual: false });
+        }
+      }
+    });
     window.addEventListener('beforeunload', () => {
       const cEl = document.querySelector('.stroke-char-scroll');
       const rEl = document.querySelector('.stroke-pane-right');
@@ -11389,6 +11965,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (rEl) studioScrollState.inspector = rEl.scrollTop;
       studioScrollState.windowY = window.scrollY || document.documentElement.scrollTop || 0;
       saveStudioViewState();
+      idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
     });
     const impBtn = document.getElementById('studio-import-btn');
     const impFile = document.getElementById('studio-import-file');
@@ -11646,9 +12223,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       verifyPremiumStudioAccess().then(() => {
         if (getCurrentGoogleUser() && premiumAccessState !== 'denied') {
           loadLanguagePoolAndRoles();
+          // Silently check for a newer saved session in the user's Google account
+          setTimeout(() => restoreStudioSessionFromCloud({ silentCheck: true }), 1800);
         }
       });
     }
+    // Check IndexedDB crash-recovery snapshot if localStorage draft was wiped or hit quota
+    idbReadStudioSession().then((localSnap) => {
+      if (!localSnap?.draft || !Array.isArray(localSnap.draft.sections)) return;
+      const curStrokeCount = Object.keys(draft?.characterStrokes || {}).length;
+      const snapStrokeCount = Object.keys(localSnap.draft.characterStrokes || {}).length;
+      if (curStrokeCount === 0 && snapStrokeCount > 0) {
+        applyStudioSessionSnapshot(localSnap, { source: 'local' });
+      }
+    }).catch(() => {});
   </script>
 </body>
 </html>
