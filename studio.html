@@ -1126,6 +1126,7 @@
 
       <main class="studio-v2-main">
         <div id="studio-status" class="studio-status-toast" style="display:none;"></div>
+        <div id="studio-cloud-banner" class="grammar-box" style="display:none;margin-bottom:10px;border-color:var(--accent);background:var(--accent-soft);align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"></div>
         <div id="studio-lock-banner" class="grammar-box" style="display:none;margin-bottom:10px;border-color:var(--danger);"></div>
         <div id="studio-admin-bar" style="display:none;margin-bottom:10px;"></div>
 
@@ -1164,8 +1165,9 @@
       signOutGoogle,
       setGoogleAuthConfig,
       saveStudioSessionToGoogleDrive,
-      loadStudioSessionFromGoogleDrive
-    } from './src/googleSync.js?v=175';
+      loadStudioSessionFromGoogleDrive,
+      hasValidGoogleAccessToken
+    } from './src/googleSync.js?v=176';
     import {
       loadRolesAndQueue,
       resolveUserRoles,
@@ -1252,6 +1254,12 @@
     let bugBusy = false;
     let bugResult = null;
     let _studioIsApplyingSession = false;
+    let _studioStartupReady = false;
+    let _studioCloudCheckDone = false;
+    let _studioNeedsDriveReconnect = false;
+    let _studioPendingCloudSnap = null;
+    const LOCAL_SAVED_MS_KEY = 'polygot_studio_local_saved_ms_v1';
+    const LOCAL_SAVED_REV_KEY = 'polygot_studio_local_saved_rev_v1';
 
     const AI_GUIDELINES_PROMPT = `You are an expert language teacher designing a course JSON file for Polygot (https://github.com/mahesh-labs/polygot).
 
@@ -1529,6 +1537,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (ok) {
             studioRedoTimeline.push(item);
             if (studioRedoTimeline.length > 120) studioRedoTimeline.shift();
+            if (typeof scheduleStudioAutoSave === 'function') scheduleStudioAutoSave();
             return true;
           }
         }
@@ -1556,6 +1565,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (ok) {
             studioUndoTimeline.push(item);
             if (studioUndoTimeline.length > 120) studioUndoTimeline.shift();
+            if (typeof scheduleStudioAutoSave === 'function') scheduleStudioAutoSave();
             return true;
           }
         }
@@ -1712,6 +1722,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try {
         localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(all));
       } catch {}
+      if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        scheduleStudioAutoSave();
+      }
       return getWritingGuideLines(key, glyph);
     }
 
@@ -3850,27 +3863,43 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     })();
 
     let _draftQuotaWarned = false;
-    let _lastSavedDraftJson = '';
-    function saveDraft() {
+    let _lastSavedDraftJson = (() => { try { return JSON.stringify(draft); } catch { return ''; } })();
+    let _studioSessionRev = (() => { try { return Math.max(0, Number(localStorage.getItem(LOCAL_SAVED_REV_KEY) || 0) || 0); } catch { return 0; } })();
+    function markLocalSavedTimestamp(tsMs = Date.now(), rev = null) {
       try {
-        const json = JSON.stringify(draft);
-        const changed = json !== _lastSavedDraftJson;
+        localStorage.setItem(LOCAL_SAVED_MS_KEY, String(tsMs));
+        if (Number.isFinite(rev)) localStorage.setItem(LOCAL_SAVED_REV_KEY, String(rev));
+      } catch {}
+    }
+    function readLocalSavedTimestamp() {
+      try { return Number(localStorage.getItem(LOCAL_SAVED_MS_KEY) || 0) || 0; } catch { return 0; }
+    }
+    function saveDraft() {
+      let json = '';
+      let changed = false;
+      try {
+        json = JSON.stringify(draft);
+        changed = json !== _lastSavedDraftJson;
         _lastSavedDraftJson = json;
-        localStorage.setItem(DRAFT_KEY, json);
-        if (!_isRestoringGlobalDraft && activeTab !== 'strokes') {
-          captureGlobalDraftUndo(json);
+      } catch {}
+      try {
+        if (json) {
+          localStorage.setItem(DRAFT_KEY, json);
+          if (changed && _studioStartupReady && !_studioIsApplyingSession) {
+            markLocalSavedTimestamp(Date.now());
+          }
         }
-        if (changed && !_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
-          scheduleStudioAutoSave();
+        if (json && !_isRestoringGlobalDraft && activeTab !== 'strokes') {
+          captureGlobalDraftUndo(json);
         }
       } catch (err) {
         if (!_draftQuotaWarned) {
           _draftQuotaWarned = true;
-          try { showStatus('⚠️ Browser storage is full — edits stay active now, so Export/Publish soon to save them permanently.', 7000); } catch {}
+          try { showStatus('⚠️ Browser localStorage is full — auto-saving all changes & undo history to IndexedDB instead.', 7000); } catch {}
         }
-        if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
-          scheduleStudioAutoSave();
-        }
+      }
+      if (changed && _studioStartupReady && !_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        scheduleStudioAutoSave();
       }
     }
 
@@ -5491,10 +5520,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       `;
     }
 
-    // ---- Studio Session Auto-Save (IndexedDB crash recovery + Google Drive account backup with Undo history) ----
+    // ---- Studio Session Auto-Save (IndexedDB crash recovery ring + Google Drive account backup with Undo/Redo history) ----
     const STUDIO_SESSION_IDB_NAME = 'polygot_studio_session_db_v1';
     const STUDIO_SESSION_IDB_STORE = 'snapshots';
     const STUDIO_SESSION_IDB_KEY = 'latest';
+    const STUDIO_IDB_RING_SIZE = 4;
+    let _studioIdbDbPromise = null;
+    let _studioIdbWriteChain = Promise.resolve();
     let _studioIdbTimer = null;
     let _studioCloudSaveTimer = null;
     let _studioSessionDirty = false;
@@ -5503,7 +5535,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let _studioSessionRestoredOnce = false;
 
     function openStudioSessionIdb() {
-      return new Promise((resolve, reject) => {
+      if (_studioIdbDbPromise) return _studioIdbDbPromise;
+      _studioIdbDbPromise = new Promise((resolve, reject) => {
         if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB unavailable'));
         const req = indexedDB.open(STUDIO_SESSION_IDB_NAME, 1);
         req.onupgradeneeded = () => {
@@ -5512,39 +5545,102 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             db.createObjectStore(STUDIO_SESSION_IDB_STORE);
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error || new Error('IDB open failed'));
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onclose = () => { _studioIdbDbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => {
+          _studioIdbDbPromise = null;
+          reject(req.error || new Error('IDB open failed'));
+        };
       });
+      return _studioIdbDbPromise;
     }
-    async function idbWriteStudioSession(payload) {
-      try {
-        const db = await openStudioSessionIdb();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(STUDIO_SESSION_IDB_STORE, 'readwrite');
-          tx.objectStore(STUDIO_SESSION_IDB_STORE).put(payload, STUDIO_SESSION_IDB_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-        db.close();
-        return true;
-      } catch {
-        return false;
-      }
+    function idbWriteStudioSession(payload) {
+      const safeRun = async () => {
+        try {
+          const db = await openStudioSessionIdb();
+          // Rotate previous latest into prev_1..prev_N every few revisions so we keep a crash-recovery ring
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STUDIO_SESSION_IDB_STORE, 'readwrite');
+            const store = tx.objectStore(STUDIO_SESSION_IDB_STORE);
+            store.put(payload, STUDIO_SESSION_IDB_KEY);
+            const ringSlot = `prev_${(Number(payload?.revision) || 0) % STUDIO_IDB_RING_SIZE}`;
+            store.put(payload, ringSlot);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      _studioIdbWriteChain = _studioIdbWriteChain.then(safeRun, safeRun);
+      return _studioIdbWriteChain;
     }
     async function idbReadStudioSession() {
       try {
         const db = await openStudioSessionIdb();
-        const val = await new Promise((resolve, reject) => {
+        const best = await new Promise((resolve, reject) => {
           const tx = db.transaction(STUDIO_SESSION_IDB_STORE, 'readonly');
-          const req = tx.objectStore(STUDIO_SESSION_IDB_STORE).get(STUDIO_SESSION_IDB_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
+          const store = tx.objectStore(STUDIO_SESSION_IDB_STORE);
+          const keys = [STUDIO_SESSION_IDB_KEY];
+          for (let i = 0; i < STUDIO_IDB_RING_SIZE; i++) keys.push(`prev_${i}`);
+          const results = [];
+          let pending = keys.length;
+          const finish = () => {
+            if (--pending > 0) return;
+            const valid = results.filter((s) => s && typeof s === 'object' && s.draft && Array.isArray(s.draft.sections));
+            valid.sort((a, b) => (Number(b.savedAtMs) || 0) - (Number(a.savedAtMs) || 0));
+            resolve(valid[0] || null);
+          };
+          keys.forEach((k) => {
+            const req = store.get(k);
+            req.onsuccess = () => { if (req.result) results.push(req.result); finish(); };
+            req.onerror = () => finish();
+          });
+          tx.onerror = () => reject(tx.error);
         });
-        db.close();
-        return val;
+        return best;
       } catch {
         return null;
       }
+    }
+    function renderCloudRestoreBanner() {
+      const el = document.getElementById('studio-cloud-banner');
+      if (!el) return;
+      if (!_studioPendingCloudSnap?.data) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      const cloudMs = Number(_studioPendingCloudSnap.data.savedAtMs) || Date.parse(_studioPendingCloudSnap.modifiedTime || '') || Date.now();
+      const label = new Date(cloudMs).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const undoCnt = Array.isArray(_studioPendingCloudSnap.data.history?.studioUndoTimeline)
+        ? _studioPendingCloudSnap.data.history.studioUndoTimeline.length
+        : 0;
+      el.style.display = 'flex';
+      el.innerHTML = `
+        <span style="font-size:12.5px;">☁ Found newer saved session in your Google account from <strong>${esc(label)}</strong> (${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).</span>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn btn-primary btn-sm" id="studio-cloud-banner-restore-btn">Restore Cloud Session</button>
+          <button type="button" class="btn btn-sm" id="studio-cloud-banner-keep-btn">Keep Local</button>
+        </div>
+      `;
+      document.getElementById('studio-cloud-banner-restore-btn')?.addEventListener('click', () => {
+        const snap = _studioPendingCloudSnap?.data;
+        _studioPendingCloudSnap = null;
+        _studioCloudCheckDone = true;
+        renderCloudRestoreBanner();
+        if (snap) applyStudioSessionSnapshot(snap, { source: 'cloud' });
+      });
+      document.getElementById('studio-cloud-banner-keep-btn')?.addEventListener('click', () => {
+        _studioPendingCloudSnap = null;
+        _studioCloudCheckDone = true;
+        renderCloudRestoreBanner();
+        scheduleStudioAutoSave();
+      });
     }
     function updateSaveSessionButtonUI(state = 'idle', detail = '') {
       const btn = document.getElementById('studio-save-session-btn');
@@ -5552,25 +5648,29 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       btn.disabled = state === 'saving';
       if (state === 'saving') {
         btn.textContent = '⏳ Saving…';
-        btn.title = 'Saving session & undo history to your Google account…';
+        btn.title = 'Saving session & undo/redo history to IndexedDB & your Google account…';
       } else if (state === 'saved') {
         const t = new Date(_studioLastCloudSavedAt || Date.now());
         const hh = String(t.getHours()).padStart(2, '0');
         const mm = String(t.getMinutes()).padStart(2, '0');
+        const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
         btn.textContent = `✓ Saved ${hh}:${mm}`;
-        btn.title = `Session + undo history saved to your Google account at ${hh}:${mm} (auto-saves every step)`;
+        btn.title = `Autosaved to IndexedDB + Google Drive at ${hh}:${mm} (${undoCnt} undo step${undoCnt === 1 ? '' : 's'})`;
+      } else if (state === 'reconnect') {
+        btn.textContent = '☁ Reconnect Drive';
+        btn.title = detail || 'Safely autosaved locally in IndexedDB. Click to reconnect Google Drive and back up to your account.';
       } else if (state === 'dirty') {
-        btn.textContent = '💾 Save Session •';
-        btn.title = 'Unsaved cloud changes (auto-saved locally — click to sync to account now)';
+        btn.textContent = '💾 Save •';
+        btn.title = 'Autosaving locally… click to sync immediately to your Google account.';
       } else if (state === 'local') {
-        btn.textContent = '💾 Save Session';
-        btn.title = detail || 'Saved locally on this device. Click to save to your Google account.';
+        btn.textContent = '✓ Local Saved';
+        btn.title = detail || 'Autosaved locally on this device (IndexedDB). Click to back up to your Google account.';
       } else if (state === 'error') {
         btn.textContent = '⚠ Save Retry';
-        btn.title = detail || 'Cloud save failed — safely saved locally. Click to retry.';
+        btn.title = detail || 'Cloud save failed — safely saved locally in IndexedDB. Click to retry.';
       } else {
         btn.textContent = '💾 Save Session';
-        btn.title = 'Save entire Studio session & undo history to your Google account (auto-saves every step)';
+        btn.title = 'Save entire Studio session & undo/redo history to your Google account (auto-saves every step)';
       }
     }
     function capHistoryMap(mapObj, maxPerKey = 35) {
@@ -5584,12 +5684,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       });
       return out;
     }
-    function buildStudioSessionSnapshot() {
+    function buildStudioSessionSnapshot({ forCloud = false } = {}) {
       const gUser = getCurrentGoogleUser();
+      const nowMs = Date.now();
+      _studioSessionRev += 1;
       return {
-        version: 1,
-        savedAt: new Date().toISOString(),
-        savedAtMs: Date.now(),
+        version: 2,
+        revision: _studioSessionRev,
+        savedAt: new Date(nowMs).toISOString(),
+        savedAtMs: nowMs,
         email: String(gUser?.email || '').toLowerCase(),
         draft,
         penNodes: readPenNodesStore(),
@@ -5632,16 +5735,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           scroll: { ...studioScrollState }
         },
         history: {
-          strokeHistoryByGlyph: capHistoryMap(strokeHistoryByGlyph, 30),
-          ghostHistoryByGlyph: capHistoryMap(ghostHistoryByGlyph, 30),
+          strokeHistoryByGlyph: capHistoryMap(strokeHistoryByGlyph, forCloud ? 18 : 50),
+          ghostHistoryByGlyph: capHistoryMap(ghostHistoryByGlyph, forCloud ? 18 : 50),
           globalDraftHistory: {
-            undo: Array.isArray(globalDraftHistory?.undo) ? globalDraftHistory.undo.slice(-20) : [],
-            redo: Array.isArray(globalDraftHistory?.redo) ? globalDraftHistory.redo.slice(-20) : []
+            undo: Array.isArray(globalDraftHistory?.undo) ? globalDraftHistory.undo.slice(forCloud ? -15 : -40) : [],
+            redo: Array.isArray(globalDraftHistory?.redo) ? globalDraftHistory.redo.slice(forCloud ? -15 : -40) : []
           },
-          scriptSetUndoStack: Array.isArray(scriptSetUndoStack) ? scriptSetUndoStack.slice(-25) : [],
-          scriptSetRedoStack: Array.isArray(scriptSetRedoStack) ? scriptSetRedoStack.slice(-25) : [],
-          studioUndoTimeline: Array.isArray(studioUndoTimeline) ? studioUndoTimeline.slice(-120) : [],
-          studioRedoTimeline: Array.isArray(studioRedoTimeline) ? studioRedoTimeline.slice(-120) : []
+          scriptSetUndoStack: Array.isArray(scriptSetUndoStack) ? scriptSetUndoStack.slice(forCloud ? -20 : -40) : [],
+          scriptSetRedoStack: Array.isArray(scriptSetRedoStack) ? scriptSetRedoStack.slice(forCloud ? -20 : -40) : [],
+          studioUndoTimeline: Array.isArray(studioUndoTimeline) ? studioUndoTimeline.slice(forCloud ? -100 : -200) : [],
+          studioRedoTimeline: Array.isArray(studioRedoTimeline) ? studioRedoTimeline.slice(forCloud ? -100 : -200) : []
         }
       };
     }
@@ -5652,11 +5755,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         draft = JSON.parse(JSON.stringify(snap.draft));
         if (snap.penNodes && typeof snap.penNodes === 'object') {
           _penNodesMemCache = JSON.parse(JSON.stringify(snap.penNodes));
-          persistPenNodesStore(_penNodesMemCache);
+          try { localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(_penNodesMemCache)); } catch {}
         }
         if (snap.ghostShapes && typeof snap.ghostShapes === 'object') {
           _ghostShapesMemCache = JSON.parse(JSON.stringify(snap.ghostShapes));
-          persistAllGhostShapes(_ghostShapesMemCache);
+          globalThis.__polygotGhostShapes = _ghostShapesMemCache;
+          try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(_ghostShapesMemCache)); } catch {}
         }
         if (snap.guideLines && typeof snap.guideLines === 'object') {
           _writingGuideLinesCache = JSON.parse(JSON.stringify(snap.guideLines));
@@ -5725,14 +5829,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           if (typeof v.themeLight === 'boolean') document.body.classList.toggle('theme-light', v.themeLight);
           if (v.scroll && typeof v.scroll === 'object') studioScrollState = { ...studioScrollState, ...v.scroll };
         }
-        _lastGlobalDraftSnap = JSON.stringify(draft);
-        try { localStorage.setItem(DRAFT_KEY, _lastGlobalDraftSnap); } catch {}
+        const draftJson = JSON.stringify(draft);
+        _lastGlobalDraftSnap = draftJson;
+        _lastSavedDraftJson = draftJson;
+        try { localStorage.setItem(DRAFT_KEY, draftJson); } catch {}
+        const restoredMs = Number(snap.savedAtMs) || Date.parse(snap.savedAt || '') || Date.now();
+        _studioSessionRev = Math.max(_studioSessionRev, Number(snap.revision) || 0);
+        markLocalSavedTimestamp(restoredMs, _studioSessionRev);
         saveStudioViewState();
         _studioSessionDirty = false;
-        _studioLastCloudSavedAt = Number(snap.savedAtMs) || Date.parse(snap.savedAt || '') || Date.now();
+        _studioLastCloudSavedAt = restoredMs;
+        idbWriteStudioSession(snap).catch(() => {});
         updateSaveSessionButtonUI(source === 'cloud' ? 'saved' : 'local');
         const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
-        showStatus(`✓ Restored ${source === 'cloud' ? 'cloud' : 'crash-recovery'} session (${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 5000);
+        showStatus(`✓ Restored ${source === 'cloud' ? 'cloud' : 'autosaved'} session (${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 5500);
         render();
         return true;
       } finally {
@@ -5742,21 +5852,38 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     async function saveStudioSessionNow({ manual = false } = {}) {
       if (_studioSessionSaving) return;
       const gUser = getCurrentGoogleUser();
-      const snap = buildStudioSessionSnapshot();
-      await idbWriteStudioSession(snap);
+      const localSnap = buildStudioSessionSnapshot({ forCloud: false });
+      const idbOk = await idbWriteStudioSession(localSnap);
+      if (idbOk) markLocalSavedTimestamp(localSnap.savedAtMs, localSnap.revision);
       if (!gUser) {
-        updateSaveSessionButtonUI('local', 'Sign in with Google to save to your account.');
-        if (manual) showStatus('Saved locally. Sign in with Google to back up to your account.');
+        updateSaveSessionButtonUI('local', 'Autosaved locally in IndexedDB. Sign in with Google to back up to your account.');
+        if (manual) showStatus('Saved locally (IndexedDB). Sign in with Google to back up to your account.');
         return;
+      }
+      // If user clicked Save while Google Drive token was expired, prompt Google sign-in to reconnect immediately!
+      if (manual && _studioNeedsDriveReconnect && !hasValidGoogleAccessToken()) {
+        try {
+          updateSaveSessionButtonUI('saving');
+          await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+          _studioNeedsDriveReconnect = false;
+        } catch (authErr) {
+          updateSaveSessionButtonUI('reconnect', authErr?.message || 'Safely saved locally. Click to reconnect Google Drive.');
+          showStatus('Saved locally (IndexedDB) — reconnect Google Drive to back up to your account.', 6000);
+          return;
+        }
       }
       _studioSessionSaving = true;
       updateSaveSessionButtonUI('saving');
       try {
-        const res = await saveStudioSessionToGoogleDrive(snap, {
+        const cloudSnap = buildStudioSessionSnapshot({ forCloud: true });
+        cloudSnap.savedAtMs = localSnap.savedAtMs;
+        cloudSnap.revision = localSnap.revision;
+        const res = await saveStudioSessionToGoogleDrive(cloudSnap, {
           silentOnly: !manual,
           webClientId: APP_CONFIG.googleClientId
         });
         _studioSessionDirty = false;
+        _studioNeedsDriveReconnect = false;
         _studioLastCloudSavedAt = Date.now();
         updateSaveSessionButtonUI('saved');
         if (manual) {
@@ -5765,9 +5892,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           showStatus(`☁ Saved session to your account (${kb} KB · ${undoCnt} undo step${undoCnt === 1 ? '' : 's'}).`, 4500);
         }
       } catch (err) {
-        updateSaveSessionButtonUI(manual ? 'error' : 'local', err?.message || 'Cloud sync paused (saved locally).');
-        if (manual) {
-          showStatus(`Saved locally — cloud backup failed: ${err?.message || 'Sign in again to sync.'}`, 6000);
+        if (err?.code === 'needs_reauth') {
+          _studioNeedsDriveReconnect = true;
+          updateSaveSessionButtonUI('reconnect', 'Google token expired — safely autosaved locally. Click to reconnect Drive.');
+          if (manual) {
+            showStatus('Saved locally (IndexedDB) — click "☁ Reconnect Drive" to back up to your account.', 6500);
+          }
+        } else {
+          updateSaveSessionButtonUI(manual ? 'error' : 'local', err?.message || 'Cloud sync paused (saved locally).');
+          if (manual) {
+            showStatus(`Saved locally (IndexedDB) — cloud backup failed: ${err?.message || 'Try again.'}`, 6000);
+          }
         }
       } finally {
         _studioSessionSaving = false;
@@ -5780,46 +5915,70 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
       try {
         if (!silentCheck) showStatus('☁ Checking your Google account for saved Studio session…');
-        const res = await loadStudioSessionFromGoogleDrive({ webClientId: APP_CONFIG.googleClientId });
+        const res = await loadStudioSessionFromGoogleDrive({
+          webClientId: APP_CONFIG.googleClientId,
+          silentOnly: silentCheck
+        });
         if (!res?.data) {
           if (!silentCheck) showStatus('No saved Studio session found in your Google account yet.');
           return false;
         }
         const cloudMs = Number(res.data.savedAtMs) || Date.parse(res.modifiedTime || '') || 0;
         const localSnap = await idbReadStudioSession();
-        const localMs = Number(localSnap?.savedAtMs) || 0;
+        const localMs = Math.max(Number(localSnap?.savedAtMs) || 0, readLocalSavedTimestamp());
         if (silentCheck) {
-          if (cloudMs > localMs + 15000 && !_studioSessionRestoredOnce) {
+          if (cloudMs > localMs + 10000 && !_studioSessionRestoredOnce) {
             _studioSessionRestoredOnce = true;
-            const dt = new Date(cloudMs);
-            const label = dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-            showStatus(`☁ Newer saved session (${label}) found in your account — click ⋯ → Restore Session.`, 9000);
+            _studioPendingCloudSnap = res;
+            renderCloudRestoreBanner();
+            return false; // Hold off background cloud auto-save until user chooses Restore or Keep Local
           }
           return false;
         }
+        _studioPendingCloudSnap = null;
+        renderCloudRestoreBanner();
         return applyStudioSessionSnapshot(res.data, { source: 'cloud' });
       } catch (err) {
+        if (err?.code === 'needs_reauth') {
+          _studioNeedsDriveReconnect = true;
+          updateSaveSessionButtonUI('reconnect');
+        }
         if (!silentCheck) showStatus(`Could not restore session: ${err?.message || 'Try again.'}`, 6000);
         return false;
+      } finally {
+        if (silentCheck && !_studioPendingCloudSnap) _studioCloudCheckDone = true;
       }
     }
+    function flushStudioLocalAutoSave() {
+      if (!_studioStartupReady || _studioIsApplyingSession) return;
+      if (_studioIdbTimer) { clearTimeout(_studioIdbTimer); _studioIdbTimer = null; }
+      const snap = buildStudioSessionSnapshot({ forCloud: false });
+      markLocalSavedTimestamp(snap.savedAtMs, snap.revision);
+      idbWriteStudioSession(snap).catch(() => {});
+    }
     function scheduleStudioAutoSave() {
-      if (_studioIsApplyingSession) return;
+      if (!_studioStartupReady || _studioIsApplyingSession) return;
       _studioSessionDirty = true;
-      if (!_studioSessionSaving) updateSaveSessionButtonUI('dirty');
+      if (!_studioSessionSaving && !_studioNeedsDriveReconnect) updateSaveSessionButtonUI('dirty');
       if (_studioIdbTimer) clearTimeout(_studioIdbTimer);
       _studioIdbTimer = setTimeout(() => {
         _studioIdbTimer = null;
-        idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
-      }, 300);
+        const snap = buildStudioSessionSnapshot({ forCloud: false });
+        markLocalSavedTimestamp(snap.savedAtMs, snap.revision);
+        idbWriteStudioSession(snap).then((ok) => {
+          if (ok && !_studioSessionSaving && _studioSessionDirty && !_studioCloudCheckDone) {
+            updateSaveSessionButtonUI('local');
+          }
+        }).catch(() => {});
+      }, 120);
       if (_studioCloudSaveTimer) clearTimeout(_studioCloudSaveTimer);
-      if (getCurrentGoogleUser()) {
+      if (getCurrentGoogleUser() && _studioCloudCheckDone && !_studioPendingCloudSnap && !_studioNeedsDriveReconnect) {
         _studioCloudSaveTimer = setTimeout(() => {
           _studioCloudSaveTimer = null;
-          if (_studioSessionDirty && !_studioSessionSaving) {
+          if (_studioSessionDirty && !_studioSessionSaving && _studioCloudCheckDone && !_studioPendingCloudSnap) {
             saveStudioSessionNow({ manual: false });
           }
-        }, 4500);
+        }, 3500);
       }
     }
     window._studioScheduleAutoSave = scheduleStudioAutoSave;
@@ -5827,6 +5986,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     window._studioRestoreSessionFromCloud = restoreStudioSessionFromCloud;
     window._studioIdbReadSession = idbReadStudioSession;
     window._studioApplySessionSnapshot = applyStudioSessionSnapshot;
+    window._studioFlushLocalAutoSave = flushStudioLocalAutoSave;
 
 
     function render() {
@@ -11952,11 +12112,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }, { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
-        if (_studioSessionDirty && getCurrentGoogleUser() && !_studioSessionSaving) {
+        flushStudioLocalAutoSave();
+        if (_studioSessionDirty && _studioCloudCheckDone && !_studioPendingCloudSnap && !_studioNeedsDriveReconnect && getCurrentGoogleUser() && !_studioSessionSaving) {
           saveStudioSessionNow({ manual: false });
         }
       }
+    });
+    window.addEventListener('pagehide', () => {
+      flushStudioLocalAutoSave();
     });
     window.addEventListener('beforeunload', () => {
       const cEl = document.querySelector('.stroke-char-scroll');
@@ -11965,7 +12128,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (rEl) studioScrollState.inspector = rEl.scrollTop;
       studioScrollState.windowY = window.scrollY || document.documentElement.scrollTop || 0;
       saveStudioViewState();
-      idbWriteStudioSession(buildStudioSessionSnapshot()).catch(() => {});
+      flushStudioLocalAutoSave();
     });
     const impBtn = document.getElementById('studio-import-btn');
     const impFile = document.getElementById('studio-import-file');
@@ -12215,28 +12378,49 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     });
 
     render();
-    if (getCurrentGoogleUser()) {
-      const gSess = getGoogleSession();
-      if (gSess?.accessToken && !loadStudioAdminSession(gSess.user?.email || '')) {
-        ensureStudioAdminSession(gSess.accessToken).catch(() => {});
-      }
-      verifyPremiumStudioAccess().then(() => {
-        if (getCurrentGoogleUser() && premiumAccessState !== 'denied') {
-          loadLanguagePoolAndRoles();
-          // Silently check for a newer saved session in the user's Google account
-          setTimeout(() => restoreStudioSessionFromCloud({ silentCheck: true }), 1800);
+    // 1. Hydrate from IndexedDB crash-recovery snapshot BEFORE enabling ANY auto-save (prevents stale overwrites!)
+    (async () => {
+      try {
+        const localSnap = await idbReadStudioSession();
+        if (localSnap?.draft && Array.isArray(localSnap.draft.sections)) {
+          const lsMs = readLocalSavedTimestamp();
+          const snapMs = Number(localSnap.savedAtMs) || Date.parse(localSnap.savedAt || '') || 0;
+          const curStrokeCount = Object.keys(draft?.characterStrokes || {}).length;
+          const snapStrokeCount = Object.keys(localSnap.draft.characterStrokes || {}).length;
+          const snapUndoCount = Array.isArray(localSnap.history?.studioUndoTimeline) ? localSnap.history.studioUndoTimeline.length : 0;
+          const shouldRestore =
+            (lsMs > 0 && snapMs > lsMs) ||
+            (lsMs === 0 && curStrokeCount === 0 && snapStrokeCount > 0) ||
+            (lsMs === 0 && snapUndoCount > 0 && snapStrokeCount >= curStrokeCount);
+          if (shouldRestore) {
+            applyStudioSessionSnapshot(localSnap, { source: 'local' });
+          } else if (snapMs > 0) {
+            _studioSessionRev = Math.max(_studioSessionRev, Number(localSnap.revision) || 0);
+            updateSaveSessionButtonUI('local', 'Autosaved locally in IndexedDB.');
+          }
         }
-      });
-    }
-    // Check IndexedDB crash-recovery snapshot if localStorage draft was wiped or hit quota
-    idbReadStudioSession().then((localSnap) => {
-      if (!localSnap?.draft || !Array.isArray(localSnap.draft.sections)) return;
-      const curStrokeCount = Object.keys(draft?.characterStrokes || {}).length;
-      const snapStrokeCount = Object.keys(localSnap.draft.characterStrokes || {}).length;
-      if (curStrokeCount === 0 && snapStrokeCount > 0) {
-        applyStudioSessionSnapshot(localSnap, { source: 'local' });
+      } catch {}
+      _studioStartupReady = true;
+
+      if (getCurrentGoogleUser()) {
+        const gSess = getGoogleSession();
+        if (gSess?.accessToken && !loadStudioAdminSession(gSess.user?.email || '')) {
+          ensureStudioAdminSession(gSess.accessToken).catch(() => {});
+        }
+        verifyPremiumStudioAccess().then(() => {
+          if (getCurrentGoogleUser() && premiumAccessState !== 'denied') {
+            loadLanguagePoolAndRoles();
+            restoreStudioSessionFromCloud({ silentCheck: true });
+          } else {
+            _studioCloudCheckDone = true;
+          }
+        }).catch(() => {
+          _studioCloudCheckDone = true;
+        });
+      } else {
+        _studioCloudCheckDone = true;
       }
-    }).catch(() => {});
+    })();
   </script>
 </body>
 </html>

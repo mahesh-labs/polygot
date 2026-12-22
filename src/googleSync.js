@@ -584,7 +584,17 @@ async function findAppDataFileByName(token, filename) {
   return files[0] || null;
 }
 
-async function performSaveStudioSession(sessionPayload, { silentOnly = false, webClientId = '' } = {}) {
+export function hasValidGoogleAccessToken() {
+  return Boolean(accessToken && Date.now() < tokenExpiresAt - 60000);
+}
+
+function makeAuthError(msg) {
+  const err = new Error(msg || 'Google session expired or signed out.');
+  err.code = 'needs_reauth';
+  return err;
+}
+
+async function performSaveStudioSession(sessionPayload, { silentOnly = false, webClientId = '' } = {}, allowRetry = true) {
   let token = await ensureFreshAccessToken(false);
   if (!token && !silentOnly && webClientId && !hasAndroidSilentRefresh()) {
     try {
@@ -592,9 +602,21 @@ async function performSaveStudioSession(sessionPayload, { silentOnly = false, we
       token = refreshed?.accessToken || null;
     } catch {}
   }
-  if (!token) throw new Error('Google session expired or signed out.');
+  if (!token) throw makeAuthError('Google session expired. Click Save to reconnect Google Drive.');
 
-  const existing = await findAppDataFileByName(token, STUDIO_SESSION_FILENAME);
+  let existing;
+  try {
+    existing = await findAppDataFileByName(token, STUDIO_SESSION_FILENAME);
+  } catch (err) {
+    if (allowRetry && /expired/i.test(err.message || '') && !silentOnly && webClientId && !hasAndroidSilentRefresh()) {
+      try {
+        const refreshed = await silentRefreshGoogleWebToken(webClientId);
+        if (refreshed?.accessToken) return performSaveStudioSession(sessionPayload, { silentOnly, webClientId }, false);
+      } catch {}
+    }
+    if (/expired/i.test(err.message || '')) throw makeAuthError(err.message);
+    throw err;
+  }
   const jsonBody = JSON.stringify(sessionPayload);
 
   if (existing) {
@@ -609,7 +631,13 @@ async function performSaveStudioSession(sessionPayload, { silentOnly = false, we
     }, 30000);
     if (res.status === 401) {
       invalidateExpiredToken();
-      throw new Error('Google session expired.');
+      if (allowRetry && !silentOnly && webClientId && !hasAndroidSilentRefresh()) {
+        try {
+          const refreshed = await silentRefreshGoogleWebToken(webClientId);
+          if (refreshed?.accessToken) return performSaveStudioSession(sessionPayload, { silentOnly, webClientId }, false);
+        } catch {}
+      }
+      throw makeAuthError('Google session expired. Click Save to reconnect Google Drive.');
     }
     if (!res.ok) throw new Error(`Studio session update failed (HTTP ${res.status}).`);
     return { updated: true, fileId: existing.id, savedAt: new Date().toISOString(), bytes: jsonBody.length };
@@ -639,7 +667,13 @@ async function performSaveStudioSession(sessionPayload, { silentOnly = false, we
   }, 30000);
   if (createRes.status === 401) {
     invalidateExpiredToken();
-    throw new Error('Google session expired.');
+    if (allowRetry && !silentOnly && webClientId && !hasAndroidSilentRefresh()) {
+      try {
+        const refreshed = await silentRefreshGoogleWebToken(webClientId);
+        if (refreshed?.accessToken) return performSaveStudioSession(sessionPayload, { silentOnly, webClientId }, false);
+      } catch {}
+    }
+    throw makeAuthError('Google session expired. Click Save to reconnect Google Drive.');
   }
   if (!createRes.ok) throw new Error(`Studio session upload failed (HTTP ${createRes.status}).`);
   const created = await createRes.json();
@@ -657,17 +691,23 @@ export async function saveStudioSessionToGoogleDrive(sessionPayload, opts = {}) 
   }
 }
 
-export async function loadStudioSessionFromGoogleDrive({ webClientId = '' } = {}) {
+export async function loadStudioSessionFromGoogleDrive({ webClientId = '', silentOnly = false } = {}) {
   let token = await ensureFreshAccessToken(false);
-  if (!token && webClientId && !hasAndroidSilentRefresh()) {
+  if (!token && !silentOnly && webClientId && !hasAndroidSilentRefresh()) {
     try {
       const refreshed = await silentRefreshGoogleWebToken(webClientId);
       token = refreshed?.accessToken || null;
     } catch {}
   }
-  if (!token) throw new Error('Google session expired or signed out.');
+  if (!token) throw makeAuthError('Google session expired or signed out.');
 
-  const existing = await findAppDataFileByName(token, STUDIO_SESSION_FILENAME);
+  let existing;
+  try {
+    existing = await findAppDataFileByName(token, STUDIO_SESSION_FILENAME);
+  } catch (err) {
+    if (/expired/i.test(err.message || '')) throw makeAuthError(err.message);
+    throw err;
+  }
   if (!existing) return null;
 
   const downloadUrl = `https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`;
@@ -676,7 +716,7 @@ export async function loadStudioSessionFromGoogleDrive({ webClientId = '' } = {}
   }, 20000);
   if (res.status === 401) {
     invalidateExpiredToken();
-    throw new Error('Google session expired.');
+    throw makeAuthError('Google session expired.');
   }
   if (!res.ok) throw new Error(`Studio session download failed (HTTP ${res.status}).`);
   const text = await res.text();
