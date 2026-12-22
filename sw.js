@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v174';
+const CACHE_NAME = 'polygot-v175';
 const ASSETS = [
   './',
   './index.html',
@@ -110,7 +110,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.html') ||
     url.pathname === '/studio' ||
     url.pathname === '/app.js' ||
-    url.pathname === '/src/courseMatrix.js';
+    url.pathname === '/src/courseMatrix.js' ||
+    url.pathname === '/src/googleSync.js';
 
   if (isHtmlNav) {
     // Fast network-first with 2.5s timeout so flaky mobile data never stalls page open
