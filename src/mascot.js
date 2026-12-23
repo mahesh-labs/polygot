@@ -71,7 +71,7 @@ export function renderMascot(
   mood = 'happy',
   { size = 112, premium = false, animate = true, interactive = animate, className = '', season = 'auto' } = {}
 ) {
-  const safeMood = ['happy', 'cheer', 'writing', 'thinking', 'sleepy'].includes(mood) ? mood : 'happy';
+  const safeMood = ['happy', 'cheer', 'writing', 'thinking', 'sleepy', 'sad'].includes(mood) ? mood : 'happy';
   const px = Math.max(28, Number(size) || 112);
 
   const fur = '#FAF6EE';
@@ -152,6 +152,36 @@ export function renderMascot(
       <g class="pg-mouth">
         <path d="M128 136 Q135 141 142 136" stroke="${eyeDark}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
         <path d="M126 147 Q136 144 145 148" stroke="${eyeDark}" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      </g>
+    `;
+  } else if (safeMood === 'sad') {
+    eyes = `
+      <g class="pg-eye-left">
+        <ellipse cx="108" cy="120" rx="13" ry="14" fill="#FFFFFF" stroke="${furOutline}" stroke-width="1.2"/>
+        <g class="pg-pupil">
+          <ellipse cx="109" cy="123" rx="8.8" ry="10" fill="${eyeDark}"/>
+          <circle cx="106" cy="119" r="3.4" fill="#FFFFFF"/>
+          <circle cx="112" cy="126" r="1.6" fill="#FFFFFF" opacity="0.8"/>
+        </g>
+        <path d="M98 131 Q95 139 99 144 Q103 139 100 131 Z" fill="#60A5FA" opacity="0.9"/>
+      </g>
+      <g class="pg-eye-right">
+        <ellipse cx="162" cy="120" rx="13" ry="14" fill="#FFFFFF" stroke="${furOutline}" stroke-width="1.2"/>
+        <g class="pg-pupil">
+          <ellipse cx="161" cy="123" rx="8.8" ry="10" fill="${eyeDark}"/>
+          <circle cx="158" cy="119" r="3.4" fill="#FFFFFF"/>
+          <circle cx="164" cy="126" r="1.6" fill="#FFFFFF" opacity="0.8"/>
+        </g>
+      </g>
+      <g class="pg-brows">
+        <path d="M97 104 Q106 101 118 96" stroke="${horn}" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+        <path d="M173 104 Q164 101 152 96" stroke="${horn}" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      </g>
+    `;
+    mouth = `
+      <g class="pg-mouth">
+        <path d="M128 136 Q135 140 142 136" stroke="${eyeDark}" stroke-width="3.1" stroke-linecap="round" fill="none"/>
+        <path d="M123 151 Q135 141 147 151" stroke="${eyeDark}" stroke-width="3.5" stroke-linecap="round" fill="none"/>
       </g>
     `;
   } else {

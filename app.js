@@ -3691,7 +3691,7 @@ function renderLessonView(course) {
 
   return `
     <div class="drill-topbar">
-      <button class="icon-btn drill-exit-btn" data-nav="syllabus" title="Exit" aria-label="Exit">${uiIcon('x', 18)}</button>
+      <button class="icon-btn drill-exit-btn" data-exit-lesson-confirm="true" title="Exit" aria-label="Exit">${uiIcon('x', 18)}</button>
       <div class="progress-track drill-progress"><div class="progress-fill" style="width:${pct}%"></div></div>
       <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
       <span class="hud-chip" style="color:#f43f5e;">${uiIcon('heart', 16)} ${state.progress.chillMode ? '∞' : `${state.progress.hearts}/5`}</span>
@@ -10250,6 +10250,7 @@ function render() {
     ${renderResolvedReportModal()}
     ${renderAchievementUnlockModal()}
     ${renderPermissionPromptModal()}
+    ${renderLessonExitModal()}
     ${renderAppGuideModal(course)}
     ${renderPremiumPromoModal()}
     ${isActiveDrill ? '' : renderUpdateModal()}
@@ -10260,6 +10261,7 @@ function render() {
   attachResolvedReportModalEvents();
   attachAchievementUnlockModalEvents();
   attachPermissionPromptModalEvents();
+  attachLessonExitModalEvents();
   publishLearningContext(course);
   if (preserveScrollY !== null && (state.view === 'settings' || state.view === 'profile')) {
     window.scrollTo(0, preserveScrollY);
@@ -10788,10 +10790,77 @@ function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = f
   });
 }
 
+function isLessonInProgress() {
+  return Boolean(
+    state.view === 'lesson' &&
+    state.lessonSession &&
+    Array.isArray(state.lessonSession.exercises) &&
+    state.lessonSession.index < state.lessonSession.exercises.length
+  );
+}
+
+function renderLessonExitModal() {
+  if (!state.showLessonExitModal) return '';
+  return `
+    <div class="ol-select-overlay" id="lesson-exit-modal-backdrop" role="dialog" aria-modal="true" aria-label="Leave lesson confirmation" style="z-index:1200;">
+      <div class="ol-select-modal" style="max-width:380px;text-align:center;padding:24px 20px;display:grid;gap:14px;justify-items:center;">
+        <div style="line-height:0;">${renderMascot('sad', { size: 112, premium: isPremiumEdition() })}</div>
+        <div style="display:grid;gap:6px;">
+          <div style="font-family:var(--font-display);font-size:21px;font-weight:800;color:var(--text);">Wait, don't go!</div>
+          <div style="font-size:13.5px;color:var(--text-muted);line-height:1.45;">
+            You'll lose your progress in this lesson if you leave now.
+          </div>
+        </div>
+        <div style="display:grid;gap:8px;width:100%;margin-top:4px;">
+          <button type="button" class="btn btn-primary" id="lesson-exit-stay-btn" style="width:100%;justify-content:center;">Keep Learning</button>
+          <button type="button" class="btn btn-danger" id="lesson-exit-leave-btn" style="width:100%;justify-content:center;">Leave Lesson</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function attachLessonExitModalEvents() {
+  document.querySelectorAll('[data-exit-lesson-confirm]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isLessonInProgress()) {
+        state.showLessonExitModal = true;
+        render();
+      } else {
+        state.lessonSession = null;
+        state.view = 'syllabus';
+        render();
+      }
+    });
+  });
+  const backdrop = document.getElementById('lesson-exit-modal-backdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        state.showLessonExitModal = false;
+        render();
+      }
+    });
+  }
+  document.getElementById('lesson-exit-stay-btn')?.addEventListener('click', () => {
+    state.showLessonExitModal = false;
+    render();
+  });
+  document.getElementById('lesson-exit-leave-btn')?.addEventListener('click', () => {
+    state.showLessonExitModal = false;
+    state.lessonSession = null;
+    state.view = 'syllabus';
+    render();
+  });
+}
+
 // #20: Proper Back / Swipe-Back Navigation Handler for Android, Desktop & Mobile Web
 window.__handleAppBackButton = () => {
   const rb = document.getElementById('roughbook-modal-backdrop');
   if (rb) { rb.remove(); return true; }
+  if (state.showLessonExitModal) { state.showLessonExitModal = false; render(); return true; }
   if (state.showFeedbackModal) { state.showFeedbackModal = false; render(); return true; }
   if (state.showAddCourseModal) { state.showAddCourseModal = false; render(); return true; }
   if (state.showAppGuide) { state.showAppGuide = false; render(); return true; }
@@ -10800,6 +10869,11 @@ window.__handleAppBackButton = () => {
   if (state.wordPopup) { state.wordPopup = null; render(); return true; }
   if (state.view === 'characters' && (state.drawSession || state.scriptDrill)) {
     closeCharacterSubView();
+    return true;
+  }
+  if (isLessonInProgress()) {
+    state.showLessonExitModal = true;
+    render();
     return true;
   }
   if (state.view === 'lesson' || state.view === 'guidebook' || state.view === 'placement') {
