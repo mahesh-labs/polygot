@@ -315,14 +315,13 @@ export function registerCommunityNode(def, { persist = false } = {}) {
 
 let _lastRegistryFetchAt = 0;
 
-export async function loadLiveNodeRegistry({ apiBaseUrl = '', githubRepo = '', branch = 'main', force = false } = {}) {
+export async function loadLiveNodeRegistry({ apiNodesUrl = '', githubRepo = '', branch = 'main', force = false } = {}) {
   if (!force && Date.now() - _lastRegistryFetchAt < 60_000) {
     return { ok: true, count: registryMap.size, cached: true };
   }
   _lastRegistryFetchAt = Date.now();
   const sources = ['./courses/nodes/registry.json'];
-  const cleanApi = String(apiBaseUrl || '').replace(/\/+$/, '');
-  if (cleanApi) sources.push(`${cleanApi}/api/nodes`);
+  if (apiNodesUrl) sources.push(String(apiNodesUrl));
   if (githubRepo) {
     sources.push(`https://raw.githubusercontent.com/${githubRepo}/${encodeURIComponent(branch)}/courses/nodes/registry.json`);
   }

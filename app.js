@@ -15,7 +15,7 @@ import {
   registerCommunityNode,
   buildAiNodeDocs,
   DECLARATIVE_BLOCK_TYPES
-} from './src/nodeRenderer.js?v=179';
+} from './src/nodeRenderer.js?v=180';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
 import { renderMascot, initMascotInteractions } from './src/mascot.js';
