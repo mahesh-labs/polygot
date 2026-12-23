@@ -1300,6 +1300,29 @@
     let _studioPendingCloudSnap = null;
     const LOCAL_SAVED_MS_KEY = 'polygot_studio_local_saved_ms_v1';
     const LOCAL_SAVED_REV_KEY = 'polygot_studio_local_saved_rev_v1';
+    const LOCAL_DRAFT_LS_MS_KEY = 'polygot_studio_draft_ls_ms_v1';
+    const LOCAL_LS_COMPLETE_KEY = 'polygot_studio_ls_complete_v1';
+    const ADMIN_EDITED_CHARS_KEY = 'polygot_studio_edited_chars_v1';
+    let _lsStorageDegraded = false;
+    function markLsDegraded(reason = '') {
+      _lsStorageDegraded = true;
+      try { localStorage.setItem(LOCAL_LS_COMPLETE_KEY, '0'); } catch {}
+      if (reason && typeof console !== 'undefined') console.warn('[Studio storage degraded]', reason);
+    }
+    function readLocalDraftLsTimestamp() {
+      try { return Number(localStorage.getItem(LOCAL_DRAFT_LS_MS_KEY) || 0) || 0; } catch { return 0; }
+    }
+    function readPersistedEditedChars() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(ADMIN_EDITED_CHARS_KEY) || '[]');
+        return Array.isArray(arr) ? arr.filter((g) => typeof g === 'string' && g) : [];
+      } catch {
+        return [];
+      }
+    }
+    function persistAdminEditedChars() {
+      try { localStorage.setItem(ADMIN_EDITED_CHARS_KEY, JSON.stringify(Array.from(adminEditedChars))); } catch {}
+    }
 
     const AI_GUIDELINES_PROMPT = `You are an expert language teacher designing a course JSON file for Polygot (https://github.com/mahesh-labs/polygot).
 
@@ -1805,9 +1828,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try {
         localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(_ghostShapesMemCache));
       } catch {
+        markLsDegraded('ghostShapes quota exceeded');
         if (!_ghostShapesQuotaWarned) {
           _ghostShapesQuotaWarned = true;
-          try { showStatus('⚠️ Browser storage full — split shape layers kept in memory this session. Export/Publish soon.', 7000); } catch {}
+          try { showStatus('⚠️ Browser storage full — split shape layers auto-saved to IndexedDB (unlimited).', 7000); } catch {}
         }
       }
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
@@ -2638,7 +2662,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let adminLoadedPackFile = typeof savedStudioView.adminLoadedPackFile === 'string' ? savedStudioView.adminLoadedPackFile : '';
     let initialPackRestoring = Boolean(adminLoadedPackFile);
     let adminLoadedPackRaw = null;
-    let adminEditedChars = new Set(Object.keys(loadAdminStrokeOverrides()));
+    let adminEditedChars = new Set([...Object.keys(loadAdminStrokeOverrides()), ...readPersistedEditedChars()]);
     let adminEditedScriptLangs = new Set(Object.keys(loadAdminScriptOverrides()));
     let scriptSetUndoStack = []; // [{ lang, tabs, selectedGlyph, glyphBackup? }]
     let scriptSetRedoStack = [];
@@ -3732,16 +3756,52 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       `;
     }
 
+    function capStrokePointsForServer(poly, maxPts = 360, isNormalized = false) {
+      if (!Array.isArray(poly) || poly.length <= maxPts) return poly;
+      // Simplify in pixel-equivalent space so normalized [0..1] curves keep every corner & loop!
+      const scale = isNormalized ? 420 : 1;
+      const pxPoly = isNormalized ? poly.map(([x, y]) => [x * scale, y * scale]) : poly;
+      let eps = 0.8;
+      let cur = pxPoly;
+      while (cur.length > maxPts && eps <= 16) {
+        cur = simplifyCanvasStroke(pxPoly, eps);
+        eps *= 1.4;
+      }
+      if (cur.length > maxPts) {
+        const step = (cur.length - 1) / (maxPts - 1);
+        const out = [];
+        for (let i = 0; i < maxPts - 1; i++) out.push(cur[Math.round(i * step)]);
+        out.push(cur[cur.length - 1]);
+        cur = out;
+      }
+      return isNormalized
+        ? cur.map(([x, y]) => [Number((x / scale).toFixed(4)), Number((y / scale).toFixed(4))])
+        : cur;
+    }
+
     async function publishAdminStrokesLive() {
       if (adminPublishingStrokes) return;
+      // Auto-commit any active curve edit BEFORE publishing so latest curve tweaks are never dropped!
+      if (typeof window._studioCommitPendingPenCurve === 'function') {
+        try { window._studioCommitPendingPenCurve({ silent: true }); } catch {}
+      }
       const toPublish = {};
+      const skippedGlyphs = [];
       adminEditedChars.forEach((g) => {
         if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
-          toPublish[g] = draft.characterStrokes[g];
+          if (g.length > 8 || draft.characterStrokes[g].length > 32) {
+            skippedGlyphs.push(g);
+            return;
+          }
+          toPublish[g] = draft.characterStrokes[g].map((st) =>
+            Array.isArray(st) && st.length > 360 ? capStrokePointsForServer(st, 360, true) : st
+          );
         }
       });
       if (!Object.keys(toPublish).length && selectedStrokeChar && Array.isArray(draft.characterStrokes?.[selectedStrokeChar]) && draft.characterStrokes[selectedStrokeChar].length) {
-        toPublish[selectedStrokeChar] = draft.characterStrokes[selectedStrokeChar];
+        toPublish[selectedStrokeChar] = draft.characterStrokes[selectedStrokeChar].map((st) =>
+          Array.isArray(st) && st.length > 360 ? capStrokePointsForServer(st, 360, true) : st
+        );
       }
       const scriptOverridesToPublish = {};
       const adminScriptOv = loadAdminScriptOverrides();
@@ -3831,11 +3891,16 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         // Also update local cache immediately so both Studio & Web app reflect it right away
         const overrides = { ...loadAdminStrokeOverrides(), ...toPublish };
         saveAdminStrokeOverrides(overrides);
-        await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl);
+        persistAdminEditedChars();
+        await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true });
+        if (typeof flushStudioLocalAutoSave === 'function') flushStudioLocalAutoSave();
         const parts = [];
         if (data.savedCount) parts.push(`${data.savedCount} character stroke(s)`);
         if (data.savedScripts) parts.push(`${data.savedScripts} script group layout(s)`);
-        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web! (${data.totalCount} total live custom glyphs)`);
+        const warnPartial = (keys.length && Number.isFinite(data.savedCount) && data.savedCount < keys.length)
+          ? ` ⚠️ (${keys.length - data.savedCount} glyph(s) skipped by server limits!)`
+          : (skippedGlyphs.length ? ` ⚠️ (${skippedGlyphs.length} glyph(s) exceeded limit)` : '');
+        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web! (${data.totalCount} total live custom glyphs)${warnPartial}`, warnPartial ? 7500 : 4000);
       } catch (err) {
         showStatus(`Publish error: ${err?.message || 'Could not publish strokes.'}`);
       } finally {
@@ -4023,16 +4088,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (json) {
           localStorage.setItem(DRAFT_KEY, json);
           if (changed && _studioStartupReady && !_studioIsApplyingSession) {
-            markLocalSavedTimestamp(Date.now());
+            const nowMs = Date.now();
+            markLocalSavedTimestamp(nowMs);
+            try { localStorage.setItem(LOCAL_DRAFT_LS_MS_KEY, String(nowMs)); } catch {}
           }
+          persistAdminEditedChars();
         }
         if (json && !_isRestoringGlobalDraft && activeTab !== 'strokes') {
           captureGlobalDraftUndo(json);
         }
       } catch (err) {
+        markLsDegraded('draft quota exceeded');
         if (!_draftQuotaWarned) {
           _draftQuotaWarned = true;
-          try { showStatus('⚠️ Browser localStorage is full — auto-saving all changes & undo history to IndexedDB instead.', 7000); } catch {}
+          try { showStatus('⚠️ Browser localStorage is full — auto-saving all changes & undo history to IndexedDB (unlimited).', 7000); } catch {}
         }
       }
       if (changed && _studioStartupReady && !_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
@@ -4273,9 +4342,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try {
         localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(_penNodesMemCache));
       } catch {
+        markLsDegraded('penNodes quota exceeded');
         if (!_penNodesQuotaWarned) {
           _penNodesQuotaWarned = true;
-          try { showStatus('⚠️ Browser storage full — Bézier curve handles kept in memory this session. Export/Publish soon.', 7000); } catch {}
+          try { showStatus('⚠️ Browser storage full — Bézier curve handles auto-saved to IndexedDB (unlimited).', 7000); } catch {}
         }
       }
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
@@ -5837,6 +5907,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         guideLines: loadAllWritingGuideLines(),
         strokeWidths: readStrokeWidthsStore(),
         adminStrokeOverrides: loadAdminStrokeOverrides(),
+        adminEditedChars: Array.from(adminEditedChars),
         adminScriptOverrides: loadAdminScriptOverrides(),
         viewState: {
           activeTab,
@@ -5889,26 +5960,32 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!snap || typeof snap !== 'object' || !snap.draft || !Array.isArray(snap.draft.sections)) return false;
       _studioIsApplyingSession = true;
       try {
+        let allLsOk = true;
         draft = JSON.parse(JSON.stringify(snap.draft));
         if (snap.penNodes && typeof snap.penNodes === 'object') {
           _penNodesMemCache = JSON.parse(JSON.stringify(snap.penNodes));
-          try { localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(_penNodesMemCache)); } catch {}
+          try { localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(_penNodesMemCache)); } catch { allLsOk = false; }
         }
         if (snap.ghostShapes && typeof snap.ghostShapes === 'object') {
           _ghostShapesMemCache = JSON.parse(JSON.stringify(snap.ghostShapes));
           globalThis.__polygotGhostShapes = _ghostShapesMemCache;
-          try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(_ghostShapesMemCache)); } catch {}
+          try { localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(_ghostShapesMemCache)); } catch { allLsOk = false; }
         }
         if (snap.guideLines && typeof snap.guideLines === 'object') {
           _writingGuideLinesCache = JSON.parse(JSON.stringify(snap.guideLines));
-          try { localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(_writingGuideLinesCache)); } catch {}
+          try { localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(_writingGuideLinesCache)); } catch { allLsOk = false; }
         }
         if (snap.strokeWidths && typeof snap.strokeWidths === 'object') {
-          try { localStorage.setItem(STROKE_WIDTHS_STORAGE_KEY, JSON.stringify(snap.strokeWidths)); } catch {}
+          try { localStorage.setItem(STROKE_WIDTHS_STORAGE_KEY, JSON.stringify(snap.strokeWidths)); } catch { allLsOk = false; }
         }
+        const mergedEdited = new Set(Array.isArray(snap.adminEditedChars) ? snap.adminEditedChars : []);
         if (snap.adminStrokeOverrides && typeof snap.adminStrokeOverrides === 'object') {
           saveAdminStrokeOverrides(snap.adminStrokeOverrides);
-          adminEditedChars = new Set(Object.keys(snap.adminStrokeOverrides));
+          Object.keys(snap.adminStrokeOverrides).forEach((k) => mergedEdited.add(k));
+        }
+        if (mergedEdited.size) {
+          adminEditedChars = mergedEdited;
+          persistAdminEditedChars();
         }
         if (snap.adminScriptOverrides && typeof snap.adminScriptOverrides === 'object') {
           saveAdminScriptOverrides(snap.adminScriptOverrides);
@@ -5969,10 +6046,19 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const draftJson = JSON.stringify(draft);
         _lastGlobalDraftSnap = draftJson;
         _lastSavedDraftJson = draftJson;
-        try { localStorage.setItem(DRAFT_KEY, draftJson); } catch {}
+        try { localStorage.setItem(DRAFT_KEY, draftJson); } catch { allLsOk = false; }
         const restoredMs = Number(snap.savedAtMs) || Date.parse(snap.savedAt || '') || Date.now();
         _studioSessionRev = Math.max(_studioSessionRev, Number(snap.revision) || 0);
         markLocalSavedTimestamp(restoredMs, _studioSessionRev);
+        if (allLsOk) {
+          _lsStorageDegraded = false;
+          try {
+            localStorage.setItem(LOCAL_DRAFT_LS_MS_KEY, String(restoredMs));
+            localStorage.setItem(LOCAL_LS_COMPLETE_KEY, '1');
+          } catch {}
+        } else {
+          markLsDegraded('snapshot exceeded localStorage quota');
+        }
         saveStudioViewState();
         _studioSessionDirty = false;
         _studioLastCloudSavedAt = restoredMs;
@@ -5988,10 +6074,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
     async function saveStudioSessionNow({ manual = false } = {}) {
       if (_studioSessionSaving) return;
+      if (manual && typeof window._studioCommitPendingPenCurve === 'function') {
+        try { window._studioCommitPendingPenCurve({ silent: true }); } catch {}
+      }
       const gUser = getCurrentGoogleUser();
       const localSnap = buildStudioSessionSnapshot({ forCloud: false });
       const idbOk = await idbWriteStudioSession(localSnap);
-      if (idbOk) markLocalSavedTimestamp(localSnap.savedAtMs, localSnap.revision);
+      if (idbOk) {
+        try { localStorage.setItem(LOCAL_SAVED_REV_KEY, String(localSnap.revision)); } catch {}
+      }
       if (!gUser) {
         updateSaveSessionButtonUI('local', 'Autosaved locally in IndexedDB. Sign in with Google to back up to your account.');
         if (manual) showStatus('Saved locally (IndexedDB). Sign in with Google to back up to your account.');
@@ -6090,7 +6181,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!_studioStartupReady || _studioIsApplyingSession) return;
       if (_studioIdbTimer) { clearTimeout(_studioIdbTimer); _studioIdbTimer = null; }
       const snap = buildStudioSessionSnapshot({ forCloud: false });
-      markLocalSavedTimestamp(snap.savedAtMs, snap.revision);
+      // NEVER bump LOCAL_DRAFT_LS_MS_KEY here — only saveDraft() bumps it when localStorage actually succeeds!
+      try { localStorage.setItem(LOCAL_SAVED_REV_KEY, String(snap.revision)); } catch {}
       idbWriteStudioSession(snap).catch(() => {});
     }
     function scheduleStudioAutoSave() {
@@ -6101,7 +6193,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       _studioIdbTimer = setTimeout(() => {
         _studioIdbTimer = null;
         const snap = buildStudioSessionSnapshot({ forCloud: false });
-        markLocalSavedTimestamp(snap.savedAtMs, snap.revision);
+        // Only update revision; never overwrite LOCAL_DRAFT_LS_MS_KEY unless DRAFT_KEY write succeeded!
+        try { localStorage.setItem(LOCAL_SAVED_REV_KEY, String(snap.revision)); } catch {}
         idbWriteStudioSession(snap).then((ok) => {
           if (ok && !_studioSessionSaving && _studioSessionDirty && !_studioCloudCheckDone) {
             updateSaveSessionButtonUI('local');
@@ -9416,12 +9509,13 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         window._studioActiveStrokeUndo = performStrokeUndo;
         window._studioActiveStrokeRedo = performStrokeRedo;
 
-        const commitPenCurve = () => {
-          if (pendingPenNodes.length < 2) return;
-          const poly = samplePenNodesToPolyline(pendingPenNodes);
+        const commitPenCurve = ({ silent = false } = {}) => {
+          if (pendingPenNodes.length < 2) return false;
+          const polyRaw = samplePenNodesToPolyline(pendingPenNodes);
+          const poly = capStrokePointsForServer(polyRaw, 360);
           if (poly.length < 2) {
-            showStatus('Curve needs at least 2 distinct points before finishing.');
-            return;
+            if (!silent) showStatus('Curve needs at least 2 distinct points before finishing.');
+            return false;
           }
           pushStrokeUndoSnapshot(glyph);
           const norm = poly.map(pxToNorm);
@@ -9453,7 +9547,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             setStrokeSelection([targetIdx], targetIdx);
           }
           saveDraft();
-          render();
+          if (!silent) render();
+          return true;
+        };
+        window._studioCommitPendingPenCurve = (opts = {}) => {
+          if (replacingStrokeIdx !== null && pendingPenNodes.length >= 2) {
+            return commitPenCurve({ silent: Boolean(opts.silent) });
+          }
+          return false;
         };
 
         if (canvas) {
@@ -10435,6 +10536,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               // Record anchor/handle drag into Undo stack ONLY when actually moved
               if (finishedDrag.moved && !finishedDrag.alreadyPushed && finishedDrag.preDragSnap) {
                 pushStrokeUndoSnapshot(glyph, finishedDrag.preDragSnap);
+                scheduleSaveStudioViewState();
               }
               // Update toolbar in place — NEVER call render() here so <canvas> stays alive & dblclick works!
               drawStudioCanvas();
@@ -11464,6 +11566,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           }
         });
         document.getElementById('admin-stroke-tab-select')?.addEventListener('change', (e) => {
+          if (typeof window._studioCommitPendingPenCurve === 'function') {
+            try { window._studioCommitPendingPenCurve({ silent: true }); } catch {}
+          }
           adminStrokeTabId = e.target.value;
           const list = getScriptGlyphsForLang(adminStrokeLang, adminStrokeTabId);
           if (list.length) selectedStrokeChar = list[0].glyph;
@@ -11710,6 +11815,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
         document.querySelectorAll('[data-pick-stroke-char]').forEach((b) => {
           b.addEventListener('click', () => {
+            // Auto-commit any active curve edit before switching characters instead of discarding it!
+            if (typeof window._studioCommitPendingPenCurve === 'function') {
+              try { window._studioCommitPendingPenCurve({ silent: true }); } catch {}
+            }
             selectedStrokeChar = b.dataset.pickStrokeChar;
             if (!draft.characterStrokes[selectedStrokeChar]) {
               const rawDb = getRawStrokeDb();
@@ -11731,7 +11840,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         document.querySelectorAll('[data-stroke-mode]').forEach((b) => {
           b.addEventListener('click', () => {
             if (b.dataset.strokeMode === strokeInputMode) return;
-            if (pendingPenNodes.length || pendingWaypoints.length) {
+            // Auto-commit any active curve edit when switching tools instead of discarding it!
+            if (strokeInputMode === 'pen' && replacingStrokeIdx !== null && pendingPenNodes.length >= 2) {
+              if (typeof window._studioCommitPendingPenCurve === 'function') {
+                try { window._studioCommitPendingPenCurve({ silent: true }); } catch {}
+              }
+            } else if (pendingPenNodes.length || pendingWaypoints.length) {
               pushStrokeUndoSnapshot(glyph);
             }
             strokeInputMode = b.dataset.strokeMode;
@@ -12394,9 +12508,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 };
               });
               const sampledPx = samplePenNodesToPolyline(pxNodes);
-              mergedPolyNorm = sampledPx.length >= 2 ? sampledPx.map(pxToNorm) : [...stA, ...stB];
+              const cappedPx = capStrokePointsForServer(sampledPx, 360, false);
+              mergedPolyNorm = cappedPx.length >= 2 ? cappedPx.map(pxToNorm) : capStrokePointsForServer([...stA, ...stB], 360, true);
             } else {
-              mergedPolyNorm = [...stA, ...stB];
+              mergedPolyNorm = capStrokePointsForServer([...stA, ...stB], 360, true);
             }
 
             arr.splice(idx, 2, mergedPolyNorm);
@@ -12832,15 +12947,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try {
         const localSnap = await idbReadStudioSession();
         if (localSnap?.draft && Array.isArray(localSnap.draft.sections)) {
-          const lsMs = readLocalSavedTimestamp();
+          const lsDraftMs = readLocalDraftLsTimestamp();
+          const lsComplete = (() => { try { return localStorage.getItem(LOCAL_LS_COMPLETE_KEY) !== '0'; } catch { return false; } })();
           const snapMs = Number(localSnap.savedAtMs) || Date.parse(localSnap.savedAt || '') || 0;
           const curStrokeCount = Object.keys(draft?.characterStrokes || {}).length;
           const snapStrokeCount = Object.keys(localSnap.draft.characterStrokes || {}).length;
           const snapUndoCount = Array.isArray(localSnap.history?.studioUndoTimeline) ? localSnap.history.studioUndoTimeline.length : 0;
           const shouldRestore =
-            (lsMs > 0 && snapMs > lsMs) ||
-            (lsMs === 0 && curStrokeCount === 0 && snapStrokeCount > 0) ||
-            (lsMs === 0 && snapUndoCount > 0 && snapStrokeCount >= curStrokeCount);
+            !lsComplete ||
+            (snapMs > lsDraftMs) ||
+            (lsDraftMs === 0 && curStrokeCount === 0 && snapStrokeCount > 0) ||
+            (lsDraftMs === 0 && snapUndoCount > 0 && snapStrokeCount >= curStrokeCount);
           if (shouldRestore) {
             applyStudioSessionSnapshot(localSnap, { source: 'local' });
           } else if (snapMs > 0) {
