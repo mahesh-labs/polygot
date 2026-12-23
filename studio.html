@@ -11964,7 +11964,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           };
           animFrameId = requestAnimationFrame(tick);
         });
-        // #3: Merge last point of Stroke i directly with first point of Stroke i+1
+        // #3: Lossless Cubic Bézier Merge — preserves exact shape of BOTH strokes with zero seam distortion!
         document.querySelectorAll('[data-stroke-merge]').forEach((b) => {
           b.addEventListener('click', () => {
             const idx = Number(b.dataset.strokeMerge);
@@ -11973,24 +11973,79 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             pushStrokeUndoSnapshot(glyph);
             const stA = Array.isArray(arr[idx]) ? arr[idx].map((p) => [...p]) : [];
             const stB = Array.isArray(arr[idx + 1]) ? arr[idx + 1].map((p) => [...p]) : [];
-            const merged = [...stA, ...stB];
-            arr.splice(idx, 2, merged);
-            // Clear merged pen nodes & shift subsequent indices down so curve handles stay matched to their stroke!
             const penStore = readPenNodesStore();
             const oldMap = penStore[glyph] || {};
+            const penA = oldMap[String(idx)];
+            const penB = oldMap[String(idx + 1)];
+
+            const cloneNormNode = (nd) => ({
+              p: [Number(nd.p[0]), Number(nd.p[1])],
+              hIn: nd.hIn ? [Number(nd.hIn[0]), Number(nd.hIn[1])] : null,
+              hOut: nd.hOut ? [Number(nd.hOut[0]), Number(nd.hOut[1])] : null
+            });
+            const strokeToExactNodes = (st, savedPen) => {
+              if (Array.isArray(savedPen) && savedPen.length >= 2 && penNodesMatchStroke(savedPen, st)) {
+                return savedPen.map(cloneNormNode);
+              }
+              if (st.length < 2) return [];
+              // Convert polyline directly without lossy RDP so curve fidelity is 100% preserved
+              return st.map((p) => ({ p: [Number(p[0]), Number(p[1])], hIn: null, hOut: null }));
+            };
+
+            const nodesA = strokeToExactNodes(stA, penA);
+            const nodesB = strokeToExactNodes(stB, penB);
+            let mergedNormNodes = [];
+            let mergedPolyNorm = [];
+            if (nodesA.length >= 2 && nodesB.length >= 2) {
+              const lastA = nodesA[nodesA.length - 1];
+              const firstB = nodesB[0];
+              const seamDist = Math.hypot(lastA.p[0] - firstB.p[0], lastA.p[1] - firstB.p[1]);
+              if (seamDist < 0.025) {
+                // Weld touching seam into one exact corner/junction node keeping A's hIn and B's hOut!
+                const welded = {
+                  p: [lastA.p[0], lastA.p[1]],
+                  hIn: lastA.hIn ? [...lastA.hIn] : null,
+                  hOut: firstB.hOut ? [...firstB.hOut] : null
+                };
+                mergedNormNodes = [...nodesA.slice(0, -1), welded, ...nodesB.slice(1)];
+              } else {
+                // Keep both endpoints as crisp independent nodes (zero swooping spline pull across the gap!)
+                lastA.hOut = null;
+                firstB.hIn = null;
+                mergedNormNodes = [...nodesA, ...nodesB];
+              }
+              const pxNodes = mergedNormNodes.map((nd) => {
+                const [x, y] = normToPx(nd.p);
+                return {
+                  x,
+                  y,
+                  hIn: nd.hIn ? normToPx(nd.hIn) : null,
+                  hOut: nd.hOut ? normToPx(nd.hOut) : null
+                };
+              });
+              const sampledPx = samplePenNodesToPolyline(pxNodes);
+              mergedPolyNorm = sampledPx.length >= 2 ? sampledPx.map(pxToNorm) : [...stA, ...stB];
+            } else {
+              mergedPolyNorm = [...stA, ...stB];
+            }
+
+            arr.splice(idx, 2, mergedPolyNorm);
+            // Save merged Bézier pen nodes at idx & shift subsequent indices down so handles stay matched!
             const nextMap = {};
             Object.entries(oldMap).forEach(([k, val]) => {
               const idxNum = Number(k);
               if (idxNum < idx) nextMap[String(idxNum)] = val;
               else if (idxNum > idx + 1) nextMap[String(idxNum - 1)] = val;
             });
+            if (mergedNormNodes.length >= 2) nextMap[String(idx)] = mergedNormNodes;
             setPenNodesMapForGlyph(glyph, nextMap);
             clearLayerTransformBaselinesForGlyph(glyph);
             replacingStrokeIdx = null;
             selectedLayerIdx = idx;
+            selectedLayerIndices = [idx];
             adminEditedChars.add(glyph);
             saveDraft();
-            showStatus(`Merged Stroke ${idx + 1} + Stroke ${idx + 2} into one stroke (Undo with Ctrl+Z).`);
+            showStatus(`Merged Stroke ${idx + 1} + Stroke ${idx + 2} cleanly (Undo with Ctrl+Z).`);
             render();
           });
         });

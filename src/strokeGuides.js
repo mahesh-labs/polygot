@@ -32,21 +32,31 @@ let ADMIN_STROKE_OVERRIDES = {};
 let LIVE_STROKE_OVERRIDES = {};
 let preloadPromise = null;
 let liveSyncPromise = null;
+let lastLiveSyncAt = 0;
+let prevLiveOverrideKeys = new Set();
 let loadedCount = 0;
+
+export function getLastLiveSyncAt() {
+  return lastLiveSyncAt;
+}
 
 export function loadLiveStrokeOverrides() {
   try {
     const raw = JSON.parse(localStorage.getItem(LIVE_STROKE_CACHE_KEY) || 'null');
     LIVE_STROKE_OVERRIDES = raw && typeof raw === 'object' ? raw : {};
+    prevLiveOverrideKeys = new Set(Object.keys(LIVE_STROKE_OVERRIDES));
   } catch {
     LIVE_STROKE_OVERRIDES = {};
   }
   return LIVE_STROKE_OVERRIDES;
 }
 
-export async function syncLiveStrokeGuides(apiBaseUrl = '') {
+export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, minIntervalMs = 8000 } = {}) {
   const base = String(apiBaseUrl || '').replace(/\/+$/, '');
   if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return LIVE_STROKE_OVERRIDES;
+  }
+  if (!force && lastLiveSyncAt && Date.now() - lastLiveSyncAt < minIntervalMs) {
     return LIVE_STROKE_OVERRIDES;
   }
   if (liveSyncPromise) return liveSyncPromise;
@@ -56,8 +66,16 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '') {
   })
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
+      lastLiveSyncAt = Date.now();
       if (data?.ok && data.strokes && typeof data.strokes === 'object') {
+        // Remove any previously synced keys that were deleted on the server
+        prevLiveOverrideKeys.forEach((oldKey) => {
+          if (!Object.prototype.hasOwnProperty.call(data.strokes, oldKey)) {
+            delete STROKE_DB[oldKey];
+          }
+        });
         LIVE_STROKE_OVERRIDES = { ...data.strokes };
+        prevLiveOverrideKeys = new Set(Object.keys(LIVE_STROKE_OVERRIDES));
         Object.assign(STROKE_DB, LIVE_STROKE_OVERRIDES);
         try {
           if (Object.keys(LIVE_STROKE_OVERRIDES).length) {

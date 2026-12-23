@@ -2861,11 +2861,38 @@ const WRITE_STEPS = [
   { id: 'blank', label: '4. Blank', mode: 'off', desc: 'Write freely on the blank canvas from memory' }
 ];
 
+function pushNavHistoryEntry(tag = '') {
+  try {
+    if (typeof window !== 'undefined' && window.history?.pushState) {
+      window.history.pushState({ polygotView: tag || state.view || 'syllabus' }, '');
+    }
+  } catch {}
+}
+
+function saveCharactersScrollState(glyph = null) {
+  if (state.view === 'characters' && !state.drawSession && !state.scriptDrill) {
+    state.charactersScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+  }
+  if (glyph) state.lastSelectedScriptGlyph = glyph;
+  if (state.activeScriptTab) state.lastSelectedScriptTab = state.activeScriptTab;
+}
+
+function closeCharacterSubView() {
+  state.drawSession = null;
+  state.drawController = null;
+  state.scriptDrill = null;
+  if (state.lastSelectedScriptTab) state.activeScriptTab = state.lastSelectedScriptTab;
+  state._restoreCharactersScroll = true;
+  render();
+}
+
 function openDrawSession(scriptSet, tabId, startGlyph = null) {
   const tab = resolveScriptTab(scriptSet, tabId);
   const chars = getUniqueTabChars(tab);
   const idx = startGlyph ? Math.max(0, chars.findIndex((c) => c.glyph === startGlyph)) : 0;
   const target = chars[idx];
+  saveCharactersScrollState(target?.glyph || startGlyph || null);
+  pushNavHistoryEntry('characters-draw');
 
   state.scriptDrill = null;
   state.drawSession = {
@@ -2891,6 +2918,8 @@ function openRandomWriteTest(scriptSet, tabId) {
   const tab = resolveScriptTab(scriptSet, tabId);
   const chars = getUniqueTabChars(tab);
   const sample = shuffle(chars).slice(0, Math.min(5, chars.length));
+  saveCharactersScrollState();
+  pushNavHistoryEntry('characters-write-test');
 
   state.scriptDrill = null;
   state.drawSession = {
@@ -2911,6 +2940,8 @@ function openRandomWriteTest(scriptSet, tabId) {
 }
 
 function openWordWriteSession(course) {
+  saveCharactersScrollState();
+  pushNavHistoryEntry('characters-word-write');
   const allItems = getAllItems(course);
   // Pick a balanced mix of short words and full example sentences from the active course
   const words = shuffle(allItems.filter((it) => it.term.length <= 14)).slice(0, 4);
@@ -3212,8 +3243,9 @@ function renderCharactersView(course) {
             .map((ch) => {
               const lvl = Math.min(3, state.progress.charMastery[ch.glyph] || 0);
               const pct = Math.round((lvl / 3) * 100);
+              const isLast = state.lastSelectedScriptGlyph && state.lastSelectedScriptGlyph === ch.glyph;
               return `
-              <button class="char-tile ${lvl >= 3 ? 'mastered' : ''}" data-char-tap="${escapeHtml(ch.glyph)}" data-speak-locale="${escapeHtml(scriptSet.speechLocale)}">
+              <button class="char-tile ${lvl >= 3 ? 'mastered' : ''} ${isLast ? 'is-last-selected' : ''}" data-char-tap="${escapeHtml(ch.glyph)}" data-speak-locale="${escapeHtml(scriptSet.speechLocale)}">
                 <span class="char-glyph">${hasCustomOrStackedGhost(ch.glyph) ? `<canvas data-ghost-thumb="${escapeHtml(ch.glyph)}" style="width:46px;height:42px;display:block;margin:0 auto;"></canvas>` : escapeHtml(ch.glyph)}</span>
                 <span class="char-romaji">${escapeHtml(ch.romaji)}</span>
                 <div class="char-bar"><div class="char-bar-fill" style="width:${pct}%"></div></div>
@@ -5789,7 +5821,13 @@ function attachEvents(course) {
         }
         state.view = target;
         state.studioMessage = '';
+        pushNavHistoryEntry(target);
         render();
+        if (target === 'characters') {
+          syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl).then(() => {
+            if (state.view === 'characters' && !state.drawSession && !state.scriptDrill) render();
+          }).catch(() => {});
+        }
       }
       if (!isPremiumEdition()) {
         if (justFinishedLesson) {
@@ -6810,9 +6848,7 @@ function attachEvents(course) {
     const closeDrawBtn = document.getElementById('close-draw-btn');
     if (closeDrawBtn) {
       closeDrawBtn.addEventListener('click', () => {
-        state.drawSession = null;
-        state.drawController = null;
-        render();
+        closeCharacterSubView();
       });
     }
 
@@ -7021,8 +7057,7 @@ function attachEvents(course) {
   const closeScriptBtn = document.getElementById('close-script-drill');
   if (closeScriptBtn) {
     closeScriptBtn.addEventListener('click', () => {
-      state.scriptDrill = null;
-      render();
+      closeCharacterSubView();
     });
   }
 
@@ -10229,6 +10264,27 @@ function render() {
   if (preserveScrollY !== null && (state.view === 'settings' || state.view === 'profile')) {
     window.scrollTo(0, preserveScrollY);
   }
+  if (state._restoreCharactersScroll && state.view === 'characters' && !state.drawSession && !state.scriptDrill) {
+    state._restoreCharactersScroll = false;
+    const savedY = Number(state.charactersScrollY) || 0;
+    const lastGlyph = state.lastSelectedScriptGlyph || '';
+    requestAnimationFrame(() => {
+      if (savedY > 0) window.scrollTo(0, savedY);
+      if (lastGlyph) {
+        const tiles = document.querySelectorAll('[data-char-tap]');
+        for (const t of tiles) {
+          if (t.dataset.charTap === lastGlyph) {
+            const r = t.getBoundingClientRect();
+            const vh = window.innerHeight || 720;
+            if (r.top < 72 || r.bottom > vh - 80) {
+              t.scrollIntoView({ block: 'center', behavior: 'instant' });
+            }
+            break;
+          }
+        }
+      }
+    });
+  }
 }
 
 async function loadCourseManifest(manifestUrl) {
@@ -10247,18 +10303,15 @@ async function init() {
   setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
   loadLocalState();
 
-  // Keep Android users logged in seamlessly & re-check resolved reports on foreground resume
+  // Keep Android users logged in seamlessly & re-sync strokes, content, and resolved reports on foreground resume
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       if (getGoogleSession()) {
         refreshGoogleTokenSilent(APP_CONFIG.googleAndroidClientId).catch(() => {});
       }
-      checkSubmittedReportsStatus(false).catch(() => {});
+      if (typeof window.__onAppResume === 'function') window.__onAppResume();
     }
   });
-  window.__onAppResume = () => {
-    checkSubmittedReportsStatus(false).catch(() => {});
-  };
 
   // Load active App Language i18n, syllabus, and optional local catalog in parallel for faster startup
   const [, , regResult] = await Promise.all([
@@ -10473,9 +10526,9 @@ async function init() {
   const runDeferredBootTasks = () => {
     secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
     preloadStrokeGuides()
-      .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl))
+      .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }))
       .then(() => {
-        if (state.view === 'script') render();
+        if (state.view === 'characters') render();
       })
       .catch(() => {});
     runUpdateCheck(false);
@@ -10745,6 +10798,10 @@ window.__handleAppBackButton = () => {
   if (state.showAddCoursePicker) { state.showAddCoursePicker = false; render(); return true; }
   if (state.courseInfoModalId) { state.courseInfoModalId = null; render(); return true; }
   if (state.wordPopup) { state.wordPopup = null; render(); return true; }
+  if (state.view === 'characters' && (state.drawSession || state.scriptDrill)) {
+    closeCharacterSubView();
+    return true;
+  }
   if (state.view === 'lesson' || state.view === 'guidebook' || state.view === 'placement') {
     state.lessonSession = null;
     state.placementSession = null;
@@ -10765,16 +10822,17 @@ window.__handleAppBackButton = () => {
   return false;
 };
 
-// Auto-refresh live published strokes, content manifest & widget on app resume (OTA sync)
+// Auto-refresh live published strokes, content manifest, resolved reports & widget on app resume (OTA sync)
 window.__onAppResume = () => {
   syncAndroidWidget();
+  checkSubmittedReportsStatus(false).catch(() => {});
   syncContentManifest({
     githubRepo: state.syncSettings.githubRepo,
     branch: state.syncSettings.githubBranch,
     force: false
   }).catch(() => {});
-  syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl).then(() => {
-    if (state.view === 'characters' || state.view === 'script') render();
+  syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }).then(() => {
+    if (state.view === 'characters') render();
   }).catch(() => {});
 };
 // Expose node renderer helper cleanly for modular courses & tests

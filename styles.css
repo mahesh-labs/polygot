@@ -6530,3 +6530,8 @@ select.input {
 .pulse-highlight .lesson-node {
   animation: pulseActiveNode 0.45s ease 2;
 }
+
+.char-tile.is-last-selected {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-soft, rgba(99, 102, 241, 0.28));
+}
