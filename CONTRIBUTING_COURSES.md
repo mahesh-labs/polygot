@@ -225,6 +225,16 @@ python3 scripts/sync-course-pipeline.py --check
 
 ---
 
+## Option C: Contribute Reusable Lesson Nodes (`courses/nodes/registry.json`)
+
+Polygot supports **reusable, pure-JSON declarative lesson nodes** that load live across Web, Android, and Desktop with **zero app updates** (100% Google Play & F-Droid compliant — no remote arbitrary JavaScript or raw HTML injection).
+
+- **Built-in node types**: `picture_book`, `timeline`, `guide`, `combo_intro`, `embed_module`, `writing_pad`, `quiz_card`, `dialogue`, `audio_card`.
+- **Submit a custom node**: Open **Course Studio → Nodes → + Submit Custom Node** to author a declarative `template` (using safe blocks: `heading`, `text`, `badge`, `image`, `emoji`, `audio_button`, `callout`, `list`, `checklist`, `grid`, `row`, `divider`, `button`) with `{{field}}` interpolation, preview it live, and submit it to the Review Queue (with automatic GitHub Issue fallback).
+- **AI Agent Docs**: Click **📘 AI Guide** in Studio's top bar to copy the complete prompt including every currently available built-in and community node schema.
+
+---
+
 ## Important Things to Note & Quality Guidelines
 
 1. **Never Rename Existing Concept / Item IDs:**

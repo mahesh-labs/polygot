@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23T07:30:00Z",
+  "description": "Official Polygot reusable lesson node registry. All nodes are pure-JSON declarative definitions (Google Play & F-Droid compliant, zero arbitrary remote JS).",
+  "nodes": [
+    {
+      "id": "picture_book",
+      "name": "Picture Book",
+      "icon": "📘",
+      "category": "visual",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Grid of illustrated vocabulary or story cards with image or emoji, transliteration, caption, and audio button.",
+      "schema": {
+        "type": "picture_book",
+        "pages": [
+          {
+            "title": "string (required)",
+            "term": "string (optional spoken text)",
+            "romaji": "string (optional transliteration)",
+            "caption": "string (optional)",
+            "emoji": "string (optional fallback)",
+            "imageUrl": "string (https/relative image URL)",
+            "locale": "string (optional BCP-47 locale)"
+          }
+        ]
+      },
+      "example": {
+        "type": "picture_book",
+        "pages": [
+          {
+            "emoji": "🐘",
+            "title": "ആന",
+            "term": "ആന",
+            "romaji": "aana",
+            "caption": "Elephant — a gentle giant featured in Kerala festivals."
+          },
+          {
+            "emoji": "🍃",
+            "title": "ഇല",
+            "term": "ഇല",
+            "romaji": "ila",
+            "caption": "Leaf — used in traditional feasts (sadya)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "timeline",
+      "name": "Timeline",
+      "icon": "🗓️",
+      "category": "culture",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Vertical ordered timeline of cultural, historical, or language evolution milestones with date badges.",
+      "schema": {
+        "type": "timeline",
+        "events": [
+          {
+            "date": "string (year or era)",
+            "title": "string (required)",
+            "detail": "string (optional description)"
+          }
+        ]
+      },
+      "example": {
+        "type": "timeline",
+        "events": [
+          { "date": "9th c.", "title": "Old script origins", "detail": "Early regional inscriptions shaped modern letterforms." },
+          { "date": "Today", "title": "Modern digital script", "detail": "Standardized Unicode spelling across phones and books." }
+        ]
+      }
+    },
+    {
+      "id": "guide",
+      "name": "Grammar & Culture Guide",
+      "icon": "📖",
+      "category": "reference",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Formatted study guide with summary callout, explanation sections, and interactive learner checklist.",
+      "schema": {
+        "type": "guide",
+        "summary": "string (optional callout)",
+        "sections": [{ "heading": "string", "body": "string" }],
+        "checklist": ["string"]
+      },
+      "example": {
+        "type": "guide",
+        "summary": "Pay attention to short vs. long vowel duration — it changes word meaning!",
+        "sections": [
+          { "heading": "Polite Greetings", "body": "Use respectful endings when speaking to elders or strangers." }
+        ],
+        "checklist": [
+          "Listen to each vowel pair twice",
+          "Trace the letter outline in the drawing board"
+        ]
+      }
+    },
+    {
+      "id": "combo_intro",
+      "name": "Side-by-Side Comparison",
+      "icon": "🔀",
+      "category": "reference",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Two-column comparison cards contrasting two languages, dialects, registers, or script forms.",
+      "schema": {
+        "type": "combo_intro",
+        "pairs": [
+          {
+            "langA": "string",
+            "textA": "string",
+            "romajiA": "string (optional)",
+            "langB": "string",
+            "textB": "string",
+            "romajiB": "string (optional)",
+            "meaning": "string (optional)"
+          }
+        ]
+      },
+      "example": {
+        "type": "combo_intro",
+        "pairs": [
+          {
+            "langA": "Formal",
+            "textA": "Guten Tag",
+            "langB": "Casual",
+            "textB": "Hallo",
+            "meaning": "Hello"
+          }
+        ]
+      }
+    },
+    {
+      "id": "embed_module",
+      "name": "Embedded Unit Link",
+      "icon": "🔗",
+      "category": "navigation",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Reference card that links learners directly to a reusable base-course unit.",
+      "schema": {
+        "type": "embed_module",
+        "label": "string",
+        "courseId": "string",
+        "unitId": "string (optional)"
+      },
+      "example": {
+        "type": "embed_module",
+        "label": "Review Greetings Basics",
+        "courseId": "en-ml",
+        "unitId": "unit-1"
+      }
+    },
+    {
+      "id": "writing_pad",
+      "name": "Writing Practice Pad",
+      "icon": "✍️",
+      "category": "interactive",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Interactive handwriting callout that displays the target glyph with pronunciation and launches the Roughbook / stroke board.",
+      "schema": {
+        "type": "writing_pad",
+        "glyph": "string (required character or word)",
+        "meaning": "string (optional)",
+        "prompt": "string (optional instruction)",
+        "romaji": "string (optional)",
+        "guideMode": "arrows | full | faint | off (optional)",
+        "locale": "string (optional BCP-47 locale)"
+      },
+      "example": {
+        "type": "writing_pad",
+        "glyph": "അ",
+        "romaji": "a",
+        "meaning": "Short vowel 'a'",
+        "prompt": "Trace the curl smoothly in one steady stroke.",
+        "guideMode": "arrows"
+      }
+    },
+    {
+      "id": "quiz_card",
+      "name": "Quick Quiz Card",
+      "icon": "❓",
+      "category": "interactive",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Self-check multiple-choice card with instant visual feedback, optional hint, and explanation.",
+      "schema": {
+        "type": "quiz_card",
+        "prompt": "string (required question)",
+        "answer": "string (required exact matching option)",
+        "options": ["string (2-6 options)"],
+        "hint": "string (optional)",
+        "explanation": "string (optional shown after answering)",
+        "speak": "string (optional TTS prompt text)",
+        "locale": "string (optional BCP-47 locale)"
+      },
+      "example": {
+        "type": "quiz_card",
+        "prompt": "What does 'നന്ദി' mean?",
+        "answer": "Thank you",
+        "options": ["Hello", "Thank you", "Goodbye", "Water"],
+        "hint": "You say this after receiving help.",
+        "explanation": "നന്ദി (nandi) is the everyday way to say thank you in Malayalam.",
+        "speak": "നന്ദി"
+      }
+    },
+    {
+      "id": "dialogue",
+      "name": "Dialogue Conversation",
+      "icon": "💬",
+      "category": "speaking",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Multi-speaker conversation bubbles with transliteration, English meaning, and per-line audio playback.",
+      "schema": {
+        "type": "dialogue",
+        "title": "string (optional)",
+        "context": "string (optional setting note)",
+        "lines": [
+          {
+            "speaker": "string",
+            "text": "string (required)",
+            "romaji": "string (optional)",
+            "translation": "string (optional)",
+            "side": "left | right (optional)",
+            "locale": "string (optional BCP-47 locale)"
+          }
+        ]
+      },
+      "example": {
+        "type": "dialogue",
+        "title": "At the Tea Shop",
+        "context": "A quick morning chat",
+        "lines": [
+          { "speaker": "Asha", "text": "നമസ്കാരം!", "romaji": "Namaskaaram!", "translation": "Hello!", "side": "left" },
+          { "speaker": "Ravi", "text": "ഒരു ചായ തരൂ.", "romaji": "Oru chaaya tharoo.", "translation": "Please give me a tea.", "side": "right" }
+        ]
+      }
+    },
+    {
+      "id": "audio_card",
+      "name": "Audio Listening Card",
+      "icon": "🔊",
+      "category": "listening",
+      "version": "1.0.0",
+      "author": "Polygot Core",
+      "status": "approved",
+      "builtin": true,
+      "description": "Focused pronunciation card with prominent Play Audio button, optional slow hint, and collapsible transcript/meaning.",
+      "schema": {
+        "type": "audio_card",
+        "title": "string (optional label)",
+        "term": "string (required spoken phrase)",
+        "romaji": "string (optional transliteration)",
+        "translation": "string (optional meaning)",
+        "note": "string (optional pronunciation tip)",
+        "hideTranscript": "boolean (optional)",
+        "locale": "string (optional BCP-47 locale)"
+      },
+      "example": {
+        "type": "audio_card",
+        "title": "Listen Carefully",
+        "term": "ആന",
+        "romaji": "aana",
+        "translation": "Elephant",
+        "note": "Hold the first vowel 'aa' slightly longer than the ending 'a'.",
+        "hideTranscript": false
+      }
+    }
+  ]
+}

@@ -1177,11 +1177,26 @@
       setSavedCreatorHandle,
       buildBugOrSuggestionIssueUrl
     } from './src/roles.js';
+    import {
+      renderReusableNode,
+      getNodeRegistry,
+      loadLiveNodeRegistry,
+      registerCommunityNode,
+      buildAiNodeDocs,
+      DECLARATIVE_BLOCK_TYPES
+    } from './src/nodeRenderer.js?v=179';
 
     setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
     preloadStrokeGuides()
       .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl))
       .catch(() => {});
+    loadLiveNodeRegistry({
+      apiBaseUrl: APP_CONFIG.apiBaseUrl,
+      githubRepo: APP_CONFIG.githubRepo,
+      branch: APP_CONFIG.githubBranch
+    }).then(() => {
+      if (typeof render === 'function' && (activeTab === 'activities' || showGuidelinesModal)) render();
+    }).catch(() => {});
 
     const EXTRA_LANGUAGES = [
       { code: 'de', name: 'German', nativeName: 'Deutsch', dir: 'ltr', usesTransliteration: false },
@@ -1229,6 +1244,31 @@
     let showCustomStandard = false;
     let showCustomLevel = false;
     let showGuidelinesModal = false;
+    let showSubmitNodeModal = false;
+    let nodeLibraryPreviewId = null;
+    let nodeDraftError = '';
+    let nodeDraftBusy = false;
+    let nodeDraftResult = null;
+    let nodeDraft = {
+      id: 'culture_note_card',
+      name: 'Culture Note Card',
+      icon: '🌍',
+      category: 'culture',
+      description: 'Reusable highlight card with heading, cultural note, badge, and optional audio button.',
+      templateText: JSON.stringify([
+        { type: 'badge', text: '{{tag}}' },
+        { type: 'heading', level: 3, text: '{{title}}' },
+        { type: 'text', text: '{{body}}', muted: true },
+        { type: 'audio_button', label: '🔊 Hear phrase', speak: '{{phrase}}' }
+      ], null, 2),
+      exampleText: JSON.stringify({
+        type: 'culture_note_card',
+        tag: 'Culture Tip',
+        title: 'Warm Greetings',
+        body: 'Saying thank you with a smile goes a long way everywhere you travel.',
+        phrase: 'നന്ദി'
+      }, null, 2)
+    };
     let showControlsModal = false;
     let showReviewQueueModal = false;
     let reviewQueueItems = [];
@@ -3433,6 +3473,99 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
     }
 
+    function getAiGuidelinesPrompt() {
+      return `${AI_GUIDELINES_PROMPT}\n\n${buildAiNodeDocs()}`;
+    }
+
+    function parseNodeDraftForPreview() {
+      try {
+        const id = String(nodeDraft.id || '').trim().toLowerCase();
+        if (!/^[a-z][a-z0-9_-]{1,47}$/.test(id)) {
+          return { ok: false, error: 'Node ID must be lowercase slug (2-48 chars, letters/digits/_/-).' };
+        }
+        const name = String(nodeDraft.name || '').trim();
+        if (!name) return { ok: false, error: 'Node name is required.' };
+        const template = JSON.parse(nodeDraft.templateText || '[]');
+        if (!Array.isArray(template) || !template.length) {
+          return { ok: false, error: 'Template must be a non-empty JSON array of declarative blocks.' };
+        }
+        const example = JSON.parse(nodeDraft.exampleText || '{}');
+        if (!example || typeof example !== 'object' || Array.isArray(example)) {
+          return { ok: false, error: 'Example must be a JSON object.' };
+        }
+        const def = {
+          id,
+          name,
+          icon: String(nodeDraft.icon || '🧩').trim() || '🧩',
+          category: String(nodeDraft.category || 'custom').trim().toLowerCase() || 'custom',
+          version: '1.0.0',
+          author: getCurrentGoogleUser()?.name || getSavedCreatorHandle() || 'Contributor',
+          status: 'pending',
+          description: String(nodeDraft.description || '').trim(),
+          template,
+          example: { ...example, type: id }
+        };
+        return { ok: true, def };
+      } catch (err) {
+        return { ok: false, error: `Invalid JSON: ${err.message}` };
+      }
+    }
+
+    async function submitCustomNodeForApproval() {
+      const parsed = parseNodeDraftForPreview();
+      if (!parsed.ok) {
+        nodeDraftError = parsed.error;
+        render();
+        return;
+      }
+      nodeDraftError = '';
+      nodeDraftBusy = true;
+      nodeDraftResult = null;
+      render();
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      const user = getCurrentGoogleUser();
+      const authorName = user?.name || getSavedCreatorHandle() || 'Contributor';
+      const authorEmail = user?.email || '';
+      const def = parsed.def;
+      const fallbackUrl = buildBugOrSuggestionIssueUrl(APP_CONFIG.githubRepo, {
+        kind: 'suggestion',
+        title: `[Community Node] ${def.name} (${def.id})`,
+        description: `${def.description || 'Reusable pure-JSON declarative node submission.'}\n\n\`\`\`json\n${JSON.stringify(def, null, 2).slice(0, 5000)}\n\`\`\``,
+        contact: authorEmail || authorName
+      });
+      try {
+        const res = await fetch(`${apiBase}/api/studio/submissions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'node',
+            title: `Custom Node: ${def.name} (${def.id})`,
+            summary: `${def.description || 'Declarative pure-JSON lesson node'} · ${def.template.length} block(s).`,
+            language: draft?.targetLang?.code || '',
+            courseId: draft?.id || '',
+            authorName,
+            authorEmail,
+            payload: { node: def }
+          })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+        nodeDraftBusy = false;
+        nodeDraftResult = { ok: true, message: `Submitted "${def.name}" to the Review Queue! Once approved, it appears live for all learners & courses.` };
+        registerCommunityNode({ ...def, status: 'approved' }, { persist: true });
+        showStatus(`✅ Submitted custom node "${def.name}" for approval!`);
+        render();
+      } catch (err) {
+        nodeDraftBusy = false;
+        nodeDraftResult = {
+          ok: false,
+          error: `Could not reach Polygot review API (${err.message || err}). You can still open a GitHub issue with the node JSON below.`,
+          fallbackUrl
+        };
+        render();
+      }
+    }
+
     async function loadAdminReviewQueue() {
       const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
       reviewQueueLoading = true;
@@ -3505,13 +3638,17 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         rejected: reviewQueueItems.filter((x) => x.status === 'rejected').length,
         all: reviewQueueItems.length
       };
-      const typeLabel = (t) => t === 'new_course' ? '🆕 New Course' : t === 'course_edit' ? '📘 Course Edit' : '✒ Strokes';
+      const typeLabel = (t) => t === 'new_course' ? '🆕 New Course' : t === 'course_edit' ? '📘 Course Edit' : t === 'node' ? '🧩 Custom Node' : '✒ Strokes';
       const statusColor = (st) => st === 'approved' ? '#10b981' : st === 'rejected' ? '#fb7185' : '#f59e0b';
       const detailHtml = sel ? (() => {
         let previewBody = '';
         if (sel.type === 'strokes' && sel.payload?.strokes) {
           const gKeys = Object.keys(sel.payload.strokes);
           previewBody = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">${gKeys.map((g) => `<div style="padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);text-align:center;min-width:66px;"><div style="font-size:24px;font-weight:800;">${esc(g)}</div><div style="font-size:10px;color:var(--text-muted);">${sel.payload.strokes[g].length} stroke(s)</div></div>`).join('')}</div>`;
+        } else if (sel.type === 'node' && sel.payload?.node) {
+          const nDef = sel.payload.node;
+          const sample = { ...(nDef.example || {}), template: nDef.template };
+          previewBody = `<div style="margin-top:8px;display:grid;gap:8px;"><div style="font-size:12px;color:var(--text-muted);">${esc(nDef.icon || '🧩')} <strong>${esc(nDef.name || nDef.id)}</strong> (<code>${esc(nDef.id)}</code>) — ${esc(nDef.description || '')}</div>${renderReusableNode(sample, { speechLocale: 'en-US' })}</div>`;
         } else if (sel.payload?.course) {
           const c = sel.payload.course;
           const uc = (c.sections || []).reduce((n, sec) => n + (sec.units?.length || 0), 0);
@@ -6550,6 +6687,74 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                         <span>Refill Learner Hearts on Completion</span>
                       </label>
                     </section>
+
+                    ${(() => {
+                      const regNodes = getNodeRegistry();
+                      const lessonNodes = Array.isArray(lesson?.nodes) ? lesson.nodes : [];
+                      return `
+                        <section class="card" style="display:grid;gap:14px;">
+                          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                            <div>
+                              <h3 style="margin:0;">🧩 Reusable Lesson Nodes</h3>
+                              <p class="page-sub" style="margin:3px 0 0;">Pure-JSON declarative blocks (Google Play &amp; F-Droid safe) that load live across Web &amp; Mobile without app updates. Attach nodes to this lesson or submit your own to the public library!</p>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" id="open-submit-node-btn">+ Submit Custom Node</button>
+                          </div>
+
+                          ${lessonNodes.length ? `
+                            <div style="display:grid;gap:10px;">
+                              <div class="field-label" style="margin:0;">Attached to "${esc(lesson.title)}" (${lessonNodes.length})</div>
+                              ${lessonNodes.map((ln, ni) => `
+                                <div class="studio-act-card" style="display:grid;gap:8px;">
+                                  <div class="studio-act-head">
+                                    <span class="pill accent">#${ni + 1} · ${esc(ln.type || 'node')}</span>
+                                    <div style="display:flex;gap:6px;">
+                                      <button type="button" class="btn btn-sm" data-move-lesson-node="${ni}|-1" ${ni === 0 ? 'disabled' : ''}>↑</button>
+                                      <button type="button" class="btn btn-sm" data-move-lesson-node="${ni}|1" ${ni === lessonNodes.length - 1 ? 'disabled' : ''}>↓</button>
+                                      <button type="button" class="btn btn-danger btn-sm" data-del-lesson-node="${ni}">✕</button>
+                                    </div>
+                                  </div>
+                                  <div style="padding:4px 0;">${renderReusableNode(ln, { speechLocale: draft?.targetLang?.speechLocale || 'en-US' })}</div>
+                                  <details>
+                                    <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--text-muted);">Edit Node JSON</summary>
+                                    <textarea class="input studio-json-box" rows="5" data-lesson-node-json="${ni}" style="margin-top:6px;font-size:11.5px;">${esc(JSON.stringify(ln, null, 2))}</textarea>
+                                  </details>
+                                </div>
+                              `).join('')}
+                            </div>
+                          ` : `<div style="padding:12px 14px;border-radius:12px;background:var(--surface-elevated);border:1.5px dashed var(--border);font-size:12.5px;color:var(--text-muted);">No reusable nodes attached to this lesson yet. Click <strong>+ Insert</strong> on any node card below to add one!</div>`}
+
+                          <div>
+                            <div class="field-label" style="margin-bottom:8px;">Node Library (${regNodes.length} available)</div>
+                            <div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+                              ${regNodes.map((nd) => {
+                                const isOpen = nodeLibraryPreviewId === nd.id;
+                                return `
+                                  <article class="card" style="padding:12px;background:var(--surface-elevated);display:grid;gap:8px;align-content:start;">
+                                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                                      <div style="display:flex;align-items:center;gap:8px;">
+                                        <span style="font-size:20px;">${esc(nd.icon || '🧩')}</span>
+                                        <div>
+                                          <div style="font-size:13.5px;font-weight:800;line-height:1.2;">${esc(nd.name)}</div>
+                                          <code style="font-size:10.5px;color:var(--accent-text);">${esc(nd.id)}</code>
+                                        </div>
+                                      </div>
+                                      <span class="pill" style="font-size:10px;">${nd.builtin ? 'Built-in' : 'Community'}</span>
+                                    </div>
+                                    <div style="font-size:12px;color:var(--text-muted);line-height:1.4;">${esc(nd.description || '')}</div>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                                      <button type="button" class="btn btn-primary btn-sm" data-insert-node="${esc(nd.id)}">+ Insert</button>
+                                      <button type="button" class="btn btn-sm" data-preview-node="${esc(nd.id)}">${isOpen ? 'Hide Preview' : 'Preview'}</button>
+                                    </div>
+                                    ${isOpen ? `<div style="margin-top:4px;border-top:1px solid var(--border);padding-top:8px;">${renderReusableNode(nd.example, { speechLocale: draft?.targetLang?.speechLocale || 'en-US' })}</div>` : ''}
+                                  </article>
+                                `;
+                              }).join('')}
+                            </div>
+                          </div>
+                        </section>
+                      `;
+                    })()}
                   `
                   : ''
               }
@@ -7362,10 +7567,79 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   <button type="button" class="btn btn-primary btn-sm" id="copy-guidelines-btn">Copy AI Prompt &amp; Guidelines</button>
                   <button type="button" class="btn btn-sm" id="download-guidelines-btn">Download Guidelines (.md)</button>
                 </div>
-                <textarea class="input studio-json-box" id="ai-guidelines-textarea" style="min-height:360px;" readonly>${esc(AI_GUIDELINES_PROMPT)}</textarea>
+                <textarea class="input studio-json-box" id="ai-guidelines-textarea" style="min-height:360px;" readonly>${esc(getAiGuidelinesPrompt())}</textarea>
               </div>
             </div>
           `
+          : showSubmitNodeModal
+          ? (() => {
+              const previewRes = parseNodeDraftForPreview();
+              const previewHtml = previewRes.ok
+                ? renderReusableNode({ ...previewRes.def.example, template: previewRes.def.template }, { speechLocale: draft?.targetLang?.speechLocale || 'en-US' })
+                : `<div style="font-size:12.5px;color:#fb7185;padding:10px;border-radius:10px;background:rgba(251,113,133,0.12);border:1px solid rgba(251,113,133,0.35);">${esc(previewRes.error)}</div>`;
+              return `
+                <div class="modal-backdrop" id="submit-node-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:1005;display:grid;place-items:center;padding:16px;">
+                  <div class="card" style="max-width:920px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;display:grid;gap:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                      <div>
+                        <h2 style="margin:0;">🧩 Submit Custom Reusable Node</h2>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Author a pure-JSON declarative node (no JS/HTML execution — safe for Play Store &amp; F-Droid). Once approved, it becomes reusable in every course immediately!</div>
+                      </div>
+                      <button type="button" class="btn btn-sm" id="close-submit-node-btn">✕ Close</button>
+                    </div>
+                    <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));">
+                      <div style="display:grid;gap:10px;">
+                        <div style="display:grid;grid-template-columns:1fr 76px;gap:8px;">
+                          <div>
+                            <label class="field-label">Node ID (lowercase slug)</label>
+                            <input class="input" data-node-draft-field="id" value="${esc(nodeDraft.id)}" placeholder="my_node_card" />
+                          </div>
+                          <div>
+                            <label class="field-label">Icon</label>
+                            <input class="input" data-node-draft-field="icon" value="${esc(nodeDraft.icon)}" maxlength="4" />
+                          </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 120px;gap:8px;">
+                          <div>
+                            <label class="field-label">Display Name</label>
+                            <input class="input" data-node-draft-field="name" value="${esc(nodeDraft.name)}" placeholder="Culture Note Card" />
+                          </div>
+                          <div>
+                            <label class="field-label">Category</label>
+                            <select class="input" data-node-draft-field="category">
+                              ${['custom', 'visual', 'interactive', 'culture', 'speaking', 'listening', 'reference'].map((cat) => `<option value="${cat}" ${nodeDraft.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+                            </select>
+                          </div>
+                        </div>
+                        <div>
+                          <label class="field-label">Description</label>
+                          <input class="input" data-node-draft-field="description" value="${esc(nodeDraft.description)}" placeholder="Explain when authors should use this node..." />
+                        </div>
+                        <div>
+                          <label class="field-label">Declarative Template JSON <span style="font-weight:400;color:var(--text-muted);">(blocks: ${DECLARATIVE_BLOCK_TYPES.join(', ')})</span></label>
+                          <textarea class="input studio-json-box" id="node-draft-template" rows="7" data-node-draft-field="templateText" style="font-size:11.5px;">${esc(nodeDraft.templateText)}</textarea>
+                        </div>
+                        <div>
+                          <label class="field-label">Example Node Data JSON</label>
+                          <textarea class="input studio-json-box" id="node-draft-example" rows="5" data-node-draft-field="exampleText" style="font-size:11.5px;">${esc(nodeDraft.exampleText)}</textarea>
+                        </div>
+                      </div>
+                      <div style="display:grid;gap:10px;align-content:start;">
+                        <div class="field-label" style="margin:0;">Live Safe Preview</div>
+                        <div id="node-draft-preview" style="padding:14px;border-radius:14px;background:var(--surface-elevated);border:1.5px solid var(--border);min-height:140px;">${previewHtml}</div>
+                        ${nodeDraftError ? `<div style="font-size:12.5px;color:#fb7185;padding:9px 11px;border-radius:10px;background:rgba(251,113,133,0.12);">${esc(nodeDraftError)}</div>` : ''}
+                        ${nodeDraftResult?.ok ? `<div style="font-size:12.5px;color:#10b981;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);">${esc(nodeDraftResult.message)}</div>` : ''}
+                        ${nodeDraftResult && !nodeDraftResult.ok ? `<div style="font-size:12.5px;color:#f59e0b;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.14);display:grid;gap:8px;"><div>${esc(nodeDraftResult.error)}</div><a class="btn btn-sm" href="${esc(nodeDraftResult.fallbackUrl)}" target="_blank" rel="noopener noreferrer" style="width:fit-content;text-decoration:none;">Open GitHub Issue Fallback ↗</a></div>` : ''}
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                          <button type="button" class="btn btn-sm" id="test-register-node-btn">⚡ Add Locally (Test Now)</button>
+                          <button type="button" class="btn btn-primary btn-sm" id="submit-custom-node-btn" ${nodeDraftBusy ? 'disabled' : ''}>${nodeDraftBusy ? 'Submitting…' : '📤 Submit for Approval'}</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })()
           : showBugModal
             ? `
               <div class="ol-select-overlay" id="studio-bug-modal-backdrop" role="dialog" aria-modal="true" aria-label="Report bug or suggestion" style="z-index:1000;">
@@ -7796,14 +8070,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       });
       document.getElementById('copy-guidelines-btn')?.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(AI_GUIDELINES_PROMPT);
-          showStatus('Copied AI Guidelines & JSON schema prompt! Paste it into your AI agent to generate a course JSON.');
+          await navigator.clipboard.writeText(getAiGuidelinesPrompt());
+          showStatus('Copied AI Guidelines & live node schemas! Paste it into your AI agent to generate a course JSON.');
         } catch {
           showStatus('Select and copy the guidelines text in the box.');
         }
       });
       document.getElementById('download-guidelines-btn')?.addEventListener('click', () => {
-        const blob = new Blob([AI_GUIDELINES_PROMPT], { type: 'text/markdown' });
+        const blob = new Blob([getAiGuidelinesPrompt()], { type: 'text/markdown' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -7978,6 +8252,102 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           saveDraft();
         });
       });
+
+      // Reusable Lesson Nodes Library & Custom Node Submission bindings
+      document.getElementById('open-submit-node-btn')?.addEventListener('click', () => {
+        nodeDraftError = '';
+        nodeDraftResult = null;
+        showSubmitNodeModal = true;
+        render();
+      });
+      document.getElementById('close-submit-node-btn')?.addEventListener('click', () => {
+        showSubmitNodeModal = false;
+        render();
+      });
+      document.getElementById('submit-node-backdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'submit-node-backdrop') {
+          showSubmitNodeModal = false;
+          render();
+        }
+      });
+      document.querySelectorAll('[data-preview-node]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.previewNode;
+          nodeLibraryPreviewId = nodeLibraryPreviewId === id ? null : id;
+          render();
+        });
+      });
+      document.querySelectorAll('[data-insert-node]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!lesson) return;
+          const nd = getNodeRegistry().find((x) => x.id === btn.dataset.insertNode);
+          if (!nd) return;
+          if (!Array.isArray(lesson.nodes)) lesson.nodes = [];
+          lesson.nodes.push(JSON.parse(JSON.stringify(nd.example || { type: nd.id })));
+          saveDraft();
+          showStatus(`Added "${nd.name}" node to "${lesson.title}".`);
+          render();
+        });
+      });
+      document.querySelectorAll('[data-move-lesson-node]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!lesson?.nodes) return;
+          const [idxStr, dStr] = btn.dataset.moveLessonNode.split('|');
+          const i = Number(idxStr), j = i + Number(dStr);
+          if (j < 0 || j >= lesson.nodes.length) return;
+          [lesson.nodes[i], lesson.nodes[j]] = [lesson.nodes[j], lesson.nodes[i]];
+          saveDraft();
+          render();
+        });
+      });
+      document.querySelectorAll('[data-del-lesson-node]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!lesson?.nodes) return;
+          lesson.nodes.splice(Number(btn.dataset.delLessonNode), 1);
+          saveDraft();
+          render();
+        });
+      });
+      document.querySelectorAll('[data-lesson-node-json]').forEach((ta) => {
+        ta.addEventListener('change', () => {
+          if (!lesson?.nodes) return;
+          try {
+            const parsed = JSON.parse(ta.value);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Must be a JSON object');
+            lesson.nodes[Number(ta.dataset.lessonNodeJson)] = parsed;
+            saveDraft();
+            showStatus('Updated lesson node JSON.');
+            render();
+          } catch (err) {
+            showStatus(`Invalid node JSON: ${err.message}`);
+          }
+        });
+      });
+      document.querySelectorAll('[data-node-draft-field]').forEach((el) => {
+        const update = () => {
+          nodeDraft[el.dataset.nodeDraftField] = el.value;
+          const prevEl = document.getElementById('node-draft-preview');
+          if (prevEl) {
+            const parsed = parseNodeDraftForPreview();
+            prevEl.innerHTML = parsed.ok
+              ? renderReusableNode({ ...parsed.def.example, template: parsed.def.template }, { speechLocale: draft?.targetLang?.speechLocale || 'en-US' })
+              : `<div style="font-size:12.5px;color:#fb7185;padding:10px;border-radius:10px;background:rgba(251,113,133,0.12);border:1px solid rgba(251,113,133,0.35);">${esc(parsed.error)}</div>`;
+          }
+        };
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
+      document.getElementById('test-register-node-btn')?.addEventListener('click', () => {
+        const parsed = parseNodeDraftForPreview();
+        if (!parsed.ok) { nodeDraftError = parsed.error; render(); return; }
+        const res = registerCommunityNode({ ...parsed.def, status: 'approved' }, { persist: true });
+        if (!res.ok) { nodeDraftError = res.error; render(); return; }
+        nodeDraftError = '';
+        nodeDraftResult = { ok: true, message: `Added "${parsed.def.name}" locally! Close this modal to preview or insert it into any lesson.` };
+        showStatus(`⚡ Registered "${parsed.def.name}" locally for testing!`);
+        render();
+      });
+      document.getElementById('submit-custom-node-btn')?.addEventListener('click', submitCustomNodeForApproval);
 
       document.getElementById('copy-json-btn')?.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(JSON.stringify(draft, null, 2)); showStatus('Copied Course JSON to clipboard!'); }
@@ -12283,6 +12653,30 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         decideReviewSubmission(e.target.closest('[data-rq-approve]').dataset.rqApprove, 'approve');
       } else if (e.target?.closest?.('[data-rq-reject]')) {
         decideReviewSubmission(e.target.closest('[data-rq-reject]').dataset.rqReject, 'reject');
+      } else if (e.target?.closest?.('[data-node-quiz-option]')) {
+        const btn = e.target.closest('[data-node-quiz-option]');
+        const rootEl = btn.closest('[data-node-quiz-root]');
+        if (!rootEl) return;
+        const isRight = String(btn.dataset.nodeQuizOption || '').trim().toLowerCase() === String(rootEl.dataset.nodeQuizAnswer || '').trim().toLowerCase();
+        rootEl.querySelectorAll('[data-node-quiz-option]').forEach((o) => { o.style.borderColor = ''; o.style.background = ''; o.style.color = ''; });
+        btn.style.borderColor = isRight ? '#10b981' : '#fb7185';
+        btn.style.background = isRight ? 'rgba(16,185,129,0.16)' : 'rgba(251,113,133,0.16)';
+        btn.style.color = isRight ? '#10b981' : '#fb7185';
+        const fb = rootEl.querySelector('.node-quiz-feedback');
+        if (fb) {
+          const exp = String(fb.dataset.nodeExplanation || '');
+          fb.style.display = 'block';
+          fb.style.borderLeft = `3px solid ${isRight ? '#10b981' : '#fb7185'}`;
+          fb.innerHTML = isRight ? `<strong>✅ Correct!</strong>${exp ? ` ${esc(exp)}` : ''}` : '<strong>❌ Not quite.</strong> Try again!';
+        }
+      } else if (e.target?.closest?.('[data-node-toggle-reveal]')) {
+        const btn = e.target.closest('[data-node-toggle-reveal]');
+        const wrap = btn.closest('.node-audio-card, .node-declarative, .card') || btn.parentElement?.parentElement;
+        const target = wrap?.querySelector('.node-reveal-body');
+        if (!target) return;
+        const shown = target.style.display !== 'none';
+        target.style.display = shown ? 'none' : (target.dataset.nodeRevealDisplay || 'block');
+        if (btn.textContent.includes('Transcript')) btn.textContent = shown ? 'Show Transcript' : 'Hide Transcript';
       }
     });
 

@@ -5,7 +5,17 @@ import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter, hasCustom
 import { syncLiveStrokeGuides } from './src/strokeGuides.js';
 import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
 import { loadV3ToV4MigrationMap, migrateCourseProgressV3ToV4, hasLegacyCompletedLessons } from './src/progressMigration.js';
-import { renderReusableNode, SUPPORTED_NODE_TYPES } from './src/nodeRenderer.js';
+import {
+  renderReusableNode,
+  renderDeclarativeTemplate,
+  SUPPORTED_NODE_TYPES,
+  loadLiveNodeRegistry,
+  getNodeRegistry,
+  getNodeTypeMeta,
+  registerCommunityNode,
+  buildAiNodeDocs,
+  DECLARATIVE_BLOCK_TYPES
+} from './src/nodeRenderer.js?v=179';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
 import { renderMascot, initMascotInteractions } from './src/mascot.js';
@@ -6802,6 +6812,79 @@ function attachEvents(course) {
     });
   });
 
+  // Reusable Lesson Node interactions (quiz_card, reveal toggles, writing_pad, embed_module)
+  document.querySelectorAll('[data-node-quiz-option]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rootEl = btn.closest('[data-node-quiz-root]');
+      if (!rootEl) return;
+      const expected = String(rootEl.dataset.nodeQuizAnswer || '');
+      const picked = String(btn.dataset.nodeQuizOption || '');
+      const isRight = picked.trim().toLowerCase() === expected.trim().toLowerCase();
+      rootEl.querySelectorAll('[data-node-quiz-option]').forEach((optBtn) => {
+        optBtn.style.borderColor = '';
+        optBtn.style.background = '';
+        optBtn.style.color = '';
+      });
+      btn.style.borderColor = isRight ? '#10b981' : '#fb7185';
+      btn.style.background = isRight ? 'rgba(16,185,129,0.16)' : 'rgba(251,113,133,0.16)';
+      btn.style.color = isRight ? '#10b981' : '#fb7185';
+      const fb = rootEl.querySelector('.node-quiz-feedback');
+      if (fb) {
+        const exp = String(fb.dataset.nodeExplanation || '');
+        fb.style.display = 'block';
+        fb.style.borderLeft = `3px solid ${isRight ? '#10b981' : '#fb7185'}`;
+        fb.innerHTML = isRight
+          ? `<strong>✅ Correct!</strong>${exp ? ` ${escapeHtml(exp)}` : ''}`
+          : `<strong>❌ Not quite.</strong> Try again!`;
+      }
+      playSfx(isRight ? 'correct' : 'wrong');
+    });
+  });
+
+  document.querySelectorAll('[data-node-toggle-reveal]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wrap = btn.closest('.node-audio-card, .node-declarative, .card') || btn.parentElement?.parentElement || document;
+      const target = wrap.querySelector('.node-reveal-body');
+      if (!target) return;
+      const shown = target.style.display !== 'none';
+      target.style.display = shown ? 'none' : (target.dataset.nodeRevealDisplay || 'block');
+      if (btn.textContent.includes('Transcript')) {
+        btn.textContent = shown ? 'Show Transcript' : 'Hide Transcript';
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-node-open-writing]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const glyph = btn.dataset.nodeOpenWriting || '';
+      const loc = btn.dataset.nodeLocale || course.targetLang.speechLocale;
+      const isRtl = course.targetLang?.dir === 'rtl';
+      if (glyph && typeof openRoughbookModal === 'function') {
+        openRoughbookModal([{ glyph }], loc, isRtl, glyph);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-open-embedded-course]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const targetCourseId = btn.dataset.openEmbeddedCourse || '';
+      if (!targetCourseId) return;
+      state.lessonSheet = null;
+      const loaded = await ensureCourseLoaded(targetCourseId).catch(() => null);
+      if (loaded) {
+        state.activeCourseId = targetCourseId;
+        state.view = 'syllabus';
+        render();
+      } else {
+        showAudioToast(`Could not load module "${targetCourseId}".`, 'warn');
+      }
+    });
+  });
+
   /* Characters Tab & Drawing Board Events */
   document.querySelectorAll('[data-script-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -8091,6 +8174,11 @@ function renderLessonSheet(course) {
         </div>
         <h2 style="margin:6px 0 4px;font-size:22px;">${escapeHtml(sheet.lesson.title)}</h2>
         <p style="margin:0 0 16px;font-size:14px;color:var(--text-muted);">${escapeHtml(sheet.lesson.objective || '')}</p>
+        ${Array.isArray(sheet.lesson.nodes) && sheet.lesson.nodes.length ? `
+          <div class="lesson-sheet-nodes" style="display:grid;gap:10px;max-height:42vh;overflow-y:auto;margin-bottom:14px;padding-right:2px;">
+            ${sheet.lesson.nodes.map((n) => renderReusableNode(n, { speechLocale: course.targetLang?.speechLocale || 'en-US' })).join('')}
+          </div>
+        ` : ''}
         <div style="display:grid;gap:10px;">
           <button class="btn btn-primary" style="width:100%;padding:14px;" data-start-lesson="${escapeHtml(sheet.unit.id)}|${escapeHtml(sheet.lesson.id)}">
             ${uiIcon('play', 18)} ${escapeHtml(tCourse(course, 'start'))} (+25 XP)
@@ -10539,6 +10627,12 @@ async function init() {
       branch: state.syncSettings.githubBranch,
       force: false
     }).catch(() => {});
+    loadLiveNodeRegistry({
+      apiBaseUrl: APP_CONFIG.apiBaseUrl,
+      githubRepo: state.syncSettings.githubRepo,
+      branch: state.syncSettings.githubBranch,
+      force: false
+    }).catch(() => {});
     checkSubmittedReportsStatus(true).catch(() => {});
     autoRefreshLiveCatalog({ force: false, silent: true });
     loadRolesAndQueue(state.syncSettings.githubRepo, state.syncSettings.githubBranch).then(() => {
@@ -10905,12 +10999,28 @@ window.__onAppResume = () => {
     branch: state.syncSettings.githubBranch,
     force: false
   }).catch(() => {});
+  loadLiveNodeRegistry({
+    apiBaseUrl: APP_CONFIG.apiBaseUrl,
+    githubRepo: state.syncSettings.githubRepo,
+    branch: state.syncSettings.githubBranch,
+    force: false
+  }).catch(() => {});
   syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }).then(() => {
     if (state.view === 'characters') render();
   }).catch(() => {});
 };
 // Expose node renderer helper cleanly for modular courses & tests
-window.__polygotNodeRenderer = { renderReusableNode, SUPPORTED_NODE_TYPES };
+window.__polygotNodeRenderer = {
+  renderReusableNode,
+  renderDeclarativeTemplate,
+  SUPPORTED_NODE_TYPES,
+  DECLARATIVE_BLOCK_TYPES,
+  loadLiveNodeRegistry,
+  getNodeRegistry,
+  getNodeTypeMeta,
+  registerCommunityNode,
+  buildAiNodeDocs
+};
 
 // Browser / Gesture popstate sync for Web & PWA
 if (typeof window !== 'undefined' && window.history?.pushState) {
