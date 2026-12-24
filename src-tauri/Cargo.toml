@@ -1,6 +1,6 @@
 [package]
 name = "polygot"
-version = "0.2.19"
+version = "0.2.20"
 description = "Polygot — Standalone Cross-Platform Language Learning App"
 authors = ["Mahesh Labs"]
 edition = "2021"

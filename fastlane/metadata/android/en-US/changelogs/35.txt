@@ -1,0 +1,4 @@
+• Full Live Cloud Sync (SDUI): custom character thumbnails (Split Layers), strokes, stroke widths, writing guide lines, script layouts, and custom audio now sync live from the cloud with zero rebuilds!
+• Live App Structure: navigation tabs, feature flags, announcements, and themes update automatically across all apps.
+• IndexedDB caching removes 5 MB storage limits so large packs & shapes stay fast offline.
+• High-precision 640px sub-pixel Marching Squares thumbnails & faster Script tab sync.
