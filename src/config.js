@@ -5,7 +5,7 @@
  */
 
 export const APP_CONFIG = {
-  appVersion: '0.2.17-beta',
+  appVersion: '0.2.18-beta',
   allowGuestMode: true,
   apiBaseUrl: 'https://polygot-api.mahesh-makes-it.workers.dev',
   publicWebUrl: 'https://polygot-app.pages.dev/',

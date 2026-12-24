@@ -358,9 +358,18 @@ export function mountDrawBoard(container, {
         ctx.lineTo(pts[1].x, pts[1].y);
       } else {
         for (let i = 1; i < pts.length - 1; i++) {
-          const midX = (pts[i].x + pts[i + 1].x) / 2;
-          const midY = (pts[i].y + pts[i + 1].y) / 2;
-          ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+          const prev = pts[i - 1], cur = pts[i], nxt = pts[i + 1];
+          const v1x = cur.x - prev.x, v1y = cur.y - prev.y;
+          const v2x = nxt.x - cur.x, v2y = nxt.y - cur.y;
+          const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+          const cosA = l1 > 0.01 && l2 > 0.01 ? (v1x * v2x + v1y * v2y) / (l1 * l2) : 1;
+          if (cosA < 0.82) {
+            ctx.lineTo(cur.x, cur.y);
+          } else {
+            const midX = (cur.x + nxt.x) / 2;
+            const midY = (cur.y + nxt.y) / 2;
+            ctx.quadraticCurveTo(cur.x, cur.y, midX, midY);
+          }
         }
         const last = pts[pts.length - 1];
         ctx.lineTo(last.x, last.y);

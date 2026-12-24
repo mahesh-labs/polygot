@@ -1,0 +1,5 @@
+Polygot v0.2.18-beta:
+• Fixed split-brain ES module bug so Android & Web ALWAYS display live Studio strokes (e.g. updated 1-stroke ക്ഷ!)
+• Shared single live stroke store across app, drawboard & Studio
+• Fixed Studio sharp/rounded shape flash on reload (hydrates IndexedDB before first render + preserves sharp corners)
+• Eliminated Studio "localStorage is full" popup (moves oversized draft/handles/shapes cleanly to IndexedDB + Google Drive)

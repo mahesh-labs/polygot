@@ -2,15 +2,15 @@ import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } 
 import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter, hasCustomOrStackedGhost, paintGhostThumbCanvases } from './src/drawboard.js';
-import { syncLiveStrokeGuides } from './src/strokeGuides.js?v=182';
-import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js?v=182';
+import { syncLiveStrokeGuides } from './src/strokeGuides.js';
+import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
 import {
   getActiveAppStructure,
   syncAppStructure,
   applyAppStructureThemeTokens,
   getAppStructureStatus,
   isAppFeatureEnabled
-} from './src/appStructure.js?v=182';
+} from './src/appStructure.js';
 import { loadV3ToV4MigrationMap, migrateCourseProgressV3ToV4, hasLegacyCompletedLessons } from './src/progressMigration.js';
 import {
   renderReusableNode,
@@ -22,7 +22,7 @@ import {
   registerCommunityNode,
   buildAiNodeDocs,
   DECLARATIVE_BLOCK_TYPES
-} from './src/nodeRenderer.js?v=180';
+} from './src/nodeRenderer.js';
 import { APP_CONFIG } from './src/config.js';
 import { uiIcon } from './src/icons.js';
 import { renderMascot, initMascotInteractions } from './src/mascot.js';
@@ -55,7 +55,7 @@ import {
   signOutGoogle,
   backupToGoogleDrive,
   restoreFromGoogleDrive
-} from './src/googleSync.js?v=182';
+} from './src/googleSync.js';
 import {
   isFossDistribution,
   isPlayStoreDistribution,

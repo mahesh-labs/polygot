@@ -1148,7 +1148,7 @@
       getRawStrokeDb,
       loadAdminStrokeOverrides,
       saveAdminStrokeOverrides
-    } from './src/strokeGuides.js?v=182';
+    } from './src/strokeGuides.js';
     import { drawGhostGlyph, STACKED_GHOST_PARTS, hasCustomOrStackedGhost, paintGhostThumbCanvas, paintGhostThumbCanvases } from './src/drawboard.js';
     import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
     import {
@@ -1167,7 +1167,7 @@
       saveStudioSessionToGoogleDrive,
       loadStudioSessionFromGoogleDrive,
       hasValidGoogleAccessToken
-    } from './src/googleSync.js?v=182';
+    } from './src/googleSync.js';
     import {
       loadRolesAndQueue,
       resolveUserRoles,
@@ -1184,7 +1184,7 @@
       registerCommunityNode,
       buildAiNodeDocs,
       DECLARATIVE_BLOCK_TYPES
-    } from './src/nodeRenderer.js?v=180';
+    } from './src/nodeRenderer.js';
 
     setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
     preloadStrokeGuides()
@@ -1374,8 +1374,14 @@
     let _lsStorageDegraded = false;
     function markLsDegraded(reason = '') {
       _lsStorageDegraded = true;
-      try { localStorage.setItem(LOCAL_LS_COMPLETE_KEY, '0'); } catch {}
-      if (reason && typeof console !== 'undefined') console.warn('[Studio storage degraded]', reason);
+      // Free up localStorage for auth tokens & small UI prefs; heavy Studio data lives in IndexedDB + Google Drive!
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem(PEN_NODES_STORAGE_KEY);
+        localStorage.removeItem(STUDIO_GHOST_SHAPES_KEY);
+        localStorage.setItem(LOCAL_LS_COMPLETE_KEY, '0');
+      } catch {}
+      if (reason && typeof console !== 'undefined') console.info('[Studio] Using IndexedDB + Google Drive storage:', reason);
     }
     function readLocalDraftLsTimestamp() {
       try { return Number(localStorage.getItem(LOCAL_DRAFT_LS_MS_KEY) || 0) || 0; } catch { return 0; }
@@ -1896,11 +1902,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try {
         localStorage.setItem(STUDIO_GHOST_SHAPES_KEY, JSON.stringify(_ghostShapesMemCache));
       } catch {
-        markLsDegraded('ghostShapes quota exceeded');
-        if (!_ghostShapesQuotaWarned) {
-          _ghostShapesQuotaWarned = true;
-          try { showStatus('⚠️ Browser storage full — split shape layers auto-saved to IndexedDB (unlimited).', 7000); } catch {}
-        }
+        markLsDegraded('ghostShapes moved to IndexedDB/Drive');
       }
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
         scheduleStudioAutoSave();
@@ -4180,11 +4182,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           captureGlobalDraftUndo(json);
         }
       } catch (err) {
-        markLsDegraded('draft quota exceeded');
-        if (!_draftQuotaWarned) {
-          _draftQuotaWarned = true;
-          try { showStatus('⚠️ Browser localStorage is full — auto-saving all changes & undo history to IndexedDB (unlimited).', 7000); } catch {}
-        }
+        markLsDegraded('draft moved to IndexedDB/Drive');
       }
       if (changed && _studioStartupReady && !_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
         scheduleStudioAutoSave();
@@ -4424,11 +4422,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       try {
         localStorage.setItem(PEN_NODES_STORAGE_KEY, JSON.stringify(_penNodesMemCache));
       } catch {
-        markLsDegraded('penNodes quota exceeded');
-        if (!_penNodesQuotaWarned) {
-          _penNodesQuotaWarned = true;
-          try { showStatus('⚠️ Browser storage full — Bézier curve handles auto-saved to IndexedDB (unlimited).', 7000); } catch {}
-        }
+        markLsDegraded('penNodes moved to IndexedDB/Drive');
       }
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
         scheduleStudioAutoSave();
@@ -9145,10 +9139,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                   ctx.lineTo(sub[i][0], sub[i][1]);
                 }
               } else {
+                // Keep sharp corners (>35° turn) crisp with lineTo so curves never visually bow/change shape!
                 for (let i = 1; i < sub.length - 1; i++) {
-                  const mx = (sub[i][0] + sub[i + 1][0]) / 2;
-                  const my = (sub[i][1] + sub[i + 1][1]) / 2;
-                  ctx.quadraticCurveTo(sub[i][0], sub[i][1], mx, my);
+                  const pPrev = sub[i - 1], pCur = sub[i], pNext = sub[i + 1];
+                  const v1x = pCur[0] - pPrev[0], v1y = pCur[1] - pPrev[1];
+                  const v2x = pNext[0] - pCur[0], v2y = pNext[1] - pCur[1];
+                  const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+                  const cosA = l1 > 0.01 && l2 > 0.01 ? (v1x * v2x + v1y * v2y) / (l1 * l2) : 1;
+                  if (cosA < 0.82) {
+                    ctx.lineTo(pCur[0], pCur[1]);
+                  } else {
+                    const mx = (pCur[0] + pNext[0]) / 2;
+                    const my = (pCur[1] + pNext[1]) / 2;
+                    ctx.quadraticCurveTo(pCur[0], pCur[1], mx, my);
+                  }
                 }
                 ctx.lineTo(sub[sub.length - 1][0], sub[sub.length - 1][1]);
               }
@@ -13022,9 +13026,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       }
     });
 
-    render();
-    // 1. Hydrate from IndexedDB crash-recovery snapshot BEFORE enabling ANY auto-save (prevents stale overwrites!)
+    // 1. Hydrate from IndexedDB crash-recovery snapshot FIRST (before rendering stroke canvas!) so there is zero shape flash!
     (async () => {
+      let hydratedFromIdb = false;
       try {
         const localSnap = await idbReadStudioSession();
         if (localSnap?.draft && Array.isArray(localSnap.draft.sections)) {
@@ -13040,13 +13044,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             (lsDraftMs === 0 && curStrokeCount === 0 && snapStrokeCount > 0) ||
             (lsDraftMs === 0 && snapUndoCount > 0 && snapStrokeCount >= curStrokeCount);
           if (shouldRestore) {
-            applyStudioSessionSnapshot(localSnap, { source: 'local' });
+            hydratedFromIdb = applyStudioSessionSnapshot(localSnap, { source: 'local' });
           } else if (snapMs > 0) {
             _studioSessionRev = Math.max(_studioSessionRev, Number(localSnap.revision) || 0);
-            updateSaveSessionButtonUI('local', 'Autosaved locally in IndexedDB.');
+            updateSaveSessionButtonUI('local', 'Waiting for Google Drive backup.');
           }
         }
       } catch {}
+      if (!hydratedFromIdb) render();
       _studioStartupReady = true;
 
       if (getCurrentGoogleUser()) {

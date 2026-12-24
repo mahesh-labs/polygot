@@ -25,15 +25,23 @@ const PACK_FILES = [
   './courses/strokes/cjk.json'
 ];
 
-const STROKE_DB = {};
+// Single shared memory store on globalThis so every importer (app.js, drawboard.js, studio.html)
+// ALWAYS sees the exact same live strokes even if a URL ever carries a cache-bust query string!
+const _SHARED = (globalThis.__polygotStrokeState = globalThis.__polygotStrokeState || {
+  STROKE_DB: {},
+  ADMIN_STROKE_OVERRIDES: {},
+  LIVE_STROKE_OVERRIDES: {},
+  prevLiveOverrideKeys: new Set()
+});
+const STROKE_DB = _SHARED.STROKE_DB;
 const ADMIN_STROKE_OVERRIDE_KEY = 'polygot_admin_stroke_overrides_v1';
 const LIVE_STROKE_CACHE_KEY = 'polygot_live_stroke_overrides_v1';
-let ADMIN_STROKE_OVERRIDES = {};
-let LIVE_STROKE_OVERRIDES = {};
+let ADMIN_STROKE_OVERRIDES = _SHARED.ADMIN_STROKE_OVERRIDES;
+let LIVE_STROKE_OVERRIDES = _SHARED.LIVE_STROKE_OVERRIDES;
 let preloadPromise = null;
 let liveSyncPromise = null;
 let lastLiveSyncAt = 0;
-let prevLiveOverrideKeys = new Set();
+let prevLiveOverrideKeys = _SHARED.prevLiveOverrideKeys;
 let loadedCount = 0;
 
 export function getLastLiveSyncAt() {
@@ -44,9 +52,12 @@ export function loadLiveStrokeOverrides() {
   try {
     const raw = JSON.parse(localStorage.getItem(LIVE_STROKE_CACHE_KEY) || 'null');
     LIVE_STROKE_OVERRIDES = raw && typeof raw === 'object' ? raw : {};
+    _SHARED.LIVE_STROKE_OVERRIDES = LIVE_STROKE_OVERRIDES;
     prevLiveOverrideKeys = new Set(Object.keys(LIVE_STROKE_OVERRIDES));
+    _SHARED.prevLiveOverrideKeys = prevLiveOverrideKeys;
   } catch {
     LIVE_STROKE_OVERRIDES = {};
+    _SHARED.LIVE_STROKE_OVERRIDES = LIVE_STROKE_OVERRIDES;
   }
   return LIVE_STROKE_OVERRIDES;
 }
@@ -75,7 +86,9 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
           }
         });
         LIVE_STROKE_OVERRIDES = { ...data.strokes };
+        _SHARED.LIVE_STROKE_OVERRIDES = LIVE_STROKE_OVERRIDES;
         prevLiveOverrideKeys = new Set(Object.keys(LIVE_STROKE_OVERRIDES));
+        _SHARED.prevLiveOverrideKeys = prevLiveOverrideKeys;
         Object.assign(STROKE_DB, LIVE_STROKE_OVERRIDES);
         try {
           if (Object.keys(LIVE_STROKE_OVERRIDES).length) {
@@ -108,14 +121,17 @@ export function loadAdminStrokeOverrides() {
   try {
     const raw = JSON.parse(localStorage.getItem(ADMIN_STROKE_OVERRIDE_KEY) || 'null');
     ADMIN_STROKE_OVERRIDES = raw && typeof raw === 'object' ? raw : {};
+    _SHARED.ADMIN_STROKE_OVERRIDES = ADMIN_STROKE_OVERRIDES;
   } catch {
     ADMIN_STROKE_OVERRIDES = {};
+    _SHARED.ADMIN_STROKE_OVERRIDES = ADMIN_STROKE_OVERRIDES;
   }
   return ADMIN_STROKE_OVERRIDES;
 }
 
 export function saveAdminStrokeOverrides(overrides) {
   ADMIN_STROKE_OVERRIDES = overrides && typeof overrides === 'object' ? { ...overrides } : {};
+  _SHARED.ADMIN_STROKE_OVERRIDES = ADMIN_STROKE_OVERRIDES;
   try {
     if (Object.keys(ADMIN_STROKE_OVERRIDES).length) {
       localStorage.setItem(ADMIN_STROKE_OVERRIDE_KEY, JSON.stringify(ADMIN_STROKE_OVERRIDES));
