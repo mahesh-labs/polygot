@@ -17,7 +17,7 @@ ROOT_FILES = [
     "app.js",
     "manifest.webmanifest",
 ]
-ASSET_DIRS = ["assets", "courses", "src"]
+ASSET_DIRS = ["assets", "courses", "src", "vendor"]
 
 
 def main():

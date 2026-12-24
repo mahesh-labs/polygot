@@ -1,0 +1,7 @@
+Polygot v0.2.17-beta:
+• Live Cloud App Structure (OTA navigation, flags, themes & content auto-cleanup — no rebuild needed!)
+• Reusable Pure-JSON Lesson Nodes (Writing Pad, Quick Quiz, Dialogue, Audio Card & community library)
+• Remembers your last chosen course on restart
+• Reliable Google login & live Studio stroke sync (beats stale caches)
+• Improved back/swipe nav, Character sheet scroll restore & Sad Poly exit prompt
+• Studio Drive-only save gate & lossless Bézier stroke merge
