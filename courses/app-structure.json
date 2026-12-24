@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "structureVersion": "2026.12.24.1",
+  "minAppVersion": "0.2.0",
+  "updatedAt": "2026-12-24T08:00:00Z",
+  "description": "Cloud-synced declarative App Structure blueprint for Polygot. Updates navigation, layout, feature flags, banners, themes, and content pointers live across Web, Android, Windows & Linux with zero app rebuilds (100% Google Play & F-Droid compliant — pure JSON, no remote JS execution).",
+  "contentPointers": {
+    "contentManifest": "courses/content-manifest.json",
+    "courseRegistry": "courses/registry.json",
+    "nodeRegistry": "courses/nodes/registry.json",
+    "syllabus": "courses/matrix/syllabus.json"
+  },
+  "navigation": [
+    { "id": "syllabus", "label": "Learn", "icon": "home", "enabled": true, "order": 1 },
+    { "id": "characters", "label": "Characters", "icon": "pen", "enabled": true, "order": 2 },
+    { "id": "flashcards", "label": "Cards", "icon": "cards", "enabled": true, "order": 3 },
+    { "id": "profile", "label": "Profile", "icon": "user", "enabled": true, "order": 4 },
+    { "id": "settings", "label": "Settings", "icon": "settings", "enabled": true, "order": 5 }
+  ],
+  "features": {
+    "studioLink": true,
+    "roughbook": true,
+    "mascot": true,
+    "mascotSeasonalHat": true,
+    "homeWidget": true,
+    "liveStrokes": true,
+    "liveNodes": true,
+    "liveApprovedCourses": true,
+    "courseRatings": true
+  },
+  "homeLayout": {
+    "showMascot": true,
+    "showStreakCard": true,
+    "showDailyGoal": true,
+    "showSectionFilter": true
+  },
+  "themeTokens": {},
+  "announcement": null
+}

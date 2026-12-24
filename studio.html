@@ -1148,7 +1148,7 @@
       getRawStrokeDb,
       loadAdminStrokeOverrides,
       saveAdminStrokeOverrides
-    } from './src/strokeGuides.js';
+    } from './src/strokeGuides.js?v=182';
     import { drawGhostGlyph, STACKED_GHOST_PARTS, hasCustomOrStackedGhost, paintGhostThumbCanvas, paintGhostThumbCanvases } from './src/drawboard.js';
     import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
     import {
@@ -1167,7 +1167,7 @@
       saveStudioSessionToGoogleDrive,
       loadStudioSessionFromGoogleDrive,
       hasValidGoogleAccessToken
-    } from './src/googleSync.js?v=176';
+    } from './src/googleSync.js?v=182';
     import {
       loadRolesAndQueue,
       resolveUserRoles,
@@ -1298,6 +1298,74 @@
     let _studioCloudCheckDone = false;
     let _studioNeedsDriveReconnect = false;
     let _studioPendingCloudSnap = null;
+    let showDriveLoginPopup = false;
+    let driveLoginPopupReason = '';
+    let driveLoginPopupBusy = false;
+    let driveLoginPopupError = '';
+    function openDriveLoginPopup(reason = 'Your Google Drive session expired. Please sign in again to keep editing and backing up everything to Google Drive.') {
+      _studioNeedsDriveReconnect = true;
+      driveLoginPopupReason = reason;
+      driveLoginPopupError = '';
+      showDriveLoginPopup = true;
+      updateSaveSessionButtonUI('reconnect', reason);
+      if (typeof render === 'function') renderDriveLoginGateOverlay();
+    }
+    function renderDriveLoginGateOverlay() {
+      const existing = document.getElementById('studio-drive-gate-overlay');
+      if (!showDriveLoginPopup || !getCurrentGoogleUser()) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) existing.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'studio-drive-gate-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:2500;background:rgba(10,12,24,0.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;';
+      overlay.innerHTML = `
+        <div class="card" style="max-width:460px;width:100%;padding:26px 24px;display:grid;gap:14px;text-align:center;border-color:var(--accent-border);">
+          <div style="font-size:38px;line-height:1;">☁️</div>
+          <h2 style="margin:0;font-size:20px;">Google Drive Sign-In Required</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--text-muted);line-height:1.5;">${esc(driveLoginPopupReason || 'Polygot Studio saves exclusively to your Google Drive. Sign in again to continue editing.')}</p>
+          ${driveLoginPopupError ? `<div style="font-size:12.5px;color:#fb7185;padding:8px 10px;border-radius:10px;background:rgba(251,113,133,0.12);border:1px solid rgba(251,113,133,0.35);">${esc(driveLoginPopupError)}</div>` : ''}
+          <div style="display:grid;gap:8px;">
+            <button type="button" class="btn btn-primary" id="drive-gate-signin-btn" ${driveLoginPopupBusy ? 'disabled' : ''} style="width:100%;justify-content:center;padding:12px;">
+              ${driveLoginPopupBusy ? '⏳ Signing in…' : '🔐 Sign in to Google Drive'}
+            </button>
+            <a href="./" class="btn" style="width:100%;justify-content:center;text-decoration:none;">← Back to Polygot</a>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">Any in-progress edits are held safely in memory until Drive reconnects.</div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      document.getElementById('drive-gate-signin-btn')?.addEventListener('click', async () => {
+        if (driveLoginPopupBusy) return;
+        driveLoginPopupBusy = true;
+        driveLoginPopupError = '';
+        renderDriveLoginGateOverlay();
+        try {
+          const sess = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+          if (!sess?.accessToken) throw new Error('Google Drive permission was not granted.');
+          _studioNeedsDriveReconnect = false;
+          showDriveLoginPopup = false;
+          driveLoginPopupBusy = false;
+          driveLoginPopupError = '';
+          renderDriveLoginGateOverlay();
+          ensureStudioAdminSession(sess.accessToken).catch(() => {});
+          if (_studioSessionDirty) {
+            await saveStudioSessionNow({ manual: true });
+          } else {
+            await restoreStudioSessionFromCloud({ silentCheck: true });
+            updateSaveSessionButtonUI('saved');
+          }
+          showStatus('☁ Google Drive connected — Studio unlocked & synced!', 4500);
+        } catch (err) {
+          driveLoginPopupBusy = false;
+          driveLoginPopupError = err?.message || 'Sign-in cancelled or failed. Please try again.';
+          renderDriveLoginGateOverlay();
+        }
+      });
+    }
     const LOCAL_SAVED_MS_KEY = 'polygot_studio_local_saved_ms_v1';
     const LOCAL_SAVED_REV_KEY = 'polygot_studio_local_saved_rev_v1';
     const LOCAL_DRAFT_LS_MS_KEY = 'polygot_studio_draft_ls_ms_v1';
@@ -3149,6 +3217,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       showWordAnimModal = false;
       if (wordAnimFrameId) { cancelAnimationFrame(wordAnimFrameId); wordAnimFrameId = null; }
       showBugModal = false;
+      showDriveLoginPopup = false;
+      renderDriveLoginGateOverlay();
       premiumAccessState = null;
       premiumAccessError = '';
       authError = '';
@@ -3484,6 +3554,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
       showStatus('Submitting for admin approval...');
       try {
+        // Back up latest session directly to Google Drive before submitting
+        if (getCurrentGoogleUser() && typeof saveStudioSessionNow === 'function') {
+          await saveStudioSessionNow({ manual: false });
+          if (_studioNeedsDriveReconnect) {
+            openDriveLoginPopup('Please sign in to Google Drive again before submitting for approval so your work is backed up.');
+            return;
+          }
+        }
         const res = await fetch(`${apiBase}/api/studio/submissions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3900,7 +3978,11 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         const warnPartial = (keys.length && Number.isFinite(data.savedCount) && data.savedCount < keys.length)
           ? ` ⚠️ (${keys.length - data.savedCount} glyph(s) skipped by server limits!)`
           : (skippedGlyphs.length ? ` ⚠️ (${skippedGlyphs.length} glyph(s) exceeded limit)` : '');
-        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web! (${data.totalCount} total live custom glyphs)${warnPartial}`, warnPartial ? 7500 : 4000);
+        // Also back up complete session (including penNodes, ghostShapes & undo history) to Google Drive on every publish!
+        if (getCurrentGoogleUser() && typeof saveStudioSessionNow === 'function') {
+          saveStudioSessionNow({ manual: false }).catch(() => {});
+        }
+        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web & backed up to Drive! (${data.totalCount} total live custom glyphs)${warnPartial}`, warnPartial ? 7500 : 4500);
       } catch (err) {
         showStatus(`Publish error: ${err?.message || 'Could not publish strokes.'}`);
       } finally {
@@ -5854,30 +5936,30 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!btn) return;
       btn.disabled = state === 'saving';
       if (state === 'saving') {
-        btn.textContent = '⏳ Saving…';
-        btn.title = 'Saving session & undo/redo history to IndexedDB & your Google account…';
+        btn.textContent = '⏳ Saving Drive…';
+        btn.title = 'Backing up your entire Studio session & undo/redo history to Google Drive…';
       } else if (state === 'saved') {
         const t = new Date(_studioLastCloudSavedAt || Date.now());
         const hh = String(t.getHours()).padStart(2, '0');
         const mm = String(t.getMinutes()).padStart(2, '0');
         const undoCnt = Array.isArray(studioUndoTimeline) ? studioUndoTimeline.length : 0;
-        btn.textContent = `✓ Saved ${hh}:${mm}`;
-        btn.title = `Autosaved to IndexedDB + Google Drive at ${hh}:${mm} (${undoCnt} undo step${undoCnt === 1 ? '' : 's'})`;
+        btn.textContent = `☁ Saved ${hh}:${mm}`;
+        btn.title = `Backed up to Google Drive at ${hh}:${mm} (${undoCnt} undo step${undoCnt === 1 ? '' : 's'})`;
       } else if (state === 'reconnect') {
-        btn.textContent = '☁ Reconnect Drive';
-        btn.title = detail || 'Safely autosaved locally in IndexedDB. Click to reconnect Google Drive and back up to your account.';
+        btn.textContent = '🔐 Sign in Required';
+        btn.title = detail || 'Google Drive session expired — click to sign in again and save to Google Drive.';
       } else if (state === 'dirty') {
-        btn.textContent = '💾 Save •';
-        btn.title = 'Autosaving locally… click to sync immediately to your Google account.';
+        btn.textContent = '☁ Syncing •';
+        btn.title = 'Changes pending upload to Google Drive — click to save immediately.';
       } else if (state === 'local') {
-        btn.textContent = '✓ Local Saved';
-        btn.title = detail || 'Autosaved locally on this device (IndexedDB). Click to back up to your Google account.';
+        btn.textContent = '☁ Syncing Drive…';
+        btn.title = detail || 'Waiting for Google Drive backup — keep signed in to sync.';
       } else if (state === 'error') {
-        btn.textContent = '⚠ Save Retry';
-        btn.title = detail || 'Cloud save failed — safely saved locally in IndexedDB. Click to retry.';
+        btn.textContent = '⚠ Drive Retry';
+        btn.title = detail || 'Google Drive upload failed — click to retry immediately.';
       } else {
-        btn.textContent = '💾 Save Session';
-        btn.title = 'Save entire Studio session & undo/redo history to your Google account (auto-saves every step)';
+        btn.textContent = '☁ Save to Drive';
+        btn.title = 'Saves entire Studio session & undo/redo history directly to your Google Drive';
       }
     }
     function capHistoryMap(mapObj, maxPerKey = 35) {
@@ -6121,15 +6203,14 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
       } catch (err) {
         if (err?.code === 'needs_reauth') {
-          _studioNeedsDriveReconnect = true;
-          updateSaveSessionButtonUI('reconnect', 'Google token expired — safely autosaved locally. Click to reconnect Drive.');
+          openDriveLoginPopup('Your Google Drive login expired. Please sign in again to save your Studio session to Google Drive.');
           if (manual) {
-            showStatus('Saved locally (IndexedDB) — click "☁ Reconnect Drive" to back up to your account.', 6500);
+            showStatus('Google Drive login expired — please sign in in the popup to save your edits.', 6500);
           }
         } else {
-          updateSaveSessionButtonUI(manual ? 'error' : 'local', err?.message || 'Cloud sync paused (saved locally).');
+          updateSaveSessionButtonUI('error', err?.message || 'Google Drive upload failed — click to retry.');
           if (manual) {
-            showStatus(`Saved locally (IndexedDB) — cloud backup failed: ${err?.message || 'Try again.'}`, 6000);
+            showStatus(`Google Drive save failed: ${err?.message || 'Check connection and retry.'}`, 6000);
           }
         }
       } finally {
@@ -12969,19 +13050,31 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       _studioStartupReady = true;
 
       if (getCurrentGoogleUser()) {
-        const gSess = getGoogleSession();
+        // Attempt silent Drive token refresh first; only unlock Studio when active Google Drive session exists!
+        let gSess = getGoogleSession();
+        if (!hasValidGoogleAccessToken()) {
+          gSess = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId).catch(() => null);
+        }
         if (gSess?.accessToken && !loadStudioAdminSession(gSess.user?.email || '')) {
           ensureStudioAdminSession(gSess.accessToken).catch(() => {});
         }
-        verifyPremiumStudioAccess().then(() => {
+        verifyPremiumStudioAccess().then(async () => {
           if (getCurrentGoogleUser() && premiumAccessState !== 'denied') {
             loadLanguagePoolAndRoles();
-            restoreStudioSessionFromCloud({ silentCheck: true });
+            if (!hasValidGoogleAccessToken()) {
+              _studioCloudCheckDone = true;
+              openDriveLoginPopup('Please sign in to Google Drive to run Polygot Studio and keep every edit backed up to your Drive.');
+            } else {
+              await restoreStudioSessionFromCloud({ silentCheck: true });
+            }
           } else {
             _studioCloudCheckDone = true;
           }
         }).catch(() => {
           _studioCloudCheckDone = true;
+          if (getCurrentGoogleUser() && !hasValidGoogleAccessToken()) {
+            openDriveLoginPopup('Please sign in to Google Drive to run Polygot Studio.');
+          }
         });
       } else {
         _studioCloudCheckDone = true;

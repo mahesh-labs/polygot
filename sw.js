@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polygot-v181';
+const CACHE_NAME = 'polygot-v182';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './src/updater.js',
   './vendor/html2canvas.min.js',
   './src/contentSync.js',
+  './src/appStructure.js',
   './src/nodeRenderer.js',
   './src/notifications.js',
   './src/roles.js',
@@ -34,6 +35,7 @@ const ASSETS = [
   './courses/schema.json',
   './courses/roles.json',
   './courses/review-queue.json',
+  './courses/app-structure.json',
   './courses/nodes/registry.json',
   './courses/matrix/syllabus.json',
   './courses/strokes/tamil.json',
@@ -114,7 +116,9 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/src/courseMatrix.js' ||
     url.pathname === '/src/googleSync.js' ||
     url.pathname === '/src/strokeGuides.js' ||
-    url.pathname === '/src/nodeRenderer.js';
+    url.pathname === '/src/nodeRenderer.js' ||
+    url.pathname === '/src/appStructure.js' ||
+    url.pathname === '/src/contentSync.js';
 
   if (isHtmlNav) {
     // Fast network-first with 2.5s timeout so flaky mobile data never stalls page open

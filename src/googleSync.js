@@ -109,20 +109,22 @@ function loadGisScript() {
 }
 
 export function getGoogleSession() {
-  // Keep signed-in users logged in persistently across restarts & token expiries!
-  // Short-lived OAuth access tokens are refreshed silently on demand (Android GMS / refresh_token).
+  // Keep signed-in users logged in persistently across restarts, offline launches & token expiries!
+  // Only an explicit signOutGoogle() clears userProfile.
   if (!userProfile && (!accessToken || Date.now() >= tokenExpiresAt)) {
     return null;
   }
   if (!userProfile && accessToken && Date.now() < tokenExpiresAt) {
-    return { accessToken, user: { name: 'Google User', email: '' }, isTokenFresh: true };
+    return { accessToken, user: { name: 'Google User', email: '' }, isTokenFresh: true, needsReauth: false };
   }
   if (userProfile) {
     const isFresh = Boolean(accessToken && Date.now() < tokenExpiresAt);
-    // On Android we can silently refresh indefinitely; on Web PWA keep user signed in locally unless explicitly signed out
-    if (isFresh || hasAndroidSilentRefresh() || !sessionNeedsReauth) {
-      return { accessToken: isFresh ? accessToken : null, user: userProfile, isTokenFresh: isFresh };
-    }
+    return {
+      accessToken: isFresh ? accessToken : null,
+      user: userProfile,
+      isTokenFresh: isFresh,
+      needsReauth: !isFresh && sessionNeedsReauth
+    };
   }
   return null;
 }
@@ -169,7 +171,16 @@ export async function refreshGoogleTokenSilent(androidClientId = '') {
         sessionNeedsReauth = false;
         resolve(tok);
       } else {
-        if (err && err !== 'network_error') {
+        const errLower = String(err || '').toLowerCase();
+        const isExplicitAuthErr =
+          errLower.includes('invalid_grant') ||
+          errLower.includes('login_required') ||
+          errLower.includes('consent_required') ||
+          errLower.includes('interaction_required') ||
+          errLower.includes('needs_reauth') ||
+          errLower.includes('revoked') ||
+          errLower.includes('user_recoverable');
+        if (isExplicitAuthErr) {
           sessionNeedsReauth = true;
         }
         resolve(null);
@@ -212,7 +223,10 @@ async function ensureFreshAccessToken(forceRefresh = false) {
   if (!forceRefresh && accessToken && Date.now() < tokenExpiresAt) {
     return accessToken;
   }
-  sessionNeedsReauth = true;
+  // Do NOT mark sessionNeedsReauth merely because the device is offline!
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+    if (!hasAndroidSilentRefresh()) sessionNeedsReauth = true;
+  }
   return null;
 }
 

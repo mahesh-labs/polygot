@@ -60,7 +60,7 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
     return LIVE_STROKE_OVERRIDES;
   }
   if (liveSyncPromise) return liveSyncPromise;
-  liveSyncPromise = fetch(`${base}/api/strokes`, {
+  liveSyncPromise = fetch(`${base}/api/strokes?t=${Date.now()}`, {
     headers: { Accept: 'application/json' },
     cache: 'no-store'
   })
@@ -651,16 +651,16 @@ export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = 
     return mapTemplate(customNormalizedStrokes, false);
   }
 
-  // Priority 0.5: Admin local stroke overrides saved from Course Studio
-  const adminOverride = ADMIN_STROKE_OVERRIDES[cleanGlyph];
-  if (Array.isArray(adminOverride) && adminOverride.length) {
-    return mapTemplate(adminOverride, false);
-  }
-
-  // Priority 0.75: Live published stroke overrides synced from polygot-api (immediate Web + OTA updates)
+  // Priority 0.5: Live published stroke overrides synced from polygot-api (ALWAYS beats stale local cache!)
   const liveOverride = LIVE_STROKE_OVERRIDES[cleanGlyph];
   if (Array.isArray(liveOverride) && liveOverride.length) {
     return mapTemplate(liveOverride, false);
+  }
+
+  // Priority 0.75: Admin local stroke overrides saved from Course Studio (offline fallback when not yet live)
+  const adminOverride = ADMIN_STROKE_OVERRIDES[cleanGlyph];
+  if (Array.isArray(adminOverride) && adminOverride.length) {
+    return mapTemplate(adminOverride, false);
   }
 
   // Priority 1: Direct lookup in verified skeleton-traced 13-language stroke database

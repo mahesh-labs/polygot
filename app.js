@@ -2,8 +2,15 @@ import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } 
 import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter, hasCustomOrStackedGhost, paintGhostThumbCanvases } from './src/drawboard.js';
-import { syncLiveStrokeGuides } from './src/strokeGuides.js';
-import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
+import { syncLiveStrokeGuides } from './src/strokeGuides.js?v=182';
+import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js?v=182';
+import {
+  getActiveAppStructure,
+  syncAppStructure,
+  applyAppStructureThemeTokens,
+  getAppStructureStatus,
+  isAppFeatureEnabled
+} from './src/appStructure.js?v=182';
 import { loadV3ToV4MigrationMap, migrateCourseProgressV3ToV4, hasLegacyCompletedLessons } from './src/progressMigration.js';
 import {
   renderReusableNode,
@@ -48,7 +55,7 @@ import {
   signOutGoogle,
   backupToGoogleDrive,
   restoreFromGoogleDrive
-} from './src/googleSync.js';
+} from './src/googleSync.js?v=182';
 import {
   isFossDistribution,
   isPlayStoreDistribution,
@@ -126,6 +133,7 @@ const STORAGE_KEYS = {
   PROFILE: 'polygot_profile_v1',
   PREFS: 'polygot_prefs_v1',
   ENROLLED: 'polygot_enrolled_courses_v1',
+  ACTIVE_COURSE: 'polygot_active_course_v1',
   LIVE_CATALOG: 'polygot_live_catalog_v1',
   PREMIUM_PROMO: 'polygot_premium_promo_v1',
   SUBMITTED_REPORTS: 'polygot_submitted_reports_v1',
@@ -1002,7 +1010,11 @@ function loadLocalState() {
       }
       if (inferred.size > 0) state.enrolledCourseIds = [...inferred];
     }
-    if (state.enrolledCourseIds.length && !state.activeCourseId) {
+    const savedActiveCourse = String(localStorage.getItem(STORAGE_KEYS.ACTIVE_COURSE) || '').trim();
+    if (savedActiveCourse) {
+      state.activeCourseId = savedActiveCourse;
+    }
+    if (state.enrolledCourseIds.length && (!state.activeCourseId || !state.enrolledCourseIds.includes(state.activeCourseId))) {
       state.activeCourseId = state.enrolledCourseIds[0];
     }
   } catch {
@@ -1022,6 +1034,11 @@ function saveLocalState() {
   localStorage.setItem(STORAGE_KEYS.SRS, JSON.stringify(state.srs));
   localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
   localStorage.setItem(STORAGE_KEYS.ENROLLED, JSON.stringify(state.enrolledCourseIds));
+  if (state.activeCourseId) {
+    localStorage.setItem(STORAGE_KEYS.ACTIVE_COURSE, state.activeCourseId);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.ACTIVE_COURSE);
+  }
   localStorage.setItem(
     STORAGE_KEYS.PREFS,
     JSON.stringify({
@@ -5335,17 +5352,20 @@ function renderSettingsView(course) {
 
     <section class="card" id="settings-content-sync-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;">
       <div style="min-width:0;flex:1;">
-        <div style="font-family:var(--font-display);font-size:14.5px;font-weight:800;">Automatic Content Updates</div>
+        <div style="font-family:var(--font-display);font-size:14.5px;font-weight:800;">Live App Structure &amp; Content Updates</div>
         <div style="font-size:12px;color:var(--text-muted);" id="settings-content-sync-status">
           ${(() => {
             const st = getContentSyncStatus();
-            return st.bundleCount > 0
-              ? `Synced ${st.bundleCount} course/script/language packs · ${st.updatedAt ? `Updated ${st.updatedAt.slice(0, 10)}` : 'Up to date'}`
-              : 'Courses, languages, scripts & strokes auto-sync in the background (100% offline-safe).';
+            const ast = getAppStructureStatus();
+            const structLabel = `Structure v${escapeHtml(ast.structureVersion)}${ast.updateRequired ? ` · App v${escapeHtml(ast.pendingMinAppVersion)}+ needed` : ''}`;
+            const packLabel = st.bundleCount > 0
+              ? `${st.bundleCount} packs synced${st.updatedAt ? ` (${st.updatedAt.slice(0, 10)})` : ''}`
+              : 'Auto-syncs in background (offline-safe)';
+            return `${structLabel} · ${packLabel}`;
           })()}
         </div>
       </div>
-      <button type="button" class="btn btn-sm" id="settings-check-content-btn">↻ Check Content</button>
+      <button type="button" class="btn btn-sm" id="settings-check-content-btn">↻ Check Live Updates</button>
     </section>
 
     <section class="card" id="settings-poly-mascot-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px;">
@@ -6126,22 +6146,56 @@ function attachEvents(course) {
     const statusEl = document.getElementById('settings-content-sync-status');
     btn.disabled = true;
     btn.textContent = 'Checking...';
-    const res = await syncContentManifest({
-      githubRepo: state.syncSettings.githubRepo,
-      branch: state.syncSettings.githubBranch,
-      force: true
-    });
-    await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl).catch(() => {});
+    const [structRes, res] = await Promise.all([
+      syncAppStructure({
+        githubRepo: state.syncSettings.githubRepo,
+        branch: state.syncSettings.githubBranch,
+        currentAppVersion: APP_CONFIG.appVersion,
+        force: true
+      }).catch(() => ({ ok: false })),
+      syncContentManifest({
+        githubRepo: state.syncSettings.githubRepo,
+        branch: state.syncSettings.githubBranch,
+        force: true
+      }).catch(() => ({ ok: false, error: 'Network error', updatedKeys: [] }))
+    ]);
+    await Promise.all([
+      syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }).catch(() => {}),
+      loadLiveNodeRegistry({
+        githubRepo: state.syncSettings.githubRepo,
+        branch: state.syncSettings.githubBranch,
+        force: true
+      }).catch(() => {})
+    ]);
     btn.disabled = false;
-    btn.textContent = '↻ Check Content';
-    if (statusEl) {
-      statusEl.textContent = !res.ok
-        ? `Offline or unreachable (${res.error || 'try again later'}). Using cached/bundled content.`
-        : res.updatedKeys.length
-          ? `Updated ${res.updatedKeys.length} pack(s): ${res.updatedKeys.slice(0, 3).join(', ')}${res.updatedKeys.length > 3 ? '...' : ''}`
-          : `All ${res.totalBundles || ''} content packs are up to date!`;
+    btn.textContent = '↻ Check Live Updates';
+    const parts = [];
+    if (structRes?.ok) {
+      parts.push(
+        structRes.updateRequired
+          ? `New structure needs App v${structRes.pendingMinAppVersion}`
+          : structRes.updated
+            ? `Structure updated to v${structRes.structure.structureVersion}`
+            : `Structure v${structRes.structure.structureVersion} current`
+      );
     }
-    showAudioToast(res.ok ? (res.updatedKeys.length ? `Synced ${res.updatedKeys.length} content updates!` : 'Content is up to date!') : 'Could not reach content server.');
+    if (res?.ok) {
+      parts.push(
+        res.updatedKeys?.length
+          ? `${res.updatedKeys.length} pack(s) updated`
+          : `All ${res.totalBundles || ''} packs current`
+      );
+    }
+    if (statusEl) {
+      statusEl.textContent = parts.length
+        ? parts.join(' · ')
+        : `Offline or unreachable (${res?.error || 'try again later'}). Using cached data.`;
+    }
+    const toastMsg = structRes?.updated || res?.updatedKeys?.length
+      ? 'Live structure, courses & strokes updated!'
+      : (structRes?.ok || res?.ok) ? 'Everything is up to date!' : 'Could not reach update server.';
+    showAudioToast(toastMsg, structRes?.ok || res?.ok ? 'success' : 'warn');
+    if (structRes?.updated) render();
   });
   document.getElementById('settings-show-mascot-chk')?.addEventListener('change', (e) => {
     state.profile.showMascot = Boolean(e.target.checked);
@@ -10612,13 +10666,22 @@ async function init() {
     promptStartupPermissions().catch(() => {});
   }, 650);
 
-  // Defer secondary courses, 7 stroke-guide JSON packs, and remote catalog/update checks until after first paint
+  applyAppStructureThemeTokens();
+  // Defer secondary courses, 7 stroke-guide JSON packs, live app structure, and remote catalog/update checks until after first paint
   const runDeferredBootTasks = () => {
     secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
+    syncAppStructure({
+      githubRepo: state.syncSettings.githubRepo,
+      branch: state.syncSettings.githubBranch,
+      currentAppVersion: APP_CONFIG.appVersion,
+      force: false
+    }).then((res) => {
+      if (res?.updated) render();
+    }).catch(() => {});
     preloadStrokeGuides()
       .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }))
       .then(() => {
-        if (state.view === 'characters') render();
+        if (state.view === 'characters' || state.drawSession) render();
       })
       .catch(() => {});
     runUpdateCheck(false);
@@ -10994,6 +11057,14 @@ window.__handleAppBackButton = () => {
 window.__onAppResume = () => {
   syncAndroidWidget();
   checkSubmittedReportsStatus(false).catch(() => {});
+  syncAppStructure({
+    githubRepo: state.syncSettings.githubRepo,
+    branch: state.syncSettings.githubBranch,
+    currentAppVersion: APP_CONFIG.appVersion,
+    force: false
+  }).then((res) => {
+    if (res?.updated) render();
+  }).catch(() => {});
   syncContentManifest({
     githubRepo: state.syncSettings.githubRepo,
     branch: state.syncSettings.githubBranch,
@@ -11006,10 +11077,17 @@ window.__onAppResume = () => {
     force: false
   }).catch(() => {});
   syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }).then(() => {
-    if (state.view === 'characters') render();
+    if (state.view === 'characters' || state.drawSession) render();
   }).catch(() => {});
 };
-// Expose node renderer helper cleanly for modular courses & tests
+// Expose live App Structure & Node Renderer helpers cleanly for modular updates & tests
+window.__polygotAppStructure = {
+  getActiveAppStructure,
+  syncAppStructure,
+  applyAppStructureThemeTokens,
+  getAppStructureStatus,
+  isAppFeatureEnabled
+};
 window.__polygotNodeRenderer = {
   renderReusableNode,
   renderDeclarativeTemplate,

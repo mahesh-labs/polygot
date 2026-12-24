@@ -121,10 +121,33 @@ export async function syncContentManifest({
     hashes: nextHashes
   });
 
+  // Remove obsolete cached content bundles no longer referenced in the latest manifest
+  let removedOldKeys = 0;
+  try {
+    const validBundleKeys = new Set(entries.map((e) => e.key));
+    const stale = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(BUNDLE_CACHE_PREFIX)) {
+        const bk = k.slice(BUNDLE_CACHE_PREFIX.length);
+        if (!validBundleKeys.has(bk)) stale.push(k);
+      }
+    }
+    stale.forEach((k) => {
+      localStorage.removeItem(k);
+      delete nextHashes[k.slice(BUNDLE_CACHE_PREFIX.length)];
+    });
+    removedOldKeys = stale.length;
+    if (removedOldKeys > 0) {
+      saveManifestState({ lastCheckedAt: now, updatedAt: manifest.updatedAt || new Date(now).toISOString(), hashes: nextHashes });
+    }
+  } catch {}
+
   return {
     ok: true,
     skipped: false,
     updatedKeys,
+    removedOldKeys,
     totalBundles: entries.length,
     updatedAt: manifest.updatedAt || ''
   };
