@@ -7088,7 +7088,7 @@ function attachEvents(course) {
       if (roughBtn) {
         roughBtn.addEventListener('click', () => {
           playSfx('select');
-          openRoughbookModal(ds.items, ds.speechLocale, Boolean(ds.rtl), ds.items[ds.idx]?.glyph || '');
+          openRoughbookModal(ds.items, ds.speechLocale, Boolean(ds.rtl), ds.items[ds.index]?.glyph || '');
         });
       }
 
@@ -10717,11 +10717,13 @@ async function init() {
 // #14: Freehand Roughbook Scratchpad + On-Device Stroke-to-Text Recognizer
 function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = false, initialGlyph = '') {
   document.getElementById('roughbook-modal-backdrop')?.remove();
-  let mode = initialGlyph ? 'practice' : 'recognize'; // 'practice' | 'recognize'
+  // Always default to Free Practice mode showing the active character
+  const safeInitial = String(initialGlyph || candidateItems[0]?.glyph || candidateItems[0]?.char || '');
+  let mode = 'practice'; // 'practice' | 'recognize'
   let showGhost = true;
-  let glyphIdx = Math.max(0, candidateItems.findIndex((it) => (it?.glyph || it?.char) === initialGlyph));
+  let glyphIdx = Math.max(0, candidateItems.findIndex((it) => (it?.glyph || it?.char) === safeInitial));
   let practiceCount = 0;
-  const activeItem = () => candidateItems[glyphIdx] || (initialGlyph ? { glyph: initialGlyph } : null);
+  const activeItem = () => candidateItems[glyphIdx] || (safeInitial ? { glyph: safeInitial } : null);
 
   const overlay = document.createElement('div');
   overlay.id = 'roughbook-modal-backdrop';
@@ -10748,10 +10750,10 @@ function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = f
         </div>
         <div id="roughbook-practice-bar" style="display:${mode === 'practice' ? 'flex' : 'none'};align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:12px;background:var(--surface-elevated);border:1.5px solid var(--border);">
           <button type="button" class="btn btn-sm" id="roughbook-prev-btn" style="padding:4px 9px;">←</button>
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <strong id="roughbook-target-glyph" style="font-size:24px;line-height:1.1;">${escapeHtml(activeItem()?.glyph || activeItem()?.char || '')}</strong>
-            <span id="roughbook-target-meta" style="font-size:12px;color:var(--text-muted);">${escapeHtml(activeItem()?.romaji || activeItem()?.sound || '')}</span>
-            <span class="pill accent" id="roughbook-rep-pill" style="font-size:11px;padding:2px 8px;">0 reps</span>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;flex:1;justify-content:center;">
+            <strong id="roughbook-target-glyph" style="font-size:22px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;">${escapeHtml(activeItem()?.glyph || activeItem()?.char || '')}</strong>
+            <span id="roughbook-target-meta" style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(activeItem()?.romaji || activeItem()?.sound || '')}</span>
+            <span class="pill accent" id="roughbook-rep-pill" style="font-size:11px;padding:2px 8px;flex-shrink:0;">0 reps</span>
           </div>
           <div style="display:flex;gap:5px;">
             <button type="button" class="btn btn-sm ${showGhost ? 'btn-primary' : ''}" id="roughbook-ghost-btn" style="padding:4px 8px;font-size:11px;" title="Toggle faint guide shape">👁</button>
@@ -10846,16 +10848,36 @@ function openRoughbookModal(candidateItems = [], speechLocale = 'en-US', rtl = f
     ctx.moveTo(10, size / 2); ctx.lineTo(size - 10, size / 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    // Draw optional faint guide character in Free Practice mode
+    // Draw optional faint guide character in Free Practice mode — auto-fitted to true glyph bounds so wide ligatures never clip!
     if (mode === 'practice' && showGhost) {
       const g = activeItem()?.glyph || activeItem()?.char || '';
       if (g) {
         ctx.save();
         ctx.fillStyle = light ? 'rgba(15,23,42,0.12)' : 'rgba(248,250,252,0.14)';
-        ctx.font = `700 ${Math.round(size * 0.56)}px system-ui, "Noto Sans Malayalam", sans-serif`;
+        const fontStack = 'system-ui, "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Arabic", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", sans-serif';
+        let fontSize = Math.round(size * 0.54);
+        const maxW = size * 0.78;
+        const maxH = size * 0.68;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(g, size / 2, size / 2);
+        ctx.font = `700 ${fontSize}px ${fontStack}`;
+        let m = ctx.measureText(g);
+        let tw = (m.actualBoundingBoxLeft ?? 0) + (m.actualBoundingBoxRight ?? 0);
+        if (!tw || tw < m.width) tw = m.width;
+        let th = (m.actualBoundingBoxAscent ?? 0) + (m.actualBoundingBoxDescent ?? 0);
+        if (!th) th = fontSize;
+        const scale = Math.min(1, tw > 0 ? maxW / tw : 1, th > 0 ? maxH / th : 1);
+        if (scale < 1) {
+          fontSize = Math.max(28, Math.floor(fontSize * scale));
+          ctx.font = `700 ${fontSize}px ${fontStack}`;
+          m = ctx.measureText(g);
+        }
+        // Center using true ink bounding box so asymmetric/tall Indic glyphs sit centered inside the pad
+        const dx = ((m.actualBoundingBoxLeft ?? 0) - (m.actualBoundingBoxRight ?? 0)) / 2;
+        const dy = ((m.actualBoundingBoxAscent ?? 0) - (m.actualBoundingBoxDescent ?? 0)) / 2;
+        const drawX = Number.isFinite(dx) ? size / 2 + dx : size / 2;
+        const drawY = Number.isFinite(dy) ? size / 2 + dy : size / 2;
+        ctx.fillText(g, drawX, drawY);
         ctx.restore();
       }
     }
