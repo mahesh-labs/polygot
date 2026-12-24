@@ -1,0 +1,5 @@
+Polygot v0.2.19-beta:
+• Roughbook now opens in Free Practice mode with your active character selected automatically
+• Auto-fitted Roughbook guide rendering prevents wide conjuncts & tall scripts from clipping off-screen (full multi-script Noto font fallbacks)
+• Clamped Roughbook header bar for narrow phone screens
+• Includes all v0.2.18 live stroke sync fixes (single shared stroke state, Studio storage & load flash fixes)
