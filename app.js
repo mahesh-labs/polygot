@@ -2,7 +2,7 @@ import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } 
 import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter, hasCustomOrStackedGhost, paintGhostThumbCanvases } from './src/drawboard.js';
-import { syncLiveStrokeGuides } from './src/strokeGuides.js';
+import { syncLiveStrokeGuides, hydrateLiveGhostShapes } from './src/strokeGuides.js';
 import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
 import {
   getActiveAppStructure,
@@ -5854,7 +5854,7 @@ function attachEvents(course) {
         pushNavHistoryEntry(target);
         render();
         if (target === 'characters') {
-          syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl).then(() => {
+          syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }).then(() => {
             if (state.view === 'characters' && !state.drawSession && !state.scriptDrill) render();
           }).catch(() => {});
         }
@@ -10677,6 +10677,9 @@ async function init() {
       force: false
     }).then((res) => {
       if (res?.updated) render();
+    }).catch(() => {});
+    hydrateLiveGhostShapes().then((gs) => {
+      if (gs && Object.keys(gs).length && (state.view === 'characters' || state.drawSession)) render();
     }).catch(() => {});
     preloadStrokeGuides()
       .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true }))

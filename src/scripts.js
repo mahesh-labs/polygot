@@ -186,7 +186,7 @@ export const SCRIPT_SETS = {
             { glyph: 'ങ്ക', romaji: 'nka' }, { glyph: 'ഞ്ച', romaji: 'nja' }, { glyph: 'ണ്ട', romaji: 'nda' },
             { glyph: 'ന്ത', romaji: 'ntha' }, { glyph: 'ന്ദ', romaji: 'nda (dental)' }, { glyph: 'ന്ധ', romaji: 'ndha' },
             { glyph: 'മ്പ', romaji: 'mpa' }, { glyph: 'ന്റ', romaji: 'nta' },
-            { glyph: 'ച്ഛ', romaji: 'chha' }, { glyph: 'ത്ഥ', romaji: 'ttha' }, { glyph: 'ദ്ധ', romaji: 'ddha' }, { glyph: 'ബ്ഭ', romaji: 'bbha' },
+            { glyph: 'ച്ഛ', romaji: 'chha' }, { glyph: 'ത്ഥ', romaji: 'ttha' }, { glyph: 'ദ്ധ', romaji: 'ddha' },
             { glyph: 'ണ്മ', romaji: 'nma' }, { glyph: 'ന്മ', romaji: 'nma' }, { glyph: 'ത്മ', romaji: 'thma' }, { glyph: 'ഗ്ന', romaji: 'gna' }
           ]},
           { group: 'Essential Clusters & Ligatures (പ്രധാന കൂട്ടക്ഷരങ്ങൾ)', chars: [

@@ -36,13 +36,105 @@ const _SHARED = (globalThis.__polygotStrokeState = globalThis.__polygotStrokeSta
 const STROKE_DB = _SHARED.STROKE_DB;
 const ADMIN_STROKE_OVERRIDE_KEY = 'polygot_admin_stroke_overrides_v1';
 const LIVE_STROKE_CACHE_KEY = 'polygot_live_stroke_overrides_v1';
+const LIVE_GHOST_IDB_NAME = 'polygot_live_cache_v1';
+const LIVE_GHOST_IDB_STORE = 'kv';
+const LIVE_GHOST_DATA_KEY = 'ghost_shapes_v1';
+const LIVE_GHOST_META_KEY = 'polygot_live_ghost_updated_at_v1';
 let ADMIN_STROKE_OVERRIDES = _SHARED.ADMIN_STROKE_OVERRIDES;
 let LIVE_STROKE_OVERRIDES = _SHARED.LIVE_STROKE_OVERRIDES;
 let preloadPromise = null;
 let liveSyncPromise = null;
 let lastLiveSyncAt = 0;
+let liveGhostSyncPromise = null;
 let prevLiveOverrideKeys = _SHARED.prevLiveOverrideKeys;
 let loadedCount = 0;
+
+function openLiveCacheIdb() {
+  return new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined') return resolve(null);
+      const req = indexedDB.open(LIVE_GHOST_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(LIVE_GHOST_IDB_STORE)) {
+          db.createObjectStore(LIVE_GHOST_IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbCacheGet(key) {
+  const db = await openLiveCacheIdb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LIVE_GHOST_IDB_STORE, 'readonly');
+      const req = tx.objectStore(LIVE_GHOST_IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbCacheSet(key, val) {
+  const db = await openLiveCacheIdb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(LIVE_GHOST_IDB_STORE, 'readwrite');
+      tx.objectStore(LIVE_GHOST_IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+export async function hydrateLiveGhostShapes() {
+  try {
+    const cached = await idbCacheGet(LIVE_GHOST_DATA_KEY);
+    if (cached && typeof cached === 'object' && Object.keys(cached).length) {
+      globalThis.__polygotGhostShapes = cached;
+      return cached;
+    }
+  } catch {}
+  return globalThis.__polygotGhostShapes || {};
+}
+
+async function syncLiveGhostShapesFromServer(base, remoteUpdatedAt) {
+  if (liveGhostSyncPromise) return liveGhostSyncPromise;
+  liveGhostSyncPromise = fetch(`${base}/api/ghost-shapes?t=${Date.now()}`, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store'
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then(async (gData) => {
+      if (gData?.ok && gData.ghostShapes && typeof gData.ghostShapes === 'object') {
+        globalThis.__polygotGhostShapes = gData.ghostShapes;
+        await idbCacheSet(LIVE_GHOST_DATA_KEY, gData.ghostShapes);
+        try {
+          if (gData.updatedAt || remoteUpdatedAt) {
+            localStorage.setItem(LIVE_GHOST_META_KEY, String(gData.updatedAt || remoteUpdatedAt));
+          }
+        } catch {}
+        return gData.ghostShapes;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      liveGhostSyncPromise = null;
+    });
+  return liveGhostSyncPromise;
+}
 
 export function getLastLiveSyncAt() {
   return lastLiveSyncAt;
@@ -62,7 +154,7 @@ export function loadLiveStrokeOverrides() {
   return LIVE_STROKE_OVERRIDES;
 }
 
-export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, minIntervalMs = 8000 } = {}) {
+export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, minIntervalMs = 8000, skipGhostHydrate = false } = {}) {
   const base = String(apiBaseUrl || '').replace(/\/+$/, '');
   if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
     return LIVE_STROKE_OVERRIDES;
@@ -76,7 +168,7 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
     cache: 'no-store'
   })
     .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
+    .then(async (data) => {
       lastLiveSyncAt = Date.now();
       if (data?.ok && data.strokes && typeof data.strokes === 'object') {
         // Remove any previously synced keys that were deleted on the server
@@ -107,6 +199,14 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
           }
         } catch {}
         applyScriptOverrides(data.scriptOverrides);
+      }
+      if (data?.ok && !skipGhostHydrate && data.ghostUpdatedAt) {
+        let cachedTs = '';
+        try { cachedTs = localStorage.getItem(LIVE_GHOST_META_KEY) || ''; } catch {}
+        const hasMemGhosts = Boolean(globalThis.__polygotGhostShapes && Object.keys(globalThis.__polygotGhostShapes).length);
+        if (force || cachedTs !== data.ghostUpdatedAt || !hasMemGhosts) {
+          await syncLiveGhostShapesFromServer(base, data.ghostUpdatedAt);
+        }
       }
       return LIVE_STROKE_OVERRIDES;
     })

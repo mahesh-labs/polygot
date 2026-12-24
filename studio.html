@@ -1188,7 +1188,7 @@
 
     setGoogleAuthConfig({ androidClientId: APP_CONFIG.googleAndroidClientId });
     preloadStrokeGuides()
-      .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl))
+      .then(() => syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { skipGhostHydrate: true }))
       .catch(() => {});
     loadLiveNodeRegistry({
       apiBaseUrl: APP_CONFIG.apiBaseUrl,
@@ -2025,10 +2025,12 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         });
       }
     }
+    const deletedGhostGlyphs = new Set();
     function saveGhostShape(glyph, patch = {}) {
       if (!glyph) return { ...DEFAULT_GHOST_SHAPE, layers: [] };
       const all = loadAllGhostShapes();
       all[glyph] = { ...getGhostShape(glyph), ...patch };
+      deletedGhostGlyphs.delete(glyph);
       persistAllGhostShapes(all);
       const updated = getGhostShape(glyph);
       try { syncGhostThumbnailForGlyph(glyph); } catch {}
@@ -2041,6 +2043,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!glyph) return { ...DEFAULT_GHOST_SHAPE, layers: [] };
       const all = loadAllGhostShapes();
       delete all[glyph];
+      deletedGhostGlyphs.add(glyph);
       persistAllGhostShapes(all);
       selectedGhostLayerIdx = -1;
       selectedGhostNodeIdx = -1;
@@ -3982,12 +3985,19 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       });
       const scriptLangCount = Object.keys(scriptOverridesToPublish).length;
 
+      const allGhosts = loadAllGhostShapes() || {};
+      const ghostKeysToPublish = Object.keys(allGhosts).filter((g) => {
+        const rec = allGhosts[g];
+        return g && g.length <= 10 && rec && Array.isArray(rec.layers) && rec.layers.length > 0;
+      });
+      const deletedGhostsToPublish = [...deletedGhostGlyphs].filter((g) => g && g.length <= 10);
+
       const keys = Object.keys(toPublish);
-      if (!keys.length && !scriptLangCount) {
+      if (!keys.length && !scriptLangCount && !ghostKeysToPublish.length && !deletedGhostsToPublish.length) {
         if (pendingPenNodes.length >= 2) {
           showStatus('Finish your current curve (Enter or ✓ Finish Curve) first, then click Publish Live to Web.');
         } else {
-          showStatus('Edit at least one character stroke or script group first before publishing.');
+          showStatus('Edit at least one character stroke, thumbnail, or script group first before publishing.');
         }
         return;
       }
@@ -4018,6 +4028,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               scriptOverrides: scriptOverridesToPublish
             })
           });
+        const postGhostChunk = async (token, ghostChunk, deletedChunk = []) =>
+          fetch(`${apiBase}/api/admin/ghost-shapes`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              ghostShapes: ghostChunk,
+              deletedGlyphs: deletedChunk
+            })
+          });
 
         const curEmail = getCurrentGoogleUser()?.email || '';
         let studioSess = loadStudioAdminSession(curEmail);
@@ -4040,41 +4062,84 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           authToken = minted?.token || gSession.accessToken;
         }
 
-        let res = await postStrokes(authToken);
-        if (res.status === 401) {
-          clearStudioAdminSession();
-          let gSession = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
-          if (!gSession?.accessToken) {
-            showStatus('Session expired — please confirm Google sign-in once (stays active 30 days)...');
-            gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+        let data = { savedCount: 0, savedScripts: 0, totalCount: 0 };
+        if (keys.length || scriptLangCount) {
+          let res = await postStrokes(authToken);
+          if (res.status === 401) {
+            clearStudioAdminSession();
+            let gSession = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+            if (!gSession?.accessToken) {
+              showStatus('Session expired — please confirm Google sign-in once (stays active 30 days)...');
+              gSession = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+            }
+            if (gSession?.accessToken) {
+              const minted = await ensureStudioAdminSession(gSession.accessToken);
+              authToken = minted?.token || gSession.accessToken;
+              res = await postStrokes(authToken);
+            }
           }
-          if (gSession?.accessToken) {
-            const minted = await ensureStudioAdminSession(gSession.accessToken);
-            authToken = minted?.token || gSession.accessToken;
-            res = await postStrokes(authToken);
+          data = await res.json().catch(() => null);
+          if (!res.ok || !data?.ok) {
+            throw new Error(data?.error || `Publish failed (HTTP ${res.status})`);
           }
         }
-        const data = await res.json().catch(() => null);
-        if (!res.ok || !data?.ok) {
-          throw new Error(data?.error || `Publish failed (HTTP ${res.status})`);
+
+        // Also publish all custom character thumbnails / Split-Layer shapes live (in chunks of 25)
+        let savedGhostCount = 0;
+        let ghostErrMsg = '';
+        if (ghostKeysToPublish.length || deletedGhostsToPublish.length) {
+          const CHUNK = 25;
+          const totalChunks = Math.max(1, Math.ceil(ghostKeysToPublish.length / CHUNK));
+          for (let ci = 0; ci < totalChunks; ci++) {
+            const slice = ghostKeysToPublish.slice(ci * CHUNK, (ci + 1) * CHUNK);
+            const chunkObj = {};
+            for (const g of slice) {
+              chunkObj[g] = allGhosts[g];
+            }
+            const delChunk = ci === 0 ? deletedGhostsToPublish : [];
+            let gRes = await postGhostChunk(authToken, chunkObj, delChunk);
+            if (gRes.status === 401) {
+              clearStudioAdminSession();
+              let gSession = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+              if (gSession?.accessToken) {
+                const minted = await ensureStudioAdminSession(gSession.accessToken);
+                authToken = minted?.token || gSession.accessToken;
+                gRes = await postGhostChunk(authToken, chunkObj, delChunk);
+              }
+            }
+            const gData = await gRes.json().catch(() => null);
+            if (!gRes.ok || !gData?.ok) {
+              ghostErrMsg = gData?.error || `Thumbnail publish HTTP ${gRes.status}`;
+              break;
+            }
+            savedGhostCount += Number(gData.savedCount) || 0;
+            if (ci === 0 && deletedGhostsToPublish.length) {
+              deletedGhostsToPublish.forEach((g) => deletedGhostGlyphs.delete(g));
+            }
+          }
         }
+
         // Also update local cache immediately so both Studio & Web app reflect it right away
-        const overrides = { ...loadAdminStrokeOverrides(), ...toPublish };
-        saveAdminStrokeOverrides(overrides);
-        persistAdminEditedChars();
-        await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true });
+        if (keys.length) {
+          const overrides = { ...loadAdminStrokeOverrides(), ...toPublish };
+          saveAdminStrokeOverrides(overrides);
+          persistAdminEditedChars();
+        }
+        await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true, skipGhostHydrate: true });
         if (typeof flushStudioLocalAutoSave === 'function') flushStudioLocalAutoSave();
         const parts = [];
         if (data.savedCount) parts.push(`${data.savedCount} character stroke(s)`);
         if (data.savedScripts) parts.push(`${data.savedScripts} script group layout(s)`);
+        if (savedGhostCount) parts.push(`${savedGhostCount} custom thumbnail(s)`);
         const warnPartial = (keys.length && Number.isFinite(data.savedCount) && data.savedCount < keys.length)
           ? ` ⚠️ (${keys.length - data.savedCount} glyph(s) skipped by server limits!)`
           : (skippedGlyphs.length ? ` ⚠️ (${skippedGlyphs.length} glyph(s) exceeded limit)` : '');
+        const warnGhost = ghostErrMsg ? ` ⚠️ (${ghostErrMsg})` : '';
         // Also back up complete session (including penNodes, ghostShapes & undo history) to Google Drive on every publish!
         if (getCurrentGoogleUser() && typeof saveStudioSessionNow === 'function') {
           saveStudioSessionNow({ manual: false }).catch(() => {});
         }
-        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web & backed up to Drive! (${data.totalCount} total live custom glyphs)${warnPartial}`, warnPartial ? 7500 : 4500);
+        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web & backed up to Drive!${data.totalCount ? ` (${data.totalCount} total live custom glyphs)` : ''}${warnPartial}${warnGhost}`, (warnPartial || warnGhost) ? 7500 : 4500);
       } catch (err) {
         showStatus(`Publish error: ${err?.message || 'Could not publish strokes.'}`);
       } finally {
