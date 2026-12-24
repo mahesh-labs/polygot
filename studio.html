@@ -6546,6 +6546,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (!gUser) {
         if (authControls) authControls.style.display = 'none';
         if (saveSessionBtn) saveSessionBtn.style.display = 'none';
+        const _laBtn = document.getElementById('studio-live-app-btn');
+        if (_laBtn) _laBtn.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         const rb = document.getElementById('studio-role-badge');
         if (rb) rb.style.display = 'none';
@@ -6586,6 +6588,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (isPremiumEdition && premiumAccessState === 'denied') {
         if (authControls) authControls.style.display = 'none';
         if (saveSessionBtn) saveSessionBtn.style.display = 'none';
+        const _laBtn = document.getElementById('studio-live-app-btn');
+        if (_laBtn) _laBtn.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         if (lockBanner) { lockBanner.style.display = 'none'; lockBanner.innerHTML = ''; }
         if (adminBar) { adminBar.style.display = 'none'; adminBar.innerHTML = ''; }
@@ -6612,8 +6616,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (authControls) authControls.style.display = 'flex';
       if (saveSessionBtn) saveSessionBtn.style.display = 'inline-flex';
       if (studioTabs) studioTabs.style.display = 'flex';
-      const liveAppBtn = document.getElementById('studio-live-app-btn');
-      if (liveAppBtn) liveAppBtn.style.display = isCurrentStudioAdmin() ? 'inline-flex' : 'none';
       if (!draft.author && gUser.name) {
         draft.author = gUser.name;
       }
@@ -6627,6 +6629,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (roleBadge) {
         roleBadge.style.display = 'inline-flex';
         roleBadge.textContent = `${roleInfo.primaryLabel}${roleInfo.identityLabel !== 'Guest' ? ' · ' + roleInfo.identityLabel : ''}`;
+      }
+      const liveAppBtn = document.getElementById('studio-live-app-btn');
+      if (liveAppBtn) {
+        liveAppBtn.style.display = Boolean(roleInfo?.isAdmin) ? 'inline-flex' : 'none';
       }
       if (lockBanner) {
         if (!editAccess.allowed) {
