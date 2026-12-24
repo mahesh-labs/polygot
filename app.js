@@ -2,14 +2,16 @@ import { RATINGS, createCardState, scheduleReview, formatIntervalLabel, isDue } 
 import { generateLessonExercises, normalizeAnswer, buildWordGlossary, lookupWordMeaning } from './src/exercises.js';
 import { getScriptSetForCourse } from './src/scripts.js';
 import { mountDrawBoard, preloadStrokeGuides, matchRoughbookCharacter, hasCustomOrStackedGhost, paintGhostThumbCanvases } from './src/drawboard.js';
-import { syncLiveStrokeGuides, hydrateLiveGhostShapes } from './src/strokeGuides.js';
-import { syncContentManifest, getContentSyncStatus } from './src/contentSync.js';
+import { syncLiveStrokeGuides, hydrateLiveGhostShapes, tryPlayLiveCloudAudio } from './src/strokeGuides.js';
+import { syncContentManifest, getContentSyncStatus, hydrateContentBundles } from './src/contentSync.js';
 import {
   getActiveAppStructure,
   syncAppStructure,
   applyAppStructureThemeTokens,
   getAppStructureStatus,
-  isAppFeatureEnabled
+  isAppFeatureEnabled,
+  getAppCopy,
+  getLiveConfigOverride
 } from './src/appStructure.js';
 import { loadV3ToV4MigrationMap, migrateCourseProgressV3ToV4, hasLegacyCompletedLessons } from './src/progressMigration.js';
 import {
@@ -1618,7 +1620,7 @@ function speakText(text, locale) {
   const fullLocale = locale || 'ja-JP';
   const langCode = fullLocale.split('-')[0].toLowerCase();
 
-  // 0. Custom Studio-recorded/uploaded pronunciation clip for this character
+  // 0. Custom Studio-recorded/uploaded pronunciation clip for this character (local or live cloud)
   const customClip = getCustomCharAudio(clean);
   if (customClip) {
     try {
@@ -1631,6 +1633,18 @@ function speakText(text, locale) {
     } catch {}
   }
 
+  // 0.5. Live cloud Studio audio clip synced from polygot-api (cached offline in IndexedDB)
+  if (globalThis.__polygotStrokeState?.LIVE_AUDIO_INDEX?.[clean]) {
+    tryPlayLiveCloudAudio(clean, APP_CONFIG.apiBaseUrl, state.audioRate).then((played) => {
+      if (!played) speakTextFallbackAfterCloudAudio(clean, fullLocale, langCode);
+    }).catch(() => speakTextFallbackAfterCloudAudio(clean, fullLocale, langCode));
+    return;
+  }
+
+  speakTextFallbackAfterCloudAudio(clean, fullLocale, langCode);
+}
+
+function speakTextFallbackAfterCloudAudio(clean, fullLocale, langCode) {
   // 1. Native Android TextToSpeech bridge (returns false if language pack isn't installed locally)
   if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
     try {
@@ -2597,11 +2611,65 @@ function renderCourseOnboarding() {
 }
 
 /* ---------- Render Chrome ---------- */
+function getLiveNavItems(isMobile = false) {
+  const st = getActiveAppStructure();
+  const list = Array.isArray(st?.navigation) ? st.navigation : [];
+  return list
+    .filter((item) => item && item.enabled !== false && (!isMobile || !item.sidebarOnly))
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+}
+
+function isNavItemActive(id) {
+  if (id === 'syllabus') return ['syllabus', 'lesson', 'placement', 'guidebook'].includes(state.view);
+  if (id === 'settings') return state.view === 'settings' || state.view === 'studio' || state.view === 'backup';
+  return state.view === id;
+}
+
+function applyLiveConfigOverridesToRuntime() {
+  const dUrl = getLiveConfigOverride('discordUrl');
+  if (typeof dUrl === 'string' && dUrl) APP_CONFIG.discordUrl = dUrl;
+  const dons = getLiveConfigOverride('donations');
+  if (dons && typeof dons === 'object') {
+    APP_CONFIG.donations = { ...(APP_CONFIG.donations || {}), ...dons };
+  }
+}
+
+function renderLiveAnnouncementBanner() {
+  const ann = getActiveAppStructure()?.announcement;
+  if (!ann || !ann.id || !ann.title) return '';
+  let dismissed = '';
+  try { dismissed = localStorage.getItem('polygot_dismissed_announcement_v1') || ''; } catch {}
+  if (ann.dismissible !== false && dismissed === ann.id) return '';
+  const toneBorder = ann.tone === 'warning' ? 'rgba(245,158,11,.55)' : ann.tone === 'success' ? 'rgba(16,185,129,.55)' : ann.tone === 'info' ? 'rgba(56,189,248,.55)' : 'var(--accent)';
+  const cta = ann.ctaLabel
+    ? (ann.ctaUrl
+        ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(ann.ctaUrl)}" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;">${escapeHtml(ann.ctaLabel)}</a>`
+        : ann.ctaView
+          ? `<button type="button" class="btn btn-sm btn-primary" data-nav="${escapeHtml(ann.ctaView)}" style="white-space:nowrap;">${escapeHtml(ann.ctaLabel)}</button>`
+          : '')
+    : '';
+  return `
+    <div class="card live-announcement-banner" style="padding:12px 14px;margin-bottom:12px;border:1.5px solid ${toneBorder};display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:14px;font-weight:800;">${escapeHtml(ann.title)}</div>
+        ${ann.body ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(ann.body)}</div>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        ${cta}
+        ${ann.dismissible !== false ? `<button type="button" class="icon-btn" data-dismiss-announcement="${escapeHtml(ann.id)}" aria-label="Dismiss announcement" style="width:28px;height:28px;">✕</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
 function renderSidebar(course) {
   const ordered = getOrderedLessons(course);
   const doneCount = ordered.filter((e) => state.progress.completedLessons[e.key]).length;
   const dueCount = getDueCount(course);
   const googleSession = getGoogleSession();
+  const navItems = getLiveNavItems(false);
+  const showStudioLink = isAppFeatureEnabled('studioLink', true) && !isNativeAndroidNotifications() && !window.PolygotAndroid;
+  const showFeedback = isAppFeatureEnabled('feedbackButton', true);
 
   return `
     <aside class="sidebar">
@@ -2633,31 +2701,30 @@ function renderSidebar(course) {
       })}
 
       <nav class="nav-list">
-        <button class="nav-btn ${['syllabus', 'lesson', 'placement', 'guidebook'].includes(state.view) ? 'active' : ''}" data-nav="syllabus">
-          ${uiIcon('map', 22)} <span>Learning Path</span>
-        </button>
-        <button class="nav-btn ${state.view === 'characters' ? 'active' : ''}" data-nav="characters">
-          ${uiIcon('type', 22)} <span>Characters</span>
-        </button>
-        <button class="nav-btn ${state.view === 'flashcards' ? 'active' : ''}" data-nav="flashcards">
-          ${uiIcon('layers', 22)} <span>Flashcards (${dueCount})</span>
-        </button>
-        <button class="nav-btn ${state.view === 'profile' ? 'active' : ''}" data-nav="profile">
-          ${uiIcon('user', 22)} <span>Profile</span>
-        </button>
-        <button class="nav-btn ${state.view === 'settings' || state.view === 'studio' || state.view === 'backup' ? 'active' : ''}" data-nav="settings">
-          ${uiIcon('settings', 22)} <span>Settings</span>
-        </button>
+        ${navItems
+          .map((item) => {
+            const label = item.id === 'flashcards'
+              ? `${escapeHtml(item.sidebarLabel || item.label)} (${dueCount})`
+              : escapeHtml(item.sidebarLabel || item.label);
+            return `<button class="nav-btn ${isNavItemActive(item.id) ? 'active' : ''}" data-nav="${escapeHtml(item.id)}">
+              ${uiIcon(item.icon || 'map', 22)} <span>${label}</span>
+            </button>`;
+          })
+          .join('')}
         ${
-          !isNativeAndroidNotifications() && !window.PolygotAndroid
+          showStudioLink
             ? `<a class="nav-btn" href="./studio.html" style="text-decoration:none;">
-                 ${uiIcon('edit', 21)} <span>Course Studio</span>
+                 ${uiIcon('edit', 21)} <span>${escapeHtml(getAppCopy('studioLinkLabel', 'Course Studio'))}</span>
                </a>`
             : ''
         }
-        <button class="nav-btn" data-open-feedback="true">
-          ${uiIcon('bug', 21)} <span>Report Bug / Idea</span>
-        </button>
+        ${
+          showFeedback
+            ? `<button class="nav-btn" data-open-feedback="true">
+                 ${uiIcon('bug', 21)} <span>${escapeHtml(getAppCopy('feedbackBtnLabel', 'Report Bug / Idea'))}</span>
+               </button>`
+            : ''
+        }
       </nav>
 
       <div class="sidebar-stats">
@@ -2709,7 +2776,7 @@ function renderMobileTopbar(course) {
           <span style="color:#f97316;">${uiIcon('flame', 15)} ${state.progress.streak}</span>
           <span style="color:#10b981;">${uiIcon('zap', 15)} ${state.progress.xp}</span>
         </button>
-        <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
+        ${isAppFeatureEnabled('feedbackButton', true) ? `<button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>` : ''}
         <button class="icon-btn ${state.view === 'settings' ? 'active' : ''}" data-nav="settings" title="Settings" aria-label="Settings">${uiIcon('settings', 19)}</button>
       </div>
     </header>
@@ -2718,21 +2785,18 @@ function renderMobileTopbar(course) {
 
 function renderMobileNav(course) {
   const dueCount = getDueCount(course);
+  const navItems = getLiveNavItems(true);
   return `
     <nav class="mobile-nav" aria-label="Primary navigation">
-      <button class="nav-btn ${['syllabus', 'lesson', 'placement', 'guidebook'].includes(state.view) ? 'active' : ''}" data-nav="syllabus">
-        ${uiIcon('map', 21)}<span>Path</span>
-      </button>
-      <button class="nav-btn ${state.view === 'characters' ? 'active' : ''}" data-nav="characters">
-        ${uiIcon('type', 21)}<span>Script</span>
-      </button>
-      <button class="nav-btn ${state.view === 'flashcards' ? 'active' : ''}" data-nav="flashcards">
-        ${uiIcon('layers', 21)}<span>Cards</span>
-        ${dueCount > 0 ? `<span class="nav-badge-count">${dueCount > 99 ? '99+' : dueCount}</span>` : ''}
-      </button>
-      <button class="nav-btn ${state.view === 'profile' ? 'active' : ''}" data-nav="profile">
-        ${uiIcon('user', 21)}<span>Profile</span>
-      </button>
+      ${navItems
+        .map(
+          (item) => `
+        <button class="nav-btn ${isNavItemActive(item.id) ? 'active' : ''}" data-nav="${escapeHtml(item.id)}">
+          ${uiIcon(item.icon || 'map', 21)}<span>${escapeHtml(item.label || item.id)}</span>
+          ${item.id === 'flashcards' && dueCount > 0 ? `<span class="nav-badge-count">${dueCount > 99 ? '99+' : dueCount}</span>` : ''}
+        </button>`
+        )
+        .join('')}
     </nav>
   `;
 }
@@ -2773,10 +2837,12 @@ function renderSyllabusView(course) {
 
   const offsets = ['center', 'offset-left', 'center', 'offset-right'];
 
+  const homeLayout = getActiveAppStructure()?.homeLayout || {};
   return `
+    ${renderLiveAnnouncementBanner()}
     <div class="syllabus-top-bar">
       ${
-        sections.length > 1
+        sections.length > 1 && homeLayout.showSectionFilter !== false
           ? renderCustomSelect({
               id: 'section-select',
               className: 'level-select',
@@ -3059,7 +3125,7 @@ function renderCharactersView(course) {
       <div class="drill-topbar">
         <button type="button" class="icon-btn drill-exit-btn" id="close-draw-btn" title="Back to Chart" aria-label="Back to Chart">${uiIcon('x', 18)}</button>
         <div class="progress-track drill-progress"><div class="progress-fill" style="width:${drawPct}%"></div></div>
-        <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
+        ${isAppFeatureEnabled('feedbackButton', true) ? `<button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>` : ''}
         <span class="hud-chip" style="color:var(--accent-text);font-size:12px;">${ds.index + 1}/${ds.items.length}</span>
       </div>
 
@@ -3175,7 +3241,7 @@ function renderCharactersView(course) {
       <div class="drill-topbar">
         <button class="icon-btn drill-exit-btn" id="close-script-drill" title="Exit drill" aria-label="Exit drill">${uiIcon('x', 18)}</button>
         <div class="progress-track drill-progress"><div class="progress-fill" style="width:${pct}%"></div></div>
-        <button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>
+        ${isAppFeatureEnabled('feedbackButton', true) ? `<button type="button" class="icon-btn" data-open-feedback="true" title="Report bug or suggestion" aria-label="Report bug or suggestion">${uiIcon('bug', 17)}</button>` : ''}
         <span class="hud-chip" style="color:var(--accent-text);">${d.index + 1}/${d.questions.length}</span>
       </div>
       <div class="drill-meta-line">
@@ -5834,6 +5900,13 @@ function attachEvents(course) {
     btn.addEventListener('click', toggleTheme);
   });
 
+  document.querySelectorAll('[data-dismiss-announcement]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      try { localStorage.setItem('polygot_dismissed_announcement_v1', btn.dataset.dismissAnnouncement || ''); } catch {}
+      render();
+    });
+  });
+
   document.querySelectorAll('[data-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.nav;
@@ -6148,6 +6221,7 @@ function attachEvents(course) {
     btn.textContent = 'Checking...';
     const [structRes, res] = await Promise.all([
       syncAppStructure({
+        apiBaseUrl: APP_CONFIG.apiBaseUrl,
         githubRepo: state.syncSettings.githubRepo,
         branch: state.syncSettings.githubBranch,
         currentAppVersion: APP_CONFIG.appVersion,
@@ -10353,6 +10427,7 @@ function render() {
 
   const course = getActiveCourse();
   if (!course) return;
+  globalThis.__polygotActiveLang = course?.targetLang?.code || '';
 
   const isActiveDrill =
     (state.view === 'lesson' &&
@@ -10667,16 +10742,22 @@ async function init() {
   }, 650);
 
   applyAppStructureThemeTokens();
+  applyLiveConfigOverridesToRuntime();
   // Defer secondary courses, 7 stroke-guide JSON packs, live app structure, and remote catalog/update checks until after first paint
   const runDeferredBootTasks = () => {
     secondaryCourseIds.forEach((id) => ensureCourseLoaded(id).catch(() => null));
+    hydrateContentBundles().catch(() => {});
     syncAppStructure({
+      apiBaseUrl: APP_CONFIG.apiBaseUrl,
       githubRepo: state.syncSettings.githubRepo,
       branch: state.syncSettings.githubBranch,
       currentAppVersion: APP_CONFIG.appVersion,
       force: false
     }).then((res) => {
-      if (res?.updated) render();
+      if (res?.updated) {
+        applyLiveConfigOverridesToRuntime();
+        render();
+      }
     }).catch(() => {});
     hydrateLiveGhostShapes().then((gs) => {
       if (gs && Object.keys(gs).length && (state.view === 'characters' || state.drawSession)) render();
@@ -11083,12 +11164,16 @@ window.__onAppResume = () => {
   syncAndroidWidget();
   checkSubmittedReportsStatus(false).catch(() => {});
   syncAppStructure({
+    apiBaseUrl: APP_CONFIG.apiBaseUrl,
     githubRepo: state.syncSettings.githubRepo,
     branch: state.syncSettings.githubBranch,
     currentAppVersion: APP_CONFIG.appVersion,
     force: false
   }).then((res) => {
-    if (res?.updated) render();
+    if (res?.updated) {
+      applyLiveConfigOverridesToRuntime();
+      render();
+    }
   }).catch(() => {});
   syncContentManifest({
     githubRepo: state.syncSettings.githubRepo,
@@ -11111,7 +11196,9 @@ window.__polygotAppStructure = {
   syncAppStructure,
   applyAppStructureThemeTokens,
   getAppStructureStatus,
-  isAppFeatureEnabled
+  isAppFeatureEnabled,
+  getAppCopy,
+  getLiveConfigOverride
 };
 window.__polygotNodeRenderer = {
   renderReusableNode,

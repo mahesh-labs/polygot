@@ -1077,6 +1077,7 @@
 
       <div class="studio-topbar-right">
         <button type="button" class="btn btn-sm" id="studio-save-session-btn" title="Save entire Studio session &amp; undo history to your Google account (auto-saves every step)" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;white-space:nowrap;">💾 Save Session</button>
+        <button type="button" class="btn btn-sm" id="studio-live-app-btn" title="Live Cloud App Structure: edit announcement banner, feature flags, nav tabs, home layout &amp; theme live on all apps (no rebuild)" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;white-space:nowrap;">⚡ Live App</button>
         <button type="button" class="btn btn-sm" id="studio-ai-guide-top-btn" title="Copy-paste instructions for AI agents to design a Polygot course" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">📘 AI Guide</button>
         <span class="pill accent" id="studio-role-badge" style="font-size:10.5px;padding:3px 8px;display:none;">Role: Learner</span>
         <select class="input" id="studio-ui-lang-select" title="Studio UI Language">
@@ -2595,12 +2596,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const map = loadCharAudioMap();
       return (typeof map[k] === 'string' && map[k].startsWith('data:audio/')) ? map[k] : '';
     }
+    const deletedAudioKeys = new Set();
     function saveCharAudio(glyph, dataUrl) {
       const k = String(glyph || '').trim().normalize('NFC');
       if (!k) return;
       const map = loadCharAudioMap();
-      if (dataUrl) map[k] = dataUrl;
-      else delete map[k];
+      if (dataUrl) {
+        map[k] = dataUrl;
+        deletedAudioKeys.delete(k);
+      } else {
+        delete map[k];
+        deletedAudioKeys.add(k);
+      }
       try { localStorage.setItem(CHAR_AUDIO_STORAGE_KEY, JSON.stringify(map)); } catch {
         showStatus('Storage full — use a shorter/smaller audio clip.');
       }
@@ -3992,12 +3999,25 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       });
       const deletedGhostsToPublish = [...deletedGhostGlyphs].filter((g) => g && g.length <= 10);
 
+      const allGuideLines = loadAllWritingGuideLines() || {};
+      const guideLinesToPublish = {};
+      for (const [lc, gl] of Object.entries(allGuideLines)) {
+        if (lc && lc !== 'default' && gl && Number.isFinite(Number(gl.top)) && Number.isFinite(Number(gl.bottom))) {
+          guideLinesToPublish[lc] = { top: Number(Number(gl.top).toFixed(3)), bottom: Number(Number(gl.bottom).toFixed(3)) };
+        }
+      }
+      const guideLineCount = Object.keys(guideLinesToPublish).length;
+
+      const allAudioMap = { ...loadCharAudioMap(), ...(draft.characterAudio && typeof draft.characterAudio === 'object' ? draft.characterAudio : {}) };
+      const audioKeysToPublish = Object.keys(allAudioMap).filter((k) => typeof allAudioMap[k] === 'string' && allAudioMap[k].startsWith('data:audio/'));
+      const deletedAudioToPublish = [...deletedAudioKeys];
+
       const keys = Object.keys(toPublish);
-      if (!keys.length && !scriptLangCount && !ghostKeysToPublish.length && !deletedGhostsToPublish.length) {
+      if (!keys.length && !scriptLangCount && !ghostKeysToPublish.length && !deletedGhostsToPublish.length && !guideLineCount && !audioKeysToPublish.length && !deletedAudioToPublish.length) {
         if (pendingPenNodes.length >= 2) {
           showStatus('Finish your current curve (Enter or ✓ Finish Curve) first, then click Publish Live to Web.');
         } else {
-          showStatus('Edit at least one character stroke, thumbnail, or script group first before publishing.');
+          showStatus('Edit at least one character stroke, thumbnail, audio clip, guide line, or script group first before publishing.');
         }
         return;
       }
@@ -4025,7 +4045,20 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             body: JSON.stringify({
               strokes: toPublish,
               strokeWidths: widthsToPublish,
-              scriptOverrides: scriptOverridesToPublish
+              scriptOverrides: scriptOverridesToPublish,
+              guideLines: guideLinesToPublish
+            })
+          });
+        const postAudioChunk = async (token, clipChunk, delChunk = []) =>
+          fetch(`${apiBase}/api/admin/audio`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              clips: clipChunk,
+              deletedKeys: delChunk
             })
           });
         const postGhostChunk = async (token, ghostChunk, deletedChunk = []) =>
@@ -4063,7 +4096,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
 
         let data = { savedCount: 0, savedScripts: 0, totalCount: 0 };
-        if (keys.length || scriptLangCount) {
+        if (keys.length || scriptLangCount || guideLineCount) {
           let res = await postStrokes(authToken);
           if (res.status === 401) {
             clearStudioAdminSession();
@@ -4119,6 +4152,39 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           }
         }
 
+        // Also publish custom recorded/uploaded character audio clips (in chunks of 5)
+        let savedAudioCount = 0;
+        let audioErrMsg = '';
+        if (audioKeysToPublish.length || deletedAudioToPublish.length) {
+          const ACHUNK = 5;
+          const totalAChunks = Math.max(1, Math.ceil(audioKeysToPublish.length / ACHUNK));
+          for (let ai = 0; ai < totalAChunks; ai++) {
+            const slice = audioKeysToPublish.slice(ai * ACHUNK, (ai + 1) * ACHUNK);
+            const clipObj = {};
+            for (const ak of slice) clipObj[ak] = allAudioMap[ak];
+            const delAChunk = ai === 0 ? deletedAudioToPublish : [];
+            let aRes = await postAudioChunk(authToken, clipObj, delAChunk);
+            if (aRes.status === 401) {
+              clearStudioAdminSession();
+              let gSession = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+              if (gSession?.accessToken) {
+                const minted = await ensureStudioAdminSession(gSession.accessToken);
+                authToken = minted?.token || gSession.accessToken;
+                aRes = await postAudioChunk(authToken, clipObj, delAChunk);
+              }
+            }
+            const aData = await aRes.json().catch(() => null);
+            if (!aRes.ok || !aData?.ok) {
+              audioErrMsg = aData?.error || `Audio publish HTTP ${aRes.status}`;
+              break;
+            }
+            savedAudioCount += Number(aData.savedCount) || 0;
+            if (ai === 0 && deletedAudioToPublish.length) {
+              deletedAudioToPublish.forEach((ak) => deletedAudioKeys.delete(ak));
+            }
+          }
+        }
+
         // Also update local cache immediately so both Studio & Web app reflect it right away
         if (keys.length) {
           const overrides = { ...loadAdminStrokeOverrides(), ...toPublish };
@@ -4128,18 +4194,21 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         await syncLiveStrokeGuides(APP_CONFIG.apiBaseUrl, { force: true, skipGhostHydrate: true });
         if (typeof flushStudioLocalAutoSave === 'function') flushStudioLocalAutoSave();
         const parts = [];
-        if (data.savedCount) parts.push(`${data.savedCount} character stroke(s)`);
-        if (data.savedScripts) parts.push(`${data.savedScripts} script group layout(s)`);
-        if (savedGhostCount) parts.push(`${savedGhostCount} custom thumbnail(s)`);
+        if (data.savedCount) parts.push(`${data.savedCount} stroke(s)`);
+        if (data.savedScripts) parts.push(`${data.savedScripts} script layout(s)`);
+        if (guideLineCount) parts.push(`${guideLineCount} guide line(s)`);
+        if (savedGhostCount) parts.push(`${savedGhostCount} thumbnail(s)`);
+        if (savedAudioCount) parts.push(`${savedAudioCount} audio clip(s)`);
         const warnPartial = (keys.length && Number.isFinite(data.savedCount) && data.savedCount < keys.length)
           ? ` ⚠️ (${keys.length - data.savedCount} glyph(s) skipped by server limits!)`
           : (skippedGlyphs.length ? ` ⚠️ (${skippedGlyphs.length} glyph(s) exceeded limit)` : '');
         const warnGhost = ghostErrMsg ? ` ⚠️ (${ghostErrMsg})` : '';
+        const warnAudio = audioErrMsg ? ` ⚠️ (${audioErrMsg})` : '';
         // Also back up complete session (including penNodes, ghostShapes & undo history) to Google Drive on every publish!
         if (getCurrentGoogleUser() && typeof saveStudioSessionNow === 'function') {
           saveStudioSessionNow({ manual: false }).catch(() => {});
         }
-        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live to Web & backed up to Drive!${data.totalCount ? ` (${data.totalCount} total live custom glyphs)` : ''}${warnPartial}${warnGhost}`, (warnPartial || warnGhost) ? 7500 : 4500);
+        showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live & backed up to Drive!${data.totalCount ? ` (${data.totalCount} total live glyphs)` : ''}${warnPartial}${warnGhost}${warnAudio}`, (warnPartial || warnGhost || warnAudio) ? 7500 : 4500);
       } catch (err) {
         showStatus(`Publish error: ${err?.message || 'Could not publish strokes.'}`);
       } finally {
@@ -6543,6 +6612,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (authControls) authControls.style.display = 'flex';
       if (saveSessionBtn) saveSessionBtn.style.display = 'inline-flex';
       if (studioTabs) studioTabs.style.display = 'flex';
+      const liveAppBtn = document.getElementById('studio-live-app-btn');
+      if (liveAppBtn) liveAppBtn.style.display = isCurrentStudioAdmin() ? 'inline-flex' : 'none';
       if (!draft.author && gUser.name) {
         draft.author = gUser.name;
       }
@@ -12865,8 +12936,176 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       btn.addEventListener('click', () => { activeTab = btn.dataset.tab; render(); });
     });
 
+    async function openLiveAppStructureModal() {
+      const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+      let struct = null;
+      try {
+        const r = await fetch(`${apiBase}/api/app-structure?t=${Date.now()}`, { cache: 'no-store' });
+        const j = r.ok ? await r.json() : null;
+        if (j?.ok && j.structure) struct = j.structure;
+      } catch {}
+      if (!struct) {
+        try {
+          const r2 = await fetch('./courses/app-structure.json?t=' + Date.now(), { cache: 'no-store' });
+          if (r2.ok) struct = await r2.json();
+        } catch {}
+      }
+      if (!struct) {
+        struct = {
+          schemaVersion: 1,
+          structureVersion: new Date().toISOString().slice(0, 10).replace(/-/g, '.') + '.1',
+          minAppVersion: '0.2.0',
+          navigation: [
+            { id: 'syllabus', label: 'Path', sidebarLabel: 'Learning Path', icon: 'map', enabled: true, order: 1 },
+            { id: 'characters', label: 'Script', sidebarLabel: 'Characters', icon: 'type', enabled: true, order: 2 },
+            { id: 'flashcards', label: 'Cards', sidebarLabel: 'Flashcards', icon: 'layers', enabled: true, order: 3 },
+            { id: 'profile', label: 'Profile', sidebarLabel: 'Profile', icon: 'user', enabled: true, order: 4 },
+            { id: 'settings', label: 'Settings', sidebarLabel: 'Settings', icon: 'settings', enabled: true, order: 5, sidebarOnly: true }
+          ],
+          features: { studioLink: true, roughbook: true, mascot: true, mascotSeasonalHat: true, homeWidget: true, liveStrokes: true, liveNodes: true, liveApprovedCourses: true, courseRatings: true, feedbackButton: true },
+          homeLayout: { showMascot: true, showStreakCard: true, showDailyGoal: true, showSectionFilter: true },
+          themeTokens: {},
+          copyOverrides: {},
+          configOverrides: {},
+          announcement: null
+        };
+      }
+      const existing = document.getElementById('studio-live-app-overlay');
+      if (existing) existing.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'studio-live-app-overlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
+      const ann = struct.announcement || {};
+      const featKeys = ['studioLink', 'roughbook', 'mascot', 'mascotSeasonalHat', 'homeWidget', 'liveStrokes', 'liveNodes', 'liveApprovedCourses', 'courseRatings', 'feedbackButton'];
+      const homeKeys = ['showMascot', 'showStreakCard', 'showDailyGoal', 'showSectionFilter'];
+      overlay.innerHTML = `
+        <div class="card" style="width:min(760px,100%);max-height:90vh;overflow:auto;padding:20px;display:grid;gap:14px;border:1.5px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.5);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;font-weight:800;">⚡ Live Cloud App Structure (SDUI)</h2>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Update banner, flags, nav tabs, layout, theme &amp; copy live across Web, Android, Windows &amp; Linux — zero rebuilds!</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="la-close-btn">✕ Close</button>
+          </div>
+          <div class="grammar-box" style="display:grid;gap:8px;">
+            <div style="font-weight:800;font-size:13px;">📢 Announcement Banner</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input class="input" id="la-ann-id" placeholder="Banner ID (e.g. dec24-update)" value="${esc(ann.id || '')}" />
+              <select class="input" id="la-ann-tone">
+                <option value="accent" ${ann.tone === 'accent' || !ann.tone ? 'selected' : ''}>Accent</option>
+                <option value="success" ${ann.tone === 'success' ? 'selected' : ''}>Success</option>
+                <option value="info" ${ann.tone === 'info' ? 'selected' : ''}>Info</option>
+                <option value="warning" ${ann.tone === 'warning' ? 'selected' : ''}>Warning</option>
+              </select>
+            </div>
+            <input class="input" id="la-ann-title" placeholder="Title (leave blank to hide banner)" value="${esc(ann.title || '')}" />
+            <input class="input" id="la-ann-body" placeholder="Message body" value="${esc(ann.body || '')}" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input class="input" id="la-ann-cta" placeholder="Button label (optional)" value="${esc(ann.ctaLabel || '')}" />
+              <input class="input" id="la-ann-target" placeholder="View (characters/profile) or https:// URL" value="${esc(ann.ctaUrl || ann.ctaView || '')}" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="grammar-box" style="display:grid;gap:6px;">
+              <div style="font-weight:800;font-size:13px;">🚩 Feature Flags</div>
+              ${featKeys.map((k) => `<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;"><input type="checkbox" data-la-feat="${k}" ${struct.features?.[k] !== false ? 'checked' : ''} /> <span>${k}</span></label>`).join('')}
+            </div>
+            <div class="grammar-box" style="display:grid;gap:6px;align-content:start;">
+              <div style="font-weight:800;font-size:13px;">🏠 Home Layout</div>
+              ${homeKeys.map((k) => `<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;"><input type="checkbox" data-la-home="${k}" ${struct.homeLayout?.[k] !== false ? 'checked' : ''} /> <span>${k}</span></label>`).join('')}
+            </div>
+          </div>
+          <div class="grammar-box" style="display:grid;gap:6px;">
+            <div style="font-weight:800;font-size:13px;">🧭 Full App Structure JSON (nav, themeTokens, copyOverrides, configOverrides)</div>
+            <textarea class="input" id="la-raw-json" rows="9" style="font-family:monospace;font-size:11.5px;line-height:1.45;">${esc(JSON.stringify(struct, null, 2))}</textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;">
+            <span id="la-msg" style="font-size:12px;color:var(--text-muted);margin-right:auto;"></span>
+            <button type="button" class="btn btn-sm" id="la-apply-fields-btn">Sync Form → JSON</button>
+            <button type="button" class="btn btn-primary btn-sm" id="la-publish-btn">🚀 Publish Live to ALL Apps</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      const close = () => overlay.remove();
+      overlay.addEventListener('click', (ev) => { if (ev.target === overlay) close(); });
+      overlay.querySelector('#la-close-btn').addEventListener('click', close);
+
+      const syncFormIntoObj = () => {
+        let base;
+        try { base = JSON.parse(overlay.querySelector('#la-raw-json').value); }
+        catch { throw new Error('Invalid JSON in editor.'); }
+        base.schemaVersion = 1;
+        base.features = { ...(base.features || {}) };
+        overlay.querySelectorAll('[data-la-feat]').forEach((cb) => { base.features[cb.dataset.laFeat] = cb.checked; });
+        base.homeLayout = { ...(base.homeLayout || {}) };
+        overlay.querySelectorAll('[data-la-home]').forEach((cb) => { base.homeLayout[cb.dataset.laHome] = cb.checked; });
+        const title = overlay.querySelector('#la-ann-title').value.trim();
+        if (title) {
+          const target = overlay.querySelector('#la-ann-target').value.trim();
+          const isUrl = /^https?:\/\//i.test(target);
+          base.announcement = {
+            id: overlay.querySelector('#la-ann-id').value.trim() || `ann-${Date.now().toString(36)}`,
+            title,
+            body: overlay.querySelector('#la-ann-body').value.trim(),
+            tone: overlay.querySelector('#la-ann-tone').value || 'accent',
+            ctaLabel: overlay.querySelector('#la-ann-cta').value.trim(),
+            ctaView: isUrl ? '' : target,
+            ctaUrl: isUrl ? target : '',
+            dismissible: true
+          };
+        } else {
+          base.announcement = null;
+        }
+        base.structureVersion = new Date().toISOString().slice(0, 10).replace(/-/g, '.') + '.' + Date.now().toString(36).slice(-4);
+        overlay.querySelector('#la-raw-json').value = JSON.stringify(base, null, 2);
+        return base;
+      };
+
+      overlay.querySelector('#la-apply-fields-btn').addEventListener('click', () => {
+        try {
+          syncFormIntoObj();
+          overlay.querySelector('#la-msg').textContent = 'Form synced into JSON.';
+        } catch (err) {
+          overlay.querySelector('#la-msg').textContent = err.message;
+        }
+      });
+      overlay.querySelector('#la-publish-btn').addEventListener('click', async () => {
+        const msg = overlay.querySelector('#la-msg');
+        const btn = overlay.querySelector('#la-publish-btn');
+        try {
+          const payload = syncFormIntoObj();
+          btn.disabled = true;
+          msg.textContent = 'Publishing live to all apps…';
+          const curEmail = getCurrentGoogleUser()?.email || '';
+          let token = loadStudioAdminSession(curEmail)?.token || '';
+          if (!token) {
+            let gs = getGoogleSession();
+            if (!gs?.accessToken) gs = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+            if (!gs?.accessToken) gs = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+            if (!gs?.accessToken) throw new Error('Google sign-in required.');
+            token = (await ensureStudioAdminSession(gs.accessToken))?.token || gs.accessToken;
+          }
+          const res = await fetch(`${apiBase}/api/admin/app-structure`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ structure: payload })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+          msg.textContent = `🚀 Live! v${data.structureVersion}`;
+          showStatus(`🚀 Live App Structure published (v${data.structureVersion}) — all apps update automatically!`);
+        } catch (err) {
+          msg.textContent = `Error: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
     document.getElementById('studio-save-session-btn')?.addEventListener('click', () => saveStudioSessionNow({ manual: true }));
+    document.getElementById('studio-live-app-btn')?.addEventListener('click', openLiveAppStructureModal);
     document.getElementById('studio-restore-session-btn')?.addEventListener('click', () => restoreStudioSessionFromCloud({ silentCheck: false }));
     document.getElementById('studio-word-anim-btn')?.addEventListener('click', openWordAnimModal);
     document.getElementById('studio-controls-btn')?.addEventListener('click', () => { showControlsModal = true; render(); });

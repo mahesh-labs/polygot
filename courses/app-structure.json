@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "structureVersion": "2026.12.24.1",
+  "structureVersion": "2026.12.24.2",
   "minAppVersion": "0.2.0",
-  "updatedAt": "2026-12-24T08:00:00Z",
-  "description": "Cloud-synced declarative App Structure blueprint for Polygot. Updates navigation, layout, feature flags, banners, themes, and content pointers live across Web, Android, Windows & Linux with zero app rebuilds (100% Google Play & F-Droid compliant — pure JSON, no remote JS execution).",
+  "updatedAt": "2026-12-24T14:55:00Z",
+  "description": "Cloud-synced declarative App Structure blueprint for Polygot. Updates navigation, layout, feature flags, banners, themes, copy overrides, config overrides, and content pointers live across Web, Android, Windows & Linux with zero app rebuilds (100% Google Play & F-Droid compliant — pure JSON, no remote JS execution).",
   "contentPointers": {
     "contentManifest": "courses/content-manifest.json",
     "courseRegistry": "courses/registry.json",
@@ -11,11 +11,11 @@
     "syllabus": "courses/matrix/syllabus.json"
   },
   "navigation": [
-    { "id": "syllabus", "label": "Learn", "icon": "home", "enabled": true, "order": 1 },
-    { "id": "characters", "label": "Characters", "icon": "pen", "enabled": true, "order": 2 },
-    { "id": "flashcards", "label": "Cards", "icon": "cards", "enabled": true, "order": 3 },
-    { "id": "profile", "label": "Profile", "icon": "user", "enabled": true, "order": 4 },
-    { "id": "settings", "label": "Settings", "icon": "settings", "enabled": true, "order": 5 }
+    { "id": "syllabus", "label": "Path", "sidebarLabel": "Learning Path", "icon": "map", "enabled": true, "order": 1 },
+    { "id": "characters", "label": "Script", "sidebarLabel": "Characters", "icon": "type", "enabled": true, "order": 2 },
+    { "id": "flashcards", "label": "Cards", "sidebarLabel": "Flashcards", "icon": "layers", "enabled": true, "order": 3 },
+    { "id": "profile", "label": "Profile", "sidebarLabel": "Profile", "icon": "user", "enabled": true, "order": 4 },
+    { "id": "settings", "label": "Settings", "sidebarLabel": "Settings", "icon": "settings", "enabled": true, "order": 5, "sidebarOnly": true }
   ],
   "features": {
     "studioLink": true,
@@ -26,7 +26,8 @@
     "liveStrokes": true,
     "liveNodes": true,
     "liveApprovedCourses": true,
-    "courseRatings": true
+    "courseRatings": true,
+    "feedbackButton": true
   },
   "homeLayout": {
     "showMascot": true,
@@ -35,5 +36,7 @@
     "showSectionFilter": true
   },
   "themeTokens": {},
+  "copyOverrides": {},
+  "configOverrides": {},
   "announcement": null
 }

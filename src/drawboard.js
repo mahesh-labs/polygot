@@ -4,7 +4,7 @@
  * across Japanese, Spanish, Malayalam, Tamil, Hindi, Arabic, and any community language.
  */
 
-import { buildAccurateStrokeGuides, preloadStrokeGuides, getLoadedStrokeCount } from './strokeGuides.js';
+import { buildAccurateStrokeGuides, preloadStrokeGuides, getLoadedStrokeCount, getLiveStrokeWidth, getLiveGuideLines } from './strokeGuides.js';
 import { playSfx } from './soundEffects.js';
 
 export { preloadStrokeGuides };
@@ -349,7 +349,7 @@ export function mountDrawBoard(container, {
       ctx.beginPath();
       ctx.strokeStyle = color;
       ctx.globalAlpha = isFadedDone ? 0.28 : light ? 0.84 : 0.9;
-      ctx.lineWidth = isFadedDone ? (ruled ? 1.8 : 2.2) : (onlyStepIdx !== null ? (ruled ? 3.2 : 4.2) : (ruled ? 2.1 : 2.8));
+      ctx.lineWidth = (isFadedDone ? (ruled ? 1.8 : 2.2) : (onlyStepIdx !== null ? (ruled ? 3.2 : 4.2) : (ruled ? 2.1 : 2.8))) * getLiveStrokeWidth(glyph);
       ctx.setLineDash(isFadedDone ? [] : [5, 4]);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -469,6 +469,26 @@ export function mountDrawBoard(container, {
     }
     ctx.stroke();
     ctx.setLineDash([]);
+    // Live cloud top/base writing guide lines from Studio (if configured for this language)
+    if (!ruled) {
+      const gl = getLiveGuideLines(globalThis.__polygotActiveLang || '');
+      if (gl && Number.isFinite(Number(gl.top)) && Number.isFinite(Number(gl.bottom))) {
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = isLightTheme() ? 'rgba(14, 165, 233, 0.35)' : 'rgba(56, 189, 248, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(10, height * Number(gl.top));
+        ctx.lineTo(width - 10, height * Number(gl.top));
+        ctx.stroke();
+        ctx.strokeStyle = isLightTheme() ? 'rgba(244, 63, 94, 0.35)' : 'rgba(251, 113, 133, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(10, height * Number(gl.bottom));
+        ctx.lineTo(width - 10, height * Number(gl.bottom));
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     ctx.restore();
 
     // 2. Ghost trace guide + optional Step 1 directional stroke arrows

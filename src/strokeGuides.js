@@ -31,23 +31,62 @@ const _SHARED = (globalThis.__polygotStrokeState = globalThis.__polygotStrokeSta
   STROKE_DB: {},
   ADMIN_STROKE_OVERRIDES: {},
   LIVE_STROKE_OVERRIDES: {},
+  LIVE_STROKE_WIDTHS: {},
+  LIVE_GUIDE_LINES: {},
+  LIVE_AUDIO_INDEX: {},
+  LIVE_SYNC_META: {},
   prevLiveOverrideKeys: new Set()
 });
+if (!_SHARED.LIVE_STROKE_WIDTHS) _SHARED.LIVE_STROKE_WIDTHS = {};
+if (!_SHARED.LIVE_GUIDE_LINES) _SHARED.LIVE_GUIDE_LINES = {};
+if (!_SHARED.LIVE_AUDIO_INDEX) _SHARED.LIVE_AUDIO_INDEX = {};
+if (!_SHARED.LIVE_SYNC_META) _SHARED.LIVE_SYNC_META = {};
 const STROKE_DB = _SHARED.STROKE_DB;
 const ADMIN_STROKE_OVERRIDE_KEY = 'polygot_admin_stroke_overrides_v1';
 const LIVE_STROKE_CACHE_KEY = 'polygot_live_stroke_overrides_v1';
+const LIVE_WIDTHS_CACHE_KEY = 'polygot_live_stroke_widths_v1';
+const LIVE_GUIDELINES_CACHE_KEY = 'polygot_live_guide_lines_v1';
 const LIVE_GHOST_IDB_NAME = 'polygot_live_cache_v1';
 const LIVE_GHOST_IDB_STORE = 'kv';
 const LIVE_GHOST_DATA_KEY = 'ghost_shapes_v1';
 const LIVE_GHOST_META_KEY = 'polygot_live_ghost_updated_at_v1';
+const LIVE_AUDIO_INDEX_DATA_KEY = 'audio_index_v1';
+const LIVE_AUDIO_META_KEY = 'polygot_live_audio_updated_at_v1';
+const LIVE_AUDIO_CLIP_IDB_PREFIX = 'audio_clip_v1:';
+const _liveAudioBlobUrls = new Map();
 let ADMIN_STROKE_OVERRIDES = _SHARED.ADMIN_STROKE_OVERRIDES;
 let LIVE_STROKE_OVERRIDES = _SHARED.LIVE_STROKE_OVERRIDES;
 let preloadPromise = null;
 let liveSyncPromise = null;
 let lastLiveSyncAt = 0;
 let liveGhostSyncPromise = null;
+let liveAudioSyncPromise = null;
 let prevLiveOverrideKeys = _SHARED.prevLiveOverrideKeys;
 let loadedCount = 0;
+
+try {
+  const rw = JSON.parse(localStorage.getItem(LIVE_WIDTHS_CACHE_KEY) || 'null');
+  if (rw && typeof rw === 'object') _SHARED.LIVE_STROKE_WIDTHS = rw;
+  const rg = JSON.parse(localStorage.getItem(LIVE_GUIDELINES_CACHE_KEY) || 'null');
+  if (rg && typeof rg === 'object') _SHARED.LIVE_GUIDE_LINES = rg;
+} catch {}
+
+export function getLiveStrokeWidth(glyph) {
+  const g = String(glyph || '').trim();
+  if (!g) return 1;
+  const w = Number(_SHARED.LIVE_STROKE_WIDTHS?.[g]);
+  return Number.isFinite(w) && w > 0 ? Math.max(0.25, Math.min(3.0, w)) : 1;
+}
+
+export function getLiveGuideLines(langCode) {
+  const lc = String(langCode || '').trim().toLowerCase();
+  if (lc && _SHARED.LIVE_GUIDE_LINES?.[lc]) return _SHARED.LIVE_GUIDE_LINES[lc];
+  return null;
+}
+
+export function getLiveSyncMeta() {
+  return { ...(_SHARED.LIVE_SYNC_META || {}) };
+}
 
 function openLiveCacheIdb() {
   return new Promise((resolve) => {
@@ -100,13 +139,76 @@ async function idbCacheSet(key, val) {
 
 export async function hydrateLiveGhostShapes() {
   try {
-    const cached = await idbCacheGet(LIVE_GHOST_DATA_KEY);
+    const [cached, cachedAudio] = await Promise.all([
+      idbCacheGet(LIVE_GHOST_DATA_KEY),
+      idbCacheGet(LIVE_AUDIO_INDEX_DATA_KEY)
+    ]);
+    if (cachedAudio && typeof cachedAudio === 'object') {
+      _SHARED.LIVE_AUDIO_INDEX = cachedAudio;
+    }
     if (cached && typeof cached === 'object' && Object.keys(cached).length) {
       globalThis.__polygotGhostShapes = cached;
       return cached;
     }
   } catch {}
   return globalThis.__polygotGhostShapes || {};
+}
+
+async function syncLiveAudioIndexFromServer(base, remoteUpdatedAt) {
+  if (liveAudioSyncPromise) return liveAudioSyncPromise;
+  liveAudioSyncPromise = fetch(`${base}/api/audio-index?t=${Date.now()}`, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store'
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then(async (aData) => {
+      if (aData?.ok && aData.clips && typeof aData.clips === 'object') {
+        _SHARED.LIVE_AUDIO_INDEX = aData.clips;
+        await idbCacheSet(LIVE_AUDIO_INDEX_DATA_KEY, aData.clips);
+        try {
+          if (aData.updatedAt || remoteUpdatedAt) {
+            localStorage.setItem(LIVE_AUDIO_META_KEY, String(aData.updatedAt || remoteUpdatedAt));
+          }
+        } catch {}
+        return aData.clips;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      liveAudioSyncPromise = null;
+    });
+  return liveAudioSyncPromise;
+}
+
+export async function tryPlayLiveCloudAudio(text, apiBaseUrl = '', playbackRate = 1) {
+  const key = String(text || '').trim().normalize('NFC');
+  const base = String(apiBaseUrl || '').replace(/\/+$/, '');
+  if (!key || !base) return false;
+  const entry = _SHARED.LIVE_AUDIO_INDEX?.[key];
+  if (!entry || !entry.id) return false;
+  const cacheKey = `${entry.id}:${entry.rev || '1'}`;
+  try {
+    let url = _liveAudioBlobUrls.get(cacheKey);
+    if (!url) {
+      let blob = await idbCacheGet(LIVE_AUDIO_CLIP_IDB_PREFIX + cacheKey);
+      if (!blob) {
+        const res = await fetch(`${base}/api/audio/${encodeURIComponent(entry.id)}?r=${encodeURIComponent(entry.rev || '1')}`);
+        if (!res.ok) return false;
+        blob = await res.blob();
+        if (!blob || blob.size < 100) return false;
+        await idbCacheSet(LIVE_AUDIO_CLIP_IDB_PREFIX + cacheKey, blob);
+      }
+      url = URL.createObjectURL(blob);
+      _liveAudioBlobUrls.set(cacheKey, url);
+    }
+    const el = new Audio(url);
+    el.playbackRate = Math.max(0.7, Math.min(1.2, Number(playbackRate) || 1));
+    await el.play();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function syncLiveGhostShapesFromServer(base, remoteUpdatedAt) {
@@ -154,7 +256,7 @@ export function loadLiveStrokeOverrides() {
   return LIVE_STROKE_OVERRIDES;
 }
 
-export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, minIntervalMs = 8000, skipGhostHydrate = false } = {}) {
+export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, minIntervalMs = 8000, skipGhostHydrate = false, skipAudioHydrate = false } = {}) {
   const base = String(apiBaseUrl || '').replace(/\/+$/, '');
   if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
     return LIVE_STROKE_OVERRIDES;
@@ -170,8 +272,19 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
     .then((r) => (r.ok ? r.json() : null))
     .then(async (data) => {
       lastLiveSyncAt = Date.now();
+      if (data?.ok) {
+        _SHARED.LIVE_SYNC_META = {
+          updatedAt: data.updatedAt || null,
+          count: Number(data.count) || 0,
+          ghostUpdatedAt: data.ghostUpdatedAt || null,
+          ghostCount: Number(data.ghostCount) || 0,
+          audioUpdatedAt: data.audioUpdatedAt || null,
+          audioCount: Number(data.audioCount) || 0,
+          structureUpdatedAt: data.structureUpdatedAt || null,
+          structureVersion: data.structureVersion || null
+        };
+      }
       if (data?.ok && data.strokes && typeof data.strokes === 'object') {
-        // Remove any previously synced keys that were deleted on the server
         prevLiveOverrideKeys.forEach((oldKey) => {
           if (!Object.prototype.hasOwnProperty.call(data.strokes, oldKey)) {
             delete STROKE_DB[oldKey];
@@ -190,6 +303,26 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
           }
         } catch {}
       }
+      if (data?.ok && data.strokeWidths && typeof data.strokeWidths === 'object') {
+        _SHARED.LIVE_STROKE_WIDTHS = { ...data.strokeWidths };
+        try {
+          if (Object.keys(_SHARED.LIVE_STROKE_WIDTHS).length) {
+            localStorage.setItem(LIVE_WIDTHS_CACHE_KEY, JSON.stringify(_SHARED.LIVE_STROKE_WIDTHS));
+          } else {
+            localStorage.removeItem(LIVE_WIDTHS_CACHE_KEY);
+          }
+        } catch {}
+      }
+      if (data?.ok && data.guideLines && typeof data.guideLines === 'object') {
+        _SHARED.LIVE_GUIDE_LINES = { ...data.guideLines };
+        try {
+          if (Object.keys(_SHARED.LIVE_GUIDE_LINES).length) {
+            localStorage.setItem(LIVE_GUIDELINES_CACHE_KEY, JSON.stringify(_SHARED.LIVE_GUIDE_LINES));
+          } else {
+            localStorage.removeItem(LIVE_GUIDELINES_CACHE_KEY);
+          }
+        } catch {}
+      }
       if (data?.ok && data.scriptOverrides && typeof data.scriptOverrides === 'object') {
         try {
           if (Object.keys(data.scriptOverrides).length) {
@@ -200,14 +333,24 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
         } catch {}
         applyScriptOverrides(data.scriptOverrides);
       }
+      const extras = [];
       if (data?.ok && !skipGhostHydrate && data.ghostUpdatedAt) {
         let cachedTs = '';
         try { cachedTs = localStorage.getItem(LIVE_GHOST_META_KEY) || ''; } catch {}
         const hasMemGhosts = Boolean(globalThis.__polygotGhostShapes && Object.keys(globalThis.__polygotGhostShapes).length);
         if (force || cachedTs !== data.ghostUpdatedAt || !hasMemGhosts) {
-          await syncLiveGhostShapesFromServer(base, data.ghostUpdatedAt);
+          extras.push(syncLiveGhostShapesFromServer(base, data.ghostUpdatedAt));
         }
       }
+      if (data?.ok && !skipAudioHydrate && data.audioUpdatedAt) {
+        let cachedATs = '';
+        try { cachedATs = localStorage.getItem(LIVE_AUDIO_META_KEY) || ''; } catch {}
+        const hasMemAudio = Boolean(_SHARED.LIVE_AUDIO_INDEX && Object.keys(_SHARED.LIVE_AUDIO_INDEX).length);
+        if (force || cachedATs !== data.audioUpdatedAt || !hasMemAudio) {
+          extras.push(syncLiveAudioIndexFromServer(base, data.audioUpdatedAt));
+        }
+      }
+      if (extras.length) await Promise.all(extras);
       return LIVE_STROKE_OVERRIDES;
     })
     .catch(() => LIVE_STROKE_OVERRIDES)
