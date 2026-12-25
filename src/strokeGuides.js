@@ -351,6 +351,9 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
         }
       }
       if (extras.length) await Promise.all(extras);
+      if (data?.ok && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        try { window.dispatchEvent(new CustomEvent('polygot:live-sync', { detail: _SHARED.LIVE_SYNC_META })); } catch {}
+      }
       return LIVE_STROKE_OVERRIDES;
     })
     .catch(() => LIVE_STROKE_OVERRIDES)

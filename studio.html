@@ -1076,7 +1076,8 @@
       </button>
 
       <div class="studio-topbar-right">
-        <button type="button" class="btn btn-sm" id="studio-save-session-btn" title="Save entire Studio session &amp; undo history to your Google account (auto-saves every step)" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;white-space:nowrap;">💾 Save Session</button>
+        <button type="button" class="btn btn-sm" id="studio-save-session-btn" title="Back up your private Studio draft &amp; undo history to Google Drive (does NOT publish to learners)" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;white-space:nowrap;">💾 Backup Draft</button>
+        <button type="button" class="btn btn-primary btn-sm" id="studio-publish-live-top-btn" title="Publish ALL edits (strokes, widths, script lists, thumbnails, guide lines &amp; audio) live to Web &amp; Mobile!" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;white-space:nowrap;">🚀 Publish Live</button>
         <button type="button" class="btn btn-sm" id="studio-live-app-btn" title="Live Cloud App Structure: edit announcement banner, feature flags, nav tabs, home layout &amp; theme live on all apps (no rebuild)" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;white-space:nowrap;">⚡ Live App</button>
         <button type="button" class="btn btn-sm" id="studio-ai-guide-top-btn" title="Copy-paste instructions for AI agents to design a Polygot course" style="height:34px;padding:0 12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">📘 AI Guide</button>
         <span class="pill accent" id="studio-role-badge" style="font-size:10.5px;padding:3px 8px;display:none;">Role: Learner</span>
@@ -1488,6 +1489,27 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.body.classList.add('theme-light');
     }
 
+    // Track unpublished edits so Admin always sees a bright amber indicator in the top bar
+    let _studioHasUnpublishedEdits = false;
+    function markStudioUnpublished() {
+      if (typeof _studioIsApplyingSession !== 'undefined' && _studioIsApplyingSession) return;
+      _studioHasUnpublishedEdits = true;
+      const b = document.getElementById('studio-publish-live-top-btn');
+      if (b && (typeof adminPublishingStrokes === 'undefined' || !adminPublishingStrokes)) {
+        b.textContent = '● 🚀 Publish Live';
+        b.style.background = '#f59e0b';
+        b.style.color = '#0f172a';
+      }
+    }
+    function clearStudioUnpublished() {
+      _studioHasUnpublishedEdits = false;
+      const b = document.getElementById('studio-publish-live-top-btn');
+      if (b && (typeof adminPublishingStrokes === 'undefined' || !adminPublishingStrokes)) {
+        b.textContent = '🚀 Publish Live';
+        b.style.background = '';
+        b.style.color = '';
+      }
+    }
     let activeTab = typeof savedStudioView.activeTab === 'string' ? savedStudioView.activeTab : 'meta';
     let selectedUnitIdx = Number.isInteger(savedStudioView.selectedUnitIdx) ? Math.max(0, savedStudioView.selectedUnitIdx) : 0;
     let selectedLessonIdx = Number.isInteger(savedStudioView.selectedLessonIdx) ? Math.max(0, savedStudioView.selectedLessonIdx) : 0;
@@ -1587,6 +1609,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       h.redo = [];
       recordStudioTimeline('ghost', { glyph: g });
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        markStudioUnpublished();
         scheduleStudioAutoSave();
       }
     }
@@ -1861,6 +1884,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         localStorage.setItem(STUDIO_GUIDE_LINES_KEY, JSON.stringify(all));
       } catch {}
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        markStudioUnpublished();
         scheduleStudioAutoSave();
       }
       return getWritingGuideLines(key, glyph);
@@ -1906,6 +1930,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         markLsDegraded('ghostShapes moved to IndexedDB/Drive');
       }
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        markStudioUnpublished();
         scheduleStudioAutoSave();
       }
     }
@@ -4208,6 +4233,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (getCurrentGoogleUser() && typeof saveStudioSessionNow === 'function') {
           saveStudioSessionNow({ manual: false }).catch(() => {});
         }
+        if (!warnPartial && !warnGhost && !warnAudio) clearStudioUnpublished();
         showStatus(`🚀 Published ${parts.join(' & ') || 'updates'} live & backed up to Drive!${data.totalCount ? ` (${data.totalCount} total live glyphs)` : ''}${warnPartial}${warnGhost}${warnAudio}`, (warnPartial || warnGhost || warnAudio) ? 7500 : 4500);
       } catch (err) {
         showStatus(`Publish error: ${err?.message || 'Could not publish strokes.'}`);
@@ -4649,6 +4675,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         markLsDegraded('penNodes moved to IndexedDB/Drive');
       }
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        markStudioUnpublished();
         scheduleStudioAutoSave();
       }
     }
@@ -4730,6 +4757,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       hist.redo = [];
       recordStudioTimeline('stroke', { glyph });
       if (!_studioIsApplyingSession && typeof scheduleStudioAutoSave === 'function') {
+        markStudioUnpublished();
         scheduleStudioAutoSave();
       }
     }
@@ -6548,6 +6576,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (saveSessionBtn) saveSessionBtn.style.display = 'none';
         const _laBtn = document.getElementById('studio-live-app-btn');
         if (_laBtn) _laBtn.style.display = 'none';
+        const _pubTopBtn = document.getElementById('studio-publish-live-top-btn');
+        if (_pubTopBtn) _pubTopBtn.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         const rb = document.getElementById('studio-role-badge');
         if (rb) rb.style.display = 'none';
@@ -6590,6 +6620,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (saveSessionBtn) saveSessionBtn.style.display = 'none';
         const _laBtn = document.getElementById('studio-live-app-btn');
         if (_laBtn) _laBtn.style.display = 'none';
+        const _pubTopBtn = document.getElementById('studio-publish-live-top-btn');
+        if (_pubTopBtn) _pubTopBtn.style.display = 'none';
         if (studioTabs) studioTabs.style.display = 'none';
         if (lockBanner) { lockBanner.style.display = 'none'; lockBanner.innerHTML = ''; }
         if (adminBar) { adminBar.style.display = 'none'; adminBar.innerHTML = ''; }
@@ -6633,6 +6665,18 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const liveAppBtn = document.getElementById('studio-live-app-btn');
       if (liveAppBtn) {
         liveAppBtn.style.display = Boolean(roleInfo?.isAdmin) ? 'inline-flex' : 'none';
+      }
+      const pubTopBtn = document.getElementById('studio-publish-live-top-btn');
+      if (pubTopBtn) {
+        pubTopBtn.style.display = Boolean(roleInfo?.isAdmin) ? 'inline-flex' : 'none';
+        pubTopBtn.disabled = Boolean(adminPublishingStrokes);
+        if (adminPublishingStrokes) {
+          pubTopBtn.textContent = '⏳ Publishing…';
+        } else {
+          pubTopBtn.textContent = _studioHasUnpublishedEdits ? '● 🚀 Publish Live' : '🚀 Publish Live';
+          pubTopBtn.style.background = _studioHasUnpublishedEdits ? '#f59e0b' : '';
+          pubTopBtn.style.color = _studioHasUnpublishedEdits ? '#0f172a' : '';
+        }
       }
       if (lockBanner) {
         if (!editAccess.allowed) {
@@ -7784,9 +7828,10 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
                 : `<div class="studio-badge-err" style="margin-bottom:14px;">Please fix before submitting:<ul style="margin:6px 0 0 18px;">${check.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`
             }
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-              <button type="button" class="btn btn-primary btn-sm" id="copy-json-btn">Copy Course JSON</button>
+              ${roleInfo?.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" id="admin-publish-course-live-btn" ${check.valid ? '' : 'disabled'}>🚀 Publish Course Live</button>` : ''}
+              <button type="button" class="btn btn-sm" id="copy-json-btn">Copy Course JSON</button>
               <button type="button" class="btn btn-sm" id="download-json-btn2">Download ${esc(draft.id || 'course')}.json</button>
-              <button type="button" class="btn btn-primary btn-sm" id="submit-verify-btn2" ${check.valid && editAccess.allowed ? '' : 'disabled'}>📤 Submit for Approval</button>
+              <button type="button" class="btn btn-sm" id="submit-verify-btn2" ${check.valid && editAccess.allowed ? '' : 'disabled'}>📤 Submit for Approval</button>
             </div>
             <label class="field-label">Generated Course JSON</label>
             <textarea class="input studio-json-box" readonly>${esc(prettyJson)}</textarea>
@@ -8755,6 +8800,37 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       });
       document.getElementById('download-json-btn2')?.addEventListener('click', downloadCurrentJson);
       document.getElementById('submit-verify-btn2')?.addEventListener('click', submitForVerification);
+      document.getElementById('admin-publish-course-live-btn')?.addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        try {
+          btn.disabled = true;
+          btn.textContent = '⏳ Publishing…';
+          const apiBase = String(APP_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+          const curEmail = getCurrentGoogleUser()?.email || '';
+          let token = loadStudioAdminSession(curEmail)?.token || '';
+          if (!token) {
+            let gs = getGoogleSession();
+            if (!gs?.accessToken) gs = await silentRefreshGoogleWebToken(APP_CONFIG.googleClientId);
+            if (!gs?.accessToken) gs = await signInWithGoogle(APP_CONFIG.googleClientId, APP_CONFIG.googleAndroidClientId);
+            if (!gs?.accessToken) throw new Error('Google sign-in required.');
+            token = (await ensureStudioAdminSession(gs.accessToken))?.token || gs.accessToken;
+          }
+          const res = await fetch(`${apiBase}/api/admin/course`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ course: draft })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data?.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+          clearStudioUnpublished();
+          showStatus(`🚀 Course "${draft.title || draft.id}" published LIVE to Web & Mobile!`);
+        } catch (err) {
+          showStatus(`Course publish error: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🚀 Publish Course Live';
+        }
+      });
 
       // Remove previous stroke keyboard handlers if switching tabs / re-rendering
       if (studioPenKeyHandler) {
@@ -13111,6 +13187,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
 
     document.getElementById('studio-download-btn').addEventListener('click', downloadCurrentJson);
     document.getElementById('studio-save-session-btn')?.addEventListener('click', () => saveStudioSessionNow({ manual: true }));
+    document.getElementById('studio-publish-live-top-btn')?.addEventListener('click', publishAdminStrokesLive);
     document.getElementById('studio-live-app-btn')?.addEventListener('click', openLiveAppStructureModal);
     document.getElementById('studio-restore-session-btn')?.addEventListener('click', () => restoreStudioSessionFromCloud({ silentCheck: false }));
     document.getElementById('studio-word-anim-btn')?.addEventListener('click', openWordAnimModal);
