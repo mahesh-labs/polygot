@@ -31,12 +31,14 @@ const _SHARED = (globalThis.__polygotStrokeState = globalThis.__polygotStrokeSta
   STROKE_DB: {},
   ADMIN_STROKE_OVERRIDES: {},
   LIVE_STROKE_OVERRIDES: {},
+  LIVE_PEN_NODES: {},
   LIVE_STROKE_WIDTHS: {},
   LIVE_GUIDE_LINES: {},
   LIVE_AUDIO_INDEX: {},
   LIVE_SYNC_META: {},
   prevLiveOverrideKeys: new Set()
 });
+if (!_SHARED.LIVE_PEN_NODES) _SHARED.LIVE_PEN_NODES = {};
 if (!_SHARED.LIVE_STROKE_WIDTHS) _SHARED.LIVE_STROKE_WIDTHS = {};
 if (!_SHARED.LIVE_GUIDE_LINES) _SHARED.LIVE_GUIDE_LINES = {};
 if (!_SHARED.LIVE_AUDIO_INDEX) _SHARED.LIVE_AUDIO_INDEX = {};
@@ -44,6 +46,7 @@ if (!_SHARED.LIVE_SYNC_META) _SHARED.LIVE_SYNC_META = {};
 const STROKE_DB = _SHARED.STROKE_DB;
 const ADMIN_STROKE_OVERRIDE_KEY = 'polygot_admin_stroke_overrides_v1';
 const LIVE_STROKE_CACHE_KEY = 'polygot_live_stroke_overrides_v1';
+const LIVE_PEN_NODES_CACHE_KEY = 'polygot_live_pen_nodes_v1';
 const LIVE_WIDTHS_CACHE_KEY = 'polygot_live_stroke_widths_v1';
 const LIVE_GUIDELINES_CACHE_KEY = 'polygot_live_guide_lines_v1';
 const LIVE_GHOST_IDB_NAME = 'polygot_live_cache_v1';
@@ -65,11 +68,104 @@ let prevLiveOverrideKeys = _SHARED.prevLiveOverrideKeys;
 let loadedCount = 0;
 
 try {
+  const rp = JSON.parse(localStorage.getItem(LIVE_PEN_NODES_CACHE_KEY) || 'null');
+  if (rp && typeof rp === 'object') _SHARED.LIVE_PEN_NODES = rp;
   const rw = JSON.parse(localStorage.getItem(LIVE_WIDTHS_CACHE_KEY) || 'null');
   if (rw && typeof rw === 'object') _SHARED.LIVE_STROKE_WIDTHS = rw;
   const rg = JSON.parse(localStorage.getItem(LIVE_GUIDELINES_CACHE_KEY) || 'null');
   if (rg && typeof rg === 'object') _SHARED.LIVE_GUIDE_LINES = rg;
 } catch {}
+
+export function evalCubicBezierPt(p0, c1, c2, p3, t) {
+  const mt = 1 - t;
+  const mt2 = mt * mt;
+  const t2 = t * t;
+  return [
+    mt2 * mt * p0[0] + 3 * mt2 * t * c1[0] + 3 * mt * t2 * c2[0] + t2 * t * p3[0],
+    mt2 * mt * p0[1] + 3 * mt2 * t * c1[1] + 3 * mt * t2 * c2[1] + t2 * t * p3[1]
+  ];
+}
+
+function pointToSegmentDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq < 1e-12) return Math.hypot(px - ax, py - ay);
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+export function strictPenNodesMatchStroke(normNodes, stroke, maxTol = 0.015) {
+  if (!Array.isArray(normNodes) || normNodes.length < 2 || !Array.isArray(stroke) || stroke.length < 2) return false;
+  const p0 = normNodes[0]?.p;
+  const p1 = normNodes[normNodes.length - 1]?.p;
+  const s0 = stroke[0];
+  const s1 = stroke[stroke.length - 1];
+  const toXY = (pt) => Array.isArray(pt) ? [Number(pt[0]), Number(pt[1])] : [Number(pt?.x), Number(pt?.y)];
+  if (!p0 || !p1 || !s0 || !s1) return false;
+  const [np0x, np0y] = toXY(p0);
+  const [np1x, np1y] = toXY(p1);
+  const [sp0x, sp0y] = toXY(s0);
+  const [sp1x, sp1y] = toXY(s1);
+  if (![np0x, np0y, np1x, np1y, sp0x, sp0y, sp1x, sp1y].every(Number.isFinite)) return false;
+  // Endpoints must match tightly (1.5% of glyph box, not 6%!)
+  if (Math.hypot(np0x - sp0x, np0y - sp0y) > maxTol || Math.hypot(np1x - sp1x, np1y - sp1y) > maxTol) return false;
+  // Sample the cubic Bézier curve densely and verify EVERY vertex of `stroke` lies close to it
+  const dense = [];
+  for (let i = 0; i < normNodes.length - 1; i++) {
+    const a = normNodes[i];
+    const b = normNodes[i + 1];
+    if (!a?.p || !b?.p) return false;
+    const pa = toXY(a.p);
+    const pb = toXY(b.p);
+    const c1 = a.hOut ? toXY(a.hOut) : pa;
+    const c2 = b.hIn ? toXY(b.hIn) : pb;
+    const steps = (!a.hOut && !b.hIn) ? 2 : 12;
+    if (i === 0) dense.push(pa);
+    for (let s = 1; s <= steps; s++) {
+      dense.push(evalCubicBezierPt(pa, c1, c2, pb, s / steps));
+    }
+  }
+  if (dense.length < 2) return false;
+  // Check interior stroke vertices against sampled Bézier
+  for (let k = 1; k < stroke.length - 1; k++) {
+    const [vx, vy] = toXY(stroke[k]);
+    if (!Number.isFinite(vx) || !Number.isFinite(vy)) return false;
+    let minD = Infinity;
+    for (let j = 0; j < dense.length - 1; j++) {
+      const d = pointToSegmentDist(vx, vy, dense[j][0], dense[j][1], dense[j + 1][0], dense[j + 1][1]);
+      if (d < minD) minD = d;
+      if (minD <= maxTol) break;
+    }
+    if (minD > maxTol) return false;
+  }
+  // Check Bézier anchor points against stroke polyline (catches extra loops/bulges in penNodes)
+  for (let i = 1; i < normNodes.length - 1; i++) {
+    const [ax, ay] = toXY(normNodes[i].p);
+    let minD = Infinity;
+    for (let j = 0; j < stroke.length - 1; j++) {
+      const [sAx, sAy] = toXY(stroke[j]);
+      const [sBx, sBy] = toXY(stroke[j + 1]);
+      const d = pointToSegmentDist(ax, ay, sAx, sAy, sBx, sBy);
+      if (d < minD) minD = d;
+      if (minD <= maxTol) break;
+    }
+    if (minD > maxTol) return false;
+  }
+  return true;
+}
+
+export function getLivePenNodes(glyph, strokeIdx = null) {
+  const g = String(glyph || '').trim();
+  if (!g) return null;
+  const map = _SHARED.LIVE_PEN_NODES?.[g];
+  if (!map || typeof map !== 'object') return null;
+  if (strokeIdx !== null) {
+    const hit = map[String(strokeIdx)];
+    return Array.isArray(hit) && hit.length >= 2 ? hit : null;
+  }
+  return map;
+}
 
 export function getLiveStrokeWidth(glyph) {
   const g = String(glyph || '').trim();
@@ -300,6 +396,16 @@ export async function syncLiveStrokeGuides(apiBaseUrl = '', { force = false, min
             localStorage.setItem(LIVE_STROKE_CACHE_KEY, JSON.stringify(LIVE_STROKE_OVERRIDES));
           } else {
             localStorage.removeItem(LIVE_STROKE_CACHE_KEY);
+          }
+        } catch {}
+      }
+      if (data?.ok && data.penNodes && typeof data.penNodes === 'object') {
+        _SHARED.LIVE_PEN_NODES = { ...data.penNodes };
+        try {
+          if (Object.keys(_SHARED.LIVE_PEN_NODES).length) {
+            localStorage.setItem(LIVE_PEN_NODES_CACHE_KEY, JSON.stringify(_SHARED.LIVE_PEN_NODES));
+          } else {
+            localStorage.removeItem(LIVE_PEN_NODES_CACHE_KEY);
           }
         } catch {}
       }
@@ -948,4 +1054,52 @@ export function buildAccurateStrokeGuides(glyph, width, height, fontSpec, rtl = 
     { x: ras.minX * sx, y: ((ras.minY + ras.maxY) / 2) * sy },
     { x: ras.maxX * sx, y: ((ras.minY + ras.maxY) / 2) * sy }
   ]];
+}
+
+/**
+ * Returns mapped cubic Bézier pen curves (in canvas px) for glyphs that have live
+ * `penNodes` published from Course Studio, using the EXACT same glyph bounding box
+ * as `buildAccurateStrokeGuides()` so Web/Android render byte-for-byte identical curves.
+ */
+export function getMappedPenCurvesForGlyph(glyph, width, height, fontSpec, ghostDrawer = null) {
+  const cleanGlyph = String(glyph || '').trim();
+  if (!cleanGlyph) return null;
+  const rawPenMap = getLivePenNodes(cleanGlyph);
+  const liveStrokes = LIVE_STROKE_OVERRIDES[cleanGlyph];
+  if (!rawPenMap || !Array.isArray(liveStrokes) || !liveStrokes.length) return null;
+
+  const ras = rasterizeGlyph(cleanGlyph, width, height, fontSpec, ghostDrawer);
+  if (ras.inkCount < 10 || ras.maxX <= ras.minX || ras.maxY <= ras.minY) return null;
+
+  const sx = width / ras.sampleW;
+  const sy = height / ras.sampleH;
+  const spanX = Math.max(1, ras.maxX - ras.minX);
+  const spanY = Math.max(1, ras.maxY - ras.minY);
+  const mapPt = (pt) => {
+    if (!Array.isArray(pt) || pt.length < 2) return null;
+    const nx = Number(pt[0]);
+    const ny = Number(pt[1]);
+    if (!Number.isFinite(nx) || !Number.isFinite(ny)) return null;
+    return { x: (ras.minX + nx * spanX) * sx, y: (ras.minY + ny * spanY) * sy };
+  };
+
+  const out = {};
+  liveStrokes.forEach((st, idx) => {
+    const nodes = rawPenMap[String(idx)];
+    if (!Array.isArray(nodes) || nodes.length < 2) return;
+    if (!strictPenNodesMatchStroke(nodes, st, 0.02)) return;
+    const mapped = nodes
+      .map((nd) => {
+        const p = mapPt(nd?.p);
+        if (!p) return null;
+        return {
+          p,
+          hIn: nd?.hIn ? mapPt(nd.hIn) : null,
+          hOut: nd?.hOut ? mapPt(nd.hOut) : null
+        };
+      })
+      .filter(Boolean);
+    if (mapped.length >= 2) out[idx] = mapped;
+  });
+  return Object.keys(out).length ? out : null;
 }

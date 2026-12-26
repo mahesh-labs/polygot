@@ -1149,7 +1149,8 @@
       loadLiveStrokeOverrides,
       getRawStrokeDb,
       loadAdminStrokeOverrides,
-      saveAdminStrokeOverrides
+      saveAdminStrokeOverrides,
+      strictPenNodesMatchStroke
     } from './src/strokeGuides.js';
     import { drawGhostGlyph, STACKED_GHOST_PARTS, hasCustomOrStackedGhost, paintGhostThumbCanvas, paintGhostThumbCanvases } from './src/drawboard.js';
     import { loadMatrixSyllabus, getMatrixLanguages, buildMatrixCourse } from './src/courseMatrix.js';
@@ -1489,11 +1490,15 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       document.body.classList.add('theme-light');
     }
 
-    // Track unpublished edits so Admin always sees a bright amber indicator in the top bar
-    let _studioHasUnpublishedEdits = false;
+    // Track unpublished edits persistently so reloading Studio NEVER hides an amber unpublished badge!
+    const STUDIO_UNPUBLISHED_KEY = 'polygot_studio_unpublished_v1';
+    let _studioHasUnpublishedEdits = (() => {
+      try { return localStorage.getItem(STUDIO_UNPUBLISHED_KEY) === '1'; } catch { return false; }
+    })();
     function markStudioUnpublished() {
       if (typeof _studioIsApplyingSession !== 'undefined' && _studioIsApplyingSession) return;
       _studioHasUnpublishedEdits = true;
+      try { localStorage.setItem(STUDIO_UNPUBLISHED_KEY, '1'); } catch {}
       const b = document.getElementById('studio-publish-live-top-btn');
       if (b && (typeof adminPublishingStrokes === 'undefined' || !adminPublishingStrokes)) {
         b.textContent = '● 🚀 Publish Live';
@@ -1503,6 +1508,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     }
     function clearStudioUnpublished() {
       _studioHasUnpublishedEdits = false;
+      try { localStorage.removeItem(STUDIO_UNPUBLISHED_KEY); } catch {}
       const b = document.getElementById('studio-publish-live-top-btn');
       if (b && (typeof adminPublishingStrokes === 'undefined' || !adminPublishingStrokes)) {
         b.textContent = '🚀 Publish Live';
@@ -4049,6 +4055,24 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         return;
       }
 
+      const penStoreForPublish = readPenNodesStore();
+      const penNodesToPublish = {};
+      keys.forEach((g) => {
+        const stList = toPublish[g];
+        const rawMap = penStoreForPublish[g];
+        const cleanMap = {};
+        if (rawMap && typeof rawMap === 'object' && Array.isArray(stList)) {
+          stList.forEach((st, idx) => {
+            const nodes = rawMap[String(idx)];
+            if (Array.isArray(nodes) && nodes.length >= 2 && penNodesMatchStroke(nodes, st)) {
+              cleanMap[String(idx)] = nodes;
+            }
+          });
+        }
+        // Always include the glyph key ({} clears stale server penNodes if the glyph no longer uses them!)
+        penNodesToPublish[g] = cleanMap;
+      });
+
       const widthsToPublish = {};
       const widthStore = readStrokeWidthsStore();
       keys.forEach((g) => {
@@ -4071,6 +4095,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             },
             body: JSON.stringify({
               strokes: toPublish,
+              penNodes: penNodesToPublish,
               strokeWidths: widthsToPublish,
               scriptOverrides: scriptOverridesToPublish,
               guideLines: guideLinesToPublish,
@@ -4224,6 +4249,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         if (typeof flushStudioLocalAutoSave === 'function') flushStudioLocalAutoSave();
         const parts = [];
         if (data.savedCount) parts.push(`${data.savedCount} stroke(s)`);
+        if (data.savedPenNodesCount) parts.push(`${data.savedPenNodesCount} exact curve(s)`);
         if (data.savedScripts) parts.push(`${data.savedScripts} script layout(s)`);
         if (guideLineCount) parts.push(`${guideLineCount} guide line(s)`);
         if (savedGhostCount) parts.push(`${savedGhostCount} thumbnail(s)`);
@@ -4699,15 +4725,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       return Array.isArray(hit) && hit.length >= 2 ? hit : null;
     }
     function penNodesMatchStroke(normNodes, stroke) {
-      if (!Array.isArray(normNodes) || normNodes.length < 2 || !Array.isArray(stroke) || stroke.length < 2) return false;
-      const p0 = normNodes[0]?.p;
-      const p1 = normNodes[normNodes.length - 1]?.p;
-      const s0 = stroke[0];
-      const s1 = stroke[stroke.length - 1];
-      if (!Array.isArray(p0) || !Array.isArray(p1) || !Array.isArray(s0) || !Array.isArray(s1)) return false;
-      const d0 = Math.hypot(Number(p0[0]) - Number(s0[0]), Number(p0[1]) - Number(s0[1]));
-      const d1 = Math.hypot(Number(p1[0]) - Number(s1[0]), Number(p1[1]) - Number(s1[1]));
-      return d0 < 0.06 && d1 < 0.06;
+      return strictPenNodesMatchStroke(normNodes, stroke, 0.02);
     }
     function clearPenNodesForGlyph(glyph) {
       const store = readPenNodesStore();

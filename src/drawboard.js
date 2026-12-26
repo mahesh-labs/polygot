@@ -4,7 +4,15 @@
  * across Japanese, Spanish, Malayalam, Tamil, Hindi, Arabic, and any community language.
  */
 
-import { buildAccurateStrokeGuides, preloadStrokeGuides, getLoadedStrokeCount, getLiveStrokeWidth, getLiveGuideLines } from './strokeGuides.js';
+import {
+  buildAccurateStrokeGuides,
+  preloadStrokeGuides,
+  getLoadedStrokeCount,
+  getLiveStrokeWidth,
+  getLiveGuideLines,
+  getMappedPenCurvesForGlyph,
+  evalCubicBezierPt
+} from './strokeGuides.js';
 import { playSfx } from './soundEffects.js';
 
 export { preloadStrokeGuides };
@@ -143,40 +151,92 @@ export function drawGhostLayers(ctx, layers, cx, cy, maxW, maxH, fontSpec, color
   return drew;
 }
 
-function getSavedGhostLayers(glyph) {
+function getSavedGhostRecord(glyph) {
   const key = String(glyph || '').trim();
   if (!key) return null;
   try {
     const g = globalThis.__polygotGhostShapes;
-    if (g && Array.isArray(g[key]?.layers) && g[key].layers.length) return g[key].layers;
+    if (g && g[key] && typeof g[key] === 'object') return g[key];
   } catch {}
   try {
     if (typeof localStorage !== 'undefined') {
       const raw = JSON.parse(localStorage.getItem('polygot_studio_ghost_shapes_v1') || '{}');
-      if (raw && Array.isArray(raw[key]?.layers) && raw[key].layers.length) return raw[key].layers;
+      if (raw && raw[key] && typeof raw[key] === 'object') return raw[key];
     }
   } catch {}
   return null;
 }
 
-export function drawGhostGlyph(ctx, glyph, cx, cy, maxW, maxH, fontSpec, customLayers = null) {
-  const layers = Array.isArray(customLayers) && customLayers.length ? customLayers : getSavedGhostLayers(glyph);
-  if (layers && drawGhostLayers(ctx, layers, cx, cy, maxW, maxH, fontSpec)) {
-    return;
+function getSavedGhostLayers(glyph) {
+  const rec = getSavedGhostRecord(glyph);
+  return rec && Array.isArray(rec.layers) && rec.layers.length ? rec.layers : null;
+}
+
+function flattenPenCurveNodes(nodes) {
+  if (!Array.isArray(nodes) || nodes.length < 2) return [];
+  const dense = [{ x: nodes[0].p.x, y: nodes[0].p.y }];
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const a = nodes[i];
+    const b = nodes[i + 1];
+    const p0 = [a.p.x, a.p.y];
+    const p3 = [b.p.x, b.p.y];
+    const c1 = a.hOut ? [a.hOut.x, a.hOut.y] : p0;
+    const c2 = b.hIn ? [b.hIn.x, b.hIn.y] : p3;
+    if (!a.hOut && !b.hIn) {
+      dense.push({ x: p3[0], y: p3[1] });
+      continue;
+    }
+    const ctrlLen =
+      Math.hypot(c1[0] - p0[0], c1[1] - p0[1]) +
+      Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) +
+      Math.hypot(p3[0] - c2[0], p3[1] - c2[1]);
+    const steps = Math.max(10, Math.min(64, Math.ceil(ctrlLen / 5)));
+    for (let s = 1; s <= steps; s++) {
+      const [x, y] = evalCubicBezierPt(p0, c1, c2, p3, s / steps);
+      dense.push({ x, y });
+    }
   }
-  const parts = STACKED_GHOST_PARTS[String(glyph || '').trim()];
-  if (!parts) {
-    ctx.font = fontSpec(ctx, glyph, maxW, maxH);
+  return dense;
+}
+
+export function drawGhostGlyph(ctx, glyph, cx, cy, maxW, maxH, fontSpec, customLayers = null) {
+  const rec = getSavedGhostRecord(glyph);
+  const dxPx = Number.isFinite(Number(rec?.dx)) ? Number(rec.dx) * (maxW / 640) : 0;
+  const dyPx = Number.isFinite(Number(rec?.dy)) ? Number(rec.dy) * (maxH / 640) : 0;
+  const rotDeg = Number.isFinite(Number(rec?.rot)) ? Number(rec.rot) : 0;
+  const sx = Number.isFinite(Number(rec?.scaleX)) ? Math.max(0.4, Math.min(2.0, Number(rec.scaleX))) : 1;
+  const sy = Number.isFinite(Number(rec?.scaleY)) ? Math.max(0.4, Math.min(2.0, Number(rec.scaleY))) : 1;
+  const hasWholeTransform = Math.abs(dxPx) > 0.01 || Math.abs(dyPx) > 0.01 || Math.abs(rotDeg) > 0.01 || Math.abs(sx - 1) > 0.001 || Math.abs(sy - 1) > 0.001;
+
+  const layers = Array.isArray(customLayers) && customLayers.length ? customLayers : (rec && Array.isArray(rec.layers) && rec.layers.length ? rec.layers : null);
+  const drawBody = (dcx, dcy) => {
+    if (layers && drawGhostLayers(ctx, layers, dcx, dcy, maxW, maxH, fontSpec)) {
+      return;
+    }
+    const parts = STACKED_GHOST_PARTS[String(glyph || '').trim()];
+    if (!parts) {
+      ctx.font = fontSpec(ctx, glyph, maxW, maxH);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(glyph, dcx, dcy);
+      return;
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(glyph, cx, cy);
-    return;
-  }
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const p of parts) {
-    ctx.font = fontSpec(ctx, p.ch, maxW * p.s, maxH * p.s);
-    ctx.fillText(p.ch, cx + p.ox * maxW, cy + p.oy * maxH);
+    for (const p of parts) {
+      ctx.font = fontSpec(ctx, p.ch, maxW * p.s, maxH * p.s);
+      ctx.fillText(p.ch, dcx + p.ox * maxW, dcy + p.oy * maxH);
+    }
+  };
+  if (hasWholeTransform) {
+    ctx.save();
+    ctx.translate(cx + dxPx, cy + dyPx);
+    if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
+    ctx.scale(sx, sy);
+    drawBody(0, 0);
+    ctx.restore();
+  } else {
+    drawBody(cx, cy);
   }
 }
 
@@ -286,11 +346,15 @@ export function mountDrawBoard(container, {
   let computedGuides = Array.isArray(strokeGuides) && strokeGuides.length
     ? strokeGuides
     : buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes, drawGhostGlyph);
+  let computedPenCurves = (!strokeGuides && !customStrokes)
+    ? getMappedPenCurvesForGlyph(glyph, width, height, computeFittedFont, drawGhostGlyph)
+    : null;
 
   // If stroke JSON packs are still finishing initial load, refresh guides cleanly once ready
   if (!strokeGuides && !customStrokes && getLoadedStrokeCount() === 0) {
     preloadStrokeGuides().then(() => {
       computedGuides = buildAccurateStrokeGuides(glyph, width, height, computeFittedFont, rtl, customStrokes, drawGhostGlyph);
+      computedPenCurves = getMappedPenCurvesForGlyph(glyph, width, height, computeFittedFont, drawGhostGlyph);
       redraw();
     });
   }
@@ -345,7 +409,9 @@ export function mountDrawBoard(container, {
         return;
       }
 
-      // 1. Smooth dashed curve through stroke guide points
+      // 1. Exact cubic Bézier curve (when published from Studio penNodes) — 100% WYSIWYG parity with Studio!
+      const penCurve = computedPenCurves?.[idx] || null;
+      const samplePts = penCurve ? flattenPenCurveNodes(penCurve) : pts;
       ctx.beginPath();
       ctx.strokeStyle = color;
       ctx.globalAlpha = isFadedDone ? 0.28 : light ? 0.84 : 0.9;
@@ -353,41 +419,52 @@ export function mountDrawBoard(container, {
       ctx.setLineDash(isFadedDone ? [] : [5, 4]);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.moveTo(pts[0].x, pts[0].y);
-      if (pts.length === 2) {
-        ctx.lineTo(pts[1].x, pts[1].y);
-      } else {
-        for (let i = 1; i < pts.length - 1; i++) {
-          const prev = pts[i - 1], cur = pts[i], nxt = pts[i + 1];
-          const v1x = cur.x - prev.x, v1y = cur.y - prev.y;
-          const v2x = nxt.x - cur.x, v2y = nxt.y - cur.y;
-          const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
-          const cosA = l1 > 0.01 && l2 > 0.01 ? (v1x * v2x + v1y * v2y) / (l1 * l2) : 1;
-          if (cosA < 0.82) {
-            ctx.lineTo(cur.x, cur.y);
-          } else {
-            const midX = (cur.x + nxt.x) / 2;
-            const midY = (cur.y + nxt.y) / 2;
-            ctx.quadraticCurveTo(cur.x, cur.y, midX, midY);
-          }
+      if (penCurve && penCurve.length >= 2) {
+        ctx.moveTo(penCurve[0].p.x, penCurve[0].p.y);
+        for (let i = 0; i < penCurve.length - 1; i++) {
+          const a = penCurve[i];
+          const b = penCurve[i + 1];
+          const c1 = a.hOut || a.p;
+          const c2 = b.hIn || b.p;
+          ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, b.p.x, b.p.y);
         }
-        const last = pts[pts.length - 1];
-        ctx.lineTo(last.x, last.y);
+      } else {
+        ctx.moveTo(pts[0].x, pts[0].y);
+        if (pts.length === 2) {
+          ctx.lineTo(pts[1].x, pts[1].y);
+        } else {
+          for (let i = 1; i < pts.length - 1; i++) {
+            const prev = pts[i - 1], cur = pts[i], nxt = pts[i + 1];
+            const v1x = cur.x - prev.x, v1y = cur.y - prev.y;
+            const v2x = nxt.x - cur.x, v2y = nxt.y - cur.y;
+            const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+            const cosA = l1 > 0.01 && l2 > 0.01 ? (v1x * v2x + v1y * v2y) / (l1 * l2) : 1;
+            if (cosA < 0.82) {
+              ctx.lineTo(cur.x, cur.y);
+            } else {
+              const midX = (cur.x + nxt.x) / 2;
+              const midY = (cur.y + nxt.y) / 2;
+              ctx.quadraticCurveTo(cur.x, cur.y, midX, midY);
+            }
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x, last.y);
+        }
       }
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 2. Evenly-spaced mid-stroke directional chevrons along curved strokes so flow around every loop & arch is crystal clear
+      // 2. Evenly-spaced mid-stroke directional chevrons along the exact rendered curve (Bézier or quadratic)
       let totalLen = 0;
       const segLens = [];
-      for (let i = 1; i < pts.length; i++) {
-        const sl = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      for (let i = 1; i < samplePts.length; i++) {
+        const sl = Math.hypot(samplePts[i].x - samplePts[i - 1].x, samplePts[i].y - samplePts[i - 1].y);
         segLens.push(sl);
         totalLen += sl;
       }
       const chevronSpacing = ruled ? 52 : 68;
       const margin = ruled ? 20 : 28;
-      if (totalLen > margin * 2 + 24 && pts.length >= 3) {
+      if (totalLen > margin * 2 + 24 && samplePts.length >= 3) {
         const usable = totalLen - margin * 2;
         const count = Math.max(1, Math.min(8, Math.floor(usable / chevronSpacing) + 1));
         for (let k = 0; k < count; k++) {
@@ -396,8 +473,8 @@ export function mountDrawBoard(container, {
           for (let i = 0; i < segLens.length; i++) {
             if (acc + segLens[i] >= targetD && segLens[i] > 0.8) {
               const t = (targetD - acc) / segLens[i];
-              const p0 = pts[i];
-              const p1 = pts[i + 1];
+              const p0 = samplePts[i];
+              const p1 = samplePts[i + 1];
               const mx = p0.x + (p1.x - p0.x) * t;
               const my = p0.y + (p1.y - p0.y) * t;
               const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
@@ -410,15 +487,15 @@ export function mountDrawBoard(container, {
       }
 
       // 3. End arrowhead
-      const pEnd = pts[pts.length - 1];
-      const pPrev = pts[pts.length - 2];
+      const pEnd = samplePts[samplePts.length - 1];
+      const pPrev = samplePts[samplePts.length - 2];
       const endAng = Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x);
       drawArrowHead(pEnd.x, pEnd.y, endAng, ruled ? 7.5 : 9.5, color);
 
       // 4. Numbered start badge (nudge slightly if colliding with an earlier stroke badge)
       const r = ruled ? 8 : 10;
-      let bx = pts[0].x;
-      let by = pts[0].y;
+      let bx = samplePts[0].x;
+      let by = samplePts[0].y;
       for (const prev of placedBadges) {
         if (Math.hypot(bx - prev.x, by - prev.y) < r * 2.1) {
           bx = Math.min(width - r - 2, bx + r * 1.6);
@@ -635,8 +712,9 @@ export function mountDrawBoard(container, {
       }
       const light = isLightTheme();
       const palette = ['#facc15', '#38bdf8', '#34d399', '#fb7185', '#fb923c', '#a78bfa'];
-      const tracks = computedGuides.map((pts) => {
-        const dense = flattenGuideQuadratic(pts);
+      const tracks = computedGuides.map((pts, idx) => {
+        const penCurve = computedPenCurves?.[idx] || null;
+        const dense = penCurve && penCurve.length >= 2 ? flattenPenCurveNodes(penCurve) : flattenGuideQuadratic(pts);
         const isDot = dense.length <= 2 && Math.hypot(dense[dense.length - 1].x - dense[0].x, dense[dense.length - 1].y - dense[0].y) < 1.5;
         let totalLen = 0;
         const cum = [0];
