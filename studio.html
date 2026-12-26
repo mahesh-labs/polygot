@@ -2857,6 +2857,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
     let adminLoadedPackFile = typeof savedStudioView.adminLoadedPackFile === 'string' ? savedStudioView.adminLoadedPackFile : '';
     let initialPackRestoring = Boolean(adminLoadedPackFile);
     let adminLoadedPackRaw = null;
+    const deletedStrokeGlyphs = new Set();
     let adminEditedChars = new Set([...Object.keys(loadAdminStrokeOverrides()), ...readPersistedEditedChars()]);
     let adminEditedScriptLangs = new Set(Object.keys(loadAdminScriptOverrides()));
     let scriptSetUndoStack = []; // [{ lang, tabs, selectedGlyph, glyphBackup? }]
@@ -4037,8 +4038,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const audioKeysToPublish = Object.keys(allAudioMap).filter((k) => typeof allAudioMap[k] === 'string' && allAudioMap[k].startsWith('data:audio/'));
       const deletedAudioToPublish = [...deletedAudioKeys];
 
+      const deletedStrokesToPublish = [...deletedStrokeGlyphs].filter((g) => g && g.length <= 10 && !toPublish[g]);
       const keys = Object.keys(toPublish);
-      if (!keys.length && !scriptLangCount && !ghostKeysToPublish.length && !deletedGhostsToPublish.length && !guideLineCount && !audioKeysToPublish.length && !deletedAudioToPublish.length) {
+      if (!keys.length && !deletedStrokesToPublish.length && !scriptLangCount && !ghostKeysToPublish.length && !deletedGhostsToPublish.length && !guideLineCount && !audioKeysToPublish.length && !deletedAudioToPublish.length) {
         if (pendingPenNodes.length >= 2) {
           showStatus('Finish your current curve (Enter or ✓ Finish Curve) first, then click Publish Live to Web.');
         } else {
@@ -4071,7 +4073,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
               strokes: toPublish,
               strokeWidths: widthsToPublish,
               scriptOverrides: scriptOverridesToPublish,
-              guideLines: guideLinesToPublish
+              guideLines: guideLinesToPublish,
+              deletedGlyphs: [...deletedStrokeGlyphs].filter((g) => g && g.length <= 10 && !toPublish[g])
             })
           });
         const postAudioChunk = async (token, clipChunk, delChunk = []) =>
@@ -4121,7 +4124,7 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
 
         let data = { savedCount: 0, savedScripts: 0, totalCount: 0 };
-        if (keys.length || scriptLangCount || guideLineCount) {
+        if (keys.length || deletedStrokesToPublish.length || scriptLangCount || guideLineCount) {
           let res = await postStrokes(authToken);
           if (res.status === 401) {
             clearStudioAdminSession();
@@ -4211,8 +4214,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
 
         // Also update local cache immediately so both Studio & Web app reflect it right away
-        if (keys.length) {
+        if (keys.length || deletedStrokesToPublish.length) {
           const overrides = { ...loadAdminStrokeOverrides(), ...toPublish };
+          deletedStrokesToPublish.forEach((g) => { delete overrides[g]; deletedStrokeGlyphs.delete(g); });
           saveAdminStrokeOverrides(overrides);
           persistAdminEditedChars();
         }
@@ -12679,6 +12683,8 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
           clearPenNodesForGlyph(glyph);
           delete strokeHistoryByGlyph[glyph];
           adminEditedChars.delete(glyph);
+          deletedStrokeGlyphs.add(glyph);
+          persistAdminEditedChars();
           ghostDragState = null;
           ghostDragLiveLayers = null;
           resetGhostShape(glyph);
@@ -12697,6 +12703,9 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             pushStrokeUndoSnapshot(glyph);
             draft.characterStrokes[glyph] = built.map((st) => st.map((p) => pxToNorm([p.x, p.y])));
             clearPenNodesForGlyph(glyph);
+            deletedStrokeGlyphs.delete(glyph);
+            adminEditedChars.add(glyph);
+            persistAdminEditedChars();
             replacingStrokeIdx = null;
             pendingWaypoints = [];
             pendingPenNodes = [];
