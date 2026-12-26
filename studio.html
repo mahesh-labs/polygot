@@ -3997,23 +3997,59 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       if (typeof window._studioCommitPendingPenCurve === 'function') {
         try { window._studioCommitPendingPenCurve({ silent: true }); } catch {}
       }
+      const penStoreForPublish = readPenNodesStore();
       const toPublish = {};
       const skippedGlyphs = [];
-      adminEditedChars.forEach((g) => {
-        if (Array.isArray(draft.characterStrokes?.[g]) && draft.characterStrokes[g].length) {
-          if (g.length > 8 || draft.characterStrokes[g].length > 32) {
-            skippedGlyphs.push(g);
-            return;
-          }
-          toPublish[g] = draft.characterStrokes[g].map((st) =>
-            Array.isArray(st) && st.length > 360 ? capStrokePointsForServer(st, 360, true) : st
-          );
+      const candidateGlyphs = new Set();
+      adminEditedChars.forEach((g) => candidateGlyphs.add(g));
+      // ALWAYS include every glyph that has exact Pen Bézier curves saved in Studio (so legacy pre-v195 curves sync live too!)
+      Object.keys(penStoreForPublish || {}).forEach((g) => {
+        if (penStoreForPublish[g] && typeof penStoreForPublish[g] === 'object' && Object.keys(penStoreForPublish[g]).length) {
+          candidateGlyphs.add(g);
         }
       });
-      if (!Object.keys(toPublish).length && selectedStrokeChar && Array.isArray(draft.characterStrokes?.[selectedStrokeChar]) && draft.characterStrokes[selectedStrokeChar].length) {
-        toPublish[selectedStrokeChar] = draft.characterStrokes[selectedStrokeChar].map((st) =>
-          Array.isArray(st) && st.length > 360 ? capStrokePointsForServer(st, 360, true) : st
-        );
+      // ALWAYS include the currently open character if it has strokes
+      if (selectedStrokeChar && Array.isArray(draft.characterStrokes?.[selectedStrokeChar]) && draft.characterStrokes[selectedStrokeChar].length) {
+        candidateGlyphs.add(selectedStrokeChar);
+      }
+
+      const penNodesToPublish = {};
+      let healedFromPenCount = 0;
+      candidateGlyphs.forEach((g) => {
+        const rawList = draft.characterStrokes?.[g];
+        if (!Array.isArray(rawList) || !rawList.length) return;
+        if (g.length > 8 || rawList.length > 32) {
+          skippedGlyphs.push(g);
+          return;
+        }
+        const rawMap = penStoreForPublish[g];
+        const cleanMap = {};
+        const finalList = rawList.map((st, idx) => {
+          const nodes = rawMap && typeof rawMap === 'object' ? rawMap[String(idx)] : null;
+          if (Array.isArray(nodes) && nodes.length >= 2) {
+            if (strictPenNodesMatchStroke(nodes, st, 0.02)) {
+              cleanMap[String(idx)] = nodes;
+              return Array.isArray(st) && st.length > 360 ? capStrokePointsForServer(st, 360, true) : st;
+            }
+            if (studioPenNodesBelongToStroke(nodes, st)) {
+              // Preserve the user's exact perfected Studio Bézier curve by re-sampling the polyline to match it!
+              const resampled = resampleStrokeNormFromPenNodes(g, nodes, 640);
+              if (resampled && resampled.length >= 2) {
+                draft.characterStrokes[g][idx] = resampled;
+                cleanMap[String(idx)] = nodes;
+                healedFromPenCount++;
+                return resampled;
+              }
+            }
+          }
+          return Array.isArray(st) && st.length > 360 ? capStrokePointsForServer(st, 360, true) : st;
+        });
+        toPublish[g] = finalList;
+        // Always include the glyph key ({} clears stale server penNodes if the glyph no longer uses them!)
+        penNodesToPublish[g] = cleanMap;
+      });
+      if (healedFromPenCount > 0) {
+        try { saveDraft(); } catch {}
       }
       const scriptOverridesToPublish = {};
       const adminScriptOv = loadAdminScriptOverrides();
@@ -4054,24 +4090,6 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
         }
         return;
       }
-
-      const penStoreForPublish = readPenNodesStore();
-      const penNodesToPublish = {};
-      keys.forEach((g) => {
-        const stList = toPublish[g];
-        const rawMap = penStoreForPublish[g];
-        const cleanMap = {};
-        if (rawMap && typeof rawMap === 'object' && Array.isArray(stList)) {
-          stList.forEach((st, idx) => {
-            const nodes = rawMap[String(idx)];
-            if (Array.isArray(nodes) && nodes.length >= 2 && penNodesMatchStroke(nodes, st)) {
-              cleanMap[String(idx)] = nodes;
-            }
-          });
-        }
-        // Always include the glyph key ({} clears stale server penNodes if the glyph no longer uses them!)
-        penNodesToPublish[g] = cleanMap;
-      });
 
       const widthsToPublish = {};
       const widthStore = readStrokeWidthsStore();
@@ -4723,6 +4741,40 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
       const store = readPenNodesStore();
       const hit = store[glyph]?.[String(strokeIdx)];
       return Array.isArray(hit) && hit.length >= 2 ? hit : null;
+    }
+    function studioPenNodesBelongToStroke(normNodes, stroke) {
+      if (!Array.isArray(normNodes) || normNodes.length < 2 || !Array.isArray(stroke) || stroke.length < 2) return false;
+      const p0 = normNodes[0]?.p;
+      const p1 = normNodes[normNodes.length - 1]?.p;
+      const s0 = stroke[0];
+      const s1 = stroke[stroke.length - 1];
+      if (!Array.isArray(p0) || !Array.isArray(p1) || !Array.isArray(s0) || !Array.isArray(s1)) return false;
+      const d0 = Math.hypot(Number(p0[0]) - Number(s0[0]), Number(p0[1]) - Number(s0[1]));
+      const d1 = Math.hypot(Number(p1[0]) - Number(s1[0]), Number(p1[1]) - Number(s1[1]));
+      return d0 < 0.06 && d1 < 0.06;
+    }
+    function resampleStrokeNormFromPenNodes(glyph, normNodes, boxSize = 640) {
+      if (!glyph || !Array.isArray(normNodes) || normNodes.length < 2) return null;
+      const bx = measureStudioGlyphBox(glyph, boxSize);
+      const sx = Math.max(1, bx.maxX - bx.minX);
+      const sy = Math.max(1, bx.maxY - bx.minY);
+      const toPx = (pt) => [bx.minX + Number(pt[0]) * sx, bx.minY + Number(pt[1]) * sy];
+      const toNorm = (pt) => [
+        Number(Math.max(-0.5, Math.min(1.5, (pt[0] - bx.minX) / sx)).toFixed(4)),
+        Number(Math.max(-0.5, Math.min(1.5, (pt[1] - bx.minY) / sy)).toFixed(4))
+      ];
+      const pxNodes = normNodes.map((nd) => {
+        const p = toPx(nd.p);
+        return {
+          x: p[0],
+          y: p[1],
+          hIn: nd.hIn ? toPx(nd.hIn) : null,
+          hOut: nd.hOut ? toPx(nd.hOut) : null
+        };
+      });
+      const polyRaw = samplePenNodesToPolyline(pxNodes);
+      const poly = capStrokePointsForServer(polyRaw, 360, false);
+      return poly.length >= 2 ? poly.map(toNorm) : null;
     }
     function penNodesMatchStroke(normNodes, stroke) {
       return strictPenNodesMatchStroke(normNodes, stroke, 0.02);
@@ -9447,8 +9499,25 @@ NOW GENERATE A COMPLETE POLYGOT COURSE JSON FOR:
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
-            const savedPenForDraw = animState === null ? loadPenNodesForStroke(glyph, idx) : null;
-            if (savedPenForDraw && penNodesMatchStroke(savedPenForDraw, st)) {
+            let savedPenForDraw = animState === null ? loadPenNodesForStroke(glyph, idx) : null;
+            if (savedPenForDraw && !penNodesMatchStroke(savedPenForDraw, st)) {
+              // Auto-heal legacy pre-v195 Pen curves whose endpoints match this stroke so Studio NEVER drops your perfected curve!
+              if (studioPenNodesBelongToStroke(savedPenForDraw, st)) {
+                const resampled = resampleStrokeNormFromPenNodes(glyph, savedPenForDraw, size);
+                if (resampled && resampled.length >= 2) {
+                  draft.characterStrokes[glyph][idx] = resampled;
+                  st = resampled;
+                  sub = resampled.map(normToPx);
+                  adminEditedChars.add(glyph);
+                  markStudioUnpublished();
+                } else {
+                  savedPenForDraw = null;
+                }
+              } else {
+                savedPenForDraw = null;
+              }
+            }
+            if (savedPenForDraw) {
               // Exact cubic Bézier match with Pen preview (100% WYSIWYG on Finish Curve!)
               const p0 = normToPx(savedPenForDraw[0].p);
               ctx.moveTo(p0[0], p0[1]);
