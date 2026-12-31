@@ -278,6 +278,87 @@ function buildAutoWordBankExercise(item, lessonItems, pool, sourceLangName, ui, 
   };
 }
 
+const BEGINNER_LEVEL_RE = /^(?:a0|a1|a2|n5|n4|stage\s*[12]|hsk\s*[12](?:[-–]\d+)?|topik\s*[12]|beginner|elementary|foundations?|starter)$/i;
+const BEGINNER_SECTION_RE = /(?:^|-)t[12](?:$|-)/i;
+
+export function isBeginnerTier(options = {}) {
+  if (!options || typeof options !== 'object') return false;
+  if (typeof options.isBeginner === 'boolean') return options.isBeginner;
+  if (typeof options.tierIndex === 'number' && Number.isFinite(options.tierIndex) && options.tierIndex >= 0) {
+    return options.tierIndex <= 1;
+  }
+  const sectionId = String(options.sectionId || '').trim();
+  if (sectionId && BEGINNER_SECTION_RE.test(sectionId)) return true;
+  const level = String(options.cefrLevel || options.jlptLevel || options.levelTag || '').trim();
+  if (level && BEGINNER_LEVEL_RE.test(level)) return true;
+  return false;
+}
+
+function buildTypeSuggestions(item, lessonItems = [], pool = [], customAnswer = '') {
+  const baseText = String(customAnswer || item?.term || '').trim();
+  if (!baseText) return { chips: [], mode: 'replace', joiner: '' };
+
+  const clean = baseText.replace(/[.,!?¿¡'"—–:;()،؟。、「」！？]/g, ' ').replace(/\s+/g, ' ').trim();
+  const hasSpaces = clean.includes(' ');
+  const tokens = tokenizeSentence(baseText);
+
+  if (tokens.length >= 2 && tokens.length <= 10) {
+    const joiner = hasSpaces ? ' ' : '';
+    const usedNorm = new Set(tokens.map((t) => normalizeAnswer(t)));
+    const distractors = [];
+    const collect = (candidates) => {
+      for (const other of shuffle(candidates || [])) {
+        if (!other || other.id === item?.id) continue;
+        for (const tok of tokenizeSentence(other.term || '')) {
+          const n = normalizeAnswer(tok);
+          if (n && !usedNorm.has(n)) {
+            usedNorm.add(n);
+            distractors.push(tok);
+            if (distractors.length >= 3) return;
+          }
+        }
+        if (distractors.length >= 3) return;
+      }
+    };
+    collect(lessonItems);
+    if (distractors.length < 3) collect(pool);
+    return {
+      chips: shuffle([...tokens, ...distractors]),
+      mode: 'append',
+      joiner
+    };
+  }
+
+  // Single-word term: offer shuffled word choices (target + up to 3 distractors)
+  const usedNorm = new Set([normalizeAnswer(baseText)]);
+  const distractors = [];
+  const collectWords = (candidates) => {
+    for (const other of shuffle(candidates || [])) {
+      if (!other || other.id === item?.id) continue;
+      const candidate = String(other.term || '').trim();
+      const n = normalizeAnswer(candidate);
+      if (n && !usedNorm.has(n)) {
+        usedNorm.add(n);
+        distractors.push(candidate);
+        if (distractors.length >= 3) return;
+      }
+    }
+  };
+  collectWords(lessonItems);
+  if (distractors.length < 3) collectWords(pool);
+  return {
+    chips: shuffle([baseText, ...distractors]),
+    mode: 'replace',
+    joiner: ''
+  };
+}
+
+function supportsLatinRomanization(item, customAnswer = '') {
+  const target = String(customAnswer || item?.term || '').trim();
+  const romaji = String(item?.transliteration || '').trim();
+  return Boolean(romaji && normalizeAnswer(romaji) !== normalizeAnswer(target));
+}
+
 function buildCustomActivityExercise(act, lesson, pool, sourceLangName, ui) {
   const type = String(act?.type || 'mc-to-source');
   const linkedItem =
@@ -345,6 +426,7 @@ function buildCustomActivityExercise(act, lesson, pool, sourceLangName, ui) {
   }
 
   if (type === 'type-recall') {
+    const answerText = act.answer || linkedItem.term || '';
     const accepted = (Array.isArray(act.acceptedAnswers) && act.acceptedAnswers.length
       ? act.acceptedAnswers
       : [act.answer, linkedItem.term, linkedItem.reading, linkedItem.transliteration])
@@ -357,7 +439,9 @@ function buildCustomActivityExercise(act, lesson, pool, sourceLangName, ui) {
       promptMain: act.prompt || linkedItem.translation || '',
       promptSub: act.sub || '',
       promptHint: act.hint || linkedItem.transliteration || linkedItem.term,
-      acceptedAnswers: accepted
+      acceptedAnswers: accepted,
+      supportsRomanization: supportsLatinRomanization(linkedItem, answerText),
+      suggestions: buildTypeSuggestions(linkedItem, lesson.items || [], pool, answerText)
     };
   }
 
@@ -430,7 +514,7 @@ function buildCustomActivityExercise(act, lesson, pool, sourceLangName, ui) {
   };
 }
 
-export function generateLessonExercises(lesson, allCourseItems, sourceLangName = 'English', ui = {}) {
+export function generateLessonExercises(lesson, allCourseItems, sourceLangName = 'English', ui = {}, options = {}) {
   const pool = allCourseItems.length >= 4 ? allCourseItems : (lesson.items || []);
 
   // 1. Custom Designer Activities Mode: honor author's exact activity order, types, and repetition counts!
@@ -494,7 +578,9 @@ export function generateLessonExercises(lesson, allCourseItems, sourceLangName =
   }
 
   // Source -> Target multiple choice for half of the items
-  (lesson.items || []).slice(0, Math.ceil((lesson.items || []).length / 2)).forEach((item) => {
+  const mcToTargetCount = Math.ceil(lessonItems.length / 2);
+  const mcToTargetItems = lessonItems.slice(0, mcToTargetCount);
+  mcToTargetItems.forEach((item) => {
     const distractors = pickDistractors(item, pool, 3);
     const options = shuffle([item, ...distractors]).map((opt) => ({
       id: opt.id,
@@ -514,21 +600,91 @@ export function generateLessonExercises(lesson, allCourseItems, sourceLangName =
     });
   });
 
-  // Typing / recall check
-  const typingSample = shuffle(lesson.items || []).slice(0, Math.min(2, (lesson.items || []).length));
-  typingSample.forEach((item) => {
-    exercises.push({
-      type: 'type-recall',
-      item,
-      promptLabel: typeLabel,
-      promptMain: item.translation,
-      promptSub: '',
-      promptHint: item.transliteration || item.term,
-      acceptedAnswers: [item.term, item.reading, item.transliteration]
-        .filter(Boolean)
-        .map((v) => normalizeAnswer(v))
+  // Final recall slots (up to 2):
+  // - Beginners (Tiers 1 & 2 / A0-A2 / N5-N4 / Stage 1-2): replace free-text typing with
+  //   audio-pick and extra recognition drills so unfamiliar scripts never block learners.
+  // - Higher tiers (Tiers 3-5): keep type-recall with clickable suggestion chips & romanization note.
+  const beginner = isBeginnerTier(options);
+  const finalSlotCount = Math.min(2, lessonItems.length);
+  if (beginner && finalSlotCount > 0) {
+    const usedAudioIds = new Set();
+    const audioCandidate = shuffle(lessonItems)[0];
+    if (audioCandidate) {
+      usedAudioIds.add(audioCandidate.id);
+      const distractors = pickDistractors(audioCandidate, pool, 3);
+      const options = shuffle([audioCandidate, ...distractors]).map((opt) => ({
+        id: opt.id,
+        label: opt.translation
+      }));
+      exercises.push({
+        type: 'audio-pick',
+        item: audioCandidate,
+        promptLabel: ui.listenChoose || 'Listen and choose the meaning',
+        promptMain: audioCandidate.term,
+        promptSub: '',
+        promptHint: '',
+        correctId: audioCandidate.id,
+        options
+      });
+    }
+
+    if (finalSlotCount >= 2) {
+      const coveredTargetIds = new Set(mcToTargetItems.map((it) => it.id));
+      const uncoveredTarget = lessonItems.find((it) => !coveredTargetIds.has(it.id));
+      if (uncoveredTarget) {
+        const distractors = pickDistractors(uncoveredTarget, pool, 3);
+        const options = shuffle([uncoveredTarget, ...distractors]).map((opt) => ({
+          id: opt.id,
+          label: opt.term,
+          sub: opt.transliteration || ''
+        }));
+        exercises.push({
+          type: 'mc-to-target',
+          item: uncoveredTarget,
+          promptLabel: selectLabel,
+          promptMain: uncoveredTarget.translation,
+          promptSub: '',
+          promptHint: '',
+          correctId: uncoveredTarget.id,
+          options
+        });
+      } else {
+        const secondAudio = shuffle(lessonItems.filter((it) => !usedAudioIds.has(it.id)))[0] || lessonItems[0];
+        const distractors = pickDistractors(secondAudio, pool, 3);
+        const options = shuffle([secondAudio, ...distractors]).map((opt) => ({
+          id: opt.id,
+          label: opt.translation
+        }));
+        exercises.push({
+          type: 'audio-pick',
+          item: secondAudio,
+          promptLabel: ui.listenChoose || 'Listen and choose the meaning',
+          promptMain: secondAudio.term,
+          promptSub: '',
+          promptHint: '',
+          correctId: secondAudio.id,
+          options
+        });
+      }
+    }
+  } else {
+    const typingSample = shuffle(lessonItems).slice(0, finalSlotCount);
+    typingSample.forEach((item) => {
+      exercises.push({
+        type: 'type-recall',
+        item,
+        promptLabel: typeLabel,
+        promptMain: item.translation,
+        promptSub: '',
+        promptHint: item.transliteration || item.term,
+        acceptedAnswers: [item.term, item.reading, item.transliteration]
+          .filter(Boolean)
+          .map((v) => normalizeAnswer(v)),
+        supportsRomanization: supportsLatinRomanization(item),
+        suggestions: buildTypeSuggestions(item, lessonItems, pool)
+      });
     });
-  });
+  }
 
   return exercises;
 }

@@ -1854,12 +1854,21 @@ function startLesson(unitId, lessonId) {
     ? unit._section.units.flatMap((u) => u.lessons.flatMap((l) => l.items))
     : getAllItems(course);
 
+  const sections = getSections(course);
+  const sectionIdx = unit._section
+    ? sections.findIndex((s) => s.id === unit._section.id)
+    : -1;
   const uiStrings = state.appI18n?.ui || course.i18n?.ui || {};
   const exercises = generateLessonExercises(
     lesson,
     sameTierItems,
     course.sourceLang?.localizedName || course.sourceLang?.name || 'English',
-    uiStrings
+    uiStrings,
+    {
+      tierIndex: sectionIdx,
+      sectionId: unit._section?.id || '',
+      cefrLevel: unit.cefrLevel || unit._section?.jlptLevel || ''
+    }
   );
   const lessonGlossary = buildWordGlossary(lesson.items || [], sameTierItems);
   state.lessonSession = {
@@ -1873,6 +1882,7 @@ function startLesson(unitId, lessonId) {
     wasCorrect: false,
     selectedId: null,
     typedValue: '',
+    showTypeSuggestions: false,
     wordBankSelected: [],
     wordPeek: null,
     wbPeekMode: false,
@@ -3754,10 +3764,50 @@ function renderLessonView(course) {
       </div>
     `;
   } else if (ex.type === 'type-recall') {
+    const sug = ex.suggestions || { chips: [], mode: 'replace', joiner: '' };
+    const chips = Array.isArray(sug.chips) ? sug.chips : [];
+    const hasRomanization = Boolean(ex.supportsRomanization);
+    const targetName = course.targetLang.localizedName || course.targetLang.name;
+    const showSug = Boolean(session.showTypeSuggestions);
     bodyHtml = `
-      <form id="type-answer-form" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-        <input class="input" id="type-answer-input" dir="${tDir}" placeholder="${escapeHtml(tCourse(course, 'typePlaceholder', { lang: course.targetLang.localizedName || course.targetLang.name }))}" value="${escapeHtml(session.typedValue)}" ${session.answered ? 'disabled' : ''} autocomplete="off" />
-        ${!session.answered ? `<button class="btn btn-primary" type="submit">${escapeHtml(tCourse(course, 'checkAnswer'))}</button>` : ''}
+      <form id="type-answer-form" class="type-answer-form">
+        <div class="type-answer-row">
+          <input class="input" id="type-answer-input" dir="${tDir}" placeholder="${escapeHtml(tCourse(course, 'typePlaceholder', { lang: targetName }))}" value="${escapeHtml(session.typedValue)}" ${session.answered ? 'disabled' : ''} autocomplete="off" />
+          ${!session.answered ? `<button class="btn btn-primary" type="submit">${escapeHtml(tCourse(course, 'checkAnswer'))}</button>` : ''}
+        </div>
+        ${
+          hasRomanization && !session.answered
+            ? `<div class="type-helper-note" dir="${uiDir}">You can type in ${escapeHtml(targetName)} script or romanization (Latin letters).</div>`
+            : ''
+        }
+        ${
+          !session.answered && chips.length
+            ? `
+              <div class="type-suggestions-bar">
+                <button type="button" class="btn btn-sm type-sug-toggle" id="type-sug-toggle-btn" aria-expanded="${showSug ? 'true' : 'false'}">
+                  ${showSug ? 'Hide suggestions' : '💡 Show suggestions'}
+                </button>
+                ${
+                  showSug
+                    ? `<button type="button" class="btn btn-sm" id="type-sug-clear-btn">Clear</button>`
+                    : ''
+                }
+              </div>
+              ${
+                showSug
+                  ? `
+                    <div class="type-suggestions-panel">
+                      <div class="word-bank-pool type-sug-pool" dir="${tDir}">
+                        ${chips.map((chip) => `<button type="button" class="word-chip type-sug-chip" data-type-chip="${escapeHtml(chip)}">${escapeHtml(chip)}</button>`).join('')}
+                      </div>
+                      ${hasRomanization && ex.promptHint && ex.promptHint !== ex.item?.term ? `<div class="type-romaji-hint" dir="ltr">Romanization: <strong>${escapeHtml(ex.promptHint)}</strong></div>` : ''}
+                    </div>
+                  `
+                  : ''
+              }
+            `
+            : ''
+        }
       </form>
     `;
   } else {
@@ -7410,6 +7460,58 @@ function attachEvents(course) {
 
   const typeForm = document.getElementById('type-answer-form');
   if (typeForm) {
+    const typeInput = document.getElementById('type-answer-input');
+    if (typeInput) {
+      typeInput.addEventListener('input', () => {
+        if (state.lessonSession) {
+          state.lessonSession.typedValue = typeInput.value;
+        }
+      });
+    }
+    const sugToggleBtn = document.getElementById('type-sug-toggle-btn');
+    if (sugToggleBtn) {
+      sugToggleBtn.addEventListener('click', () => {
+        const session = state.lessonSession;
+        if (!session || session.answered) return;
+        if (typeInput) session.typedValue = typeInput.value;
+        session.showTypeSuggestions = !session.showTypeSuggestions;
+        playSfx('select');
+        render();
+      });
+    }
+    const sugClearBtn = document.getElementById('type-sug-clear-btn');
+    if (sugClearBtn) {
+      sugClearBtn.addEventListener('click', () => {
+        const session = state.lessonSession;
+        if (!session || session.answered) return;
+        session.typedValue = '';
+        playSfx('tileRemove');
+        render();
+      });
+    }
+    document.querySelectorAll('[data-type-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const session = state.lessonSession;
+        if (!session || session.answered) return;
+        const ex = session.exercises[session.index];
+        const sug = ex?.suggestions || { mode: 'replace', joiner: '' };
+        const chip = btn.dataset.typeChip || '';
+        const current = typeInput ? typeInput.value : (session.typedValue || '');
+        if (sug.mode === 'replace') {
+          session.typedValue = chip;
+        } else {
+          const joiner = sug.joiner ?? '';
+          session.typedValue = current ? `${current.replace(/\s+$/, '')}${joiner}${chip}` : chip;
+        }
+        if (typeInput) {
+          typeInput.value = session.typedValue;
+          typeInput.focus();
+          const len = typeInput.value.length;
+          try { typeInput.setSelectionRange(len, len); } catch {}
+        }
+        playSfx('tileAdd');
+      });
+    });
     typeForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('type-answer-input');
@@ -7435,6 +7537,7 @@ function attachEvents(course) {
     session.answered = false;
     session.selectedId = null;
     session.typedValue = '';
+    session.showTypeSuggestions = false;
     session.wordBankSelected = [];
     session.wordPeek = null;
     session.wbPeekMode = false;
